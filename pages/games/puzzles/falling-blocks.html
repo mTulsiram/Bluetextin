@@ -2152,6 +2152,22 @@ main#main-content .bg-primary { background-color: #2b2f9e !important; color: #ff
       .tb-pad button{height:48px;display:flex;align-items:center;justify-content:center;padding:0}
       .tb-pad svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
       .tb-howto{text-align:left}
+      /* Phones: board sized to the screen height, stats beside it, controls
+         right underneath, so board and controls are visible together. */
+      @media (max-width: 768px){
+        .tb-card{padding:.5rem !important}
+        .tb-wrap{flex-wrap:nowrap;gap:.6rem;align-items:flex-start;justify-content:center}
+        .tb-board{flex:0 0 auto;max-width:none;width:min(calc(100vw - 150px), calc((100svh - 300px) / 2));min-width:150px}
+        .tb-side{flex:0 1 92px;min-width:0;font-size:.82rem;line-height:1.35}
+        .tb-side #tb-next{width:72px;height:54px}
+        .tb-side .tb-stat strong{display:block;font-size:1.05rem}
+        .tb-side #tb-status{font-size:.75rem}
+        .tb-actions{gap:.4rem !important;margin-bottom:.5rem !important}
+        .tb-actions .btn{padding:.4rem .8rem;font-size:.85rem}
+        .tb-pad{grid-template-columns:repeat(3,1fr);max-width:340px;gap:8px;margin-bottom:.75rem}
+        .tb-pad button{height:54px}
+        .tb-pad svg{width:26px;height:26px}
+      }
     </style>
     <nav aria-label="Breadcrumb" class="mb-4">
       <ol class="breadcrumb">
@@ -2165,7 +2181,7 @@ main#main-content .bg-primary { background-color: #2b2f9e !important; color: #ff
         <h1 class="mb-2">Falling Blocks</h1>
         <p class="text-muted mb-4">Steer falling four-square blocks, rotate them to fit, and fill complete rows to clear them. Every 10 cleared rows raises the level and the speed. The game ends when the stack reaches the top.</p>
 
-        <div class="card p-3 bg-dark border rounded-4 mb-3">
+        <div class="card p-3 bg-dark border rounded-4 mb-3 tb-card" id="tb-card">
           <div class="tb-wrap">
             <div class="tb-board">
               <canvas id="game-canvas" width="300" height="600" class="border rounded" role="img" aria-label="Game board, 10 columns by 20 rows"></canvas>
@@ -2182,7 +2198,7 @@ main#main-content .bg-primary { background-color: #2b2f9e !important; color: #ff
           </div>
         </div>
 
-        <div class="d-flex justify-content-center gap-2 mb-3">
+        <div class="d-flex justify-content-center gap-2 mb-3 tb-actions">
           <button id="game-start" class="btn btn-success">Start Game</button>
           <button id="tb-pause" class="btn btn-outline-light" disabled>Pause</button>
           <button id="game-reset" class="btn btn-outline-danger">Reset</button>
@@ -2197,6 +2213,17 @@ main#main-content .bg-primary { background-color: #2b2f9e !important; color: #ff
           <button class="btn btn-outline-secondary" data-act="drop" aria-label="Hard drop"><svg viewBox="0 0 24 24"><path d="M5 6l7 6 7-6"/><path d="M5 13l7 6 7-6"/></svg></button>
         </div>
 
+        <script>
+          (function () {
+            // On phones, bring the board and controls into view when a game starts.
+            var start = document.getElementById("game-start"), card = document.getElementById("tb-card");
+            if (!start || !card || !window.matchMedia) return;
+            start.addEventListener("click", function () {
+              if (!window.matchMedia("(max-width: 768px)").matches) return;
+              setTimeout(function () { card.scrollIntoView({ behavior: "smooth", block: "start" }); }, 50);
+            });
+          })();
+        </script>
         <section class="tb-howto card p-3 mb-4" aria-labelledby="tb-howto-h">
           <h2 id="tb-howto-h" class="h5">How to play</h2>
           <ul class="mb-0">
