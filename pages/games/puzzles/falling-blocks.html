@@ -2177,6 +2177,9 @@ main#main-content canvas#game-canvas { touch-action: none; }
       .tb-pad, .tb-pad button{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
       .tb-pad button.is-pressed{filter:brightness(1.5);transform:translateY(2px)}
       #game-start,#tb-pause,#game-reset{touch-action:manipulation}
+      #tb-card{-webkit-user-select:none;user-select:none}
+      #tb-card.is-playing{touch-action:none}
+      #tb-hold,#tb-next{display:block}
       /* Phones: board sized to the screen height, stats beside it, controls
          right underneath, so board and controls are visible together. */
       @media (max-width: 768px){
@@ -2214,6 +2217,8 @@ main#main-content canvas#game-canvas { touch-action: none; }
             <div class="tb-side text-light">
               <div class="small text-uppercase mb-1">Next</div>
               <canvas id="tb-next" width="96" height="72" aria-label="Next piece preview" role="img"></canvas>
+              <div class="small text-uppercase mb-1 mt-2">Hold</div>
+              <canvas id="tb-hold" width="96" height="72" aria-label="Held piece" role="img"></canvas>
               <div class="tb-stat mt-3">Score: <strong id="tb-score">0</strong></div>
               <div class="tb-stat">Lines: <strong id="tb-lines">0</strong></div>
               <div class="tb-stat">Level: <strong id="tb-level">1</strong></div>
@@ -2254,7 +2259,8 @@ main#main-content canvas#game-canvas { touch-action: none; }
           <ul class="mb-0">
             <li>Seven block shapes, each made of four squares, fall one at a time. Pieces come in shuffled bags of seven, so every shape appears once per bag.</li>
             <li>Keyboard: Left/Right arrows move, Up arrow or X rotates clockwise, Z rotates counter-clockwise, Down arrow drops one row, Space drops instantly, P pauses.</li>
-            <li>Touch/mouse: use the buttons above, or on the board swipe left/right to move, swipe down to hard drop, and tap to rotate.</li>
+            <li>Touch and mouse: drag on the board to move the piece (it follows your finger), drag down to soft drop, flick down quickly to hard drop, swipe up to hold, and tap to rotate. Two-finger tap or right-click rotates the other way; the mouse wheel soft drops. The buttons below the board do the same.</li>
+            <li>Hold: keep the current piece for later and swap it back in when it fits better (once per piece). Keyboard: C or Shift.</li>
             <li>Scoring: 1, 2, 3 or 4 rows cleared at once earn 100, 300, 500 or 800 points times the level. Soft drop earns 1 point per row, hard drop 2 per row.</li>
             <li>Every 10 rows cleared raises the level and the fall speed. If a new piece cannot enter the board, the game is over.</li>
           </ul>
@@ -2332,6 +2338,7 @@ main#main-content canvas#game-canvas { touch-action: none; }
 
   var canvas = document.getElementById("game-canvas"), ctx = canvas.getContext("2d");
   var nextCv = document.getElementById("tb-next"), nctx = nextCv.getContext("2d");
+  var holdCv = document.getElementById("tb-hold"), hctx = holdCv.getContext("2d");
   var elScore = document.getElementById("tb-score"), elLines = document.getElementById("tb-lines");
   var elLevel = document.getElementById("tb-level"), elBest = document.getElementById("tb-best");
   var elStatus = document.getElementById("tb-status"), btnPause = document.getElementById("tb-pause");
@@ -2339,7 +2346,7 @@ main#main-content canvas#game-canvas { touch-action: none; }
   try { best = parseInt(localStorage.getItem("tb-best") || "0", 10) || 0; } catch (e) {}
   var S = null, timer = null, last = 0;
 
-  function newState() { return { board: emptyBoard(), bag: [], cur: null, next: null, score: 0, lines: 0, level: 1, playing: false, paused: false, over: false }; }
+  function newState() { return { board: emptyBoard(), bag: [], cur: null, next: null, hold: null, holdUsed: false, score: 0, lines: 0, level: 1, playing: false, paused: false, over: false }; }
   function take() { if (!S.bag.length) S.bag = shuffleBag(Math.random); return S.bag.shift(); }
   function setStatus(t) { elStatus.textContent = t; }
   function updateStats() {
@@ -2348,11 +2355,12 @@ main#main-content canvas#game-canvas { touch-action: none; }
     elBest.textContent = best;
   }
   function nextPiece() {
-    S.cur = spawn(S.next || take()); S.next = take();
+    S.cur = spawn(S.next || take()); S.next = take(); S.holdUsed = false;
     if (!fits(S.board, S.cur)) endGame();
   }
+  function syncSurface() { var c = document.getElementById("tb-card"); if (c) c.classList.toggle("is-playing", !!(S && S.playing && !S.paused)); }
   function endGame() {
-    S.playing = false; S.over = true; btnPause.disabled = true;
+    S.playing = false; S.over = true; btnPause.disabled = true; syncSurface();
     setStatus("Game over. Final score " + S.score + ". Press Start Game to play again.");
   }
   function settle() {
@@ -2371,6 +2379,12 @@ main#main-content canvas#game-canvas { touch-action: none; }
     else if (a === "rotateL") q = tryRotate(S.board, S.cur, -1);
     else if (a === "down") { q = tryMove(S.board, S.cur, 0, 1); if (q) { S.score += 1; last = performance.now(); } else { settle(); } }
     else if (a === "drop") { var d = dropDistance(S.board, S.cur); S.cur.y += d; S.score += 2 * d; settle(); }
+    else if (a === "hold") {
+      if (S.holdUsed) return;
+      var held = S.hold; S.hold = S.cur.type; S.holdUsed = true;
+      if (held) { S.cur = spawn(held); if (!fits(S.board, S.cur)) endGame(); }
+      else { S.cur = spawn(S.next); S.next = take(); if (!fits(S.board, S.cur)) endGame(); }
+    }
     if (q) S.cur = q;
     updateStats(); draw();
   }
@@ -2406,7 +2420,13 @@ main#main-content canvas#game-canvas { touch-action: none; }
       ctx.fillStyle = "#f8fafc"; ctx.textAlign = "center"; ctx.font = "bold 22px sans-serif";
       ctx.fillText(S.over ? "GAME OVER" : S.paused ? "PAUSED" : "FALLING BLOCKS", canvas.width / 2, 295);
       ctx.font = "14px sans-serif"; ctx.fillText(S.paused ? "Press P or Resume" : "Press Start Game", canvas.width / 2, 325);
+      if (!S.paused) {
+        ctx.font = "12px sans-serif"; ctx.fillStyle = "rgba(248,250,252,0.75)";
+        ctx.fillText("Drag to move  \u00b7  Tap to rotate", canvas.width / 2, 372);
+        ctx.fillText("Flick down to drop  \u00b7  Swipe up to hold", canvas.width / 2, 392);
+      }
     }
+    drawPreview(hctx, holdCv, S.hold, S.holdUsed);
     nctx.fillStyle = "#0b0f19"; nctx.fillRect(0, 0, nextCv.width, nextCv.height);
     if (S.next) {
       var p = { type: S.next, rot: 0, x: 0, y: 0 }, cs = cells(p);
@@ -2418,22 +2438,33 @@ main#main-content canvas#game-canvas { touch-action: none; }
       nctx.restore();
     }
   }
+  function drawPreview(c, cv, type, dim) {
+    c.fillStyle = "#0b0f19"; c.fillRect(0, 0, cv.width, cv.height);
+    if (!type) return;
+    var cs = cells({ type: type, rot: 0, x: 0, y: 0 });
+    var xs = cs.map(function (q) { return q[0]; }), ys = cs.map(function (q) { return q[1]; });
+    var minX = Math.min.apply(null, xs), minY = Math.min.apply(null, ys);
+    var s = 20, ox = (cv.width - (Math.max.apply(null, xs) - minX + 1) * s) / 2, oy = (cv.height - (Math.max.apply(null, ys) - minY + 1) * s) / 2;
+    c.save(); c.translate(ox, oy);
+    cs.forEach(function (q) { cell(c, q[0] - minX, q[1] - minY, s, COLORS[type], dim ? 0.4 : 1); });
+    c.restore();
+  }
   function start() {
     S = newState(); S.playing = true; S.next = take(); nextPiece();
     btnPause.disabled = false; btnPause.textContent = "Pause";
-    setStatus("Playing. Clear rows to score."); updateStats();
+    setStatus("Playing. Clear rows to score."); updateStats(); syncSurface();
     last = performance.now(); if (!timer) timer = requestAnimationFrame(loop);
     canvas.focus && canvas.focus();
   }
   function reset() {
     if (timer) cancelAnimationFrame(timer); timer = null;
     S = newState(); btnPause.disabled = true; btnPause.textContent = "Pause";
-    setStatus("Press Start Game to play."); updateStats(); draw();
+    setStatus("Press Start Game to play."); updateStats(); syncSurface(); draw();
   }
   function togglePause() {
     if (!S.playing) return;
     S.paused = !S.paused; btnPause.textContent = S.paused ? "Resume" : "Pause";
-    setStatus(S.paused ? "Paused." : "Playing."); last = performance.now(); draw();
+    setStatus(S.paused ? "Paused." : "Playing."); last = performance.now(); syncSurface(); draw();
   }
 
   document.getElementById("game-start").addEventListener("click", start);
@@ -2464,20 +2495,67 @@ main#main-content canvas#game-canvas { touch-action: none; }
     if (!S || !S.playing) return;
     var tag = (e.target && e.target.tagName) || "";
     if (tag === "INPUT" || tag === "TEXTAREA") return;
-    var map = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "rotate", x: "rotate", X: "rotate", z: "rotateL", Z: "rotateL", ArrowDown: "down", " ": "drop" };
+    var map = { ArrowLeft: "left", ArrowRight: "right", ArrowUp: "rotate", x: "rotate", X: "rotate", z: "rotateL", Z: "rotateL", ArrowDown: "down", " ": "drop", c: "hold", C: "hold", Shift: "hold" };
     if (e.key === "p" || e.key === "P") { togglePause(); e.preventDefault(); return; }
     if (map[e.key]) { e.preventDefault(); act(map[e.key]); }
   });
-  var tStart = null;
-  canvas.addEventListener("pointerdown", function (e) { tStart = { x: e.clientX, y: e.clientY }; });
-  canvas.addEventListener("pointerup", function (e) {
-    if (!tStart) return;
-    var dx = e.clientX - tStart.x, dy = e.clientY - tStart.y; tStart = null;
-    var unit = canvas.getBoundingClientRect().width / W;
-    if (Math.abs(dx) < 10 && Math.abs(dy) < 10) { act("rotate"); return; }
-    if (Math.abs(dx) > Math.abs(dy)) { var n = Math.max(1, Math.round(Math.abs(dx) / unit)); for (var i = 0; i < n; i++) act(dx > 0 ? "right" : "left"); }
-    else if (dy > 30) act("drop");
+  // ---- Touch & mouse gestures (same model as mobile falling-block games) ----
+  // Drag left/right: the piece follows the finger one column per cell width.
+  // Drag down slowly: soft drop one row per cell height. Quick flick down: hard
+  // drop. Swipe up: hold. Tap: rotate clockwise; two-finger tap or right-click:
+  // rotate counter-clockwise. Mouse wheel: soft drop.
+  var surface = document.getElementById("tb-card") || canvas;
+  var g = null, fingers = 0, multiTap = false;
+  function unit() { return canvas.getBoundingClientRect().width / W; }
+  surface.addEventListener("pointerdown", function (e) {
+    if (!S || !S.playing || S.paused) return;
+    if (e.target.closest && e.target.closest("button, a, input")) return;
+    fingers++;
+    if (fingers === 2) { multiTap = true; return; }
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    e.preventDefault();
+    g = { id: e.pointerId, x0: e.clientX, y0: e.clientY, lx: e.clientX, ly: e.clientY, t0: performance.now(), axis: null, moved: false, dropped: false };
+    try { surface.setPointerCapture(e.pointerId); } catch (err) {}
   });
+  surface.addEventListener("pointermove", function (e) {
+    if (!g || e.pointerId !== g.id || !S.playing || S.paused) return;
+    var u = unit(), dx = e.clientX - g.lx, dy = e.clientY - g.ly;
+    var tx = e.clientX - g.x0, ty = e.clientY - g.y0;
+    if (!g.axis && (Math.abs(tx) > 8 || Math.abs(ty) > 8)) g.axis = Math.abs(tx) >= Math.abs(ty) ? "x" : "y";
+    if (g.axis === "x") {
+      while (dx >= u * 0.85) { act("right"); g.lx += u * 0.85; dx -= u * 0.85; g.moved = true; }
+      while (dx <= -u * 0.85) { act("left"); g.lx -= u * 0.85; dx += u * 0.85; g.moved = true; }
+      // allow switching to a downward drag mid-gesture
+      if (Math.abs(ty) > Math.abs(tx) * 1.5 && Math.abs(ty) > u * 1.5) g.axis = "y";
+    } else if (g.axis === "y") {
+      while (dy >= u) { act("down"); g.ly += u; dy -= u; g.moved = true; }
+      if (dy < 0 && ty >= 0) g.ly = Math.min(g.ly, e.clientY);
+    }
+  });
+  function endGesture(e) {
+    if (e.pointerType !== "mouse") fingers = Math.max(0, fingers - 1);
+    if (multiTap && fingers === 0) { multiTap = false; if (!g || !g.moved) act("rotateL"); g = null; return; }
+    if (!g || e.pointerId !== g.id) return;
+    var dt = Math.max(1, performance.now() - g.t0), tx = e.clientX - g.x0, ty = e.clientY - g.y0;
+    var vy = ty / dt;
+    if (e.type === "pointerup" && S.playing && !S.paused) {
+      if (Math.abs(tx) < 10 && Math.abs(ty) < 10 && dt < 300) act("rotate");
+      else if (ty > 40 && vy > 0.7 && Math.abs(ty) > Math.abs(tx)) act("drop");
+      else if (ty < -45 && vy < -0.5 && Math.abs(ty) > Math.abs(tx)) act("hold");
+    }
+    g = null;
+  }
+  surface.addEventListener("pointerup", endGesture);
+  surface.addEventListener("pointercancel", endGesture);
+  surface.addEventListener("contextmenu", function (e) {
+    if (!S || !S.playing) return;
+    if (e.target.closest && e.target.closest("button, a, input")) return;
+    e.preventDefault(); act("rotateL");
+  });
+  surface.addEventListener("wheel", function (e) {
+    if (!S || !S.playing || S.paused) return;
+    e.preventDefault(); if (e.deltaY > 0) act("down");
+  }, { passive: false });
   reset();
 })();
     </script>
