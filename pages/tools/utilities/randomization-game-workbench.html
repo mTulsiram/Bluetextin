@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Fortune wheel decider and list shuffler sandbox.">
+  <meta name="description" content="Enter a comma-separated list of names and pick one at random using a Fisher-Yates shuffle. Handy for draws, turn order or quick decisions. Runs in your browser.">
   <meta name="robots" content="index,follow">
-  <title>Randomization & Probability Workbench | BlueTEXT</title>
+  <title>Randomization & Probability Workbench | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/utilities/randomization-game-workbench">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Randomization &amp; Probability Workbench">
+  <meta property="og:description" content="Enter a comma-separated list of names and pick one at random using a Fisher-Yates shuffle. Handy for draws, turn order or quick decisions. Runs in your browser.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/utilities/randomization-game-workbench">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Randomization &amp; Probability Workbench">
+  <meta name="twitter:description" content="Enter a comma-separated list of names and pick one at random using a Fisher-Yates shuffle. Handy for draws, turn order or quick decisions. Runs in your browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Randomization & Probability Workbench","description":"Enter a comma-separated list of names and pick one at random using a Fisher-Yates shuffle. Handy for draws, turn order or quick decisions. Runs in your browser.","url":"https://www.bluetext.in/pages/tools/utilities/randomization-game-workbench","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1904,15 +1918,15 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🛠️ Randomization & Probability Workbench</div>
-        <div class="ide-status" id="global-status">Hardware Studio Active</div>
+        <h1 class="ide-title">Randomization & Probability Workbench</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Hardware Studio Active</div>
       </div>
       
       <div class="ide-body">
         
   <div class="ide-panel">
     <div class="ide-panel-title">Randomization Configurations</div>
-    <label>Seed Names (Comma separated)</label>
+    <label for="rand-names">Seed Names (Comma separated)</label>
     <input id="rand-names" type="text" class="ide-input" value="Alice,Bob,Charlie,Dave">
     <div class="ide-control-group mt-3">
       <button id="rand-pick" class="ide-btn ide-btn-primary">Pick Unbiased Name</button>
@@ -1920,7 +1934,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
   </div>
   <div class="ide-panel">
     <div class="ide-panel-title">Randomized Selector</div>
-    <input id="rand-out" class="ide-output" readonly>
+    <input id="rand-out" class="ide-output" readonly aria-label="Picked name" aria-live="polite">
   </div>
 
       </div>

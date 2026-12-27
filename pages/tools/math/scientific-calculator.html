@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Scientific Calculator — free client-side tool on BlueTEXT.in.">
+  <meta name="description" content="Browser-based calculator with square, square root, reciprocal, e to the x, pi, percent and sign change, plus basic arithmetic and backspace.">
   <meta name="robots" content="index,follow">
-  <title>Scientific Calculator | BlueTEXT</title>
+  <title>Scientific Calculator | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/math/scientific-calculator">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Scientific Calculator">
+  <meta property="og:description" content="Browser-based calculator with square, square root, reciprocal, e to the x, pi, percent and sign change, plus basic arithmetic and backspace.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/math/scientific-calculator">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Scientific Calculator">
+  <meta name="twitter:description" content="Browser-based calculator with square, square root, reciprocal, e to the x, pi, percent and sign change, plus basic arithmetic and backspace.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Scientific Calculator","description":"Browser-based calculator with square, square root, reciprocal, e to the x, pi, percent and sign change, plus basic arithmetic and backspace.","url":"https://www.bluetext.in/pages/tools/math/scientific-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1811,15 +1825,15 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🔧 Scientific Calculator</div>
-        <div class="ide-status" id="global-status">Ready</div>
+        <h1 class="ide-title">Scientific Calculator</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Scientific Calculator</div>
-      <input id="sci-display" class="ide-input" style="font-size:1.5rem;text-align:right;" readonly value="0">
+      <input id="sci-display" aria-label="Calculator display" aria-live="polite" class="ide-input" style="font-size:1.5rem;text-align:right;" readonly value="0">
       <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-top:0.5rem;">
-        <button class="ide-btn sci-btn" data-val="C" style="padding:0.6rem;text-align:center;">C</button><button class="ide-btn sci-btn" data-val="±" style="padding:0.6rem;text-align:center;">±</button><button class="ide-btn sci-btn" data-val="%" style="padding:0.6rem;text-align:center;">%</button><button class="ide-btn sci-btn" data-val="←" style="padding:0.6rem;text-align:center;">←</button><button class="ide-btn sci-btn" data-val="÷" style="padding:0.6rem;text-align:center;">÷</button><button class="ide-btn sci-btn" data-val="7" style="padding:0.6rem;text-align:center;">7</button><button class="ide-btn sci-btn" data-val="8" style="padding:0.6rem;text-align:center;">8</button><button class="ide-btn sci-btn" data-val="9" style="padding:0.6rem;text-align:center;">9</button><button class="ide-btn sci-btn" data-val="×" style="padding:0.6rem;text-align:center;">×</button><button class="ide-btn sci-btn" data-val="√" style="padding:0.6rem;text-align:center;">√</button><button class="ide-btn sci-btn" data-val="4" style="padding:0.6rem;text-align:center;">4</button><button class="ide-btn sci-btn" data-val="5" style="padding:0.6rem;text-align:center;">5</button><button class="ide-btn sci-btn" data-val="6" style="padding:0.6rem;text-align:center;">6</button><button class="ide-btn sci-btn" data-val="−" style="padding:0.6rem;text-align:center;">−</button><button class="ide-btn sci-btn" data-val="x²" style="padding:0.6rem;text-align:center;">x²</button><button class="ide-btn sci-btn" data-val="1" style="padding:0.6rem;text-align:center;">1</button><button class="ide-btn sci-btn" data-val="2" style="padding:0.6rem;text-align:center;">2</button><button class="ide-btn sci-btn" data-val="3" style="padding:0.6rem;text-align:center;">3</button><button class="ide-btn sci-btn" data-val="+" style="padding:0.6rem;text-align:center;">+</button><button class="ide-btn sci-btn" data-val="1/x" style="padding:0.6rem;text-align:center;">1/x</button><button class="ide-btn sci-btn" data-val="0" style="padding:0.6rem;text-align:center;">0</button><button class="ide-btn sci-btn" data-val="." style="padding:0.6rem;text-align:center;">.</button><button class="ide-btn sci-btn" data-val="π" style="padding:0.6rem;text-align:center;">π</button><button class="ide-btn sci-btn" data-val="=" style="padding:0.6rem;text-align:center;">=</button><button class="ide-btn sci-btn" data-val="eˣ" style="padding:0.6rem;text-align:center;">eˣ</button>
+        <button class="ide-btn sci-btn" data-val="C" aria-label="Clear" style="padding:0.6rem;text-align:center;">C</button><button class="ide-btn sci-btn" data-val="±" aria-label="Toggle sign" style="padding:0.6rem;text-align:center;">±</button><button class="ide-btn sci-btn" data-val="%" aria-label="Percent" style="padding:0.6rem;text-align:center;">%</button><button class="ide-btn sci-btn" data-val="←" aria-label="Backspace" style="padding:0.6rem;text-align:center;">←</button><button class="ide-btn sci-btn" data-val="÷" aria-label="Divide" style="padding:0.6rem;text-align:center;">÷</button><button class="ide-btn sci-btn" data-val="7" style="padding:0.6rem;text-align:center;">7</button><button class="ide-btn sci-btn" data-val="8" style="padding:0.6rem;text-align:center;">8</button><button class="ide-btn sci-btn" data-val="9" style="padding:0.6rem;text-align:center;">9</button><button class="ide-btn sci-btn" data-val="×" aria-label="Multiply" style="padding:0.6rem;text-align:center;">×</button><button class="ide-btn sci-btn" data-val="√" aria-label="Square root" style="padding:0.6rem;text-align:center;">√</button><button class="ide-btn sci-btn" data-val="4" style="padding:0.6rem;text-align:center;">4</button><button class="ide-btn sci-btn" data-val="5" style="padding:0.6rem;text-align:center;">5</button><button class="ide-btn sci-btn" data-val="6" style="padding:0.6rem;text-align:center;">6</button><button class="ide-btn sci-btn" data-val="−" aria-label="Subtract" style="padding:0.6rem;text-align:center;">−</button><button class="ide-btn sci-btn" data-val="x²" aria-label="Square" style="padding:0.6rem;text-align:center;">x²</button><button class="ide-btn sci-btn" data-val="1" style="padding:0.6rem;text-align:center;">1</button><button class="ide-btn sci-btn" data-val="2" style="padding:0.6rem;text-align:center;">2</button><button class="ide-btn sci-btn" data-val="3" style="padding:0.6rem;text-align:center;">3</button><button class="ide-btn sci-btn" data-val="+" aria-label="Add" style="padding:0.6rem;text-align:center;">+</button><button class="ide-btn sci-btn" data-val="1/x" aria-label="Reciprocal" style="padding:0.6rem;text-align:center;">1/x</button><button class="ide-btn sci-btn" data-val="0" style="padding:0.6rem;text-align:center;">0</button><button class="ide-btn sci-btn" data-val="." aria-label="Decimal point" style="padding:0.6rem;text-align:center;">.</button><button class="ide-btn sci-btn" data-val="π" aria-label="Pi" style="padding:0.6rem;text-align:center;">π</button><button class="ide-btn sci-btn" data-val="=" aria-label="Equals" style="padding:0.6rem;text-align:center;">=</button><button class="ide-btn sci-btn" data-val="eˣ" aria-label="e to the power of x" style="padding:0.6rem;text-align:center;">eˣ</button>
       </div>
     </div>
     <div class="ide-panel">

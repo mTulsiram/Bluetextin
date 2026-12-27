@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Real-time HTML5 canvas filter editor.">
+  <meta name="description" content="Adjust the brightness and contrast of an uploaded photo with sliders and see the result live on a canvas preview. Everything runs in your browser.">
   <meta name="robots" content="index,follow">
-  <title>Photo Filter Editor | BlueTEXT</title>
+  <title>Photo Filter Editor | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/images/photo-filter-editor">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Photo Filter Editor">
+  <meta property="og:description" content="Adjust the brightness and contrast of an uploaded photo with sliders and see the result live on a canvas preview. Everything runs in your browser.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/images/photo-filter-editor">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Photo Filter Editor">
+  <meta name="twitter:description" content="Adjust the brightness and contrast of an uploaded photo with sliders and see the result live on a canvas preview. Everything runs in your browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Photo Filter Editor","description":"Adjust the brightness and contrast of an uploaded photo with sliders and see the result live on a canvas preview. Everything runs in your browser.","url":"https://www.bluetext.in/pages/tools/images/photo-filter-editor","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1680,8 +1694,8 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">📷 Photo Filter Editor</div>
-        <div class="ide-status" id="global-status">Visual Sandbox Ready</div>
+        <h1 class="ide-title">Photo Filter Editor</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Visual Sandbox Ready</div>
       </div>
       
       <div class="ide-body">
@@ -1689,10 +1703,10 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <div class="ide-panel">
     <div class="ide-panel-title">Filter Sliders</div>
     <div class="drop-zone" id="filt-drop">Upload Image File</div>
-    <input type="file" id="filt-file" style="display: none;" accept="image/*">
-    <label class="mt-2">Brightness</label>
+    <input type="file" id="filt-file" aria-label="Choose image to edit" style="display: none;" accept="image/*">
+    <label class="mt-2" for="filt-bright">Brightness</label>
     <input id="filt-bright" type="range" class="ide-input" min="0" max="200" value="100">
-    <label class="mt-2">Contrast</label>
+    <label class="mt-2" for="filt-contrast">Contrast</label>
     <input id="filt-contrast" type="range" class="ide-input" min="0" max="200" value="100">
   </div>
   <div class="ide-panel">

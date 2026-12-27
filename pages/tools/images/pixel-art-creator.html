@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Interactive drawing block grid layout matrix editor.">
+  <meta name="description" content="Draw pixel art on a clickable 16x16 or 32x32 grid. Pick any paint color with the color picker and click cells to fill them, right in your browser.">
   <meta name="robots" content="index,follow">
-  <title>Pixel Art Creator | BlueTEXT</title>
+  <title>Pixel Art Creator | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/images/pixel-art-creator">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Pixel Art Creator">
+  <meta property="og:description" content="Draw pixel art on a clickable 16x16 or 32x32 grid. Pick any paint color with the color picker and click cells to fill them, right in your browser.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/images/pixel-art-creator">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Pixel Art Creator">
+  <meta name="twitter:description" content="Draw pixel art on a clickable 16x16 or 32x32 grid. Pick any paint color with the color picker and click cells to fill them, right in your browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Pixel Art Creator","description":"Draw pixel art on a clickable 16x16 or 32x32 grid. Pick any paint color with the color picker and click cells to fill them, right in your browser.","url":"https://www.bluetext.in/pages/tools/images/pixel-art-creator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1817,17 +1831,17 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">📷 Pixel Art Creator</div>
-        <div class="ide-status" id="global-status">Studio Canvas Online</div>
+        <h1 class="ide-title">Pixel Art Creator</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Studio Canvas Online</div>
       </div>
       
       <div class="ide-body">
         
   <div class="ide-panel">
     <div class="ide-panel-title">Pixel Art Settings</div>
-    <label>Palette Color</label>
+    <label for="pixel-color">Palette Color</label>
     <input id="pixel-color" type="color" class="ide-input" value="#ff0000">
-    <label class="mt-2">Grid Resolution</label>
+    <label class="mt-2" for="pixel-res">Grid Resolution</label>
     <select id="pixel-res" class="ide-input">
       <option value="16">16 x 16</option>
       <option value="32">32 x 32</option>

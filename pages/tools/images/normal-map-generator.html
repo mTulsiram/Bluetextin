@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Normal Map Generator — free client-side tool on BlueTEXT.in.">
+  <meta name="description" content="Generate a tangent-space normal map from a grayscale or diffuse texture, with adjustable strength and an invert-green option, then download it as an image.">
   <meta name="robots" content="index,follow">
-  <title>Normal Map Generator | BlueTEXT</title>
+  <title>Normal Map Generator | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/images/normal-map-generator">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Normal Map Generator">
+  <meta property="og:description" content="Generate a tangent-space normal map from a grayscale or diffuse texture, with adjustable strength and an invert-green option, then download it as an image.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/images/normal-map-generator">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Normal Map Generator">
+  <meta name="twitter:description" content="Generate a tangent-space normal map from a grayscale or diffuse texture, with adjustable strength and an invert-green option, then download it as an image.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Normal Map Generator","description":"Generate a tangent-space normal map from a grayscale or diffuse texture, with adjustable strength and an invert-green option, then download it as an image.","url":"https://www.bluetext.in/pages/tools/images/normal-map-generator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1579,17 +1593,17 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🔧 Normal Map Generator</div>
-        <div class="ide-status" id="global-status">Ready</div>
+        <h1 class="ide-title">Normal Map Generator</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Source Image</div>
       <div class="drop-zone" id="nm-drop">Click / Drag Grayscale / Diffuse Map</div>
-      <input type="file" id="nm-file" style="display: none;" accept="image/*">
-      <label class="mt-2">Strength: <span id="nm-str-val">2</span></label>
+      <input type="file" id="nm-file" aria-label="Choose source texture image" style="display: none;" accept="image/*">
+      <label class="mt-2" for="nm-strength">Strength: <span id="nm-str-val">2</span></label>
       <input id="nm-strength" type="range" class="ide-input" min="1" max="10" value="2">
-      <label class="mt-2"><input type="checkbox" id="nm-invert"> Invert Green Channel</label>
+      <label class="mt-2" for="nm-invert"><input type="checkbox" id="nm-invert"> Invert Green Channel</label>
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">Normal Map Canvas</div>

@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Mp3 Volume Booster — free client-side tool on BlueTEXT.in.">
+  <meta name="description" content="Raise or lower the volume of an MP3, WAV, OGG or M4A file by up to 20 dB with an optional soft limiter, preview it, and download a 16-bit WAV.">
   <meta name="robots" content="index,follow">
-  <title>Mp3 Volume Booster | BlueTEXT</title>
+  <title>Mp3 Volume Booster | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/videos/mp3-volume-booster">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Mp3 Volume Booster">
+  <meta property="og:description" content="Raise or lower the volume of an MP3, WAV, OGG or M4A file by up to 20 dB with an optional soft limiter, preview it, and download a 16-bit WAV.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/videos/mp3-volume-booster">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Mp3 Volume Booster">
+  <meta name="twitter:description" content="Raise or lower the volume of an MP3, WAV, OGG or M4A file by up to 20 dB with an optional soft limiter, preview it, and download a 16-bit WAV.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Mp3 Volume Booster","description":"Raise or lower the volume of an MP3, WAV, OGG or M4A file by up to 20 dB with an optional soft limiter, preview it, and download a 16-bit WAV.","url":"https://www.bluetext.in/pages/tools/videos/mp3-volume-booster","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1582,17 +1596,17 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg> MP3 Volume Booster</div>
-        <div class="ide-status" id="global-status">Ready</div>
+        <h1 class="ide-title"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg> MP3 Volume Booster</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Audio File Input</div>
       <div class="drop-zone" id="vol-drop" tabindex="0" role="button">Drop MP3 / WAV / OGG / M4A file or click to choose</div>
-      <input type="file" id="vol-file" style="display: none;" accept="audio/*">
+      <input type="file" id="vol-file" aria-label="Choose audio file" style="display: none;" accept="audio/*">
       <label class="mt-2" for="vol-db">Gain Boost (dB): <span id="vol-db-val">+6</span> dB</label>
       <input id="vol-db" type="range" class="ide-input" min="-20" max="20" value="6">
-      <label class="vb-check"><input type="checkbox" id="vol-limit" checked> Soft limiter (prevents clipping)</label>
+      <label class="vb-check" for="vol-limit"><input type="checkbox" id="vol-limit" checked> Soft limiter (prevents clipping)</label>
       <div class="ide-control-group">
         <button type="button" class="ide-btn ide-btn-primary" id="vol-process" disabled>Apply &amp; Preview</button>
         <button type="button" class="ide-btn" id="vol-download" disabled>Download WAV</button>
@@ -1602,7 +1616,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
     <div class="ide-panel">
       <div class="ide-panel-title">Processed Preview</div>
       <audio id="vol-player" controls style="width:100%;margin-bottom:0.5rem;"></audio>
-      <div id="vol-info" class="ide-status" style="font-size:0.85rem;color:#abb2bf;">Load a file to apply gain.</div>
+      <div id="vol-info" aria-live="polite" class="ide-status" style="font-size:0.85rem;color:#abb2bf;">Load a file to apply gain.</div>
       <div id="vol-stats" class="vb-note"></div>
     </div></div>
     </div>

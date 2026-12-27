@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Tip Calculator — free client-side tool on BlueTEXT.in.">
+  <meta name="description" content="Work out the tip on a bill using a 0-30% slider, then see the total bill and the amount each person pays when splitting between a group.">
   <meta name="robots" content="index,follow">
-  <title>Tip Calculator | BlueTEXT</title>
+  <title>Tip Calculator | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/math/tip-calculator">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Tip Calculator">
+  <meta property="og:description" content="Work out the tip on a bill using a 0-30% slider, then see the total bill and the amount each person pays when splitting between a group.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/math/tip-calculator">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Tip Calculator">
+  <meta name="twitter:description" content="Work out the tip on a bill using a 0-30% slider, then see the total bill and the amount each person pays when splitting between a group.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Tip Calculator","description":"Work out the tip on a bill using a 0-30% slider, then see the total bill and the amount each person pays when splitting between a group.","url":"https://www.bluetext.in/pages/tools/math/tip-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1811,27 +1825,27 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🔧 Tip Calculator</div>
-        <div class="ide-status" id="global-status">Ready</div>
+        <h1 class="ide-title">Tip Calculator</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Bill Details</div>
-      <label>Bill Amount</label>
+      <label for="tip-bill">Bill Amount</label>
       <input id="tip-bill" type="number" class="ide-input" placeholder="500">
-      <label class="mt-2">Tip Percentage (%)</label>
+      <label for="tip-pct" class="mt-2">Tip Percentage (%)</label>
       <input id="tip-pct" type="range" class="ide-input" min="0" max="30" value="15">
       <div style="color:#abb2bf;font-size:0.9rem;text-align:center"><span id="tip-pct-val">15</span>%</div>
-      <label class="mt-2">Split Between</label>
+      <label for="tip-split" class="mt-2">Split Between</label>
       <input id="tip-split" type="number" class="ide-input" value="1" min="1">
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">Tip Breakdown</div>
-      <label>Tip Amount</label>
+      <label for="tip-amount">Tip Amount</label>
       <input id="tip-amount" class="ide-input" readonly>
-      <label class="mt-2">Total Bill</label>
+      <label for="tip-total" class="mt-2">Total Bill</label>
       <input id="tip-total" class="ide-input" readonly style="font-size:1.3rem;font-weight:bold;color:#98c379;">
-      <label class="mt-2">Per Person</label>
+      <label for="tip-per" class="mt-2">Per Person</label>
       <input id="tip-per" class="ide-input" readonly style="font-size:1.3rem;font-weight:bold;color:#61afef;">
     </div></div>
     </div>

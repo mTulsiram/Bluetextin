@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Obfuscate Javascript client-side securely on BlueTEXT.in.">
+  <meta name="description" content="Hex-encode JavaScript source and wrap it in eval() for light obfuscation. Runs in your browser; it hides code from casual reading but is easy to reverse.">
   <meta name="robots" content="index,follow">
-  <title>JavaScript Obfuscator | BlueTEXT</title>
+  <title>JavaScript Obfuscator | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/coding/javascript-obfuscator">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="JavaScript Obfuscator">
+  <meta property="og:description" content="Hex-encode JavaScript source and wrap it in eval() for light obfuscation. Runs in your browser; it hides code from casual reading but is easy to reverse.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/coding/javascript-obfuscator">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="JavaScript Obfuscator">
+  <meta name="twitter:description" content="Hex-encode JavaScript source and wrap it in eval() for light obfuscation. Runs in your browser; it hides code from casual reading but is easy to reverse.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"JavaScript Obfuscator","description":"Hex-encode JavaScript source and wrap it in eval() for light obfuscation. Runs in your browser; it hides code from casual reading but is easy to reverse.","url":"https://www.bluetext.in/pages/tools/coding/javascript-obfuscator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1917,15 +1931,15 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">💻 JavaScript Obfuscator</div>
-        <div class="ide-status" id="global-status">IDE Mode Ready</div>
+        <h1 class="ide-title">JavaScript Obfuscator</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">IDE Mode Ready</div>
       </div>
       
       <div class="ide-body">
         
       <div class="ide-panel">
         <div class="ide-panel-title">JavaScript Source Code</div>
-        <textarea id="jsob-input" class="ide-input" rows="12" placeholder="console.log('secret');"></textarea>
+        <textarea id="jsob-input" aria-label="JavaScript source code" class="ide-input" rows="12" placeholder="console.log('secret');"></textarea>
         <div class="ide-control-group">
           <button id="jsob-run" class="ide-btn ide-btn-primary">Obfuscate Code</button>
         </div>
@@ -1935,7 +1949,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
           <span>Obfuscated Javascript</span>
           <button id="jsob-copy" class="ide-btn" style="padding: 2px 8px; font-size: 0.75rem;">Copy</button>
         </div>
-        <textarea id="jsob-output" class="ide-input" rows="16" readonly></textarea>
+        <textarea id="jsob-output" aria-label="Obfuscated JavaScript output" class="ide-input" rows="16" readonly></textarea>
       </div>
     
       </div>

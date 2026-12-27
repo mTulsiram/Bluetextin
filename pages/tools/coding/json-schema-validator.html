@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Validate JSON structure against schemas on BlueTEXT.in.">
+  <meta name="description" content="Paste a JSON Schema and a JSON document side by side to check that both are well-formed JSON, with any parse error message shown directly in your browser.">
   <meta name="robots" content="index,follow">
-  <title>JSON Schema Validator | BlueTEXT</title>
+  <title>JSON Schema Validator | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/coding/json-schema-validator">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="JSON Schema Validator">
+  <meta property="og:description" content="Paste a JSON Schema and a JSON document side by side to check that both are well-formed JSON, with any parse error message shown directly in your browser.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/coding/json-schema-validator">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="JSON Schema Validator">
+  <meta name="twitter:description" content="Paste a JSON Schema and a JSON document side by side to check that both are well-formed JSON, with any parse error message shown directly in your browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"JSON Schema Validator","description":"Paste a JSON Schema and a JSON document side by side to check that both are well-formed JSON, with any parse error message shown directly in your browser.","url":"https://www.bluetext.in/pages/tools/coding/json-schema-validator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1917,8 +1931,8 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">💻 JSON Schema Validator</div>
-        <div class="ide-status" id="global-status">IDE Mode Ready</div>
+        <h1 class="ide-title">JSON Schema Validator</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">IDE Mode Ready</div>
       </div>
       
       <div class="ide-body">
@@ -1927,10 +1941,10 @@ nav[aria-label="Breadcrumb"] li:last-child {
         <div class="ide-panel-title">Schema (Left) vs JSON Data (Right)</div>
         <div class="row">
           <div class="col-md-6">
-            <textarea id="jsv-schema" class="ide-input" rows="10" placeholder="Paste JSON Schema..."></textarea>
+            <textarea id="jsv-schema" aria-label="JSON Schema" class="ide-input" rows="10" placeholder="Paste JSON Schema..."></textarea>
           </div>
           <div class="col-md-6">
-            <textarea id="jsv-data" class="ide-input" rows="10" placeholder="Paste JSON Data..."></textarea>
+            <textarea id="jsv-data" aria-label="JSON data" class="ide-input" rows="10" placeholder="Paste JSON Data..."></textarea>
           </div>
         </div>
         <div class="ide-control-group mt-3">
@@ -1939,7 +1953,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
       </div>
       <div class="ide-panel">
         <div class="ide-panel-title">Validation Output</div>
-        <div id="jsv-result" class="alert alert-secondary">Enter Schema and Data to validate.</div>
+        <div id="jsv-result" aria-live="polite" class="alert alert-secondary">Enter Schema and Data to validate.</div>
       </div>
     
       </div>

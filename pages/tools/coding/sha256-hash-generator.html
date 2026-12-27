@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="SHA-256 secure hash generator on BlueTEXT.in.">
+  <meta name="description" content="Compute SHA-256 hashes of text in your browser using the Web Crypto API. Hash the whole input at once or each line separately, then copy the hex digests.">
   <meta name="robots" content="index,follow">
-  <title>SHA-256 Hash Generator | BlueTEXT</title>
+  <title>SHA-256 Hash Generator | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/coding/sha256-hash-generator">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="SHA-256 Hash Generator">
+  <meta property="og:description" content="Compute SHA-256 hashes of text in your browser using the Web Crypto API. Hash the whole input at once or each line separately, then copy the hex digests.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/coding/sha256-hash-generator">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="SHA-256 Hash Generator">
+  <meta name="twitter:description" content="Compute SHA-256 hashes of text in your browser using the Web Crypto API. Hash the whole input at once or each line separately, then copy the hex digests.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"SHA-256 Hash Generator","description":"Compute SHA-256 hashes of text in your browser using the Web Crypto API. Hash the whole input at once or each line separately, then copy the hex digests.","url":"https://www.bluetext.in/pages/tools/coding/sha256-hash-generator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1917,8 +1931,8 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">💻 SHA-256 Hash Generator</div>
-        <div class="ide-status" id="global-status">IDE Mode Ready</div>
+        <h1 class="ide-title">SHA-256 Hash Generator</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">IDE Mode Ready</div>
       </div>
       
       <div class="ide-body">
@@ -1926,7 +1940,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
       <div class="ide-panel">
         <div class="ide-panel-title">Inputs</div>
         <div class="drop-zone" id="sha-drop">Drag & Drop file to compute SHA-256 Checksum</div>
-        <textarea id="sha-input" class="ide-input" rows="8" placeholder="Type text or drop file..."></textarea>
+        <textarea id="sha-input" aria-label="Text to hash" class="ide-input" rows="8" placeholder="Type text or drop file..."></textarea>
         <div class="ide-control-group">
           <button id="sha-gen" class="ide-btn ide-btn-primary">Generate SHA-256</button>
           <label class="ms-3"><input type="checkbox" id="sha-bulk"> Hashing each line individually</label>
@@ -1937,7 +1951,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
           <span>SHA-256 Output</span>
           <button id="sha-copy" class="ide-btn" style="padding: 2px 8px; font-size: 0.75rem;">Copy</button>
         </div>
-        <textarea id="sha-output" class="ide-input" rows="12" readonly placeholder="Result appears here..."></textarea>
+        <textarea id="sha-output" aria-label="SHA-256 hash output" aria-live="polite" class="ide-input" rows="12" readonly placeholder="Result appears here..."></textarea>
       </div>
     
       </div>

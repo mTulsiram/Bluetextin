@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Json Minify — free client-side tool on BlueTEXT.in.">
+  <meta name="description" content="Paste formatted JSON to strip whitespace and line breaks into a compact single line, with syntax errors reported. Copy the result in one click.">
   <meta name="robots" content="index,follow">
-  <title>Json Minify | BlueTEXT</title>
+  <title>Json Minify | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/data/json-minify">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Json Minify">
+  <meta property="og:description" content="Paste formatted JSON to strip whitespace and line breaks into a compact single line, with syntax errors reported. Copy the result in one click.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/data/json-minify">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Json Minify">
+  <meta name="twitter:description" content="Paste formatted JSON to strip whitespace and line breaks into a compact single line, with syntax errors reported. Copy the result in one click.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Json Minify","description":"Paste formatted JSON to strip whitespace and line breaks into a compact single line, with syntax errors reported. Copy the result in one click.","url":"https://www.bluetext.in/pages/tools/data/json-minify","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1811,20 +1825,20 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🔧 Json Minify</div>
-        <div class="ide-status" id="global-status">Ready</div>
+        <h1 class="ide-title">Json Minify</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">JSON Input</div>
-      <textarea id="jmin-input" class="ide-input" rows="14" placeholder='{ "key": "value", "arr": [1, 2, 3] }'></textarea>
+      <textarea id="jmin-input" aria-label="JSON to minify" class="ide-input" rows="14" placeholder='{ "key": "value", "arr": [1, 2, 3] }'></textarea>
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">
         <span>Minified Output</span>
         <button id="jmin-copy" class="ide-btn" style="padding: 2px 8px; font-size: 0.75rem;">Copy</button>
       </div>
-      <textarea id="jmin-output" class="ide-input" rows="14" readonly placeholder="Minified JSON appears here..."></textarea>
+      <textarea id="jmin-output" aria-label="Minified JSON" class="ide-input" rows="14" readonly placeholder="Minified JSON appears here..."></textarea>
       <div id="jmin-stats" class="ide-status mt-1"></div>
     </div></div>
     </div>

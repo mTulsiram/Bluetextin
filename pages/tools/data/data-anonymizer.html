@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Data Anonymizer — free client-side tool on BlueTEXT.in.">
+  <meta name="description" content="Mask emails, IP addresses, phone numbers and simple titled names in pasted text, replacing them with [EMAIL]-style tokens. Runs locally in your browser.">
   <meta name="robots" content="index,follow">
-  <title>Data Anonymizer | BlueTEXT</title>
+  <title>Data Anonymizer | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/data/data-anonymizer">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Data Anonymizer">
+  <meta property="og:description" content="Mask emails, IP addresses, phone numbers and simple titled names in pasted text, replacing them with [EMAIL]-style tokens. Runs locally in your browser.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/data/data-anonymizer">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Data Anonymizer">
+  <meta name="twitter:description" content="Mask emails, IP addresses, phone numbers and simple titled names in pasted text, replacing them with [EMAIL]-style tokens. Runs locally in your browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Data Anonymizer","description":"Mask emails, IP addresses, phone numbers and simple titled names in pasted text, replacing them with [EMAIL]-style tokens. Runs locally in your browser.","url":"https://www.bluetext.in/pages/tools/data/data-anonymizer","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1811,18 +1825,18 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🔧 Data Anonymizer</div>
-        <div class="ide-status" id="global-status">Ready</div>
+        <h1 class="ide-title">Data Anonymizer</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Text to Anonymize</div>
-      <textarea id="anon-input" class="ide-input" rows="12" placeholder="Enter text with emails, IPs, phone numbers to anonymize..."></textarea>
+      <textarea id="anon-input" aria-label="Text to anonymize" class="ide-input" rows="12" placeholder="Enter text with emails, IPs, phone numbers to anonymize..."></textarea>
       <div class="ide-control-group mt-2">
-        <label><input type="checkbox" id="anon-email" checked> Emails</label>
-        <label><input type="checkbox" id="anon-ip" checked> IP Addresses</label>
-        <label><input type="checkbox" id="anon-phone" checked> Phone Numbers</label>
-        <label><input type="checkbox" id="anon-names"> Names (JOHN/JANE)</label>
+        <label for="anon-email"><input type="checkbox" id="anon-email" checked> Emails</label>
+        <label for="anon-ip"><input type="checkbox" id="anon-ip" checked> IP Addresses</label>
+        <label for="anon-phone"><input type="checkbox" id="anon-phone" checked> Phone Numbers</label>
+        <label for="anon-names"><input type="checkbox" id="anon-names"> Names (JOHN/JANE)</label>
       </div>
     </div>
     <div class="ide-panel">
@@ -1830,7 +1844,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
         <span>Anonymized Output</span>
         <button id="anon-copy" class="ide-btn" style="padding: 2px 8px; font-size: 0.75rem;">Copy</button>
       </div>
-      <textarea id="anon-output" class="ide-input" rows="16" readonly placeholder="Anonymized text appears here..."></textarea>
+      <textarea id="anon-output" aria-label="Anonymized text" class="ide-input" rows="16" readonly placeholder="Anonymized text appears here..."></textarea>
     </div></div>
     </div>
   </main>

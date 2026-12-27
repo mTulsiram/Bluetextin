@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="URL encoding and decoding utilities on BlueTEXT.in.">
+  <meta name="description" content="Percent-encode or decode URLs and query strings, with optional recursive decoding for double-encoded text and a table listing each query parameter and value.">
   <meta name="robots" content="index,follow">
-  <title>URL Encoder / Decoder | BlueTEXT</title>
+  <title>URL Encoder / Decoder | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/coding/url-encoder-decoder">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="URL Encoder / Decoder">
+  <meta property="og:description" content="Percent-encode or decode URLs and query strings, with optional recursive decoding for double-encoded text and a table listing each query parameter and value.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/coding/url-encoder-decoder">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="URL Encoder / Decoder">
+  <meta name="twitter:description" content="Percent-encode or decode URLs and query strings, with optional recursive decoding for double-encoded text and a table listing each query parameter and value.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"URL Encoder / Decoder","description":"Percent-encode or decode URLs and query strings, with optional recursive decoding for double-encoded text and a table listing each query parameter and value.","url":"https://www.bluetext.in/pages/tools/coding/url-encoder-decoder","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1917,15 +1931,15 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">💻 URL Encoder / Decoder</div>
-        <div class="ide-status" id="global-status">IDE Mode Ready</div>
+        <h1 class="ide-title">URL Encoder / Decoder</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">IDE Mode Ready</div>
       </div>
       
       <div class="ide-body">
         
       <div class="ide-panel">
         <div class="ide-panel-title">Inputs</div>
-        <textarea id="url-input" class="ide-input" rows="8" placeholder="Type URL or query parameters..."></textarea>
+        <textarea id="url-input" aria-label="URL or text input" class="ide-input" rows="8" placeholder="Type URL or query parameters..."></textarea>
         <div class="ide-control-group">
           <button id="url-encode" class="ide-btn ide-btn-primary">Encode URL</button>
           <button id="url-decode" class="ide-btn">Decode URL</button>
@@ -1939,7 +1953,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
           <span>Processed Output</span>
           <button id="url-copy" class="ide-btn" style="padding: 2px 8px; font-size: 0.75rem;">Copy</button>
         </div>
-        <textarea id="url-output" class="ide-input" rows="8" readonly></textarea>
+        <textarea id="url-output" aria-label="Encoded or decoded output" aria-live="polite" class="ide-input" rows="8" readonly></textarea>
         
         <label class="mt-2">Query Parameter Map Table</label>
         <table class="table table-dark table-striped mt-1" style="font-size: 0.8rem;">

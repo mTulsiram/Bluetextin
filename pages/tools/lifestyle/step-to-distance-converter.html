@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Step To Distance Converter — free client-side tool on BlueTEXT.in.">
+  <meta name="description" content="Convert a step count into kilometres and miles using your stride length in centimetres, with a rough estimate of calories burned. Free in-browser calculator.">
   <meta name="robots" content="index,follow">
-  <title>Step To Distance Converter | BlueTEXT</title>
+  <title>Step To Distance Converter | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/lifestyle/step-to-distance-converter">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Step To Distance Converter">
+  <meta property="og:description" content="Convert a step count into kilometres and miles using your stride length in centimetres, with a rough estimate of calories burned. Free in-browser calculator.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/lifestyle/step-to-distance-converter">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Step To Distance Converter">
+  <meta name="twitter:description" content="Convert a step count into kilometres and miles using your stride length in centimetres, with a rough estimate of calories burned. Free in-browser calculator.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Step To Distance Converter","description":"Convert a step count into kilometres and miles using your stride length in centimetres, with a rough estimate of calories burned. Free in-browser calculator.","url":"https://www.bluetext.in/pages/tools/lifestyle/step-to-distance-converter","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1811,24 +1825,24 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🔧 Step To Distance Converter</div>
-        <div class="ide-status" id="global-status">Ready</div>
+        <h1 class="ide-title">Step To Distance Converter</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Step Counter</div>
-      <label>Steps Taken</label>
+      <label for="step-count">Steps Taken</label>
       <input id="step-count" type="number" class="ide-input" placeholder="10000">
-      <label class="mt-2">Stride Length (cm)</label>
+      <label class="mt-2" for="step-stride">Stride Length (cm)</label>
       <input id="step-stride" type="number" class="ide-input" value="75">
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">Distance Results</div>
-      <label>Kilometers</label>
+      <label for="step-km">Kilometers</label>
       <input id="step-km" class="ide-input" readonly>
-      <label class="mt-2">Miles</label>
+      <label class="mt-2" for="step-miles">Miles</label>
       <input id="step-miles" class="ide-input" readonly>
-      <label class="mt-2">Calories Burned (est.)</label>
+      <label class="mt-2" for="step-cal">Calories Burned (est.)</label>
       <input id="step-cal" class="ide-input" readonly>
     </div></div>
     </div>

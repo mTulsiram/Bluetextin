@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Retirement Planner — free client-side tool on BlueTEXT.in.">
+  <meta name="description" content="Estimate your retirement corpus from current age, retirement age, monthly savings and expected annual return, with total invested and returns in rupees.">
   <meta name="robots" content="index,follow">
-  <title>Retirement Planner | BlueTEXT</title>
+  <title>Retirement Planner | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/math/retirement-planner">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Retirement Planner">
+  <meta property="og:description" content="Estimate your retirement corpus from current age, retirement age, monthly savings and expected annual return, with total invested and returns in rupees.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/math/retirement-planner">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Retirement Planner">
+  <meta name="twitter:description" content="Estimate your retirement corpus from current age, retirement age, monthly savings and expected annual return, with total invested and returns in rupees.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Retirement Planner","description":"Estimate your retirement corpus from current age, retirement age, monthly savings and expected annual return, with total invested and returns in rupees.","url":"https://www.bluetext.in/pages/tools/math/retirement-planner","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1811,25 +1825,25 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🔧 Retirement Planner</div>
-        <div class="ide-status" id="global-status">Ready</div>
+        <h1 class="ide-title">Retirement Planner</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Retirement Plan Inputs</div>
-      <label>Current Age</label>
+      <label for="ret-age">Current Age</label>
       <input id="ret-age" type="number" class="ide-input" placeholder="30">
-      <label class="mt-2">Retirement Age</label>
+      <label for="ret-retire" class="mt-2">Retirement Age</label>
       <input id="ret-retire" type="number" class="ide-input" placeholder="60">
-      <label class="mt-2">Monthly Savings (₹)</label>
+      <label for="ret-saving" class="mt-2">Monthly Savings (₹)</label>
       <input id="ret-saving" type="number" class="ide-input" placeholder="15000">
-      <label class="mt-2">Annual Return Rate (%)</label>
+      <label for="ret-rate" class="mt-2">Annual Return Rate (%)</label>
       <input id="ret-rate" type="number" class="ide-input" placeholder="12">
       <button id="ret-calc" class="ide-btn ide-btn-primary mt-2">Calculate Corpus</button>
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">Retirement Corpus Forecast</div>
-      <div id="ret-output" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 180px;"></div>
+      <div id="ret-output" aria-live="polite" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 180px;"></div>
     </div></div>
     </div>
   </main>

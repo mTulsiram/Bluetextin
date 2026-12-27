@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Regex Extractor — free client-side tool on BlueTEXT.in.">
+  <meta name="description" content="Extract every match of a regular expression from pasted text, with global, case-insensitive and multiline flags. Runs in your browser, no upload.">
   <meta name="robots" content="index,follow">
-  <title>Regex Extractor | BlueTEXT</title>
+  <title>Regex Extractor | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/data/regex-extractor">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Regex Extractor">
+  <meta property="og:description" content="Extract every match of a regular expression from pasted text, with global, case-insensitive and multiline flags. Runs in your browser, no upload.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/data/regex-extractor">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Regex Extractor">
+  <meta name="twitter:description" content="Extract every match of a regular expression from pasted text, with global, case-insensitive and multiline flags. Runs in your browser, no upload.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Regex Extractor","description":"Extract every match of a regular expression from pasted text, with global, case-insensitive and multiline flags. Runs in your browser, no upload.","url":"https://www.bluetext.in/pages/tools/data/regex-extractor","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1811,20 +1825,20 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🔧 Regex Extractor</div>
-        <div class="ide-status" id="global-status">Ready</div>
+        <h1 class="ide-title">Regex Extractor</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Regex Pattern & Text</div>
-      <label>Regex Pattern</label>
+      <label for="rx-pattern">Regex Pattern</label>
       <input id="rx-pattern" class="ide-input" placeholder="[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}">
       <div class="ide-control-group mt-2">
-        <label><input type="checkbox" id="rx-flag-g" checked> Global (g)</label>
-        <label><input type="checkbox" id="rx-flag-i"> Case insensitive (i)</label>
-        <label><input type="checkbox" id="rx-flag-m"> Multiline (m)</label>
+        <label for="rx-flag-g"><input type="checkbox" id="rx-flag-g" checked> Global (g)</label>
+        <label for="rx-flag-i"><input type="checkbox" id="rx-flag-i"> Case insensitive (i)</label>
+        <label for="rx-flag-m"><input type="checkbox" id="rx-flag-m"> Multiline (m)</label>
       </div>
-      <label class="mt-2">Input Text</label>
+      <label for="rx-text" class="mt-2">Input Text</label>
       <textarea id="rx-text" class="ide-input" rows="6" placeholder="Paste your text here to extract matches..."></textarea>
     </div>
     <div class="ide-panel">
@@ -1832,7 +1846,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
         <span>Extracted Matches</span>
         <button id="rx-copy" class="ide-btn" style="padding: 2px 8px; font-size: 0.75rem;">Copy</button>
       </div>
-      <textarea id="rx-output" class="ide-input" rows="14" readonly placeholder="Matches appear here..."></textarea>
+      <textarea id="rx-output" aria-label="Regex matches" class="ide-input" rows="14" readonly placeholder="Matches appear here..."></textarea>
       <div id="rx-info" class="ide-status mt-1"></div>
     </div></div>
     </div>

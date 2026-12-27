@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Convert Markdown syntax to HTML markup on BlueTEXT.in.">
+  <meta name="description" content="Convert basic Markdown (#, ## and ### headings, **bold**, *italic* and line breaks) into HTML markup in your browser, then copy the generated HTML.">
   <meta name="robots" content="index,follow">
-  <title>Markdown to HTML Converter | BlueTEXT</title>
+  <title>Markdown to HTML Converter | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/coding/markdown-to-html">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Markdown to HTML Converter">
+  <meta property="og:description" content="Convert basic Markdown (#, ## and ### headings, **bold**, *italic* and line breaks) into HTML markup in your browser, then copy the generated HTML.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/coding/markdown-to-html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Markdown to HTML Converter">
+  <meta name="twitter:description" content="Convert basic Markdown (#, ## and ### headings, **bold**, *italic* and line breaks) into HTML markup in your browser, then copy the generated HTML.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Markdown to HTML Converter","description":"Convert basic Markdown (#, ## and ### headings, **bold**, *italic* and line breaks) into HTML markup in your browser, then copy the generated HTML.","url":"https://www.bluetext.in/pages/tools/coding/markdown-to-html","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1918,14 +1932,14 @@ nav[aria-label="Breadcrumb"] li:last-child {
     <div class="ide-container">
       <div class="ide-header">
         <div class="ide-title">💻 Markdown to HTML Converter</div>
-        <div class="ide-status" id="global-status">IDE Mode Ready</div>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">IDE Mode Ready</div>
       </div>
       
       <div class="ide-body">
         
       <div class="ide-panel">
         <div class="ide-panel-title">Markdown Editor</div>
-        <textarea id="md-input" class="ide-input" rows="12"></textarea>
+        <textarea id="md-input" aria-label="Markdown input" class="ide-input" rows="12"></textarea>
         <div class="ide-control-group">
           <button id="md-run" class="ide-btn ide-btn-primary">Convert Preview</button>
         </div>
@@ -1935,7 +1949,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
           <span>HTML Result</span>
           <button id="md-copy" class="ide-btn" style="padding: 2px 8px; font-size: 0.75rem;">Copy</button>
         </div>
-        <textarea id="md-output" class="ide-input" rows="16" readonly></textarea>
+        <textarea id="md-output" aria-label="HTML output" class="ide-input" rows="16" readonly></textarea>
       </div>
     
       </div>

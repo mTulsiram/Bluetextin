@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Export Gitignore config presets on BlueTEXT.in.">
+  <meta name="description" content="Generate a starter .gitignore file from presets for Node.js, Python (Django or Flask) and macOS system files, then copy the rules into your repository.">
   <meta name="robots" content="index,follow">
-  <title>Gitignore Preset Generator | BlueTEXT</title>
+  <title>Gitignore Preset Generator | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/coding/gitignore-generator">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Gitignore Preset Generator">
+  <meta property="og:description" content="Generate a starter .gitignore file from presets for Node.js, Python (Django or Flask) and macOS system files, then copy the rules into your repository.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/coding/gitignore-generator">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Gitignore Preset Generator">
+  <meta name="twitter:description" content="Generate a starter .gitignore file from presets for Node.js, Python (Django or Flask) and macOS system files, then copy the rules into your repository.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Gitignore Preset Generator","description":"Generate a starter .gitignore file from presets for Node.js, Python (Django or Flask) and macOS system files, then copy the rules into your repository.","url":"https://www.bluetext.in/pages/tools/coding/gitignore-generator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1917,15 +1931,15 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">💻 Gitignore Preset Generator</div>
-        <div class="ide-status" id="global-status">IDE Mode Ready</div>
+        <h1 class="ide-title">Gitignore Preset Generator</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">IDE Mode Ready</div>
       </div>
       
       <div class="ide-body">
         
       <div class="ide-panel">
         <div class="ide-panel-title">Preset Target Stack</div>
-        <select id="git-preset" class="ide-input">
+        <select id="git-preset" aria-label="Gitignore preset" class="ide-input">
           <option value="node">Node.js (Standard)</option>
           <option value="python">Python (Django / Flask)</option>
           <option value="macos">macOS System</option>
@@ -1939,7 +1953,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
           <span>Gitignore Output</span>
           <button id="git-copy" class="ide-btn" style="padding: 2px 8px; font-size: 0.75rem;">Copy</button>
         </div>
-        <textarea id="git-output" class="ide-input" rows="12" readonly></textarea>
+        <textarea id="git-output" aria-label="Generated .gitignore" aria-live="polite" class="ide-input" rows="12" readonly></textarea>
       </div>
     
       </div>

@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Conversion and translation between serialized formats.">
+  <meta name="description" content="Convert JSON to YAML as you type, with invalid JSON errors shown inline and a copy button for the output. Processed locally in your browser.">
   <meta name="robots" content="index,follow">
-  <title>Structured Data Transformer | BlueTEXT</title>
+  <title>Structured Data Transformer | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/data/structured-data-transformer">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Structured Data Transformer">
+  <meta property="og:description" content="Convert JSON to YAML as you type, with invalid JSON errors shown inline and a copy button for the output. Processed locally in your browser.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/data/structured-data-transformer">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Structured Data Transformer">
+  <meta name="twitter:description" content="Convert JSON to YAML as you type, with invalid JSON errors shown inline and a copy button for the output. Processed locally in your browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Structured Data Transformer","description":"Convert JSON to YAML as you type, with invalid JSON errors shown inline and a copy button for the output. Processed locally in your browser.","url":"https://www.bluetext.in/pages/tools/data/structured-data-transformer","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1913,22 +1927,22 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">💾 Structured Data Transformer</div>
-        <div class="ide-status" id="global-status">Data Engine Active</div>
+        <h1 class="ide-title">Structured Data Transformer</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Data Engine Active</div>
       </div>
       
       <div class="ide-body">
         
   <div class="ide-panel">
     <div class="ide-panel-title">Serialization Input</div>
-    <textarea id="trans-input" class="ide-input" rows="12" placeholder='{"name": "John"}'></textarea>
+    <textarea id="trans-input" aria-label="JSON input" class="ide-input" rows="12" placeholder='{"name": "John"}'></textarea>
   </div>
   <div class="ide-panel">
     <div class="ide-panel-title">
       <span>YAML Output</span>
       <button id="trans-copy" class="ide-btn" style="padding: 2px 8px; font-size: 0.75rem;">Copy</button>
     </div>
-    <textarea id="trans-output" class="ide-output" rows="16" readonly></textarea>
+    <textarea id="trans-output" aria-label="YAML output" class="ide-output" rows="16" readonly></textarea>
   </div>
 
       </div>

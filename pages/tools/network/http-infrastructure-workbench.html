@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Bitwise CIDR mapping and htaccess rewrite engine.">
+  <meta name="description" content="Calculate the network and broadcast address of an IPv4 subnet from an IP address and CIDR prefix using bitwise math, directly in your web browser.">
   <meta name="robots" content="index,follow">
-  <title>HTTP & Subnet Infrastructure Studio | BlueTEXT</title>
+  <title>HTTP & Subnet Infrastructure Studio | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/network/http-infrastructure-workbench">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="HTTP &amp; Subnet Infrastructure Studio">
+  <meta property="og:description" content="Calculate the network and broadcast address of an IPv4 subnet from an IP address and CIDR prefix using bitwise math, directly in your web browser.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/network/http-infrastructure-workbench">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="HTTP &amp; Subnet Infrastructure Studio">
+  <meta name="twitter:description" content="Calculate the network and broadcast address of an IPv4 subnet from an IP address and CIDR prefix using bitwise math, directly in your web browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"HTTP & Subnet Infrastructure Studio","description":"Calculate the network and broadcast address of an IPv4 subnet from an IP address and CIDR prefix using bitwise math, directly in your web browser.","url":"https://www.bluetext.in/pages/tools/network/http-infrastructure-workbench","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1904,24 +1918,24 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🌐 HTTP & Subnet Infrastructure Studio</div>
-        <div class="ide-status" id="global-status">Network Engine Active</div>
+        <h1 class="ide-title">HTTP & Subnet Infrastructure Studio</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Network Engine Active</div>
       </div>
       
       <div class="ide-body">
         
   <div class="ide-panel">
     <div class="ide-panel-title">IP CIDR Bitwise Engine</div>
-    <label>IP Address</label>
+    <label for="http-ip">IP Address</label>
     <input id="http-ip" type="text" class="ide-input" value="10.0.0.1">
-    <label class="mt-2">CIDR Prefix</label>
+    <label class="mt-2" for="http-cidr">CIDR Prefix</label>
     <input id="http-cidr" type="number" class="ide-input" value="24">
   </div>
   <div class="ide-panel">
     <div class="ide-panel-title">Network Output Mapping</div>
-    <label>Subnet Network Address</label>
+    <label for="http-net">Subnet Network Address</label>
     <input id="http-net" class="ide-output" readonly>
-    <label class="mt-2">Broadcast Address</label>
+    <label class="mt-2" for="http-broad">Broadcast Address</label>
     <input id="http-broad" class="ide-output" readonly>
   </div>
 

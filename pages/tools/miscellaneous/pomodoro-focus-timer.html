@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Pomodoro Focus Timer — free client-side tool on BlueTEXT.in.">
+  <meta name="description" content="Pomodoro timer with adjustable focus, short break and long break lengths in minutes. Start focus or break sessions, reset the timer and track your pomodoros.">
   <meta name="robots" content="index,follow">
-  <title>Pomodoro Focus Timer | BlueTEXT</title>
+  <title>Pomodoro Focus Timer | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/miscellaneous/pomodoro-focus-timer">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Pomodoro Focus Timer">
+  <meta property="og:description" content="Pomodoro timer with adjustable focus, short break and long break lengths in minutes. Start focus or break sessions, reset the timer and track your pomodoros.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/miscellaneous/pomodoro-focus-timer">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Pomodoro Focus Timer">
+  <meta name="twitter:description" content="Pomodoro timer with adjustable focus, short break and long break lengths in minutes. Start focus or break sessions, reset the timer and track your pomodoros.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Pomodoro Focus Timer","description":"Pomodoro timer with adjustable focus, short break and long break lengths in minutes. Start focus or break sessions, reset the timer and track your pomodoros.","url":"https://www.bluetext.in/pages/tools/miscellaneous/pomodoro-focus-timer","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1811,17 +1825,17 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🔧 Pomodoro Focus Timer</div>
-        <div class="ide-status" id="global-status">Ready</div>
+        <h1 class="ide-title">Pomodoro Focus Timer</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Pomodoro Settings</div>
-      <label>Focus Duration (min)</label>
+      <label for="pom-work">Focus Duration (min)</label>
       <input id="pom-work" type="number" class="ide-input" value="25">
-      <label class="mt-2">Short Break (min)</label>
+      <label class="mt-2" for="pom-short">Short Break (min)</label>
       <input id="pom-short" type="number" class="ide-input" value="5">
-      <label class="mt-2">Long Break (min)</label>
+      <label class="mt-2" for="pom-long">Long Break (min)</label>
       <input id="pom-long" type="number" class="ide-input" value="15">
       <div class="ide-control-group mt-2">
         <button id="pom-start" class="ide-btn ide-btn-primary">Start Focus</button>
@@ -1832,7 +1846,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
     <div class="ide-panel">
       <div class="ide-panel-title">Timer Display</div>
       <div style="text-align:center;padding:2rem;background:#111;border-radius:8px;">
-        <div id="pom-phase" style="font-size:1rem;color:#abb2bf;margin-bottom:0.5rem">FOCUS</div>
+        <div id="pom-phase" aria-live="polite" style="font-size:1rem;color:#abb2bf;margin-bottom:0.5rem">FOCUS</div>
         <div id="pom-time" style="font-size:4.5rem;font-weight:bold;color:#61afef;letter-spacing:4px">25:00</div>
         <div id="pom-count" style="font-size:0.9rem;color:#abb2bf;margin-top:0.5rem">Pomodoro #1</div>
       </div>

@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Digital Poker Chips Counter — free client-side tool on BlueTEXT.in.">
+  <meta name="description" content="Track poker chip wins and losses per player: add plus or minus entries to a running ledger and see each player's total in a summary. Works in your browser.">
   <meta name="robots" content="index,follow">
-  <title>Digital Poker Chips Counter | BlueTEXT</title>
+  <title>Digital Poker Chips Counter | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/lifestyle/digital-poker-chips-counter">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Digital Poker Chips Counter">
+  <meta property="og:description" content="Track poker chip wins and losses per player: add plus or minus entries to a running ledger and see each player&#39;s total in a summary. Works in your browser.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/lifestyle/digital-poker-chips-counter">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Digital Poker Chips Counter">
+  <meta name="twitter:description" content="Track poker chip wins and losses per player: add plus or minus entries to a running ledger and see each player&#39;s total in a summary. Works in your browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Digital Poker Chips Counter","description":"Track poker chip wins and losses per player: add plus or minus entries to a running ledger and see each player's total in a summary. Works in your browser.","url":"https://www.bluetext.in/pages/tools/lifestyle/digital-poker-chips-counter","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1811,23 +1825,23 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🔧 Digital Poker Chips Counter</div>
-        <div class="ide-status" id="global-status">Ready</div>
+        <h1 class="ide-title">Digital Poker Chips Counter</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Chip Counter</div>
       <div id="poker-ledger" style="background:#111;border-radius:6px;padding:1rem;min-height:200px;overflow-y:auto;"></div>
       <div class="ide-control-group mt-2">
-        <input id="poker-name" class="ide-input" placeholder="Player name">
-        <input id="poker-chips" type="number" class="ide-input" placeholder="Chips (e.g. +100 or -50)">
+        <input id="poker-name" aria-label="Player name" class="ide-input" placeholder="Player name">
+        <input id="poker-chips" aria-label="Chip change (positive or negative)" type="number" class="ide-input" placeholder="Chips (e.g. +100 or -50)">
         <button id="poker-add" class="ide-btn ide-btn-primary">Add Entry</button>
       </div>
       <button id="poker-reset" class="ide-btn mt-2">Reset Ledger</button>
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">Standings Summary</div>
-      <div id="poker-summary" style="background:#111;border-radius:6px;padding:1rem;min-height:200px;"></div>
+      <div id="poker-summary" aria-live="polite" style="background:#111;border-radius:6px;padding:1rem;min-height:200px;"></div>
     </div></div>
     </div>
   </main>

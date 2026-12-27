@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Excel grid sheet editor and XML serialization.">
+  <meta name="description" content="Paste comma-separated data with a header row and get an XML version instantly, with each row as a row element and each column as a tag. Runs in your browser.">
   <meta name="robots" content="index,follow">
-  <title>Office Spreadsheet IDE | BlueTEXT</title>
+  <title>Office Spreadsheet IDE | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/office/office-spreadsheet-ide">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Office Spreadsheet IDE">
+  <meta property="og:description" content="Paste comma-separated data with a header row and get an XML version instantly, with each row as a row element and each column as a tag. Runs in your browser.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/office/office-spreadsheet-ide">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Office Spreadsheet IDE">
+  <meta name="twitter:description" content="Paste comma-separated data with a header row and get an XML version instantly, with each row as a row element and each column as a tag. Runs in your browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Office Spreadsheet IDE","description":"Paste comma-separated data with a header row and get an XML version instantly, with each row as a row element and each column as a tag. Runs in your browser.","url":"https://www.bluetext.in/pages/tools/office/office-spreadsheet-ide","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1913,19 +1927,19 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🏢 Office Spreadsheet IDE</div>
-        <div class="ide-status" id="global-status">Office Suite Active</div>
+        <h1 class="ide-title">Office Spreadsheet IDE</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Office Suite Active</div>
       </div>
       
       <div class="ide-body">
         
   <div class="ide-panel">
     <div class="ide-panel-title">Data Matrix Inputs</div>
-    <textarea id="sheet-data" class="ide-input" rows="12" placeholder="name,salary\nJohn,5000\nDoe,6200"></textarea>
+    <textarea id="sheet-data" aria-label="CSV data input" class="ide-input" rows="12" placeholder="name,salary\nJohn,5000\nDoe,6200"></textarea>
   </div>
   <div class="ide-panel">
     <div class="ide-panel-title">XML Output Representation</div>
-    <textarea id="sheet-xml" class="ide-output" rows="16" readonly></textarea>
+    <textarea id="sheet-xml" class="ide-output" rows="16" readonly aria-label="XML output" aria-live="polite"></textarea>
   </div>
 
       </div>

@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Generate modern CSS grids layout code on BlueTEXT.in.">
+  <meta name="description" content="Set the number of columns, rows and the gap in pixels to generate CSS Grid container code with a live layout preview you can copy into your stylesheet.">
   <meta name="robots" content="index,follow">
-  <title>CSS Grid Layout Blueprint Generator | BlueTEXT</title>
+  <title>CSS Grid Layout Blueprint Generator | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/coding/css-grid-generator">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="CSS Grid Layout Blueprint Generator">
+  <meta property="og:description" content="Set the number of columns, rows and the gap in pixels to generate CSS Grid container code with a live layout preview you can copy into your stylesheet.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/coding/css-grid-generator">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="CSS Grid Layout Blueprint Generator">
+  <meta name="twitter:description" content="Set the number of columns, rows and the gap in pixels to generate CSS Grid container code with a live layout preview you can copy into your stylesheet.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"CSS Grid Layout Blueprint Generator","description":"Set the number of columns, rows and the gap in pixels to generate CSS Grid container code with a live layout preview you can copy into your stylesheet.","url":"https://www.bluetext.in/pages/tools/coding/css-grid-generator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1917,21 +1931,21 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">💻 CSS Grid Layout Blueprint Generator</div>
-        <div class="ide-status" id="global-status">IDE Mode Ready</div>
+        <h1 class="ide-title">CSS Grid Layout Blueprint Generator</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">IDE Mode Ready</div>
       </div>
       
       <div class="ide-body">
         
       <div class="ide-panel">
         <div class="ide-panel-title">Grid Configuration</div>
-        <label>Columns</label>
+        <label for="grid-cols">Columns</label>
         <input id="grid-cols" type="number" class="ide-input" value="3" min="1" max="12">
         
-        <label class="mt-2">Rows</label>
+        <label for="grid-rows" class="mt-2">Rows</label>
         <input id="grid-rows" type="number" class="ide-input" value="2" min="1" max="8">
 
-        <label class="mt-2">Gap (px)</label>
+        <label for="grid-gap" class="mt-2">Gap (px)</label>
         <input id="grid-gap" type="number" class="ide-input" value="10">
 
         <div class="ide-control-group mt-3">
@@ -1940,7 +1954,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
       </div>
       <div class="ide-panel">
         <div class="ide-panel-title">CSS Grid Output</div>
-        <textarea id="grid-css" class="ide-input" rows="8" readonly></textarea>
+        <textarea id="grid-css" aria-label="Generated grid CSS" aria-live="polite" class="ide-input" rows="8" readonly></textarea>
       </div>
     
       </div>

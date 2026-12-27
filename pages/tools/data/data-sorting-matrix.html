@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Data Sorting Matrix — free client-side tool on BlueTEXT.in.">
+  <meta name="description" content="Sort a list of lines alphabetically A to Z, Z to A or numerically, with an option to remove duplicate lines. Free and processed in your browser.">
   <meta name="robots" content="index,follow">
-  <title>Data Sorting Matrix | BlueTEXT</title>
+  <title>Data Sorting Matrix | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/data/data-sorting-matrix">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Data Sorting Matrix">
+  <meta property="og:description" content="Sort a list of lines alphabetically A to Z, Z to A or numerically, with an option to remove duplicate lines. Free and processed in your browser.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/data/data-sorting-matrix">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Data Sorting Matrix">
+  <meta name="twitter:description" content="Sort a list of lines alphabetically A to Z, Z to A or numerically, with an option to remove duplicate lines. Free and processed in your browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Data Sorting Matrix","description":"Sort a list of lines alphabetically A to Z, Z to A or numerically, with an option to remove duplicate lines. Free and processed in your browser.","url":"https://www.bluetext.in/pages/tools/data/data-sorting-matrix","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1811,18 +1825,18 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🔧 Data Sorting Matrix</div>
-        <div class="ide-status" id="global-status">Ready</div>
+        <h1 class="ide-title">Data Sorting Matrix</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Unsorted Input (one item per line)</div>
-      <textarea id="sort-input" class="ide-input" rows="12" placeholder="banana&#10;apple&#10;cherry&#10;date"></textarea>
+      <textarea id="sort-input" aria-label="Lines to sort" class="ide-input" rows="12" placeholder="banana&#10;apple&#10;cherry&#10;date"></textarea>
       <div class="ide-control-group mt-2">
-        <label><input type="radio" name="sort-dir" value="asc" checked> A→Z</label>
-        <label><input type="radio" name="sort-dir" value="desc"> Z→A</label>
-        <label><input type="radio" name="sort-dir" value="num"> Numeric</label>
-        <label><input type="checkbox" id="sort-dedup"> Remove Duplicates</label>
+        <label><input type="radio" name="sort-dir" value="asc" aria-label="Sort A to Z" checked> A→Z</label>
+        <label><input type="radio" name="sort-dir" value="desc" aria-label="Sort Z to A"> Z→A</label>
+        <label><input type="radio" name="sort-dir" value="num" aria-label="Sort numerically"> Numeric</label>
+        <label for="sort-dedup"><input type="checkbox" id="sort-dedup"> Remove Duplicates</label>
       </div>
     </div>
     <div class="ide-panel">
@@ -1830,7 +1844,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
         <span>Sorted Output</span>
         <button id="sort-copy" class="ide-btn" style="padding: 2px 8px; font-size: 0.75rem;">Copy</button>
       </div>
-      <textarea id="sort-output" class="ide-input" rows="16" readonly placeholder="Sorted result appears here..."></textarea>
+      <textarea id="sort-output" aria-label="Sorted result" class="ide-input" rows="16" readonly placeholder="Sorted result appears here..."></textarea>
     </div></div>
     </div>
   </main>

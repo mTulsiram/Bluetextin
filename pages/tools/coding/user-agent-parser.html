@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Instantly parse browser headers on BlueTEXT.in.">
+  <meta name="description" content="Paste a browser User-Agent string to see which browser engine and operating system it reports, such as Windows, macOS, Linux, Android or iOS. Runs locally.">
   <meta name="robots" content="index,follow">
-  <title>User Agent Parser | BlueTEXT</title>
+  <title>User Agent Parser | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/coding/user-agent-parser">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="User Agent Parser">
+  <meta property="og:description" content="Paste a browser User-Agent string to see which browser engine and operating system it reports, such as Windows, macOS, Linux, Android or iOS. Runs locally.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/coding/user-agent-parser">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="User Agent Parser">
+  <meta name="twitter:description" content="Paste a browser User-Agent string to see which browser engine and operating system it reports, such as Windows, macOS, Linux, Android or iOS. Runs locally.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"User Agent Parser","description":"Paste a browser User-Agent string to see which browser engine and operating system it reports, such as Windows, macOS, Linux, Android or iOS. Runs locally.","url":"https://www.bluetext.in/pages/tools/coding/user-agent-parser","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1917,22 +1931,22 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">💻 User Agent Parser</div>
-        <div class="ide-status" id="global-status">IDE Mode Ready</div>
+        <h1 class="ide-title">User Agent Parser</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">IDE Mode Ready</div>
       </div>
       
       <div class="ide-body">
         
       <div class="ide-panel">
         <div class="ide-panel-title">User Agent Header</div>
-        <textarea id="ua-input" class="ide-input" rows="6"></textarea>
+        <textarea id="ua-input" aria-label="User-Agent string" class="ide-input" rows="6"></textarea>
         <div class="ide-control-group">
           <button id="ua-run" class="ide-btn ide-btn-primary">Parse String</button>
         </div>
       </div>
       <div class="ide-panel">
         <div class="ide-panel-title">Device & OS Report Card</div>
-        <div id="ua-report" class="alert alert-info">Submit to view details.</div>
+        <div id="ua-report" aria-live="polite" class="alert alert-info">Submit to view details.</div>
       </div>
     
       </div>

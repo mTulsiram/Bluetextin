@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Timeline timestamp shifts and SRT-to-VTT parser.">
+  <meta name="description" content="Paste SRT subtitles and get WebVTT output instantly: adds the WEBVTT header and converts comma timestamps to periods. Runs in your browser.">
   <meta name="robots" content="index,follow">
-  <title>Subtitle & Linguistic Terminal | BlueTEXT</title>
+  <title>Subtitle & Linguistic Terminal | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/videos/subtitle-linguistic-terminal">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Subtitle &amp; Linguistic Terminal">
+  <meta property="og:description" content="Paste SRT subtitles and get WebVTT output instantly: adds the WEBVTT header and converts comma timestamps to periods. Runs in your browser.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/videos/subtitle-linguistic-terminal">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Subtitle &amp; Linguistic Terminal">
+  <meta name="twitter:description" content="Paste SRT subtitles and get WebVTT output instantly: adds the WEBVTT header and converts comma timestamps to periods. Runs in your browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Subtitle & Linguistic Terminal","description":"Paste SRT subtitles and get WebVTT output instantly: adds the WEBVTT header and converts comma timestamps to periods. Runs in your browser.","url":"https://www.bluetext.in/pages/tools/videos/subtitle-linguistic-terminal","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1806,19 +1820,19 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🎬 Subtitle & Linguistic Terminal</div>
-        <div class="ide-status" id="global-status">DSP Engine Ready</div>
+        <h1 class="ide-title">Subtitle & Linguistic Terminal</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">DSP Engine Ready</div>
       </div>
       
       <div class="ide-body">
         
   <div class="ide-panel">
     <div class="ide-panel-title">SRT Inputs</div>
-    <textarea id="sub-input" class="ide-input" rows="10" placeholder="1\n00:00:01,000 --> 00:00:04,000\nHello World"></textarea>
+    <textarea id="sub-input" aria-label="SRT subtitle input" class="ide-input" rows="10" placeholder="1\n00:00:01,000 --> 00:00:04,000\nHello World"></textarea>
   </div>
   <div class="ide-panel">
     <div class="ide-panel-title">WebVTT Output Representation</div>
-    <textarea id="sub-output" class="ide-output" rows="12" readonly></textarea>
+    <textarea id="sub-output" aria-label="WebVTT output" class="ide-output" rows="12" readonly></textarea>
   </div>
 
       </div>

@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Bytes To Human Readable — free client-side tool on BlueTEXT.in.">
+  <meta name="description" content="Enter a raw byte count to see it as a readable size in binary units (KiB, MiB, GiB) and decimal units (KB, MB, GB). Runs locally in your browser.">
   <meta name="robots" content="index,follow">
-  <title>Bytes To Human Readable | BlueTEXT</title>
+  <title>Bytes To Human Readable | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/converters/bytes-to-human-readable">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Bytes To Human Readable">
+  <meta property="og:description" content="Enter a raw byte count to see it as a readable size in binary units (KiB, MiB, GiB) and decimal units (KB, MB, GB). Runs locally in your browser.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/converters/bytes-to-human-readable">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Bytes To Human Readable">
+  <meta name="twitter:description" content="Enter a raw byte count to see it as a readable size in binary units (KiB, MiB, GiB) and decimal units (KB, MB, GB). Runs locally in your browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Bytes To Human Readable","description":"Enter a raw byte count to see it as a readable size in binary units (KiB, MiB, GiB) and decimal units (KB, MB, GB). Runs locally in your browser.","url":"https://www.bluetext.in/pages/tools/converters/bytes-to-human-readable","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1811,19 +1825,19 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🔧 Bytes To Human Readable</div>
-        <div class="ide-status" id="global-status">Ready</div>
+        <h1 class="ide-title">Bytes To Human Readable</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Input Bytes</div>
-      <input id="bytes-input" type="number" class="ide-input" placeholder="Enter bytes (e.g. 1048576)">
+      <input id="bytes-input" aria-label="Size in bytes" type="number" class="ide-input" placeholder="Enter bytes (e.g. 1048576)">
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">Human Readable Output</div>
-      <label>Binary (Base-2)</label>
+      <label for="bytes-binary">Binary (Base-2)</label>
       <input id="bytes-binary" class="ide-input" readonly placeholder="KiB, MiB, GiB...">
-      <label class="mt-2">Decimal (Base-10)</label>
+      <label class="mt-2" for="bytes-decimal">Decimal (Base-10)</label>
       <input id="bytes-decimal" class="ide-input" readonly placeholder="KB, MB, GB...">
     </div></div>
     </div>

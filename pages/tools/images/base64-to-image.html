@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Base64 To Image utility tool on BlueTEXT.in.">
+  <meta name="description" content="Paste a Base64 data URI string and preview the decoded image instantly, then download it as a file. Decoding runs entirely in your browser with no upload.">
   <meta name="robots" content="index,follow">
-  <title>Base64 To Image | BlueTEXT</title>
+  <title>Base64 To Image | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/images/base64-to-image">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Base64 To Image">
+  <meta property="og:description" content="Paste a Base64 data URI string and preview the decoded image instantly, then download it as a file. Decoding runs entirely in your browser with no upload.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/images/base64-to-image">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Base64 To Image">
+  <meta name="twitter:description" content="Paste a Base64 data URI string and preview the decoded image instantly, then download it as a file. Decoding runs entirely in your browser with no upload.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Base64 To Image","description":"Paste a Base64 data URI string and preview the decoded image instantly, then download it as a file. Decoding runs entirely in your browser with no upload.","url":"https://www.bluetext.in/pages/tools/images/base64-to-image","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1810,21 +1824,21 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">📷 Base64 To Image</div>
-        <div class="ide-status" id="global-status">Studio Ready</div>
+        <h1 class="ide-title">Base64 To Image</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Studio Ready</div>
       </div>
       
       <div class="ide-body">
         
     <div class="ide-panel">
       <div class="ide-panel-title">Base64 Code Input</div>
-      <textarea id="b64-input" class="ide-input" rows="12" placeholder="Paste data:image/png;base64,... string here"></textarea>
+      <textarea id="b64-input" aria-label="Base64 image data" class="ide-input" rows="12" placeholder="Paste data:image/png;base64,... string here"></textarea>
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">Rendered Image View</div>
       <div class="border rounded text-center p-3 bg-dark">
         <img id="b64-img" style="max-width: 100%; max-height: 300px; display: none;" alt="Base64 Rendered Image">
-        <div id="b64-placeholder" class="text-muted">Image preview will appear here</div>
+        <div id="b64-placeholder" aria-live="polite" class="text-muted">Image preview will appear here</div>
       </div>
       <a id="b64-download" class="ide-btn ide-btn-primary mt-2 text-center" style="display: none;" download="decoded-image.png">Download Image File</a>
     </div>

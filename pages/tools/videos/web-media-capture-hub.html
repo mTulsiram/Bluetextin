@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="MediaRecorder screen, voice, and text-to-speech loops.">
+  <meta name="description" content="A simple screen recording toggle demo that shows a status log of capture start and stop events. Runs in your browser with no uploads or accounts.">
   <meta name="robots" content="index,follow">
-  <title>Web Media Capture Hub | BlueTEXT</title>
+  <title>Web Media Capture Hub | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/videos/web-media-capture-hub">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Web Media Capture Hub">
+  <meta property="og:description" content="A simple screen recording toggle demo that shows a status log of capture start and stop events. Runs in your browser with no uploads or accounts.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/videos/web-media-capture-hub">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Web Media Capture Hub">
+  <meta name="twitter:description" content="A simple screen recording toggle demo that shows a status log of capture start and stop events. Runs in your browser with no uploads or accounts.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Web Media Capture Hub","description":"A simple screen recording toggle demo that shows a status log of capture start and stop events. Runs in your browser with no uploads or accounts.","url":"https://www.bluetext.in/pages/tools/videos/web-media-capture-hub","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1806,8 +1820,8 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🎬 Web Media Capture Hub</div>
-        <div class="ide-status" id="global-status">DSP Engine Ready</div>
+        <h1 class="ide-title">Web Media Capture Hub</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">DSP Engine Ready</div>
       </div>
       
       <div class="ide-body">
@@ -1818,7 +1832,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
   </div>
   <div class="ide-panel">
     <div class="ide-panel-title">Voice Recording Stream</div>
-    <textarea id="cap-log" class="ide-output" rows="8" readonly placeholder="Recorders log stream..."></textarea>
+    <textarea id="cap-log" aria-label="Recording log" class="ide-output" rows="8" readonly placeholder="Recorders log stream..."></textarea>
   </div>
 
       </div>

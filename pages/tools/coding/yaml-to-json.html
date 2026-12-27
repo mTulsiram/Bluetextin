@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="YAML to JSON object conversion on BlueTEXT.in.">
+  <meta name="description" content="Convert flat YAML key: value lines into a formatted JSON object in your browser. Comment lines are skipped and surrounding quotes removed. Copy in one click.">
   <meta name="robots" content="index,follow">
-  <title>YAML to JSON Converter | BlueTEXT</title>
+  <title>YAML to JSON Converter | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/coding/yaml-to-json">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="YAML to JSON Converter">
+  <meta property="og:description" content="Convert flat YAML key: value lines into a formatted JSON object in your browser. Comment lines are skipped and surrounding quotes removed. Copy in one click.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/coding/yaml-to-json">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="YAML to JSON Converter">
+  <meta name="twitter:description" content="Convert flat YAML key: value lines into a formatted JSON object in your browser. Comment lines are skipped and surrounding quotes removed. Copy in one click.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"YAML to JSON Converter","description":"Convert flat YAML key: value lines into a formatted JSON object in your browser. Comment lines are skipped and surrounding quotes removed. Copy in one click.","url":"https://www.bluetext.in/pages/tools/coding/yaml-to-json","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1917,15 +1931,15 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">💻 YAML to JSON Converter</div>
-        <div class="ide-status" id="global-status">IDE Mode Ready</div>
+        <h1 class="ide-title">YAML to JSON Converter</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">IDE Mode Ready</div>
       </div>
       
       <div class="ide-body">
         
       <div class="ide-panel">
         <div class="ide-panel-title">YAML Input</div>
-        <textarea id="yaml-input" class="ide-input" rows="12"></textarea>
+        <textarea id="yaml-input" aria-label="YAML input" class="ide-input" rows="12"></textarea>
         <div class="ide-control-group">
           <button id="yaml-run" class="ide-btn ide-btn-primary">Convert YAML</button>
         </div>
@@ -1935,7 +1949,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
           <span>JSON Schema View</span>
           <button id="yaml-copy" class="ide-btn" style="padding: 2px 8px; font-size: 0.75rem;">Copy</button>
         </div>
-        <textarea id="yaml-output" class="ide-input" rows="16" readonly></textarea>
+        <textarea id="yaml-output" aria-label="JSON output" aria-live="polite" class="ide-input" rows="16" readonly></textarea>
       </div>
     
       </div>

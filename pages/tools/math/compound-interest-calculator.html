@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Compound Interest Calculator — free client-side tool on BlueTEXT.in.">
+  <meta name="description" content="Calculate how a principal grows with compound interest given an annual rate, years and annual, semi-annual, quarterly, monthly or daily compounding.">
   <meta name="robots" content="index,follow">
-  <title>Compound Interest Calculator | BlueTEXT</title>
+  <title>Compound Interest Calculator | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/math/compound-interest-calculator">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Compound Interest Calculator">
+  <meta property="og:description" content="Calculate how a principal grows with compound interest given an annual rate, years and annual, semi-annual, quarterly, monthly or daily compounding.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/math/compound-interest-calculator">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Compound Interest Calculator">
+  <meta name="twitter:description" content="Calculate how a principal grows with compound interest given an annual rate, years and annual, semi-annual, quarterly, monthly or daily compounding.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Compound Interest Calculator","description":"Calculate how a principal grows with compound interest given an annual rate, years and annual, semi-annual, quarterly, monthly or daily compounding.","url":"https://www.bluetext.in/pages/tools/math/compound-interest-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1811,19 +1825,19 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🔧 Compound Interest Calculator</div>
-        <div class="ide-status" id="global-status">Ready</div>
+        <h1 class="ide-title">Compound Interest Calculator</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Compound Interest Inputs</div>
-      <label>Principal Amount (₹ / $)</label>
+      <label for="ci-principal">Principal Amount (₹ / $)</label>
       <input id="ci-principal" type="number" class="ide-input" placeholder="100000">
-      <label class="mt-2">Annual Interest Rate (%)</label>
+      <label for="ci-rate" class="mt-2">Annual Interest Rate (%)</label>
       <input id="ci-rate" type="number" class="ide-input" placeholder="8">
-      <label class="mt-2">Time Period (years)</label>
+      <label for="ci-years" class="mt-2">Time Period (years)</label>
       <input id="ci-years" type="number" class="ide-input" placeholder="10">
-      <label class="mt-2">Compounding Frequency</label>
+      <label for="ci-freq" class="mt-2">Compounding Frequency</label>
       <select id="ci-freq" class="ide-input">
         <option value="1">Annually</option>
         <option value="2">Semi-annually</option>
@@ -1835,7 +1849,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">Results</div>
-      <div id="ci-output" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 180px;"></div>
+      <div id="ci-output" aria-live="polite" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 180px;"></div>
     </div></div>
     </div>
   </main>

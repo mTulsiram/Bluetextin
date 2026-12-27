@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Calculate principal, rate, tenure, and amortization schedules.">
+  <meta name="description" content="Calculate the monthly EMI for a loan from principal, annual interest rate and tenure in months, plus a monthly amortization table of interest and balance.">
   <meta name="robots" content="index,follow">
-  <title>Loan EMI & Mortgage Studio | BlueTEXT</title>
+  <title>Loan EMI & Mortgage Studio | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/math/loan-emi-calculator">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Loan EMI &amp; Mortgage Studio">
+  <meta property="og:description" content="Calculate the monthly EMI for a loan from principal, annual interest rate and tenure in months, plus a monthly amortization table of interest and balance.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/math/loan-emi-calculator">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Loan EMI &amp; Mortgage Studio">
+  <meta name="twitter:description" content="Calculate the monthly EMI for a loan from principal, annual interest rate and tenure in months, plus a monthly amortization table of interest and balance.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Loan EMI & Mortgage Studio","description":"Calculate the monthly EMI for a loan from principal, annual interest rate and tenure in months, plus a monthly amortization table of interest and balance.","url":"https://www.bluetext.in/pages/tools/math/loan-emi-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1904,25 +1918,25 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🔢 Loan EMI & Mortgage Studio</div>
-        <div class="ide-status" id="global-status">Mathematical Engine Active</div>
+        <h1 class="ide-title">Loan EMI & Mortgage Studio</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Mathematical Engine Active</div>
       </div>
       
       <div class="ide-body">
         
       <div class="ide-panel">
         <div class="ide-panel-title">Inputs</div>
-        <label>Principal Amount</label>
+        <label for="emi-principal">Principal Amount</label>
         <input id="emi-principal" type="number" class="ide-input" value="100000">
-        <label class="mt-2">Annual Interest Rate (%)</label>
+        <label for="emi-rate" class="mt-2">Annual Interest Rate (%)</label>
         <input id="emi-rate" type="number" class="ide-input" value="8">
-        <label class="mt-2">Tenure (Months)</label>
+        <label for="emi-tenure" class="mt-2">Tenure (Months)</label>
         <input id="emi-tenure" type="number" class="ide-input" value="12">
       </div>
       <div class="ide-panel">
         <div class="ide-panel-title">Amortization & Schedule</div>
-        <label>Monthly EMI</label>
-        <input id="emi-monthly" class="ide-output" readonly>
+        <label for="emi-monthly">Monthly EMI</label>
+        <input id="emi-monthly" aria-live="polite" class="ide-output" readonly>
         <label class="mt-2">Amortization Table</label>
         <div style="max-height: 200px; overflow-y: auto;" class="border rounded">
           <table class="table table-dark table-striped mb-0" style="font-size: 0.8rem;">

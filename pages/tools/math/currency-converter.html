@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Currency Converter — free client-side tool on BlueTEXT.in.">
+  <meta name="description" content="Convert amounts between USD, INR, EUR, GBP, JPY and AUD using fixed built-in estimated exchange rates. Not live market rates; for rough estimates only.">
   <meta name="robots" content="index,follow">
-  <title>Currency Converter | BlueTEXT</title>
+  <title>Currency Converter | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/math/currency-converter">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Currency Converter">
+  <meta property="og:description" content="Convert amounts between USD, INR, EUR, GBP, JPY and AUD using fixed built-in estimated exchange rates. Not live market rates; for rough estimates only.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/math/currency-converter">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Currency Converter">
+  <meta name="twitter:description" content="Convert amounts between USD, INR, EUR, GBP, JPY and AUD using fixed built-in estimated exchange rates. Not live market rates; for rough estimates only.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Currency Converter","description":"Convert amounts between USD, INR, EUR, GBP, JPY and AUD using fixed built-in estimated exchange rates. Not live market rates; for rough estimates only.","url":"https://www.bluetext.in/pages/tools/math/currency-converter","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1811,15 +1825,15 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🔧 Currency Converter</div>
-        <div class="ide-status" id="global-status">Ready</div>
+        <h1 class="ide-title">Currency Converter</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Currency Converter</div>
-      <label>Amount</label>
+      <label for="cur-amount">Amount</label>
       <input id="cur-amount" type="number" class="ide-input" placeholder="100">
-      <label class="mt-2">From Currency</label>
+      <label for="cur-from" class="mt-2">From Currency</label>
       <select id="cur-from" class="ide-input">
         <option value="USD">USD - US Dollar</option>
         <option value="INR" selected>INR - Indian Rupee</option>
@@ -1828,7 +1842,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
         <option value="JPY">JPY - Japanese Yen</option>
         <option value="AUD">AUD - Australian Dollar</option>
       </select>
-      <label class="mt-2">To Currency</label>
+      <label for="cur-to" class="mt-2">To Currency</label>
       <select id="cur-to" class="ide-input">
         <option value="USD" selected>USD - US Dollar</option>
         <option value="INR">INR - Indian Rupee</option>
@@ -1841,7 +1855,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">Conversion Result</div>
-      <div id="cur-output" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 180px;"></div>
+      <div id="cur-output" aria-live="polite" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 180px;"></div>
       <div style="color:#abb2bf;font-size:0.75rem;margin-top:0.5rem">⚠️ Uses approximate static rates. For live rates, connect to a currency API.</div>
     </div></div>
     </div>

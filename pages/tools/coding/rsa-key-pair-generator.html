@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Generate highly secure RSA public/private key pairs on BlueTEXT.in.">
+  <meta name="description" content="Generate an RSA key pair (1024, 2048 or 4096-bit) in your browser with the Web Crypto API and copy the PEM-encoded public and private keys. Keys stay local.">
   <meta name="robots" content="index,follow">
-  <title>RSA Key Pair Generator | BlueTEXT</title>
+  <title>RSA Key Pair Generator | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/coding/rsa-key-pair-generator">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="RSA Key Pair Generator">
+  <meta property="og:description" content="Generate an RSA key pair (1024, 2048 or 4096-bit) in your browser with the Web Crypto API and copy the PEM-encoded public and private keys. Keys stay local.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/coding/rsa-key-pair-generator">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="RSA Key Pair Generator">
+  <meta name="twitter:description" content="Generate an RSA key pair (1024, 2048 or 4096-bit) in your browser with the Web Crypto API and copy the PEM-encoded public and private keys. Keys stay local.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"RSA Key Pair Generator","description":"Generate an RSA key pair (1024, 2048 or 4096-bit) in your browser with the Web Crypto API and copy the PEM-encoded public and private keys. Keys stay local.","url":"https://www.bluetext.in/pages/tools/coding/rsa-key-pair-generator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1917,15 +1931,15 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">💻 RSA Key Pair Generator</div>
-        <div class="ide-status" id="global-status">IDE Mode Ready</div>
+        <h1 class="ide-title">RSA Key Pair Generator</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">IDE Mode Ready</div>
       </div>
       
       <div class="ide-body">
         
       <div class="ide-panel">
         <div class="ide-panel-title">Configuration</div>
-        <label>Key Bit Size</label>
+        <label for="rsa-bits">Key Bit Size</label>
         <select id="rsa-bits" class="ide-input">
           <option value="1024">1024 bit (Fast, Legacy)</option>
           <option value="2048" selected>2048 bit (Standard, Recommended)</option>
@@ -1938,10 +1952,10 @@ nav[aria-label="Breadcrumb"] li:last-child {
       </div>
       <div class="ide-panel">
         <div class="ide-panel-title">Generated Key Pairs</div>
-        <label>Public Key (PKCS#1)</label>
+        <label for="rsa-pub">Public Key (PKCS#1)</label>
         <textarea id="rsa-pub" class="ide-input" rows="6" readonly placeholder="Public key output..."></textarea>
 
-        <label class="mt-2">Private Key (PKCS#8)</label>
+        <label class="mt-2" for="rsa-priv">Private Key (PKCS#8)</label>
         <textarea id="rsa-priv" class="ide-input" rows="8" readonly placeholder="Private key output..."></textarea>
       </div>
     

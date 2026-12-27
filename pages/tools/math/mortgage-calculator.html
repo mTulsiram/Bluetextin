@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Mortgage Calculator — free client-side tool on BlueTEXT.in.">
+  <meta name="description" content="Estimate a home loan from price, down payment, interest rate and term: see the monthly EMI, total payment, total interest and a yearly balance breakdown.">
   <meta name="robots" content="index,follow">
-  <title>Mortgage Calculator | BlueTEXT</title>
+  <title>Mortgage Calculator | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/math/mortgage-calculator">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Mortgage Calculator">
+  <meta property="og:description" content="Estimate a home loan from price, down payment, interest rate and term: see the monthly EMI, total payment, total interest and a yearly balance breakdown.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/math/mortgage-calculator">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Mortgage Calculator">
+  <meta name="twitter:description" content="Estimate a home loan from price, down payment, interest rate and term: see the monthly EMI, total payment, total interest and a yearly balance breakdown.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Mortgage Calculator","description":"Estimate a home loan from price, down payment, interest rate and term: see the monthly EMI, total payment, total interest and a yearly balance breakdown.","url":"https://www.bluetext.in/pages/tools/math/mortgage-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1811,25 +1825,25 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🔧 Mortgage Calculator</div>
-        <div class="ide-status" id="global-status">Ready</div>
+        <h1 class="ide-title">Mortgage Calculator</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Mortgage Details</div>
-      <label>Home Price (₹)</label>
+      <label for="mort-price">Home Price (₹)</label>
       <input id="mort-price" type="number" class="ide-input" placeholder="5000000">
-      <label class="mt-2">Down Payment (₹)</label>
+      <label for="mort-down" class="mt-2">Down Payment (₹)</label>
       <input id="mort-down" type="number" class="ide-input" placeholder="1000000">
-      <label class="mt-2">Annual Interest Rate (%)</label>
+      <label for="mort-rate" class="mt-2">Annual Interest Rate (%)</label>
       <input id="mort-rate" type="number" class="ide-input" placeholder="8.5">
-      <label class="mt-2">Loan Term (years)</label>
+      <label for="mort-years" class="mt-2">Loan Term (years)</label>
       <input id="mort-years" type="number" class="ide-input" placeholder="20">
       <button id="mort-calc" class="ide-btn ide-btn-primary mt-2">Calculate EMI</button>
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">EMI & Amortization Summary</div>
-      <div id="mort-output" style="padding: 1rem; background: #111; border-radius: 6px; overflow-y:auto; max-height:320px;"></div>
+      <div id="mort-output" aria-live="polite" style="padding: 1rem; background: #111; border-radius: 6px; overflow-y:auto; max-height:320px;"></div>
     </div></div>
     </div>
   </main>

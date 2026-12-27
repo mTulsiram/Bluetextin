@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Text To Sql Insert Generator — free client-side tool on BlueTEXT.in.">
+  <meta name="description" content="Turn CSV data with a header row into SQL INSERT statements for a table name you choose, ready to copy into your database. Runs in your browser.">
   <meta name="robots" content="index,follow">
-  <title>Text To Sql Insert Generator | BlueTEXT</title>
+  <title>Text To Sql Insert Generator | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/data/text-to-sql-insert-generator">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Text To Sql Insert Generator">
+  <meta property="og:description" content="Turn CSV data with a header row into SQL INSERT statements for a table name you choose, ready to copy into your database. Runs in your browser.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/data/text-to-sql-insert-generator">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Text To Sql Insert Generator">
+  <meta name="twitter:description" content="Turn CSV data with a header row into SQL INSERT statements for a table name you choose, ready to copy into your database. Runs in your browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Text To Sql Insert Generator","description":"Turn CSV data with a header row into SQL INSERT statements for a table name you choose, ready to copy into your database. Runs in your browser.","url":"https://www.bluetext.in/pages/tools/data/text-to-sql-insert-generator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1811,15 +1825,15 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🔧 Text To Sql Insert Generator</div>
-        <div class="ide-status" id="global-status">Ready</div>
+        <h1 class="ide-title">Text To Sql Insert Generator</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">CSV to INSERT Generator</div>
-      <label>Table Name</label>
+      <label for="ins-table">Table Name</label>
       <input id="ins-table" class="ide-input" placeholder="users">
-      <label class="mt-2">CSV Data (first row = column names)</label>
+      <label for="ins-csv" class="mt-2">CSV Data (first row = column names)</label>
       <textarea id="ins-csv" class="ide-input" rows="10" placeholder="id,name,email&#10;1,Alice,alice@example.com&#10;2,Bob,bob@example.com"></textarea>
       <button id="ins-build" class="ide-btn ide-btn-primary mt-2">Generate INSERT Statements</button>
     </div>
@@ -1828,7 +1842,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
         <span>SQL INSERT Output</span>
         <button id="ins-copy" class="ide-btn" style="padding: 2px 8px; font-size: 0.75rem;">Copy</button>
       </div>
-      <textarea id="ins-output" class="ide-input" rows="14" readonly placeholder="INSERT statements appear here..."></textarea>
+      <textarea id="ins-output" aria-label="Generated INSERT statements" class="ide-input" rows="14" readonly placeholder="INSERT statements appear here..."></textarea>
     </div></div>
     </div>
   </main>

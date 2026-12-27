@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Military Time Converter — free client-side tool on BlueTEXT.in.">
+  <meta name="description" content="Convert between 12-hour AM/PM time and 24-hour military time in either direction, with a live clock showing the current time in military format.">
   <meta name="robots" content="index,follow">
-  <title>Military Time Converter | BlueTEXT</title>
+  <title>Military Time Converter | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/lifestyle/military-time-converter">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Military Time Converter">
+  <meta property="og:description" content="Convert between 12-hour AM/PM time and 24-hour military time in either direction, with a live clock showing the current time in military format.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/lifestyle/military-time-converter">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Military Time Converter">
+  <meta name="twitter:description" content="Convert between 12-hour AM/PM time and 24-hour military time in either direction, with a live clock showing the current time in military format.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Military Time Converter","description":"Convert between 12-hour AM/PM time and 24-hour military time in either direction, with a live clock showing the current time in military format.","url":"https://www.bluetext.in/pages/tools/lifestyle/military-time-converter","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1811,15 +1825,15 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🔧 Military Time Converter</div>
-        <div class="ide-status" id="global-status">Ready</div>
+        <h1 class="ide-title">Military Time Converter</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Time Input</div>
-      <label>12-Hour Format (AM/PM)</label>
+      <label for="mil-12h">12-Hour Format (AM/PM)</label>
       <input id="mil-12h" type="text" class="ide-input" placeholder="2:30 PM">
-      <label class="mt-2">24-Hour / Military Format</label>
+      <label class="mt-2" for="mil-24h">24-Hour / Military Format</label>
       <input id="mil-24h" type="text" class="ide-input" placeholder="14:30">
     </div>
     <div class="ide-panel">

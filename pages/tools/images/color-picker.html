@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Color Picker utility tool on BlueTEXT.in.">
+  <meta name="description" content="Upload an image and click any pixel to sample its exact color. Shows the HEX code, RGB value and a swatch. Runs locally in your browser with no upload.">
   <meta name="robots" content="index,follow">
-  <title>Color Picker | BlueTEXT</title>
+  <title>Color Picker | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/images/color-picker">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Color Picker">
+  <meta property="og:description" content="Upload an image and click any pixel to sample its exact color. Shows the HEX code, RGB value and a swatch. Runs locally in your browser with no upload.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/images/color-picker">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Color Picker">
+  <meta name="twitter:description" content="Upload an image and click any pixel to sample its exact color. Shows the HEX code, RGB value and a swatch. Runs locally in your browser with no upload.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Color Picker","description":"Upload an image and click any pixel to sample its exact color. Shows the HEX code, RGB value and a swatch. Runs locally in your browser with no upload.","url":"https://www.bluetext.in/pages/tools/images/color-picker","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1810,8 +1824,8 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">📷 Color Picker</div>
-        <div class="ide-status" id="global-status">Studio Ready</div>
+        <h1 class="ide-title">Color Picker</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Studio Ready</div>
       </div>
       
       <div class="ide-body">
@@ -1819,10 +1833,10 @@ nav[aria-label="Breadcrumb"] li:last-child {
     <div class="ide-panel">
       <div class="ide-panel-title">Upload Image for Eyedropper</div>
       <div class="drop-zone" id="picker-drop">Click / Drag Image File</div>
-      <input type="file" id="picker-file" style="display: none;" accept="image/*">
-      <label class="mt-2">Sampled HEX</label>
+      <input type="file" id="picker-file" aria-label="Upload image file" style="display: none;" accept="image/*">
+      <label class="mt-2" for="picker-hex">Sampled HEX</label>
       <input id="picker-hex" type="text" class="ide-input" readonly value="#61afef">
-      <label class="mt-2">Sampled RGB</label>
+      <label class="mt-2" for="picker-rgb">Sampled RGB</label>
       <input id="picker-rgb" type="text" class="ide-input" readonly value="rgb(97, 175, 239)">
     </div>
     <div class="ide-panel">
@@ -1832,7 +1846,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
       </div>
       <div class="d-flex align-items-center gap-2 mt-2">
         <div id="picker-swatch" style="width: 36px; height: 36px; background: #61afef; border-radius: 6px; border: 1px solid #fff;"></div>
-        <span id="picker-info" class="small text-muted">Click anywhere on image to sample exact pixel color.</span>
+        <span id="picker-info" aria-live="polite" class="small text-muted">Click anywhere on image to sample exact pixel color.</span>
       </div>
     </div>
   

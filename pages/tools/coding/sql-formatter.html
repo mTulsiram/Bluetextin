@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Capitalize and format SQL code on BlueTEXT.in.">
+  <meta name="description" content="Tidy SQL queries by collapsing extra whitespace and putting keywords such as SELECT, FROM, WHERE and JOIN on new lines. Runs in your browser; copy the result.">
   <meta name="robots" content="index,follow">
-  <title>SQL Query Formatter | BlueTEXT</title>
+  <title>SQL Query Formatter | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/coding/sql-formatter">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="SQL Query Formatter">
+  <meta property="og:description" content="Tidy SQL queries by collapsing extra whitespace and putting keywords such as SELECT, FROM, WHERE and JOIN on new lines. Runs in your browser; copy the result.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/coding/sql-formatter">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="SQL Query Formatter">
+  <meta name="twitter:description" content="Tidy SQL queries by collapsing extra whitespace and putting keywords such as SELECT, FROM, WHERE and JOIN on new lines. Runs in your browser; copy the result.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"SQL Query Formatter","description":"Tidy SQL queries by collapsing extra whitespace and putting keywords such as SELECT, FROM, WHERE and JOIN on new lines. Runs in your browser; copy the result.","url":"https://www.bluetext.in/pages/tools/coding/sql-formatter","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1917,15 +1931,15 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">💻 SQL Query Formatter</div>
-        <div class="ide-status" id="global-status">IDE Mode Ready</div>
+        <h1 class="ide-title">SQL Query Formatter</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">IDE Mode Ready</div>
       </div>
       
       <div class="ide-body">
         
       <div class="ide-panel">
         <div class="ide-panel-title">SQL Input</div>
-        <textarea id="sqlf-input" class="ide-input" rows="12"></textarea>
+        <textarea id="sqlf-input" aria-label="SQL input" class="ide-input" rows="12"></textarea>
         <div class="ide-control-group">
           <button id="sqlf-run" class="ide-btn ide-btn-primary">Format SQL</button>
         </div>
@@ -1935,7 +1949,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
           <span>Beautified SQL</span>
           <button id="sqlf-copy" class="ide-btn" style="padding: 2px 8px; font-size: 0.75rem;">Copy</button>
         </div>
-        <textarea id="sqlf-output" class="ide-input" rows="16" readonly></textarea>
+        <textarea id="sqlf-output" aria-label="Formatted SQL output" aria-live="polite" class="ide-input" rows="16" readonly></textarea>
       </div>
     
       </div>

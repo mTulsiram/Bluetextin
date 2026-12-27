@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Temperature Converter — free client-side tool on BlueTEXT.in.">
+  <meta name="description" content="Convert temperatures between Celsius, Fahrenheit and Kelvin as you type, with Rankine and Reaumur values shown too. Runs entirely in your browser.">
   <meta name="robots" content="index,follow">
-  <title>Temperature Converter | BlueTEXT</title>
+  <title>Temperature Converter | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/converters/temperature-converter">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Temperature Converter">
+  <meta property="og:description" content="Convert temperatures between Celsius, Fahrenheit and Kelvin as you type, with Rankine and Reaumur values shown too. Runs entirely in your browser.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/converters/temperature-converter">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Temperature Converter">
+  <meta name="twitter:description" content="Convert temperatures between Celsius, Fahrenheit and Kelvin as you type, with Rankine and Reaumur values shown too. Runs entirely in your browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Temperature Converter","description":"Convert temperatures between Celsius, Fahrenheit and Kelvin as you type, with Rankine and Reaumur values shown too. Runs entirely in your browser.","url":"https://www.bluetext.in/pages/tools/converters/temperature-converter","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1811,24 +1825,24 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🔧 Temperature Converter</div>
-        <div class="ide-status" id="global-status">Ready</div>
+        <h1 class="ide-title">Temperature Converter</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Temperature Input</div>
-      <label>Celsius (°C)</label>
+      <label for="temp-c">Celsius (°C)</label>
       <input id="temp-c" type="number" class="ide-input" placeholder="0">
-      <label class="mt-2">Fahrenheit (°F)</label>
+      <label class="mt-2" for="temp-f">Fahrenheit (°F)</label>
       <input id="temp-f" type="number" class="ide-input" placeholder="32">
-      <label class="mt-2">Kelvin (K)</label>
+      <label class="mt-2" for="temp-k">Kelvin (K)</label>
       <input id="temp-k" type="number" class="ide-input" placeholder="273.15">
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">More Scales</div>
-      <label>Rankine (°Ra)</label>
+      <label for="temp-ra">Rankine (°Ra)</label>
       <input id="temp-ra" type="number" class="ide-input" readonly>
-      <label class="mt-2">Réaumur (°Ré)</label>
+      <label class="mt-2" for="temp-re">Réaumur (°Ré)</label>
       <input id="temp-re" type="number" class="ide-input" readonly>
     </div></div>
     </div>

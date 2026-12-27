@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Car Lease Calculator — free client-side tool on BlueTEXT.in.">
+  <meta name="description" content="Estimate a monthly car lease payment from the vehicle price, residual value percentage, money factor and lease term in months. Runs in your browser.">
   <meta name="robots" content="index,follow">
-  <title>Car Lease Calculator | BlueTEXT</title>
+  <title>Car Lease Calculator | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/math/car-lease-calculator">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Car Lease Calculator">
+  <meta property="og:description" content="Estimate a monthly car lease payment from the vehicle price, residual value percentage, money factor and lease term in months. Runs in your browser.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/math/car-lease-calculator">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Car Lease Calculator">
+  <meta name="twitter:description" content="Estimate a monthly car lease payment from the vehicle price, residual value percentage, money factor and lease term in months. Runs in your browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Car Lease Calculator","description":"Estimate a monthly car lease payment from the vehicle price, residual value percentage, money factor and lease term in months. Runs in your browser.","url":"https://www.bluetext.in/pages/tools/math/car-lease-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1811,25 +1825,25 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🔧 Car Lease Calculator</div>
-        <div class="ide-status" id="global-status">Ready</div>
+        <h1 class="ide-title">Car Lease Calculator</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Car Lease Details</div>
-      <label>Car Price (MSRP)</label>
+      <label for="lease-price">Car Price (MSRP)</label>
       <input id="lease-price" type="number" class="ide-input" placeholder="1000000">
-      <label class="mt-2">Residual Value (%)</label>
+      <label for="lease-residual" class="mt-2">Residual Value (%)</label>
       <input id="lease-residual" type="number" class="ide-input" placeholder="55">
-      <label class="mt-2">Money Factor (APR / 2400)</label>
+      <label for="lease-mf" class="mt-2">Money Factor (APR / 2400)</label>
       <input id="lease-mf" type="number" class="ide-input" placeholder="0.00175" step="0.00001">
-      <label class="mt-2">Lease Term (months)</label>
+      <label for="lease-term" class="mt-2">Lease Term (months)</label>
       <input id="lease-term" type="number" class="ide-input" placeholder="36">
       <button id="lease-calc" class="ide-btn ide-btn-primary mt-2">Calculate Monthly Payment</button>
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">Lease Payment Breakdown</div>
-      <div id="lease-output" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 180px;"></div>
+      <div id="lease-output" aria-live="polite" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 180px;"></div>
     </div></div>
     </div>
   </main>

@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Generate random UUIDs in bulk on BlueTEXT.in.">
+  <meta name="description" content="Generate up to 1,000 random version 4 UUIDs at once, with options for uppercase letters and for keeping or removing hyphens. Copy the list in one click.">
   <meta name="robots" content="index,follow">
-  <title>UUID v4 Bulk Generator | BlueTEXT</title>
+  <title>UUID v4 Bulk Generator | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/coding/uuid-v4-generator">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="UUID v4 Bulk Generator">
+  <meta property="og:description" content="Generate up to 1,000 random version 4 UUIDs at once, with options for uppercase letters and for keeping or removing hyphens. Copy the list in one click.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/coding/uuid-v4-generator">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="UUID v4 Bulk Generator">
+  <meta name="twitter:description" content="Generate up to 1,000 random version 4 UUIDs at once, with options for uppercase letters and for keeping or removing hyphens. Copy the list in one click.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"UUID v4 Bulk Generator","description":"Generate up to 1,000 random version 4 UUIDs at once, with options for uppercase letters and for keeping or removing hyphens. Copy the list in one click.","url":"https://www.bluetext.in/pages/tools/coding/uuid-v4-generator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1917,15 +1931,15 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">💻 UUID v4 Bulk Generator</div>
-        <div class="ide-status" id="global-status">IDE Mode Ready</div>
+        <h1 class="ide-title">UUID v4 Bulk Generator</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">IDE Mode Ready</div>
       </div>
       
       <div class="ide-body">
         
       <div class="ide-panel">
         <div class="ide-panel-title">Configuration</div>
-        <label>How Many UUIDs?</label>
+        <label for="uuid-count">How Many UUIDs?</label>
         <input id="uuid-count" type="number" class="ide-input" value="10" min="1" max="1000">
         
         <div class="ide-control-group mt-2">
@@ -1942,7 +1956,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
           <span>Generated List</span>
           <button id="uuid-copy" class="ide-btn" style="padding: 2px 8px; font-size: 0.75rem;">Copy</button>
         </div>
-        <textarea id="uuid-output" class="ide-input" rows="12" readonly placeholder="UUID outputs..."></textarea>
+        <textarea id="uuid-output" aria-label="Generated UUIDs" aria-live="polite" class="ide-input" rows="12" readonly placeholder="UUID outputs..."></textarea>
       </div>
     
       </div>

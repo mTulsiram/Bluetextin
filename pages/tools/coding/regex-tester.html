@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Validate, test, and run JavaScript regular expressions on BlueTEXT.in.">
+  <meta name="description" content="Test JavaScript regular expressions against your own text: enter a pattern and flags such as g, i or m, and list every match with its position in the string.">
   <meta name="robots" content="index,follow">
-  <title>Regular Expression Tester | BlueTEXT</title>
+  <title>Regular Expression Tester | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/coding/regex-tester">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Regular Expression Tester">
+  <meta property="og:description" content="Test JavaScript regular expressions against your own text: enter a pattern and flags such as g, i or m, and list every match with its position in the string.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/coding/regex-tester">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Regular Expression Tester">
+  <meta name="twitter:description" content="Test JavaScript regular expressions against your own text: enter a pattern and flags such as g, i or m, and list every match with its position in the string.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Regular Expression Tester","description":"Test JavaScript regular expressions against your own text: enter a pattern and flags such as g, i or m, and list every match with its position in the string.","url":"https://www.bluetext.in/pages/tools/coding/regex-tester","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1917,21 +1931,21 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">💻 Regular Expression Tester</div>
-        <div class="ide-status" id="global-status">IDE Mode Ready</div>
+        <h1 class="ide-title">Regular Expression Tester</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">IDE Mode Ready</div>
       </div>
       
       <div class="ide-body">
         
       <div class="ide-panel">
         <div class="ide-panel-title">Pattern & Test String</div>
-        <label>Regex Pattern</label>
+        <label for="regex-pattern">Regex Pattern</label>
         <input id="regex-pattern" type="text" class="ide-input" value="\\b\\w{4}\\b">
         
-        <label class="mt-2">Global Flags</label>
+        <label class="mt-2" for="regex-flags">Global Flags</label>
         <input id="regex-flags" type="text" class="ide-input" value="gi">
 
-        <label class="mt-2">Test String</label>
+        <label class="mt-2" for="regex-text">Test String</label>
         <textarea id="regex-text" class="ide-input" rows="6"></textarea>
 
         <div class="ide-control-group mt-3">
@@ -1940,7 +1954,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
       </div>
       <div class="ide-panel">
         <div class="ide-panel-title">Match Outcomes</div>
-        <textarea id="regex-result" class="ide-input" rows="12" readonly placeholder="Output matches will appear here..."></textarea>
+        <textarea id="regex-result" aria-label="Match results" class="ide-input" rows="12" readonly placeholder="Output matches will appear here..."></textarea>
       </div>
     
       </div>

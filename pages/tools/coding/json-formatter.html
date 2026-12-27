@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Format, validate, and check JSON objects on BlueTEXT.in.">
+  <meta name="description" content="Paste JSON to check that it parses, then beautify it with indentation or minify it to one line. Errors are reported, and the result can be copied in one click.">
   <meta name="robots" content="index,follow">
-  <title>JSON Formatter & Validator | BlueTEXT</title>
+  <title>JSON Formatter & Validator | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/coding/json-formatter">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="JSON Formatter &amp; Validator">
+  <meta property="og:description" content="Paste JSON to check that it parses, then beautify it with indentation or minify it to one line. Errors are reported, and the result can be copied in one click.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/coding/json-formatter">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="JSON Formatter &amp; Validator">
+  <meta name="twitter:description" content="Paste JSON to check that it parses, then beautify it with indentation or minify it to one line. Errors are reported, and the result can be copied in one click.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"JSON Formatter & Validator","description":"Paste JSON to check that it parses, then beautify it with indentation or minify it to one line. Errors are reported, and the result can be copied in one click.","url":"https://www.bluetext.in/pages/tools/coding/json-formatter","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1917,15 +1931,15 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">💻 JSON Formatter & Validator</div>
-        <div class="ide-status" id="global-status">IDE Mode Ready</div>
+        <h1 class="ide-title">JSON Formatter & Validator</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">IDE Mode Ready</div>
       </div>
       
       <div class="ide-body">
         
       <div class="ide-panel">
         <div class="ide-panel-title">Raw JSON Input</div>
-        <textarea id="jsonf-input" class="ide-input" rows="12"></textarea>
+        <textarea id="jsonf-input" aria-label="Raw JSON input" class="ide-input" rows="12"></textarea>
         <div class="ide-control-group">
           <button id="jsonf-run" class="ide-btn ide-btn-primary">Format (Beautify)</button>
           <button id="jsonf-minify" class="ide-btn">Minify</button>
@@ -1936,7 +1950,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
           <span>Processed Output</span>
           <button id="jsonf-copy" class="ide-btn" style="padding: 2px 8px; font-size: 0.75rem;">Copy</button>
         </div>
-        <textarea id="jsonf-output" class="ide-input" rows="16" readonly></textarea>
+        <textarea id="jsonf-output" aria-label="Formatted JSON output" class="ide-input" rows="16" readonly></textarea>
       </div>
     
       </div>

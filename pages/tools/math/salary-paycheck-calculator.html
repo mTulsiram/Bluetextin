@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Salary Paycheck Calculator — free client-side tool on BlueTEXT.in.">
+  <meta name="description" content="Estimate yearly and monthly take-home pay from annual CTC in rupees, comparing India&#39;s new and old tax regimes with deductions and 4% cess.">
   <meta name="robots" content="index,follow">
-  <title>Salary Paycheck Calculator | BlueTEXT</title>
+  <title>Salary Paycheck Calculator | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/math/salary-paycheck-calculator">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Salary Paycheck Calculator">
+  <meta property="og:description" content="Estimate yearly and monthly take-home pay from annual CTC in rupees, comparing India&#39;s new and old tax regimes with deductions and 4% cess.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/math/salary-paycheck-calculator">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Salary Paycheck Calculator">
+  <meta name="twitter:description" content="Estimate yearly and monthly take-home pay from annual CTC in rupees, comparing India&#39;s new and old tax regimes with deductions and 4% cess.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Salary Paycheck Calculator","description":"Estimate yearly and monthly take-home pay from annual CTC in rupees, comparing India's new and old tax regimes with deductions and 4% cess.","url":"https://www.bluetext.in/pages/tools/math/salary-paycheck-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1811,17 +1825,17 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🔧 Salary Paycheck Calculator</div>
-        <div class="ide-status" id="global-status">Ready</div>
+        <h1 class="ide-title">Salary Paycheck Calculator</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Salary Details</div>
-      <label>Annual CTC (₹)</label>
+      <label for="sal-ctc">Annual CTC (₹)</label>
       <input id="sal-ctc" type="number" class="ide-input" placeholder="1200000">
-      <label class="mt-2">Standard Deduction (%)</label>
+      <label for="sal-deduct" class="mt-2">Standard Deduction (%)</label>
       <input id="sal-deduct" type="number" class="ide-input" value="10">
-      <label class="mt-2">Tax Regime</label>
+      <label for="sal-regime" class="mt-2">Tax Regime</label>
       <select id="sal-regime" class="ide-input">
         <option value="new">New Tax Regime</option>
         <option value="old">Old Tax Regime</option>
@@ -1830,7 +1844,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">Salary Breakdown</div>
-      <div id="sal-output" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 180px;"></div>
+      <div id="sal-output" aria-live="polite" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 180px;"></div>
     </div></div>
     </div>
   </main>

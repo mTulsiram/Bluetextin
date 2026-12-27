@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Svg Optimizer — free client-side tool on BlueTEXT.in.">
+  <meta name="description" content="Paste SVG markup to strip comments, collapse whitespace and drop empty attributes. Preview the optimized SVG, see the size savings and copy the result.">
   <meta name="robots" content="index,follow">
-  <title>Svg Optimizer | BlueTEXT</title>
+  <title>Svg Optimizer | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/images/svg-optimizer">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Svg Optimizer">
+  <meta property="og:description" content="Paste SVG markup to strip comments, collapse whitespace and drop empty attributes. Preview the optimized SVG, see the size savings and copy the result.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/images/svg-optimizer">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Svg Optimizer">
+  <meta name="twitter:description" content="Paste SVG markup to strip comments, collapse whitespace and drop empty attributes. Preview the optimized SVG, see the size savings and copy the result.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Svg Optimizer","description":"Paste SVG markup to strip comments, collapse whitespace and drop empty attributes. Preview the optimized SVG, see the size savings and copy the result.","url":"https://www.bluetext.in/pages/tools/images/svg-optimizer","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1579,21 +1593,21 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🔧 Svg Optimizer</div>
-        <div class="ide-status" id="global-status">Ready</div>
+        <h1 class="ide-title">Svg Optimizer</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">SVG Source Input</div>
-      <textarea id="svg-input" class="ide-input" rows="14" placeholder='&lt;svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"&gt;&#10;  &lt;circle cx="50" cy="50" r="40" fill="blue" /&gt;&#10;&lt;/svg&gt;'></textarea>
+      <textarea id="svg-input" aria-label="SVG source input" class="ide-input" rows="14" placeholder='&lt;svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"&gt;&#10;  &lt;circle cx="50" cy="50" r="40" fill="blue" /&gt;&#10;&lt;/svg&gt;'></textarea>
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">Optimized SVG Output</div>
       <div class="border rounded p-3 bg-dark" id="svg-preview" style="min-height:100px; display:flex;align-items:center;justify-content:center;"></div>
-      <textarea id="svg-output" class="ide-input mt-2" rows="8" readonly placeholder="Optimized SVG appears here..."></textarea>
+      <textarea id="svg-output" aria-label="Optimized SVG output" class="ide-input mt-2" rows="8" readonly placeholder="Optimized SVG appears here..."></textarea>
       <div class="ide-control-group mt-2">
         <button id="svg-copy" class="ide-btn">Copy SVG</button>
-        <div id="svg-stats" class="ide-status"></div>
+        <div id="svg-stats" aria-live="polite" class="ide-status"></div>
       </div>
     </div></div>
     </div>

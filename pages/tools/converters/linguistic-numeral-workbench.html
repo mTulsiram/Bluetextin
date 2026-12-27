@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Braille, Morse, and Roman numeral translator.">
+  <meta name="description" content="Type a number from 1 to 3999 to see it written as a Roman numeral, and play a short Morse-style beep tone. A small converter that runs in your browser.">
   <meta name="robots" content="index,follow">
-  <title>Symbolic & Linguistic Workbench | BlueTEXT</title>
+  <title>Symbolic & Linguistic Workbench | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/converters/linguistic-numeral-workbench">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Symbolic &amp; Linguistic Workbench">
+  <meta property="og:description" content="Type a number from 1 to 3999 to see it written as a Roman numeral, and play a short Morse-style beep tone. A small converter that runs in your browser.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/converters/linguistic-numeral-workbench">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Symbolic &amp; Linguistic Workbench">
+  <meta name="twitter:description" content="Type a number from 1 to 3999 to see it written as a Roman numeral, and play a short Morse-style beep tone. A small converter that runs in your browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Symbolic & Linguistic Workbench","description":"Type a number from 1 to 3999 to see it written as a Roman numeral, and play a short Morse-style beep tone. A small converter that runs in your browser.","url":"https://www.bluetext.in/pages/tools/converters/linguistic-numeral-workbench","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1904,23 +1918,23 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🔄 Symbolic & Linguistic Workbench</div>
-        <div class="ide-status" id="global-status">Scalar Engine Active</div>
+        <h1 class="ide-title">Symbolic & Linguistic Workbench</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Scalar Engine Active</div>
       </div>
       
       <div class="ide-body">
         
   <div class="ide-panel">
     <div class="ide-panel-title">Numeral String Source</div>
-    <textarea id="ling-input" class="ide-input" rows="8" placeholder="Type letters or numbers..."></textarea>
+    <textarea id="ling-input" aria-label="Number to convert" class="ide-input" rows="8" placeholder="Type letters or numbers..."></textarea>
     <button id="ling-tone" class="ide-btn ide-btn-primary mt-2">Play Morse Code Tone</button>
   </div>
   <div class="ide-panel">
     <div class="ide-panel-title">Roman / Symbolic Translation</div>
-    <label>Roman Numeral Output</label>
+    <label for="ling-roman">Roman Numeral Output</label>
     <input id="ling-roman" class="ide-output" readonly>
     
-    <label class="mt-2">Words Equivalent</label>
+    <label class="mt-2" for="ling-words">Words Equivalent</label>
     <textarea id="ling-words" class="ide-output" rows="4" readonly></textarea>
   </div>
 

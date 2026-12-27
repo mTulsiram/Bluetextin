@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Alpha transparency canvas separation editor.">
+  <meta name="description" content="Load an image into a browser canvas preview with a color tolerance slider for background separation. Files are read locally and are not uploaded anywhere.">
   <meta name="robots" content="index,follow">
-  <title>Background Remover | BlueTEXT</title>
+  <title>Background Remover | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/images/background-remover">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Background Remover">
+  <meta property="og:description" content="Load an image into a browser canvas preview with a color tolerance slider for background separation. Files are read locally and are not uploaded anywhere.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/images/background-remover">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Background Remover">
+  <meta name="twitter:description" content="Load an image into a browser canvas preview with a color tolerance slider for background separation. Files are read locally and are not uploaded anywhere.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Background Remover","description":"Load an image into a browser canvas preview with a color tolerance slider for background separation. Files are read locally and are not uploaded anywhere.","url":"https://www.bluetext.in/pages/tools/images/background-remover","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1680,8 +1694,8 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">📷 Background Remover</div>
-        <div class="ide-status" id="global-status">Visual Sandbox Ready</div>
+        <h1 class="ide-title">Background Remover</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Visual Sandbox Ready</div>
       </div>
       
       <div class="ide-body">
@@ -1689,8 +1703,8 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <div class="ide-panel">
     <div class="ide-panel-title">Background Separator</div>
     <div class="drop-zone" id="bg-drop">Upload Image File</div>
-    <input type="file" id="bg-file" style="display: none;" accept="image/*">
-    <label class="mt-2">Color Tolerance Threshold</label>
+    <input type="file" id="bg-file" aria-label="Upload image file" style="display: none;" accept="image/*">
+    <label class="mt-2" for="bg-thresh">Color Tolerance Threshold</label>
     <input id="bg-thresh" type="range" class="ide-input" min="0" max="100" value="20">
   </div>
   <div class="ide-panel">

@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Stock Average Calculator — free client-side tool on BlueTEXT.in.">
+  <meta name="description" content="Average down or up your shares: enter each purchase quantity and buy price to get average cost, total shares, investment and profit or loss.">
   <meta name="robots" content="index,follow">
-  <title>Stock Average Calculator | BlueTEXT</title>
+  <title>Stock Average Calculator | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/math/stock-average-calculator">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Stock Average Calculator">
+  <meta property="og:description" content="Average down or up your shares: enter each purchase quantity and buy price to get average cost, total shares, investment and profit or loss.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/math/stock-average-calculator">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Stock Average Calculator">
+  <meta name="twitter:description" content="Average down or up your shares: enter each purchase quantity and buy price to get average cost, total shares, investment and profit or loss.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Stock Average Calculator","description":"Average down or up your shares: enter each purchase quantity and buy price to get average cost, total shares, investment and profit or loss.","url":"https://www.bluetext.in/pages/tools/math/stock-average-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1811,24 +1825,24 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🔧 Stock Average Calculator</div>
-        <div class="ide-status" id="global-status">Ready</div>
+        <h1 class="ide-title">Stock Average Calculator</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Stock Purchase History</div>
       <div id="stock-rows">
         <div class="stock-row d-flex gap-2 mb-1">
-          <input class="ide-input stock-qty" type="number" placeholder="Qty (shares)" min="1" style="flex:1">
-          <input class="ide-input stock-price" type="number" placeholder="Buy Price (₹)" step="0.01" style="flex:1">
+          <input aria-label="Quantity (shares)" class="ide-input stock-qty" type="number" placeholder="Qty (shares)" min="1" style="flex:1">
+          <input aria-label="Buy price (₹)" class="ide-input stock-price" type="number" placeholder="Buy Price (₹)" step="0.01" style="flex:1">
         </div>
       </div>
       <button id="stock-add" class="ide-btn mt-2">+ Add Purchase</button>
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">Average Cost & P&L</div>
-      <div id="stock-output" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 180px;"></div>
-      <label class="mt-2">Current Market Price (₹)</label>
+      <div id="stock-output" aria-live="polite" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 180px;"></div>
+      <label for="stock-current" class="mt-2">Current Market Price (₹)</label>
       <input id="stock-current" type="number" class="ide-input" placeholder="Current price">
       <button id="stock-calc" class="ide-btn ide-btn-primary mt-2">Calculate</button>
     </div></div>
@@ -1890,7 +1904,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
     document.getElementById('stock-add').addEventListener('click', () => {
       const row = document.createElement('div');
       row.className = 'stock-row d-flex gap-2 mb-1';
-      row.innerHTML = '<input class="ide-input stock-qty" type="number" placeholder="Qty (shares)" min="1" style="flex:1"><input class="ide-input stock-price" type="number" placeholder="Buy Price (₹)" step="0.01" style="flex:1">';
+      row.innerHTML = '<input aria-label="Quantity (shares)" class="ide-input stock-qty" type="number" placeholder="Qty (shares)" min="1" style="flex:1"><input aria-label="Buy price (₹)" class="ide-input stock-price" type="number" placeholder="Buy Price (₹)" step="0.01" style="flex:1">';
       document.getElementById('stock-rows').appendChild(row);
     });
     document.getElementById('stock-calc').addEventListener('click', () => {

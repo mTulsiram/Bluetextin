@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Bitwise operators and two's complement visualization.">
+  <meta name="description" content="Apply AND, OR, XOR, NOT, NAND and NOR to two binary numbers at 8, 16 or 32-bit width and see the binary result with its two&#39;s complement form.">
   <meta name="robots" content="index,follow">
-  <title>Binary Calculator Pro | BlueTEXT</title>
+  <title>Binary Calculator Pro | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/math/binary-calculator">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Binary Calculator Pro">
+  <meta property="og:description" content="Apply AND, OR, XOR, NOT, NAND and NOR to two binary numbers at 8, 16 or 32-bit width and see the binary result with its two&#39;s complement form.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/math/binary-calculator">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Binary Calculator Pro">
+  <meta name="twitter:description" content="Apply AND, OR, XOR, NOT, NAND and NOR to two binary numbers at 8, 16 or 32-bit width and see the binary result with its two&#39;s complement form.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Binary Calculator Pro","description":"Apply AND, OR, XOR, NOT, NAND and NOR to two binary numbers at 8, 16 or 32-bit width and see the binary result with its two's complement form.","url":"https://www.bluetext.in/pages/tools/math/binary-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1904,19 +1918,19 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🔢 Binary Calculator Pro</div>
-        <div class="ide-status" id="global-status">Mathematical Engine Active</div>
+        <h1 class="ide-title">Binary Calculator Pro</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Mathematical Engine Active</div>
       </div>
       
       <div class="ide-body">
         
       <div class="ide-panel">
         <div class="ide-panel-title">Binary Inputs</div>
-        <label>Input A (Binary)</label>
+        <label for="bin-a">Input A (Binary)</label>
         <input id="bin-a" type="text" class="ide-input" value="10101010">
-        <label class="mt-2">Input B (Binary)</label>
+        <label for="bin-b" class="mt-2">Input B (Binary)</label>
         <input id="bin-b" type="text" class="ide-input" value="01010101">
-        <label class="mt-2">Operation</label>
+        <label for="bin-op" class="mt-2">Operation</label>
         <select id="bin-op" class="ide-input">
           <option value="AND">AND</option>
           <option value="OR">OR</option>
@@ -1925,18 +1939,18 @@ nav[aria-label="Breadcrumb"] li:last-child {
           <option value="NAND">NAND</option>
           <option value="NOR">NOR</option>
         </select>
-        <label class="mt-2">Bit Size</label>
+        <label for="bin-size" class="mt-2">Bit Size</label>
         <select id="bin-size" class="ide-input">
           <option value="8">8-bit</option>
           <option value="16">16-bit</option>
           <option value="32">32-bit</option>
         </select>
       </div>
-      <div class="ide-panel">
+      <div class="ide-panel" aria-live="polite">
         <div class="ide-panel-title">Binary Output & Representation</div>
-        <label>Result (Binary)</label>
+        <label for="bin-result">Result (Binary)</label>
         <input id="bin-result" class="ide-output" readonly>
-        <label class="mt-2">Two's Complement Representation</label>
+        <label for="bin-comp" class="mt-2">Two's Complement Representation</label>
         <textarea id="bin-comp" class="ide-output" rows="4" readonly></textarea>
       </div>
     

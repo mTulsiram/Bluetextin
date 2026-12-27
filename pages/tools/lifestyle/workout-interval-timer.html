@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Workout Interval Timer — free client-side tool on BlueTEXT.in.">
+  <meta name="description" content="Interval timer for HIIT and circuits: set work seconds, rest seconds and number of rounds, then start, pause or reset a countdown that tracks each round.">
   <meta name="robots" content="index,follow">
-  <title>Workout Interval Timer | BlueTEXT</title>
+  <title>Workout Interval Timer | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/lifestyle/workout-interval-timer">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Workout Interval Timer">
+  <meta property="og:description" content="Interval timer for HIIT and circuits: set work seconds, rest seconds and number of rounds, then start, pause or reset a countdown that tracks each round.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/lifestyle/workout-interval-timer">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Workout Interval Timer">
+  <meta name="twitter:description" content="Interval timer for HIIT and circuits: set work seconds, rest seconds and number of rounds, then start, pause or reset a countdown that tracks each round.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Workout Interval Timer","description":"Interval timer for HIIT and circuits: set work seconds, rest seconds and number of rounds, then start, pause or reset a countdown that tracks each round.","url":"https://www.bluetext.in/pages/tools/lifestyle/workout-interval-timer","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1811,17 +1825,17 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🔧 Workout Interval Timer</div>
-        <div class="ide-status" id="global-status">Ready</div>
+        <h1 class="ide-title">Workout Interval Timer</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Interval Settings</div>
-      <label>Work Duration (seconds)</label>
+      <label for="wt-work">Work Duration (seconds)</label>
       <input id="wt-work" type="number" class="ide-input" value="30">
-      <label class="mt-2">Rest Duration (seconds)</label>
+      <label class="mt-2" for="wt-rest">Rest Duration (seconds)</label>
       <input id="wt-rest" type="number" class="ide-input" value="15">
-      <label class="mt-2">Rounds</label>
+      <label class="mt-2" for="wt-rounds">Rounds</label>
       <input id="wt-rounds" type="number" class="ide-input" value="8">
       <div class="ide-control-group mt-2">
         <button id="wt-start" class="ide-btn ide-btn-primary">Start</button>
@@ -1831,7 +1845,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">Timer Display</div>
-      <div id="wt-display" style="text-align:center;padding:2rem;background:#111;border-radius:8px;">
+      <div id="wt-display" aria-live="polite" style="text-align:center;padding:2rem;background:#111;border-radius:8px;">
         <div id="wt-phase" style="font-size:1.2rem;color:#abb2bf;margin-bottom:0.5rem">Ready</div>
         <div id="wt-time" style="font-size:4rem;font-weight:bold;color:#61afef">00:30</div>
         <div id="wt-round-info" style="font-size:1rem;color:#abb2bf;margin-top:0.5rem">Round 0 / 0</div>

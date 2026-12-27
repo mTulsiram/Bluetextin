@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="ASN mapping and global DNS propagation simulator.">
+  <meta name="description" content="Demo of an IP and host provenance inspector that shows sample ASN, provider and location metadata for a target you enter. Output is illustrative only.">
   <meta name="robots" content="index,follow">
-  <title>Domain Provenance & IP Diagnostics | BlueTEXT</title>
+  <title>Domain Provenance & IP Diagnostics | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/network/domain-diagnostic-hub">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Domain Provenance &amp; IP Diagnostics">
+  <meta property="og:description" content="Demo of an IP and host provenance inspector that shows sample ASN, provider and location metadata for a target you enter. Output is illustrative only.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/network/domain-diagnostic-hub">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Domain Provenance &amp; IP Diagnostics">
+  <meta name="twitter:description" content="Demo of an IP and host provenance inspector that shows sample ASN, provider and location metadata for a target you enter. Output is illustrative only.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Domain Provenance & IP Diagnostics","description":"Demo of an IP and host provenance inspector that shows sample ASN, provider and location metadata for a target you enter. Output is illustrative only.","url":"https://www.bluetext.in/pages/tools/network/domain-diagnostic-hub","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1904,21 +1918,21 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🌐 Domain Provenance & IP Diagnostics</div>
-        <div class="ide-status" id="global-status">Network Engine Active</div>
+        <h1 class="ide-title">Domain Provenance & IP Diagnostics</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Network Engine Active</div>
       </div>
       
       <div class="ide-body">
         
   <div class="ide-panel">
     <div class="ide-panel-title">Inspection Center</div>
-    <label>Target IP / Host</label>
+    <label for="prov-host">Target IP / Host</label>
     <input id="prov-host" type="text" class="ide-input" value="8.8.8.8">
   </div>
   <div class="ide-panel">
     <div class="ide-panel-title">Infrastructure Geolocation</div>
-    <label>Metadata Output</label>
-    <textarea id="prov-output" class="ide-output" rows="6" readonly></textarea>
+    <label for="prov-output">Metadata Output</label>
+    <textarea id="prov-output" aria-live="polite" class="ide-output" rows="6" readonly></textarea>
   </div>
 
       </div>

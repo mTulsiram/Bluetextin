@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Word Guess on BlueTEXT.in.">
+  <meta name="description" content="Guess a hidden five-letter word in six tries. Colored tiles show correct letters and positions. Use the on-screen keyboard or type, and save progress.">
   <meta name="robots" content="index,follow">
-  <title>Word Guess | BlueTEXT</title>
+  <title>Word Guess | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/games/word/word-guess">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Word Guess">
+  <meta property="og:description" content="Guess a hidden five-letter word in six tries. Colored tiles show correct letters and positions. Use the on-screen keyboard or type, and save progress.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/games/word/word-guess">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Word Guess">
+  <meta name="twitter:description" content="Guess a hidden five-letter word in six tries. Colored tiles show correct letters and positions. Use the on-screen keyboard or type, and save progress.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Word Guess","description":"Guess a hidden five-letter word in six tries. Colored tiles show correct letters and positions. Use the on-screen keyboard or type, and save progress.","url":"https://www.bluetext.in/pages/games/word/word-guess","applicationCategory":"GameApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.bluetext.in/"},{"@type":"ListItem","position":2,"name":"Games","item":"https://www.bluetext.in/pages/games/"},{"@type":"ListItem","position":3,"name":"Word","item":"https://www.bluetext.in/pages/games/word/"},{"@type":"ListItem","position":4,"name":"Word Guess","item":"https://www.bluetext.in/pages/games/word/word-guess"}]}]}</script>
+  <!-- META_END -->
     <style data-inline="css/main.css">
 /* =========================================================================
    BlueTEXT.in — Master Style Sheet
@@ -141,6 +152,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1804,7 +1818,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
         <div class="card shadow-sm border mb-4">
           <div class="card-header bg-body-tertiary d-flex align-items-center justify-content-between py-3 px-4">
             <h1 class="h4 mb-0 fw-bold">Word Guess: 5-Letter Puzzle</h1>
-            <div class="badge bg-primary fs-6" id="status-badge">Guess the 5-letter word!</div>
+            <div class="badge bg-primary fs-6" id="status-badge" aria-live="polite">Guess the 5-letter word!</div>
           </div>
           <div class="card-body p-4 text-center">
             <div class="d-flex justify-content-center mb-4">
@@ -1847,7 +1861,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
                 <button class="btn btn-outline-secondary key-btn" data-key="B">B</button>
                 <button class="btn btn-outline-secondary key-btn" data-key="N">N</button>
                 <button class="btn btn-outline-secondary key-btn" data-key="M">M</button>
-                <button class="btn btn-danger key-btn fw-bold px-3" data-key="BACKSPACE">⌫</button>
+                <button class="btn btn-danger key-btn fw-bold px-3" data-key="BACKSPACE" aria-label="Backspace">⌫</button>
               </div>
             </div>
 
@@ -1856,7 +1870,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
               <button class="btn btn-success" id="save-btn">Save Progress</button>
               <label class="btn btn-info text-white mb-0" style="cursor:pointer;">
                 Import Progress
-                <input type="file" id="import-file" accept=".json" style="display:none;">
+                <input type="file" id="import-file" aria-label="Import saved game (JSON file)" accept=".json" style="display:none;">
               </label>
             </div>
           </div>

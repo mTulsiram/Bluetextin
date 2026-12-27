@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Margin Markup Calculator — free client-side tool on BlueTEXT.in.">
+  <meta name="description" content="Enter cost price and selling price to calculate profit, profit margin percentage and markup percentage, showing clearly how margin and markup differ.">
   <meta name="robots" content="index,follow">
-  <title>Margin Markup Calculator | BlueTEXT</title>
+  <title>Margin Markup Calculator | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/math/margin-markup-calculator">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Margin Markup Calculator">
+  <meta property="og:description" content="Enter cost price and selling price to calculate profit, profit margin percentage and markup percentage, showing clearly how margin and markup differ.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/math/margin-markup-calculator">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Margin Markup Calculator">
+  <meta name="twitter:description" content="Enter cost price and selling price to calculate profit, profit margin percentage and markup percentage, showing clearly how margin and markup differ.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Margin Markup Calculator","description":"Enter cost price and selling price to calculate profit, profit margin percentage and markup percentage, showing clearly how margin and markup differ.","url":"https://www.bluetext.in/pages/tools/math/margin-markup-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1811,21 +1825,21 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🔧 Margin Markup Calculator</div>
-        <div class="ide-status" id="global-status">Ready</div>
+        <h1 class="ide-title">Margin Markup Calculator</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Cost & Selling Price</div>
-      <label>Cost Price</label>
+      <label for="mm-cost">Cost Price</label>
       <input id="mm-cost" type="number" class="ide-input" placeholder="800">
-      <label class="mt-2">Selling Price</label>
+      <label for="mm-sell" class="mt-2">Selling Price</label>
       <input id="mm-sell" type="number" class="ide-input" placeholder="1000">
       <button id="mm-calc" class="ide-btn ide-btn-primary mt-2">Calculate</button>
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">Margin & Markup</div>
-      <div id="mm-output" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 180px;"></div>
+      <div id="mm-output" aria-live="polite" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 180px;"></div>
     </div></div>
     </div>
   </main>

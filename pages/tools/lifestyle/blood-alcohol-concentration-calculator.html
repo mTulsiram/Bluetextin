@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Blood Alcohol Concentration Calculator — free client-side tool on BlueTEXT.in.">
+  <meta name="description" content="Estimate blood alcohol concentration with the Widmark formula from sex, body weight, grams of alcohol and hours elapsed. A rough estimate, not a legal test.">
   <meta name="robots" content="index,follow">
-  <title>Blood Alcohol Concentration Calculator | BlueTEXT</title>
+  <title>Blood Alcohol Concentration Calculator | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/lifestyle/blood-alcohol-concentration-calculator">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Blood Alcohol Concentration Calculator">
+  <meta property="og:description" content="Estimate blood alcohol concentration with the Widmark formula from sex, body weight, grams of alcohol and hours elapsed. A rough estimate, not a legal test.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/lifestyle/blood-alcohol-concentration-calculator">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Blood Alcohol Concentration Calculator">
+  <meta name="twitter:description" content="Estimate blood alcohol concentration with the Widmark formula from sex, body weight, grams of alcohol and hours elapsed. A rough estimate, not a legal test.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Blood Alcohol Concentration Calculator","description":"Estimate blood alcohol concentration with the Widmark formula from sex, body weight, grams of alcohol and hours elapsed. A rough estimate, not a legal test.","url":"https://www.bluetext.in/pages/tools/lifestyle/blood-alcohol-concentration-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1811,28 +1825,28 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🔧 Blood Alcohol Concentration Calculator</div>
-        <div class="ide-status" id="global-status">Ready</div>
+        <h1 class="ide-title">Blood Alcohol Concentration Calculator</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">BAC Widmark Formula</div>
-      <label>Gender</label>
+      <label for="bac-gender">Gender</label>
       <select id="bac-gender" class="ide-input">
         <option value="0.68">Male (r = 0.68)</option>
         <option value="0.55">Female (r = 0.55)</option>
       </select>
-      <label class="mt-2">Weight (kg)</label>
+      <label class="mt-2" for="bac-weight">Weight (kg)</label>
       <input id="bac-weight" type="number" class="ide-input" placeholder="70">
-      <label class="mt-2">Alcohol Consumed (grams)</label>
+      <label class="mt-2" for="bac-grams">Alcohol Consumed (grams)</label>
       <input id="bac-grams" type="number" class="ide-input" placeholder="30">
-      <label class="mt-2">Time Since First Drink (hours)</label>
+      <label class="mt-2" for="bac-hours">Time Since First Drink (hours)</label>
       <input id="bac-hours" type="number" class="ide-input" placeholder="2">
       <button id="bac-calc" class="ide-btn ide-btn-primary mt-2">Calculate BAC</button>
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">BAC Result</div>
-      <div id="bac-output" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 150px; font-size: 1rem;"></div>
+      <div id="bac-output" aria-live="polite" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 150px; font-size: 1rem;"></div>
     </div></div>
     </div>
   </main>

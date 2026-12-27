@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Matrix determinants, transpositions, and multiplication.">
+  <meta name="description" content="Enter the four values of a 2x2 matrix to compute its determinant and transpose instantly. Runs entirely in your browser with no data sent anywhere.">
   <meta name="robots" content="index,follow">
-  <title>Matrix Calculator Studio | BlueTEXT</title>
+  <title>Matrix Calculator Studio | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/math/matrix-multiplication-calculator">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Matrix Calculator Studio">
+  <meta property="og:description" content="Enter the four values of a 2x2 matrix to compute its determinant and transpose instantly. Runs entirely in your browser with no data sent anywhere.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/math/matrix-multiplication-calculator">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Matrix Calculator Studio">
+  <meta name="twitter:description" content="Enter the four values of a 2x2 matrix to compute its determinant and transpose instantly. Runs entirely in your browser with no data sent anywhere.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Matrix Calculator Studio","description":"Enter the four values of a 2x2 matrix to compute its determinant and transpose instantly. Runs entirely in your browser with no data sent anywhere.","url":"https://www.bluetext.in/pages/tools/math/matrix-multiplication-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1904,8 +1918,8 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🔢 Matrix Calculator Studio</div>
-        <div class="ide-status" id="global-status">Mathematical Engine Active</div>
+        <h1 class="ide-title">Matrix Calculator Studio</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Mathematical Engine Active</div>
       </div>
       
       <div class="ide-body">
@@ -1913,17 +1927,17 @@ nav[aria-label="Breadcrumb"] li:last-child {
       <div class="ide-panel">
         <div class="ide-panel-title">Matrix A (2x2)</div>
         <div class="row g-2">
-          <div class="col-6"><input id="m-a00" type="number" class="ide-input" value="1"></div>
-          <div class="col-6"><input id="m-a01" type="number" class="ide-input" value="2"></div>
-          <div class="col-6"><input id="m-a10" type="number" class="ide-input" value="3"></div>
-          <div class="col-6"><input id="m-a11" type="number" class="ide-input" value="4"></div>
+          <div class="col-6"><input id="m-a00" aria-label="Matrix A row 1 column 1" type="number" class="ide-input" value="1"></div>
+          <div class="col-6"><input id="m-a01" aria-label="Matrix A row 1 column 2" type="number" class="ide-input" value="2"></div>
+          <div class="col-6"><input id="m-a10" aria-label="Matrix A row 2 column 1" type="number" class="ide-input" value="3"></div>
+          <div class="col-6"><input id="m-a11" aria-label="Matrix A row 2 column 2" type="number" class="ide-input" value="4"></div>
         </div>
       </div>
       <div class="ide-panel">
         <div class="ide-panel-title">Calculations & Inverses</div>
-        <label>Determinant of Matrix A</label>
-        <input id="matrix-det" class="ide-output" readonly>
-        <label class="mt-2">Transpose Matrix A</label>
+        <label for="matrix-det">Determinant of Matrix A</label>
+        <input id="matrix-det" aria-live="polite" class="ide-output" readonly>
+        <label for="matrix-trans" class="mt-2">Transpose Matrix A</label>
         <textarea id="matrix-trans" class="ide-output" rows="3" readonly></textarea>
       </div>
     

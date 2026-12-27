@@ -5,8 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="WAV Inspector &amp; Re-encoder: read WAV headers and levels, resample, mix to mono or normalize, and export 16-bit WAV in your browser. Does not create MP3.">
   <meta name="robots" content="index,follow">
-  <title>WAV Inspector &amp; Re-encoder | BlueTEXT</title>
+  <title>WAV Inspector &amp; Re-encoder | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/videos/wav-to-mp3-converter">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="WAV Inspector &amp; Re-encoder">
+  <meta property="og:description" content="WAV Inspector &amp; Re-encoder: read WAV headers and levels, resample, mix to mono or normalize, and export 16-bit WAV in your browser. Does not create MP3.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/videos/wav-to-mp3-converter">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="WAV Inspector &amp; Re-encoder">
+  <meta name="twitter:description" content="WAV Inspector &amp; Re-encoder: read WAV headers and levels, resample, mix to mono or normalize, and export 16-bit WAV in your browser. Does not create MP3.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"WAV Inspector & Re-encoder","description":"WAV Inspector & Re-encoder: read WAV headers and levels, resample, mix to mono or normalize, and export 16-bit WAV in your browser. Does not create MP3.","url":"https://www.bluetext.in/pages/tools/videos/wav-to-mp3-converter","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.bluetext.in/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://www.bluetext.in/pages/tools/"},{"@type":"ListItem","position":3,"name":"WAV Inspector & Re-encoder","item":"https://www.bluetext.in/pages/tools/videos/wav-to-mp3-converter"}]}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1592,21 +1606,21 @@ nav[aria-label="Breadcrumb"] li:last-child {
     <div class="ide-container">
       <div class="ide-header">
         <h1 class="ide-title"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12h2M6 8v8M10 4v16M14 7v10M18 10v4M22 12h-2"/></svg> WAV Inspector &amp; Re-encoder</h1>
-        <div class="ide-status" id="global-status">Ready</div>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
       <p class="wi-note" style="margin:0">Read the header and levels of any WAV file, then re-encode it as a 16-bit PCM WAV: change the sample rate, mix down to mono, or normalize the volume. Everything runs in your browser and your file is never uploaded. <strong>This tool does not create MP3 files.</strong> It outputs WAV only.</p>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Audio File Input</div>
       <div class="drop-zone" id="wav-drop" tabindex="0" role="button">Drop a WAV file here or click to choose</div>
-      <input type="file" id="wav-file" style="display: none;" accept=".wav,audio/wav,audio/x-wav,audio/wave">
+      <input type="file" id="wav-file" aria-label="Choose WAV file" style="display: none;" accept=".wav,audio/wav,audio/x-wav,audio/wave">
       <div class="wi-grid">
         <div><label class="wi-label" for="wi-rate">Output sample rate</label>
           <select id="wi-rate" class="ide-input"><option value="0">Keep original</option><option value="48000">48000 Hz</option><option value="44100">44100 Hz</option><option value="32000">32000 Hz</option><option value="22050">22050 Hz</option><option value="16000">16000 Hz</option><option value="8000">8000 Hz</option></select></div>
         <div><label class="wi-label" for="wi-chan">Output channels</label>
           <select id="wi-chan" class="ide-input"><option value="0">Keep original</option><option value="1">Mono (mix down)</option><option value="2">Stereo</option></select></div>
       </div>
-      <label class="wi-check"><input type="checkbox" id="wi-norm"> Normalize peak to -1 dBFS</label>
+      <label class="wi-check" for="wi-norm"><input type="checkbox" id="wi-norm"> Normalize peak to -1 dBFS</label>
       <div class="ide-control-group">
         <button class="ide-btn ide-btn-primary" id="wi-encode" disabled>Re-encode to WAV</button>
         <a class="ide-btn" id="wi-download" style="display:none" download="output.wav"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg> Download WAV</a>
@@ -1616,7 +1630,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
     <div class="ide-panel">
       <div class="ide-panel-title">Audio Player &amp; Info</div>
       <audio id="wav-player" controls style="width:100%;margin-bottom:0.5rem;"></audio>
-      <div id="wav-info" style="padding:1rem;background:#111;border-radius:6px;font-size:0.85rem;color:#abb2bf;min-height:100px;">
+      <div id="wav-info" aria-live="polite" style="padding:1rem;background:#111;border-radius:6px;font-size:0.85rem;color:#abb2bf;min-height:100px;">
         Load a WAV file to see its format, duration and levels here.
       </div>
     </div></div>

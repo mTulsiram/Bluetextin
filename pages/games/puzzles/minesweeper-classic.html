@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Minesweeper Classic on BlueTEXT.in.">
+  <meta name="description" content="Play classic Minesweeper on a 9x9 grid with 10 mines. Reveal safe squares, right-click or long-press to flag mines, and save or load your game.">
   <meta name="robots" content="index,follow">
-  <title>Minesweeper Classic | BlueTEXT</title>
+  <title>Minesweeper Classic | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/games/puzzles/minesweeper-classic">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Minesweeper Classic">
+  <meta property="og:description" content="Play classic Minesweeper on a 9x9 grid with 10 mines. Reveal safe squares, right-click or long-press to flag mines, and save or load your game.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/games/puzzles/minesweeper-classic">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Minesweeper Classic">
+  <meta name="twitter:description" content="Play classic Minesweeper on a 9x9 grid with 10 mines. Reveal safe squares, right-click or long-press to flag mines, and save or load your game.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Minesweeper Classic","description":"Play classic Minesweeper on a 9x9 grid with 10 mines. Reveal safe squares, right-click or long-press to flag mines, and save or load your game.","url":"https://www.bluetext.in/pages/games/puzzles/minesweeper-classic","applicationCategory":"GameApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.bluetext.in/"},{"@type":"ListItem","position":2,"name":"Games","item":"https://www.bluetext.in/pages/games/"},{"@type":"ListItem","position":3,"name":"Puzzles","item":"https://www.bluetext.in/pages/games/puzzles/"},{"@type":"ListItem","position":4,"name":"Minesweeper Classic","item":"https://www.bluetext.in/pages/games/puzzles/minesweeper-classic"}]}]}</script>
+  <!-- META_END -->
     <style data-inline="css/main.css">
 /* =========================================================================
    BlueTEXT.in — Master Style Sheet
@@ -141,6 +152,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1804,7 +1818,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
         <div class="card shadow-sm border mb-4">
           <div class="card-header bg-body-tertiary d-flex align-items-center justify-content-between py-3 px-4">
             <h1 class="h4 mb-0 fw-bold">💣 Minesweeper Classic</h1>
-            <div class="badge bg-primary fs-6" id="status-badge">Mines: 10</div>
+            <div class="badge bg-primary fs-6" id="status-badge" aria-live="polite">Mines: 10</div>
           </div>
           <div class="card-body p-4 text-center">
             <div class="d-flex justify-content-center mb-3">
@@ -1820,7 +1834,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
               <button class="btn btn-success" id="save-btn">Save Game</button>
               <label class="btn btn-info text-white mb-0" style="cursor:pointer;">
                 Import Game
-                <input type="file" id="import-file" accept=".json" style="display:none;">
+                <input type="file" id="import-file" aria-label="Import saved game (JSON file)" accept=".json" style="display:none;">
               </label>
             </div>
           </div>

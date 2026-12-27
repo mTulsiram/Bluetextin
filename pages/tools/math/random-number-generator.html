@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Random Number Generator — free client-side tool on BlueTEXT.in.">
+  <meta name="description" content="Generate one or up to 1,000 random integers between a minimum and maximum value, with an option to avoid duplicates and copy the results.">
   <meta name="robots" content="index,follow">
-  <title>Random Number Generator | BlueTEXT</title>
+  <title>Random Number Generator | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/math/random-number-generator">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Random Number Generator">
+  <meta property="og:description" content="Generate one or up to 1,000 random integers between a minimum and maximum value, with an option to avoid duplicates and copy the results.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/math/random-number-generator">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Random Number Generator">
+  <meta name="twitter:description" content="Generate one or up to 1,000 random integers between a minimum and maximum value, with an option to avoid duplicates and copy the results.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Random Number Generator","description":"Generate one or up to 1,000 random integers between a minimum and maximum value, with an option to avoid duplicates and copy the results.","url":"https://www.bluetext.in/pages/tools/math/random-number-generator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1811,19 +1825,19 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🔧 Random Number Generator</div>
-        <div class="ide-status" id="global-status">Ready</div>
+        <h1 class="ide-title">Random Number Generator</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Random Number Settings</div>
-      <label>Minimum Value</label>
+      <label for="rng-min">Minimum Value</label>
       <input id="rng-min" type="number" class="ide-input" value="1">
-      <label class="mt-2">Maximum Value</label>
+      <label for="rng-max" class="mt-2">Maximum Value</label>
       <input id="rng-max" type="number" class="ide-input" value="100">
-      <label class="mt-2">Count</label>
+      <label for="rng-count" class="mt-2">Count</label>
       <input id="rng-count" type="number" class="ide-input" value="1" min="1" max="1000">
-      <label class="mt-2"><input type="checkbox" id="rng-unique"> No Duplicates</label>
+      <label class="mt-2" for="rng-unique"><input type="checkbox" id="rng-unique"> No Duplicates</label>
       <button id="rng-gen" class="ide-btn ide-btn-primary mt-2">Generate Numbers</button>
     </div>
     <div class="ide-panel">
@@ -1831,7 +1845,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
         <span>Generated Numbers</span>
         <button id="rng-copy" class="ide-btn" style="padding: 2px 8px; font-size: 0.75rem;">Copy</button>
       </div>
-      <div id="rng-output" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 200px; word-break: break-all; color: #9cdcfe; font-family: monospace;"></div>
+      <div id="rng-output" aria-live="polite" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 200px; word-break: break-all; color: #9cdcfe; font-family: monospace;"></div>
     </div></div>
     </div>
   </main>

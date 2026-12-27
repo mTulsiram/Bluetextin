@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Design and build linear gradients on BlueTEXT.in.">
+  <meta name="description" content="Pick start and end colors and a corner radius to design a linear-gradient button, preview it live and copy the ready-to-use CSS for your project.">
   <meta name="robots" content="index,follow">
-  <title>CSS Gradient Button Maker | BlueTEXT</title>
+  <title>CSS Gradient Button Maker | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/coding/css-gradient-button-maker">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="CSS Gradient Button Maker">
+  <meta property="og:description" content="Pick start and end colors and a corner radius to design a linear-gradient button, preview it live and copy the ready-to-use CSS for your project.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/coding/css-gradient-button-maker">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="CSS Gradient Button Maker">
+  <meta name="twitter:description" content="Pick start and end colors and a corner radius to design a linear-gradient button, preview it live and copy the ready-to-use CSS for your project.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"CSS Gradient Button Maker","description":"Pick start and end colors and a corner radius to design a linear-gradient button, preview it live and copy the ready-to-use CSS for your project.","url":"https://www.bluetext.in/pages/tools/coding/css-gradient-button-maker","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1917,21 +1931,21 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">💻 CSS Gradient Button Maker</div>
-        <div class="ide-status" id="global-status">IDE Mode Ready</div>
+        <h1 class="ide-title">CSS Gradient Button Maker</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">IDE Mode Ready</div>
       </div>
       
       <div class="ide-body">
         
       <div class="ide-panel">
         <div class="ide-panel-title">Controls</div>
-        <label>Start Color</label>
+        <label for="grad-color-1">Start Color</label>
         <input id="grad-color-1" type="color" class="ide-input" value="#6f42c1">
         
-        <label class="mt-2">End Color</label>
+        <label for="grad-color-2" class="mt-2">End Color</label>
         <input id="grad-color-2" type="color" class="ide-input" value="#0d6efd">
 
-        <label class="mt-2">Radius</label>
+        <label for="grad-radius" class="mt-2">Radius</label>
         <input id="grad-radius" type="range" class="ide-input" min="0" max="40" value="14">
       </div>
       <div class="ide-panel">
@@ -1939,7 +1953,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
         <div class="p-5 text-center bg-white rounded-3">
           <button id="grad-btn-preview" class="btn text-white py-3 px-5 border-0">Live Button</button>
         </div>
-        <textarea id="grad-css" class="ide-input mt-3" rows="4" readonly></textarea>
+        <textarea id="grad-css" aria-label="Generated CSS" aria-live="polite" class="ide-input mt-3" rows="4" readonly></textarea>
       </div>
     
       </div>

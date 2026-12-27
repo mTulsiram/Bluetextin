@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Complete EPUB, PDF conversion, split, and form editor.">
+  <meta name="description" content="Pick a local document to see its file name, size and MIME type, and choose a simulation mode. A demo tool: files are read in your browser and not uploaded.">
   <meta name="robots" content="index,follow">
-  <title>Document & PDF Workbench | BlueTEXT</title>
+  <title>Document & PDF Workbench | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/office/document-pdf-workbench">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Document &amp; PDF Workbench">
+  <meta property="og:description" content="Pick a local document to see its file name, size and MIME type, and choose a simulation mode. A demo tool: files are read in your browser and not uploaded.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/office/document-pdf-workbench">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Document &amp; PDF Workbench">
+  <meta name="twitter:description" content="Pick a local document to see its file name, size and MIME type, and choose a simulation mode. A demo tool: files are read in your browser and not uploaded.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Document & PDF Workbench","description":"Pick a local document to see its file name, size and MIME type, and choose a simulation mode. A demo tool: files are read in your browser and not uploaded.","url":"https://www.bluetext.in/pages/tools/office/document-pdf-workbench","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1913,8 +1927,8 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🏢 Document & PDF Workbench</div>
-        <div class="ide-status" id="global-status">Office Suite Active</div>
+        <h1 class="ide-title">Document & PDF Workbench</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Office Suite Active</div>
       </div>
       
       <div class="ide-body">
@@ -1922,8 +1936,8 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <div class="ide-panel">
     <div class="ide-panel-title">Binary Input Area</div>
     <div class="drop-zone" id="pdf-drop">Drag & Drop Documents Here</div>
-    <input type="file" id="pdf-file" style="display: none;">
-    <label class="mt-2">Simulation Mode</label>
+    <input type="file" id="pdf-file" style="display: none;" aria-label="Choose a document file">
+    <label class="mt-2" for="pdf-action">Simulation Mode</label>
     <select id="pdf-action" class="ide-input">
       <option value="compress">PDF Compression Simulator</option>
       <option value="form">PDF Form Filler Mockup</option>
@@ -1932,7 +1946,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
   </div>
   <div class="ide-panel">
     <div class="ide-panel-title">Engineering Sheets Output</div>
-    <textarea id="pdf-output" class="ide-output" rows="12" readonly></textarea>
+    <textarea id="pdf-output" class="ide-output" rows="12" readonly aria-label="Document details output" aria-live="polite"></textarea>
   </div>
 
       </div>

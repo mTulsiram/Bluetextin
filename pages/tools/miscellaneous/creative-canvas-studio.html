@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Canvas whiteboard sketchpad designer.">
+  <meta name="description" content="Sketch freehand on an HTML canvas in your browser with an adjustable brush weight and color picker, then wipe the canvas to start a new drawing.">
   <meta name="robots" content="index,follow">
-  <title>Creative Canvas Studio | BlueTEXT</title>
+  <title>Creative Canvas Studio | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/miscellaneous/creative-canvas-studio">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Creative Canvas Studio">
+  <meta property="og:description" content="Sketch freehand on an HTML canvas in your browser with an adjustable brush weight and color picker, then wipe the canvas to start a new drawing.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/miscellaneous/creative-canvas-studio">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Creative Canvas Studio">
+  <meta name="twitter:description" content="Sketch freehand on an HTML canvas in your browser with an adjustable brush weight and color picker, then wipe the canvas to start a new drawing.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Creative Canvas Studio","description":"Sketch freehand on an HTML canvas in your browser with an adjustable brush weight and color picker, then wipe the canvas to start a new drawing.","url":"https://www.bluetext.in/pages/tools/miscellaneous/creative-canvas-studio","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1904,17 +1918,17 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🎨 Creative Canvas Studio</div>
-        <div class="ide-status" id="global-status">Interactive Sandbox Online</div>
+        <h1 class="ide-title">Creative Canvas Studio</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Interactive Sandbox Online</div>
       </div>
       
       <div class="ide-body">
         
   <div class="ide-panel">
     <div class="ide-panel-title">Design Parameters</div>
-    <label>Brush Weight</label>
+    <label for="brush-weight">Brush Weight</label>
     <input id="brush-weight" type="range" class="ide-input" min="1" max="20" value="5">
-    <label class="mt-2">Brush Color</label>
+    <label class="mt-2" for="brush-color">Brush Color</label>
     <input id="brush-color" type="color" class="ide-input" value="#0d6efd">
     <div class="ide-control-group mt-3">
       <button id="canvas-clear" class="ide-btn">Wipe Canvas</button>

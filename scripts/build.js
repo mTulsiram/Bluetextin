@@ -166,7 +166,7 @@ async function normalizeLegalPages() {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="${escapeHtml(title)} - BlueTEXT policy page">
-  <title>${escapeHtml(title)} | BlueTEXT</title>
+  <title>${escapeHtml(title)} | BlueTEXT.in</title>
   <link rel="manifest" href="/manifest.json">
   <link rel="stylesheet" href="/assets/css/main.css">
   <script src="/assets/js/app.js" defer></script>
@@ -458,8 +458,22 @@ ${cards}
     children.sort((a, b) => a.label.localeCompare(b.label));
 
     const folderName = path.basename(dir);
-    const title = titleCase(folderName);
-    const description = `Browse all ${title.toLowerCase()} resources on BlueTEXT.`;
+    // Unique, descriptive titles: "Math Tools", "Math Lessons", "Windows Productivity Apps".
+    const parts = toPosix(path.relative(path.join(ROOT, "pages"), dir)).split("/");
+    const SECTION_NOUN = { tools: "Tools", games: "Games", tutorials: "Tutorials", education: "Lessons", blog: "Articles" };
+    let title = titleCase(folderName);
+    if (parts[0] === "software" && parts.length >= 3) {
+      const platform = titleCase(parts[1]);
+      title = { games: `Free ${platform} Games`, productivity: `${platform} Productivity Apps`, utility: `${platform} Utilities` }[parts[2]]
+        || `${platform} ${titleCase(parts[2])} Software`;
+    } else if (parts.length >= 2 && SECTION_NOUN[parts[0]]) {
+      title = `${titleCase(folderName)} ${SECTION_NOUN[parts[0]]}`;
+    }
+    const pageCount = children.filter((c) => !c.href.endsWith("/")).length;
+    const n = pageCount ? pageCount + " " : "";
+    const description = parts[0] === "software"
+      ? `Browse ${n}hand-picked free and open-source ${title.replace(/^Free /, "")} on BlueTEXT.in, with what each one does and where to download it safely.`
+      : `Browse ${n}free ${title} on BlueTEXT.in. Everything runs in your browser, with nothing to install or sign up for.`;
 
     const html = buildIndexHtml({ title, description, breadcrumb, children, relDepth });
     const outPath = path.join(dir, "index.html");
@@ -940,6 +954,90 @@ async function replaceAsync(str, re, fn) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Social / structured-data meta (Open Graph, Twitter, JSON-LD)
+// ─────────────────────────────────────────────────────────────────────────────
+//
+// Generated from each page's own <title>, meta description, canonical URL and
+// breadcrumb, between <!-- META_START --> / <!-- META_END -->. Pages that ship
+// their own og: tags or JSON-LD outside that block are left alone for that part.
+
+function decodeEntities(str = "") {
+  return str.replace(/&(amp|lt|gt|quot|#39|#x27|nbsp);/g, (m, e) =>
+    ({ amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'", "#x27": "'", nbsp: " " })[e]);
+}
+
+async function injectSocialMeta() {
+  const htmlFiles = (await walkHtmlFiles(ROOT))
+    .filter((f) => !NON_PUBLIC_PAGES.has(toPosix(path.relative(ROOT, f))));
+  let updated = 0;
+  await runPool(htmlFiles, async (filePath) => {
+    const rel = toPosix(path.relative(ROOT, filePath));
+    let html = await fs.readFile(filePath, "utf8");
+    const original = html;
+    html = html.replace(/\n?[ \t]*<!-- META_START -->[\s\S]*?<!-- META_END -->/, "");
+
+    const title = decodeEntities(((html.match(/<title>([^<]*)<\/title>/i) || [])[1] || "").trim());
+    const desc = decodeEntities(((html.match(/<meta\s+name=["']description["']\s+content=(["'])([\s\S]*?)\1/i) || [])[2] || "").trim());
+    if (!title) return;
+    const url = SITE_BASE_URL + toCanonicalPath(filePath);
+    const name = title.replace(/\s*\|\s*BlueTEXT(\.in)?\s*$/i, "");
+    const hasOwnOg = /<meta\s+property=["']og:/i.test(html);
+    const hasOwnLd = /application\/ld\+json/i.test(html);
+
+    const lines = [];
+    if (!hasOwnOg) {
+      const isArticle = /^pages\/(tutorials|education|blog)\/(?!.*index\.html$)/.test(rel);
+      lines.push(
+        `<meta property="og:type" content="${isArticle ? "article" : "website"}">`,
+        `<meta property="og:site_name" content="BlueTEXT.in">`,
+        `<meta property="og:title" content="${escapeHtml(name)}">`,
+        desc ? `<meta property="og:description" content="${escapeHtml(desc)}">` : "",
+        `<meta property="og:url" content="${escapeHtml(url)}">`,
+        `<meta name="twitter:card" content="summary">`,
+        `<meta name="twitter:title" content="${escapeHtml(name)}">`,
+        desc ? `<meta name="twitter:description" content="${escapeHtml(desc)}">` : ""
+      );
+    }
+    if (!hasOwnLd) {
+      const graph = [];
+      const isIndex = rel === "index.html" || rel.endsWith("/index.html");
+      if (/^pages\/(tutorials|education|blog)\//.test(rel) && !isIndex) {
+        graph.push({ "@type": "Article", headline: name, description: desc || undefined, url, inLanguage: "en",
+          publisher: { "@type": "Organization", name: "BlueTEXT.in", url: SITE_BASE_URL + "/" } });
+      } else if (/^pages\/(tools|games)\//.test(rel) && !isIndex) {
+        graph.push({ "@type": "WebApplication", name, description: desc || undefined, url,
+          applicationCategory: rel.startsWith("pages/games/") ? "GameApplication" : "UtilitiesApplication",
+          operatingSystem: "Any (web browser)", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } });
+      } else {
+        graph.push({ "@type": "WebPage", name, description: desc || undefined, url });
+      }
+      const crumbs = [...(html.match(/<ol class="breadcrumb">([\s\S]*?)<\/ol>/) || ["", ""])[1]
+        .matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((m) => {
+          const href = (m[1].match(/href=["']([^"']+)["']/) || [])[1];
+          const label = decodeEntities(m[1].replace(/<[^>]+>/g, "").trim());
+          return { label, href };
+        }).filter((c) => c.label);
+      if (crumbs.length > 1) {
+        graph.push({ "@type": "BreadcrumbList", itemListElement: crumbs.map((c, i) => ({
+          "@type": "ListItem", position: i + 1, name: c.label,
+          item: c.href ? new URL(c.href, url).href.replace(/\.html$/, "").replace(/\/index$/, "/") : url })) });
+      }
+      const json = JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
+      lines.push(`<script type="application/ld+json">${json}</script>`);
+    }
+    const block = lines.filter(Boolean);
+    if (block.length) {
+      const tag = `  <!-- META_START -->\n  ${block.join("\n  ")}\n  <!-- META_END -->`;
+      html = /<link rel="canonical"[^>]*>/.test(html)
+        ? html.replace(/(<link rel="canonical"[^>]*>)/, `$1\n${tag}`)
+        : html.replace(/<\/head>/i, `${tag}\n</head>`);
+    }
+    if (html !== original) { await fs.writeFile(filePath, html, "utf8"); updated++; }
+  }, { concurrency: 25 });
+  console.log(`Social/structured meta: ${updated} file(s) updated of ${htmlFiles.length}`);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Canonical link tags
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -1139,6 +1237,7 @@ Usage:
   node scripts/build.js --css           Bundle CSS styles to bust cache
   node scripts/build.js --search        Generate search index
   node scripts/build.js --canonical     Inject/refresh <link rel="canonical"> tags
+  node scripts/build.js --meta          Inject Open Graph, Twitter and JSON-LD tags
   node scripts/build.js --inline        Inline assets/css + assets/js into every page
   node scripts/build.js --i18n          Generate translation catalog (opt-in, needs network)
   node scripts/build.js --sitemap       Generate sitemap
@@ -1163,6 +1262,7 @@ async function main() {
     "--indexes": { name: "Generate Index Pages",         fn: generateIndexPages },
     "--inject":  { name: "Inject Header & Footer",       fn: injectHeaderFooter },
     "--canonical": { name: "Inject Canonical Links",     fn: injectCanonicalLinks },
+    "--meta":    { name: "Inject Social/Structured Meta", fn: injectSocialMeta },
     "--inline":  { name: "Inline Shared CSS/JS",         fn: inlineSharedAssets },
     "--search":  { name: "Generate Search Index",        fn: generateSearchIndex },
     "--i18n":    { name: "Generate Translation Catalog", fn: generateTranslationCatalog },

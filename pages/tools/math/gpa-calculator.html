@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Gpa Calculator — free client-side tool on BlueTEXT.in.">
+  <meta name="description" content="Calculate a credit-weighted GPA or CGPA on a 10-point scale: add subjects with grades and credits, then get your average instantly in the browser.">
   <meta name="robots" content="index,follow">
-  <title>Gpa Calculator | BlueTEXT</title>
+  <title>Gpa Calculator | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/math/gpa-calculator">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Gpa Calculator">
+  <meta property="og:description" content="Calculate a credit-weighted GPA or CGPA on a 10-point scale: add subjects with grades and credits, then get your average instantly in the browser.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/math/gpa-calculator">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Gpa Calculator">
+  <meta name="twitter:description" content="Calculate a credit-weighted GPA or CGPA on a 10-point scale: add subjects with grades and credits, then get your average instantly in the browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Gpa Calculator","description":"Calculate a credit-weighted GPA or CGPA on a 10-point scale: add subjects with grades and credits, then get your average instantly in the browser.","url":"https://www.bluetext.in/pages/tools/math/gpa-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1811,24 +1825,24 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🔧 Gpa Calculator</div>
-        <div class="ide-status" id="global-status">Ready</div>
+        <h1 class="ide-title">Gpa Calculator</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">GPA / CGPA Calculator</div>
       <div id="gpa-rows">
         <div class="gpa-row d-flex gap-2 mb-1">
-          <input class="ide-input gpa-course" placeholder="Subject name" style="flex:2">
-          <input class="ide-input gpa-grade" type="number" placeholder="Grade (0-10)" step="0.1" min="0" max="10" style="flex:1">
-          <input class="ide-input gpa-credits" type="number" placeholder="Credits" min="1" max="6" value="3" style="flex:1">
+          <input aria-label="Subject name" class="ide-input gpa-course" placeholder="Subject name" style="flex:2">
+          <input aria-label="Grade (0 to 10)" class="ide-input gpa-grade" type="number" placeholder="Grade (0-10)" step="0.1" min="0" max="10" style="flex:1">
+          <input aria-label="Credits" class="ide-input gpa-credits" type="number" placeholder="Credits" min="1" max="6" value="3" style="flex:1">
         </div>
       </div>
       <button id="gpa-add" class="ide-btn mt-2">+ Add Subject</button>
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">GPA Result</div>
-      <div id="gpa-output" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 180px;"></div>
+      <div id="gpa-output" aria-live="polite" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 180px;"></div>
       <button id="gpa-calc" class="ide-btn ide-btn-primary mt-2">Calculate GPA</button>
     </div></div>
     </div>
@@ -1889,7 +1903,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
     document.getElementById('gpa-add').addEventListener('click', () => {
       const row = document.createElement('div');
       row.className = 'gpa-row d-flex gap-2 mb-1';
-      row.innerHTML = '<input class="ide-input gpa-course" placeholder="Subject name" style="flex:2"><input class="ide-input gpa-grade" type="number" placeholder="Grade (0-10)" step="0.1" min="0" max="10" style="flex:1"><input class="ide-input gpa-credits" type="number" placeholder="Credits" min="1" max="6" value="3" style="flex:1">';
+      row.innerHTML = '<input aria-label="Subject name" class="ide-input gpa-course" placeholder="Subject name" style="flex:2"><input aria-label="Grade (0 to 10)" class="ide-input gpa-grade" type="number" placeholder="Grade (0-10)" step="0.1" min="0" max="10" style="flex:1"><input aria-label="Credits" class="ide-input gpa-credits" type="number" placeholder="Credits" min="1" max="6" value="3" style="flex:1">';
       document.getElementById('gpa-rows').appendChild(row);
     });
     document.getElementById('gpa-calc').addEventListener('click', () => {

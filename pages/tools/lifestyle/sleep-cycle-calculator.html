@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Sleep Cycle Calculator — free client-side tool on BlueTEXT.in.">
+  <meta name="description" content="Find bedtimes for a chosen wake-up time, or wake-up times for a chosen bedtime, based on 90-minute sleep cycles so you wake between cycles. Runs in-browser.">
   <meta name="robots" content="index,follow">
-  <title>Sleep Cycle Calculator | BlueTEXT</title>
+  <title>Sleep Cycle Calculator | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/lifestyle/sleep-cycle-calculator">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Sleep Cycle Calculator">
+  <meta property="og:description" content="Find bedtimes for a chosen wake-up time, or wake-up times for a chosen bedtime, based on 90-minute sleep cycles so you wake between cycles. Runs in-browser.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/lifestyle/sleep-cycle-calculator">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Sleep Cycle Calculator">
+  <meta name="twitter:description" content="Find bedtimes for a chosen wake-up time, or wake-up times for a chosen bedtime, based on 90-minute sleep cycles so you wake between cycles. Runs in-browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Sleep Cycle Calculator","description":"Find bedtimes for a chosen wake-up time, or wake-up times for a chosen bedtime, based on 90-minute sleep cycles so you wake between cycles. Runs in-browser.","url":"https://www.bluetext.in/pages/tools/lifestyle/sleep-cycle-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1811,22 +1825,22 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🔧 Sleep Cycle Calculator</div>
-        <div class="ide-status" id="global-status">Ready</div>
+        <h1 class="ide-title">Sleep Cycle Calculator</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Sleep Calculator</div>
-      <label>I want to wake up at</label>
+      <label for="sleep-wakeup">I want to wake up at</label>
       <input id="sleep-wakeup" type="time" class="ide-input" value="07:00">
-      <label class="mt-2">OR: I plan to sleep at</label>
+      <label class="mt-2" for="sleep-bedtime">OR: I plan to sleep at</label>
       <input id="sleep-bedtime" type="time" class="ide-input" value="23:00">
       <button id="sleep-calc-wake" class="ide-btn ide-btn-primary mt-2">When should I sleep?</button>
       <button id="sleep-calc-bed" class="ide-btn mt-2">When will I wake up?</button>
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">Optimal Times (5–6 Sleep Cycles)</div>
-      <div id="sleep-output" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 180px;"></div>
+      <div id="sleep-output" aria-live="polite" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 180px;"></div>
     </div></div>
     </div>
   </main>

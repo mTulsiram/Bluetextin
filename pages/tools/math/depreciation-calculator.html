@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Depreciation Calculator — free client-side tool on BlueTEXT.in.">
+  <meta name="description" content="Build a year-by-year asset depreciation schedule from initial value, salvage value and useful life using the straight-line or declining balance method.">
   <meta name="robots" content="index,follow">
-  <title>Depreciation Calculator | BlueTEXT</title>
+  <title>Depreciation Calculator | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/math/depreciation-calculator">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Depreciation Calculator">
+  <meta property="og:description" content="Build a year-by-year asset depreciation schedule from initial value, salvage value and useful life using the straight-line or declining balance method.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/math/depreciation-calculator">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Depreciation Calculator">
+  <meta name="twitter:description" content="Build a year-by-year asset depreciation schedule from initial value, salvage value and useful life using the straight-line or declining balance method.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Depreciation Calculator","description":"Build a year-by-year asset depreciation schedule from initial value, salvage value and useful life using the straight-line or declining balance method.","url":"https://www.bluetext.in/pages/tools/math/depreciation-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1811,19 +1825,19 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🔧 Depreciation Calculator</div>
-        <div class="ide-status" id="global-status">Ready</div>
+        <h1 class="ide-title">Depreciation Calculator</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Asset Details</div>
-      <label>Initial Value</label>
+      <label for="dep-init">Initial Value</label>
       <input id="dep-init" type="number" class="ide-input" placeholder="500000">
-      <label class="mt-2">Salvage Value (at end)</label>
+      <label for="dep-salv" class="mt-2">Salvage Value (at end)</label>
       <input id="dep-salv" type="number" class="ide-input" placeholder="50000">
-      <label class="mt-2">Useful Life (years)</label>
+      <label for="dep-life" class="mt-2">Useful Life (years)</label>
       <input id="dep-life" type="number" class="ide-input" placeholder="5">
-      <label class="mt-2">Method</label>
+      <label for="dep-method" class="mt-2">Method</label>
       <select id="dep-method" class="ide-input">
         <option value="sl">Straight Line</option>
         <option value="db">Declining Balance</option>
@@ -1832,7 +1846,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">Depreciation Schedule</div>
-      <div id="dep-output" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 180px; overflow-y: auto;"></div>
+      <div id="dep-output" aria-live="polite" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 180px; overflow-y: auto;"></div>
     </div></div>
     </div>
   </main>

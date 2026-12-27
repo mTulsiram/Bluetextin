@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Base64 Encoder & Decoder on BlueTEXT.in.">
+  <meta name="description" content="Encode text to Base64 or decode it back in your browser, with URL-safe Base64 and raw hex input options. Drop a text file in to load its contents.">
   <meta name="robots" content="index,follow">
-  <title>Base64 Encoder / Decoder | BlueTEXT</title>
+  <title>Base64 Encoder / Decoder | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/coding/base64-encoder">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Base64 Encoder / Decoder">
+  <meta property="og:description" content="Encode text to Base64 or decode it back in your browser, with URL-safe Base64 and raw hex input options. Drop a text file in to load its contents.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/coding/base64-encoder">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Base64 Encoder / Decoder">
+  <meta name="twitter:description" content="Encode text to Base64 or decode it back in your browser, with URL-safe Base64 and raw hex input options. Drop a text file in to load its contents.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Base64 Encoder / Decoder","description":"Encode text to Base64 or decode it back in your browser, with URL-safe Base64 and raw hex input options. Drop a text file in to load its contents.","url":"https://www.bluetext.in/pages/tools/coding/base64-encoder","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1917,8 +1931,8 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">💻 Base64 Encoder / Decoder</div>
-        <div class="ide-status" id="global-status">IDE Mode Ready</div>
+        <h1 class="ide-title">Base64 Encoder / Decoder</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">IDE Mode Ready</div>
       </div>
       
       <div class="ide-body">
@@ -1926,7 +1940,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
       <div class="ide-panel">
         <div class="ide-panel-title">Source / Input</div>
         <div class="drop-zone" id="b64-drop">Drag & Drop file or type below</div>
-        <textarea id="b64-input" class="ide-input" rows="8" placeholder="Type text or drop file..."></textarea>
+        <textarea id="b64-input" aria-label="Text to encode or decode" class="ide-input" rows="8" placeholder="Type text or drop file..."></textarea>
         <div class="ide-control-group">
           <button id="b64-encode" class="ide-btn ide-btn-primary">Encode →</button>
           <button id="b64-decode" class="ide-btn">Decode ←</button>
@@ -1943,7 +1957,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
           <span>Output View</span>
           <button id="b64-copy" class="ide-btn" style="padding: 2px 8px; font-size: 0.75rem;">Copy</button>
         </div>
-        <textarea id="b64-output" class="ide-input" rows="12" readonly placeholder="Result appears here..."></textarea>
+        <textarea id="b64-output" aria-label="Base64 result" aria-live="polite" class="ide-input" rows="12" readonly placeholder="Result appears here..."></textarea>
       </div>
     
       </div>

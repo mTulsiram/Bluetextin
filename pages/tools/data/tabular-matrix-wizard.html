@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Grid formatting and markdown converter tool.">
+  <meta name="description" content="Convert CSV text with a header row into a JSON array of objects as you type, then copy the formatted output. Runs locally with nothing uploaded.">
   <meta name="robots" content="index,follow">
-  <title>Tabular Matrix Wizard | BlueTEXT</title>
+  <title>Tabular Matrix Wizard | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/data/tabular-matrix-wizard">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Tabular Matrix Wizard">
+  <meta property="og:description" content="Convert CSV text with a header row into a JSON array of objects as you type, then copy the formatted output. Runs locally with nothing uploaded.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/data/tabular-matrix-wizard">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Tabular Matrix Wizard">
+  <meta name="twitter:description" content="Convert CSV text with a header row into a JSON array of objects as you type, then copy the formatted output. Runs locally with nothing uploaded.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Tabular Matrix Wizard","description":"Convert CSV text with a header row into a JSON array of objects as you type, then copy the formatted output. Runs locally with nothing uploaded.","url":"https://www.bluetext.in/pages/tools/data/tabular-matrix-wizard","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1913,22 +1927,22 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">💾 Tabular Matrix Wizard</div>
-        <div class="ide-status" id="global-status">Data Engine Active</div>
+        <h1 class="ide-title">Tabular Matrix Wizard</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Data Engine Active</div>
       </div>
       
       <div class="ide-body">
         
   <div class="ide-panel">
     <div class="ide-panel-title">Delimiter Configurations</div>
-    <textarea id="tab-input" class="ide-input" rows="12" placeholder="name,age\nJohn,30"></textarea>
+    <textarea id="tab-input" aria-label="CSV input" class="ide-input" rows="12" placeholder="name,age\nJohn,30"></textarea>
   </div>
   <div class="ide-panel">
     <div class="ide-panel-title">
       <span>Structured Output</span>
       <button id="tab-copy" class="ide-btn" style="padding: 2px 8px; font-size: 0.75rem;">Copy</button>
     </div>
-    <textarea id="tab-output" class="ide-output" rows="16" readonly></textarea>
+    <textarea id="tab-output" aria-label="JSON output" class="ide-output" rows="16" readonly></textarea>
   </div>
 
       </div>

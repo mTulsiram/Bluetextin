@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Roi Calculator — free client-side tool on BlueTEXT.in.">
+  <meta name="description" content="Calculate return on investment from an initial investment and final value. Shows the gain or loss and ROI percentage instantly in your browser.">
   <meta name="robots" content="index,follow">
-  <title>Roi Calculator | BlueTEXT</title>
+  <title>Roi Calculator | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/math/roi-calculator">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Roi Calculator">
+  <meta property="og:description" content="Calculate return on investment from an initial investment and final value. Shows the gain or loss and ROI percentage instantly in your browser.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/math/roi-calculator">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Roi Calculator">
+  <meta name="twitter:description" content="Calculate return on investment from an initial investment and final value. Shows the gain or loss and ROI percentage instantly in your browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Roi Calculator","description":"Calculate return on investment from an initial investment and final value. Shows the gain or loss and ROI percentage instantly in your browser.","url":"https://www.bluetext.in/pages/tools/math/roi-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1811,21 +1825,21 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🔧 Roi Calculator</div>
-        <div class="ide-status" id="global-status">Ready</div>
+        <h1 class="ide-title">Roi Calculator</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Investment Details</div>
-      <label>Initial Investment</label>
+      <label for="roi-invest">Initial Investment</label>
       <input id="roi-invest" type="number" class="ide-input" placeholder="50000">
-      <label class="mt-2">Final Value / Returns</label>
+      <label for="roi-return" class="mt-2">Final Value / Returns</label>
       <input id="roi-return" type="number" class="ide-input" placeholder="75000">
       <button id="roi-calc" class="ide-btn ide-btn-primary mt-2">Calculate ROI</button>
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">ROI Results</div>
-      <div id="roi-output" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 180px;"></div>
+      <div id="roi-output" aria-live="polite" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 180px;"></div>
     </div></div>
     </div>
   </main>

@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Sql Query Builder — free client-side tool on BlueTEXT.in.">
+  <meta name="description" content="Build a SQL SELECT statement from a table name, columns, WHERE condition, ORDER BY and LIMIT fields, then copy it. Free and runs in your browser.">
   <meta name="robots" content="index,follow">
-  <title>Sql Query Builder | BlueTEXT</title>
+  <title>Sql Query Builder | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/data/sql-query-builder">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Sql Query Builder">
+  <meta property="og:description" content="Build a SQL SELECT statement from a table name, columns, WHERE condition, ORDER BY and LIMIT fields, then copy it. Free and runs in your browser.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/data/sql-query-builder">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Sql Query Builder">
+  <meta name="twitter:description" content="Build a SQL SELECT statement from a table name, columns, WHERE condition, ORDER BY and LIMIT fields, then copy it. Free and runs in your browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Sql Query Builder","description":"Build a SQL SELECT statement from a table name, columns, WHERE condition, ORDER BY and LIMIT fields, then copy it. Free and runs in your browser.","url":"https://www.bluetext.in/pages/tools/data/sql-query-builder","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1811,21 +1825,21 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🔧 Sql Query Builder</div>
-        <div class="ide-status" id="global-status">Ready</div>
+        <h1 class="ide-title">Sql Query Builder</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Query Builder</div>
-      <label>Table Name</label>
+      <label for="sql-table">Table Name</label>
       <input id="sql-table" class="ide-input" placeholder="users">
-      <label class="mt-2">Columns (comma-separated)</label>
+      <label for="sql-cols" class="mt-2">Columns (comma-separated)</label>
       <input id="sql-cols" class="ide-input" placeholder="id, name, email">
-      <label class="mt-2">WHERE Condition</label>
+      <label for="sql-where" class="mt-2">WHERE Condition</label>
       <input id="sql-where" class="ide-input" placeholder="age > 18">
-      <label class="mt-2">ORDER BY</label>
+      <label for="sql-order" class="mt-2">ORDER BY</label>
       <input id="sql-order" class="ide-input" placeholder="name ASC">
-      <label class="mt-2">LIMIT</label>
+      <label for="sql-limit" class="mt-2">LIMIT</label>
       <input id="sql-limit" type="number" class="ide-input" placeholder="100">
       <button id="sql-build" class="ide-btn ide-btn-primary mt-2">Build Query</button>
     </div>
@@ -1834,7 +1848,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
         <span>Generated SQL</span>
         <button id="sql-copy" class="ide-btn" style="padding: 2px 8px; font-size: 0.75rem;">Copy</button>
       </div>
-      <textarea id="sql-output" class="ide-input" rows="14" readonly placeholder="SQL query appears here..."></textarea>
+      <textarea id="sql-output" aria-label="Generated SQL query" class="ide-input" rows="14" readonly placeholder="SQL query appears here..."></textarea>
     </div></div>
     </div>
   </main>

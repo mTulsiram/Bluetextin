@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Interactive billing invoice and printable resume builder.">
+  <meta name="description" content="Type an invoice number and subtotal amount and watch a simple invoice preview update live, with the amount formatted to two decimals. Runs in your browser.">
   <meta name="robots" content="index,follow">
-  <title>Enterprise Career & Billing Studio | BlueTEXT</title>
+  <title>Enterprise Career & Billing Studio | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/office/corporate-billing-studio">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Enterprise Career &amp; Billing Studio">
+  <meta property="og:description" content="Type an invoice number and subtotal amount and watch a simple invoice preview update live, with the amount formatted to two decimals. Runs in your browser.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/office/corporate-billing-studio">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Enterprise Career &amp; Billing Studio">
+  <meta name="twitter:description" content="Type an invoice number and subtotal amount and watch a simple invoice preview update live, with the amount formatted to two decimals. Runs in your browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Enterprise Career & Billing Studio","description":"Type an invoice number and subtotal amount and watch a simple invoice preview update live, with the amount formatted to two decimals. Runs in your browser.","url":"https://www.bluetext.in/pages/tools/office/corporate-billing-studio","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1913,22 +1927,22 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🏢 Enterprise Career & Billing Studio</div>
-        <div class="ide-status" id="global-status">Office Suite Active</div>
+        <h1 class="ide-title">Enterprise Career & Billing Studio</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Office Suite Active</div>
       </div>
       
       <div class="ide-body">
         
   <div class="ide-panel">
     <div class="ide-panel-title">Billing Details</div>
-    <label>Invoice Number</label>
+    <label for="inv-num">Invoice Number</label>
     <input id="inv-num" type="text" class="ide-input" value="INV-2026-001">
-    <label class="mt-2">Subtotal Amount ($)</label>
+    <label class="mt-2" for="inv-amount">Subtotal Amount ($)</label>
     <input id="inv-amount" type="number" class="ide-input" value="1500">
   </div>
   <div class="ide-panel">
     <div class="ide-panel-title">WYSIWYG Sheet Preview</div>
-    <div class="border rounded bg-white text-dark p-3" style="font-family: sans-serif; font-size: 0.9rem;">
+    <div class="border rounded bg-white text-dark p-3" style="font-family: sans-serif; font-size: 0.9rem;" aria-live="polite">
       <h3 id="sheet-title">Invoice: INV-2026-001</h3>
       <div class="mt-2">Date: August 1, 2026</div>
       <div class="mt-3 font-weight-bold">Amount Due: $<span id="sheet-amount">1500.00</span></div>

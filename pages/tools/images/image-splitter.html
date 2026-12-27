@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Image Splitter — free client-side tool on BlueTEXT.in.">
+  <meta name="description" content="Split an image into a grid of up to 10 columns by 10 rows and download each tile separately. Runs in your browser; the image is not uploaded to a server.">
   <meta name="robots" content="index,follow">
-  <title>Image Splitter | BlueTEXT</title>
+  <title>Image Splitter | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/images/image-splitter">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Image Splitter">
+  <meta property="og:description" content="Split an image into a grid of up to 10 columns by 10 rows and download each tile separately. Runs in your browser; the image is not uploaded to a server.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/images/image-splitter">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Image Splitter">
+  <meta name="twitter:description" content="Split an image into a grid of up to 10 columns by 10 rows and download each tile separately. Runs in your browser; the image is not uploaded to a server.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Image Splitter","description":"Split an image into a grid of up to 10 columns by 10 rows and download each tile separately. Runs in your browser; the image is not uploaded to a server.","url":"https://www.bluetext.in/pages/tools/images/image-splitter","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1579,23 +1593,23 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🔧 Image Splitter</div>
-        <div class="ide-status" id="global-status">Ready</div>
+        <h1 class="ide-title">Image Splitter</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Image & Grid Settings</div>
       <div class="drop-zone" id="split-drop">Click / Drag Image File</div>
-      <input type="file" id="split-file" style="display: none;" accept="image/*">
-      <label class="mt-2">Columns</label>
+      <input type="file" id="split-file" aria-label="Choose image to split" style="display: none;" accept="image/*">
+      <label class="mt-2" for="split-cols">Columns</label>
       <input id="split-cols" type="number" class="ide-input" min="1" max="10" value="2">
-      <label class="mt-2">Rows</label>
+      <label class="mt-2" for="split-rows">Rows</label>
       <input id="split-rows" type="number" class="ide-input" min="1" max="10" value="2">
       <button id="split-btn" class="ide-btn ide-btn-primary mt-2">Split Image</button>
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">Split Tile Downloads</div>
-      <div id="split-tiles" class="d-flex flex-wrap gap-2 p-3 border rounded bg-dark" style="min-height: 150px;"></div>
+      <div id="split-tiles" aria-live="polite" class="d-flex flex-wrap gap-2 p-3 border rounded bg-dark" style="min-height: 150px;"></div>
     </div></div>
     </div>
   </main>

@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Midi Visualizer — free client-side tool on BlueTEXT.in.">
+  <meta name="description" content="Open a .mid file to see its tracks and notes on a piano roll, then play it back with seek, zoom and volume controls. Parsed locally in your browser.">
   <meta name="robots" content="index,follow">
-  <title>Midi Visualizer | BlueTEXT</title>
+  <title>Midi Visualizer | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/videos/midi-visualizer">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Midi Visualizer">
+  <meta property="og:description" content="Open a .mid file to see its tracks and notes on a piano roll, then play it back with seek, zoom and volume controls. Parsed locally in your browser.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/videos/midi-visualizer">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Midi Visualizer">
+  <meta name="twitter:description" content="Open a .mid file to see its tracks and notes on a piano roll, then play it back with seek, zoom and volume controls. Parsed locally in your browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Midi Visualizer","description":"Open a .mid file to see its tracks and notes on a piano roll, then play it back with seek, zoom and volume controls. Parsed locally in your browser.","url":"https://www.bluetext.in/pages/tools/videos/midi-visualizer","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.bluetext.in/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://www.bluetext.in/pages/tools/"},{"@type":"ListItem","position":3,"name":"MIDI Visualizer","item":"https://www.bluetext.in/pages/tools/videos/midi-visualizer"}]}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1597,15 +1611,15 @@ nav[aria-label="Breadcrumb"] li:last-child {
     </nav>
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v10M12 4v10M17 4v10"/></svg> MIDI Visualizer</div>
-        <div class="ide-status" id="global-status">Ready</div>
+        <h1 class="ide-title"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v10M12 4v10M17 4v10"/></svg> MIDI Visualizer</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">MIDI File</div>
       <div class="drop-zone" id="midi-drop" role="button" tabindex="0">Drop a .mid file here or click to choose</div>
-      <input type="file" id="midi-file" style="display: none;" accept=".mid,.midi,audio/midi">
-      <div id="midi-output" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 120px;">
+      <input type="file" id="midi-file" aria-label="Choose MIDI file" style="display: none;" accept=".mid,.midi,audio/midi">
+      <div id="midi-output" aria-live="polite" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 120px;">
         <div class="info-row">Your file is parsed entirely in your browser. Nothing is uploaded.</div>
       </div>
       <div>

@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="HMAC Generator on BlueTEXT.in.">
+  <meta name="description" content="Compute an HMAC signature from a secret key and message using SHA-256, SHA-512 or SHA-1 with the browser Web Crypto API, shown as a hex string.">
   <meta name="robots" content="index,follow">
-  <title>HMAC Generator | BlueTEXT</title>
+  <title>HMAC Generator | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/coding/hmac-generator">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="HMAC Generator">
+  <meta property="og:description" content="Compute an HMAC signature from a secret key and message using SHA-256, SHA-512 or SHA-1 with the browser Web Crypto API, shown as a hex string.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/coding/hmac-generator">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="HMAC Generator">
+  <meta name="twitter:description" content="Compute an HMAC signature from a secret key and message using SHA-256, SHA-512 or SHA-1 with the browser Web Crypto API, shown as a hex string.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"HMAC Generator","description":"Compute an HMAC signature from a secret key and message using SHA-256, SHA-512 or SHA-1 with the browser Web Crypto API, shown as a hex string.","url":"https://www.bluetext.in/pages/tools/coding/hmac-generator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1917,21 +1931,21 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">💻 HMAC Generator</div>
-        <div class="ide-status" id="global-status">IDE Mode Ready</div>
+        <h1 class="ide-title">HMAC Generator</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">IDE Mode Ready</div>
       </div>
       
       <div class="ide-body">
         
       <div class="ide-panel">
         <div class="ide-panel-title">Inputs</div>
-        <label>Secret Key</label>
+        <label for="hmac-key">Secret Key</label>
         <input id="hmac-key" type="text" class="ide-input" value="secret_key">
         
-        <label class="mt-2">Message Content</label>
+        <label for="hmac-msg" class="mt-2">Message Content</label>
         <textarea id="hmac-msg" class="ide-input" rows="5" placeholder="Type message..."></textarea>
 
-        <label class="mt-2">Algorithm</label>
+        <label for="hmac-algo" class="mt-2">Algorithm</label>
         <select id="hmac-algo" class="ide-input">
           <option value="SHA-256">SHA-256</option>
           <option value="SHA-512">SHA-512</option>
@@ -1947,7 +1961,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
           <span>HMAC Output</span>
           <button id="hmac-copy" class="ide-btn" style="padding: 2px 8px; font-size: 0.75rem;">Copy</button>
         </div>
-        <textarea id="hmac-output" class="ide-input" rows="8" readonly placeholder="HMAC hex value..."></textarea>
+        <textarea id="hmac-output" aria-label="HMAC hex output" aria-live="polite" class="ide-input" rows="8" readonly placeholder="HMAC hex value..."></textarea>
       </div>
     
       </div>

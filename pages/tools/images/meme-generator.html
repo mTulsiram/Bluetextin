@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Client-side image canvas meme text overlay editor.">
+  <meta name="description" content="Add top and bottom caption text to your own image and preview the meme on a canvas. Choose a base image and type captions; it runs in your browser.">
   <meta name="robots" content="index,follow">
-  <title>Meme Generator | BlueTEXT</title>
+  <title>Meme Generator | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/images/meme-generator">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Meme Generator">
+  <meta property="og:description" content="Add top and bottom caption text to your own image and preview the meme on a canvas. Choose a base image and type captions; it runs in your browser.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/images/meme-generator">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Meme Generator">
+  <meta name="twitter:description" content="Add top and bottom caption text to your own image and preview the meme on a canvas. Choose a base image and type captions; it runs in your browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Meme Generator","description":"Add top and bottom caption text to your own image and preview the meme on a canvas. Choose a base image and type captions; it runs in your browser.","url":"https://www.bluetext.in/pages/tools/images/meme-generator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1680,8 +1694,8 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">📷 Meme Generator</div>
-        <div class="ide-status" id="global-status">Visual Sandbox Ready</div>
+        <h1 class="ide-title">Meme Generator</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Visual Sandbox Ready</div>
       </div>
       
       <div class="ide-body">
@@ -1689,10 +1703,10 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <div class="ide-panel">
     <div class="ide-panel-title">Meme Text Controls</div>
     <div class="drop-zone" id="meme-drop">Select Base Image</div>
-    <input type="file" id="meme-file" style="display: none;" accept="image/*">
-    <label class="mt-2">Top Text</label>
+    <input type="file" id="meme-file" aria-label="Choose base image" style="display: none;" accept="image/*">
+    <label class="mt-2" for="meme-top">Top Text</label>
     <input id="meme-top" type="text" class="ide-input" value="TOP TEXT">
-    <label class="mt-2">Bottom Text</label>
+    <label class="mt-2" for="meme-bot">Bottom Text</label>
     <input id="meme-bot" type="text" class="ide-input" value="BOTTOM TEXT">
   </div>
   <div class="ide-panel">

@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Gif Maker utility tool on BlueTEXT.in.">
+  <meta name="description" content="Upload several images as frames and preview them as a looping animation in your browser. Set the frame delay from 50 to 1000 ms. No files are uploaded.">
   <meta name="robots" content="index,follow">
-  <title>Gif Maker | BlueTEXT</title>
+  <title>Gif Maker | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/images/gif-maker">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Gif Maker">
+  <meta property="og:description" content="Upload several images as frames and preview them as a looping animation in your browser. Set the frame delay from 50 to 1000 ms. No files are uploaded.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/images/gif-maker">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Gif Maker">
+  <meta name="twitter:description" content="Upload several images as frames and preview them as a looping animation in your browser. Set the frame delay from 50 to 1000 ms. No files are uploaded.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Gif Maker","description":"Upload several images as frames and preview them as a looping animation in your browser. Set the frame delay from 50 to 1000 ms. No files are uploaded.","url":"https://www.bluetext.in/pages/tools/images/gif-maker","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1810,8 +1824,8 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">📷 Gif Maker</div>
-        <div class="ide-status" id="global-status">Studio Ready</div>
+        <h1 class="ide-title">Gif Maker</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Studio Ready</div>
       </div>
       
       <div class="ide-body">
@@ -1819,8 +1833,8 @@ nav[aria-label="Breadcrumb"] li:last-child {
     <div class="ide-panel">
       <div class="ide-panel-title">Frame Queue Settings</div>
       <div class="drop-zone" id="gif-drop">Click / Drag Multiple Image Frames</div>
-      <input type="file" id="gif-file" style="display: none;" accept="image/*" multiple>
-      <label class="mt-2">Frame Delay (ms): <span id="gif-delay-val">200</span>ms</label>
+      <input type="file" id="gif-file" aria-label="Upload image frames" style="display: none;" accept="image/*" multiple>
+      <label class="mt-2" for="gif-delay">Frame Delay (ms): <span id="gif-delay-val">200</span>ms</label>
       <input id="gif-delay" type="range" class="ide-input" min="50" max="1000" value="200" step="50">
     </div>
     <div class="ide-panel">
@@ -1828,7 +1842,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
       <div class="border rounded text-center p-3 bg-dark">
         <canvas id="gif-canvas" style="max-width: 100%; max-height: 250px;"></canvas>
       </div>
-      <div id="gif-frame-info" class="small text-muted mt-2">0 frames queued. Upload images to preview animation.</div>
+      <div id="gif-frame-info" aria-live="polite" class="small text-muted mt-2">0 frames queued. Upload images to preview animation.</div>
     </div>
   
       </div>

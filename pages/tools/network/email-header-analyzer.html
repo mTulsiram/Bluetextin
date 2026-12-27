@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Email Header Analyzer — free client-side tool on BlueTEXT.in.">
+  <meta name="description" content="Paste raw email headers to parse fields such as From, To, Subject, Date and Received hops into a readable list. Parsing runs locally in your browser.">
   <meta name="robots" content="index,follow">
-  <title>Email Header Analyzer | BlueTEXT</title>
+  <title>Email Header Analyzer | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/network/email-header-analyzer">
+  <!-- META_START -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BlueTEXT.in">
+  <meta property="og:title" content="Email Header Analyzer">
+  <meta property="og:description" content="Paste raw email headers to parse fields such as From, To, Subject, Date and Received hops into a readable list. Parsing runs locally in your browser.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/tools/network/email-header-analyzer">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Email Header Analyzer">
+  <meta name="twitter:description" content="Paste raw email headers to parse fields such as From, To, Subject, Date and Received hops into a readable list. Parsing runs locally in your browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Email Header Analyzer","description":"Paste raw email headers to parse fields such as From, To, Subject, Date and Received hops into a readable list. Parsing runs locally in your browser.","url":"https://www.bluetext.in/pages/tools/network/email-header-analyzer","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
 /* =========================================================================
@@ -142,6 +153,9 @@ a:hover { color: var(--accent-hover); text-decoration: underline; }
 }
 
 /* Screen Reader & Visually Hidden Utilities */
+/* Tool page titles are <h1 class="ide-title">; keep the old div look. */
+:where(h1).ide-title { margin: 0; line-height: inherit; }
+
 .sr-only, .visually-hidden {
   position: absolute !important;
   width: 1px !important;
@@ -1811,17 +1825,17 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🔧 Email Header Analyzer</div>
-        <div class="ide-status" id="global-status">Ready</div>
+        <h1 class="ide-title">Email Header Analyzer</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Email Header Input</div>
-      <textarea id="eh-input" class="ide-input" rows="14" placeholder="Paste raw email header here...&#10;&#10;Received: from mail.example.com...&#10;From: Alice &lt;alice@example.com&gt;&#10;To: Bob &lt;bob@example.com&gt;&#10;Subject: Hello World"></textarea>
+      <textarea id="eh-input" aria-label="Raw email header" class="ide-input" rows="14" placeholder="Paste raw email header here...&#10;&#10;Received: from mail.example.com...&#10;From: Alice &lt;alice@example.com&gt;&#10;To: Bob &lt;bob@example.com&gt;&#10;Subject: Hello World"></textarea>
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">Parsed Header Fields</div>
-      <div id="eh-output" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 250px; overflow-y:auto;"></div>
+      <div id="eh-output" aria-live="polite" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 250px; overflow-y:auto;"></div>
     </div></div>
     </div>
   </main>
