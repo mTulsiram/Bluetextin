@@ -2023,7 +2023,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
     .gx-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 22px 0 6px; }
     .gx-search { flex: 1 1 240px; min-width: 0; padding: 10px 14px; border-radius: 999px; font-size: 1rem;
       background: #0a0720; color: var(--g-text, #eef0ff); border: 1px solid var(--g-line, #2e2470); }
-    .gx-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 4px 2px; }
+    .gx-chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 2px; }
     .gx-chip { flex: none; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--g-line, #2e2470); background: transparent;
       color: var(--g-text, #eef0ff); font-weight: 700; cursor: pointer; font-size: .85rem; }
     .gx-chip[aria-pressed="true"] { background: var(--g-cyan, #22e6ff); color: #0a0720; border-color: transparent; }
@@ -2039,7 +2039,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
     .gx-cover { aspect-ratio: 16/10; background: #000; }
     .gx-cover svg { width: 100%; height: 100%; display: block; }
     .gx-tile-meta { padding: 8px 10px 10px; }
-    .gx-tile-title { font-weight: 800; font-size: .95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .gx-tile-title { font-weight: 800; font-size: .95rem; line-height: 1.25; min-height: 2.5em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
     .gx-tile-sub { font-family: var(--g-mono, monospace); font-size: .7rem; color: var(--g-muted, #a9a6d6); text-transform: uppercase; letter-spacing: .08em; }
     .gx-tile-sub b { color: var(--g-gold, #ffd23f); }
     .gx-empty { color: var(--g-muted, #a9a6d6); padding: 10px 4px; }
@@ -2480,7 +2480,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       CATS.forEach(function (c) {
         var list = games.filter(function (g) { return g.category === c.id && match(g); });
         count += list.length;
-        if (list.length) shelvesEl.appendChild(shelf(c.id, c.name + " games", list, "/pages/games/" + c.id + "/"));
+        if (list.length) shelvesEl.appendChild(shelf(c.id, ({cards:"Card games",puzzles:"Puzzle games"}[c.id] || c.name + " games") + " (" + list.length + ")", list, "/pages/games/" + c.id + "/"));
       });
       var other = games.filter(function (g) { return !CAT[g.category] && match(g); });
       count += other.length;
