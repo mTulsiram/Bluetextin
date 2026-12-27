@@ -242,3 +242,31 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
 @media (min-width: 769px) { .gx-gamemode { --gx-reserve: 160px; } }
 /* In game mode the Exit button replaces the cabinet bar. */
 .gx-gamemode .gx-bar { display: none !important; }
+
+/* Cabinet bar breadcrumb: Games > Category > Game */
+.gx-crumbs { display: flex; align-items: baseline; gap: .3rem; min-width: 0; flex: 1 1 auto; overflow: hidden; white-space: nowrap; font-weight: 600; }
+.gx-crumbs a { color: var(--g-muted, #a59fd0); text-decoration: none; font-size: .78rem; flex: 0 0 auto; }
+.gx-crumbs a:hover, .gx-crumbs a:focus-visible { color: var(--g-cyan); text-decoration: underline; }
+.gx-crumbs .gx-sep { color: var(--g-line); font-size: .8rem; flex: 0 0 auto; }
+.gx-crumbs .gx-cur { color: #fff; font-weight: 900; font-size: .95rem; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+@media (max-width: 768px) {
+  main#main-content { padding-top: .5rem !important; }
+  .gx-bar { margin: .25rem 0 .5rem !important; }
+  .gx-bar .gx-btn span { display: none; }
+  .gx-bar .gx-btn { padding: .4rem .55rem; }
+  .gx-crumbs a { font-size: .7rem; }
+  .gx-crumbs .gx-cur { font-size: .88rem; }
+}
+/* Phones: tight header-to-game spacing and a single-line cabinet bar. */
+@media (max-width: 768px) {
+  #header-component > .hdr { margin-bottom: .25rem; }
+  main#main-content { padding-top: .25rem !important; }
+  .gx-bar { flex-wrap: nowrap !important; gap: 6px !important; }
+  .gx-bar .gx-hi { display: none; }
+  .gx-crumbs { flex: 1 1 0; }
+}
+/* Phones: the cabinet bar shows the title, so the page <h1> is kept for
+   search engines and screen readers but not shown twice. */
+@media (max-width: 768px) {
+  main.gx-has-bar h1.gx-h1 { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0 !important; }
+}

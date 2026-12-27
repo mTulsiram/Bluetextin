@@ -24,7 +24,46 @@
   /* ---------- UI sounds (off by default; key shared with the games) ---------- */
   var SOUND_KEY = "bt_arcade_sound";
   var actx = null;
+  // Sound is on by default; the speaker button stores "0" to turn it off.
+  if (store(SOUND_KEY) === null) storeSet(SOUND_KEY, "1");
   function soundOn() { return store(SOUND_KEY) === "1"; }
+  function audio() {
+    var AC = w.AudioContext || w.webkitAudioContext; if (!AC) return null;
+    actx = actx || new AC();
+    if (actx.state === "suspended" && actx.resume) actx.resume();
+    return actx;
+  }
+  function tone(f, dur, type, vol, slideTo, delay) {
+    var a = audio(); if (!a) return;
+    var t = a.currentTime + (delay || 0), o = a.createOscillator(), g = a.createGain();
+    o.type = type || "square"; o.frequency.setValueAtTime(f, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(vol || 0.05, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  function thud(vol) {
+    var a = audio(); if (!a) return;
+    var len = Math.floor(a.sampleRate * 0.09), buf = a.createBuffer(1, len, a.sampleRate), d0 = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) d0[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+    var src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+    f.type = "lowpass"; f.frequency.value = 900; g.gain.value = vol || 0.25;
+    src.buffer = buf; src.connect(f); f.connect(g); g.connect(a.destination); src.start();
+  }
+  // Short retro sound effects any game can call: BTGames.sfx("rotate") etc.
+  var SFX = {
+    move: function () { tone(330, 0.04, "square", 0.025); },
+    rotate: function () { tone(520, 0.05, "triangle", 0.05, 760); },
+    soft: function () { tone(220, 0.03, "square", 0.02); },
+    drop: function () { thud(0.3); tone(110, 0.08, "sine", 0.08, 60); },
+    lock: function () { tone(160, 0.05, "triangle", 0.05); },
+    hold: function () { tone(440, 0.06, "sine", 0.05, 330); tone(660, 0.06, "sine", 0.04, 520, 0.06); },
+    clear: function (n) { var base = [0, 523, 587, 659, 784][Math.min(4, n || 1)]; [0, 4, 7, 12].forEach(function (st, i) { tone(base * Math.pow(2, st / 12), 0.12, "square", 0.045, null, i * 0.06); }); },
+    level: function () { [523, 659, 784, 1046].forEach(function (f, i) { tone(f, 0.12, "triangle", 0.06, null, i * 0.08); }); },
+    start: function () { [392, 523, 659].forEach(function (f, i) { tone(f, 0.09, "square", 0.04, null, i * 0.07); }); },
+    over: function () { [392, 330, 262, 196].forEach(function (f, i) { tone(f, 0.2, "sawtooth", 0.04, null, i * 0.16); }); },
+    click: function () { tone(880, 0.05, "square", 0.03); }
+  };
+  function sfx(name, arg) { if (!soundOn() || !SFX[name]) return; try { SFX[name](arg); } catch (e) {} }
   function blip(freq) {
     if (!soundOn()) return;
     try {
@@ -52,6 +91,8 @@
   w.BTGames = w.BTGames || {};
   w.BTGames.readHigh = readHigh;
   w.BTGames.blip = blip;
+  w.BTGames.sfx = sfx;
+  w.BTGames.soundOn = soundOn;
 
   // Game mode: the game area AND its controls fill the screen. Uses the real
   // Fullscreen API where allowed (desktop, Android) and a fixed full-screen
@@ -113,9 +154,20 @@
     var h1 = main.querySelector("h1");
     var title = h1 ? h1.textContent.trim() : (d.title || "").split("|")[0].trim();
     var bar = el("div", { "class": "gx-bar", role: "toolbar", "aria-label": "Game cabinet controls" });
-    var back = el("a", { "class": "gx-btn gx-ghost", href: "/pages/games/" }, ICON.back + "<span>Games hub</span>");
-    back.setAttribute("aria-label", "Back to Games hub");
-    var t = el("span", { "class": "gx-title" }); t.textContent = title;
+    var upHref = (function () { var sg = location.pathname.split("/").filter(Boolean), g = sg.indexOf("games"); return g >= 0 && sg[g + 1] && !/\.html$/.test(sg[g + 1]) ? "/pages/games/" + sg[g + 1] + "/" : "/pages/games/"; })();
+    var back = el("a", { "class": "gx-btn gx-ghost gx-back", href: upHref }, ICON.back + "<span>Back</span>");
+    back.setAttribute("aria-label", "Back to more games");
+    // Compact breadcrumb in the bar: Games > Category > Game.
+    var t = el("nav", { "class": "gx-title gx-crumbs", "aria-label": "Breadcrumb" });
+    var segs = location.pathname.split("/").filter(Boolean);
+    var gi = segs.indexOf("games"), cat = gi >= 0 ? segs[gi + 1] : null;
+    var crumbs = [{ label: "Games", href: "/pages/games/" }];
+    if (cat && !/\.html$/.test(cat)) crumbs.push({ label: cat.charAt(0).toUpperCase() + cat.slice(1), href: "/pages/games/" + cat + "/" });
+    crumbs.forEach(function (c) {
+      var a = el("a", { href: c.href }); a.textContent = c.label; t.appendChild(a);
+      var sep = el("span", { "class": "gx-sep", "aria-hidden": "true" }); sep.textContent = "\u203a"; t.appendChild(sep);
+    });
+    var cur = el("span", { "class": "gx-cur", "aria-current": "page" }); cur.textContent = title; t.appendChild(cur);
     var hi = el("span", { "class": "gx-hi", "aria-live": "polite" });
     var pad = el("span", { "class": "gx-pad", hidden: "" }); pad.textContent = "Controller connected";
     var snd = el("button", { type: "button", "class": "gx-btn gx-ghost", "aria-pressed": soundOn() ? "true" : "false", "aria-label": "UI sounds" }, ICON.sound + "<span>Sound</span>");
@@ -124,7 +176,7 @@
     paintHi();
     w.addEventListener("storage", paintHi);
     setInterval(paintHi, 3000);
-    snd.addEventListener("click", function () { storeSet(SOUND_KEY, soundOn() ? "0" : "1"); snd.setAttribute("aria-pressed", soundOn() ? "true" : "false"); blip(880); });
+    snd.addEventListener("click", function () { storeSet(SOUND_KEY, soundOn() ? "0" : "1"); snd.setAttribute("aria-pressed", soundOn() ? "true" : "false"); sfx("click"); });
     var target = gameModeRoot(area, main);
     markHidden(target);
     var exit = el("button", { type: "button", "class": "gx-gm-exit", "aria-label": "Exit game mode" }, ICON.back + "<span>Exit</span>");
@@ -136,6 +188,8 @@
     w.BTGames.gameMode = function (on) { setGameMode(target, fs, on !== false); };
     bar.appendChild(back); bar.appendChild(t); bar.appendChild(hi); bar.appendChild(pad); bar.appendChild(snd); bar.appendChild(fs);
     if (h1 && h1.parentNode) h1.parentNode.insertBefore(bar, h1.nextSibling); else main.insertBefore(bar, main.firstChild);
+    main.classList.add("gx-has-bar");
+    if (h1) h1.classList.add("gx-h1");
     w.BTGames.padIndicator = pad;
   }
 
