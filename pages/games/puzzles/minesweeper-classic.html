@@ -1927,6 +1927,17 @@ main#main-content .bg-primary { background-color: #2b2f9e !important; color: #ff
   .gx-more { display: inline-block; margin: 0 0 .6rem; padding: .1rem .5rem; font-size: .8rem; color: var(--g-cyan); background: none; border: 1px solid var(--g-line); border-radius: 999px; cursor: pointer; }
 }
 @media (min-width: 769px) { .gx-more { display: none; } }
+
+/* Game controls on touch screens: no double-tap-zoom delay, no text
+   selection or long-press menus while tapping fast. */
+main#main-content button, main#main-content .btn, main#main-content canvas,
+main#main-content [role="grid"], main#main-content [role="gridcell"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none;
+}
+main#main-content canvas#game-canvas { touch-action: none; }
 </style>
 <style>
 /* Minesweeper: fluid cells so the board fits phones (page-local) */
@@ -2176,7 +2187,7 @@ main#main-content .bg-primary { background-color: #2b2f9e !important; color: #ff
       <div class="col-lg-8">
         <div class="card shadow-sm border mb-4">
           <div class="card-header bg-body-tertiary d-flex align-items-center justify-content-between py-3 px-4">
-            <h1 class="h4 mb-0 fw-bold">💣 Minesweeper Classic</h1>
+            <h1 class="h4 mb-0 fw-bold"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="13" r="7"/><path d="M12 2v4M5 6l2 2M19 6l-2 2"/></svg> Minesweeper Classic</h1>
             <div class="badge bg-primary fs-6" id="status-badge" aria-live="polite">Mines: 10</div>
           </div>
           <div class="card-body p-4 text-center">
@@ -2292,6 +2303,23 @@ main#main-content .bg-primary { background-color: #2b2f9e !important; color: #ff
         render();
       }
 
+      function msIcon(kind) {
+        const NS = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(NS, "svg");
+        svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("width", "18"); svg.setAttribute("height", "18");
+        svg.setAttribute("aria-hidden", "true"); svg.setAttribute("focusable", "false");
+        const path = document.createElementNS(NS, "path");
+        if (kind === "mine") {
+          svg.setAttribute("fill", "currentColor");
+          path.setAttribute("d", "M12 5a7 7 0 1 1 0 14a7 7 0 0 1 0-14zM11 1h2v4h-2zM11 19h2v4h-2zM1 11h4v2H1zM19 11h4v2h-4z");
+        } else {
+          svg.setAttribute("fill", "none"); svg.setAttribute("stroke", "currentColor"); svg.setAttribute("stroke-width", "2");
+          svg.setAttribute("stroke-linecap", "round"); svg.setAttribute("stroke-linejoin", "round"); svg.style.color = "#dc3545";
+          path.setAttribute("d", "M5 21V4M5 4h12l-3 4 3 4H5");
+        }
+        svg.appendChild(path);
+        return svg;
+      }
       function render() {
         boardEl.innerHTML = "";
         minesVal.textContent = MINES - flagsCount;
@@ -2308,13 +2336,13 @@ main#main-content .bg-primary { background-color: #2b2f9e !important; color: #ff
             if (cell.revealed) {
               btn.className += " bg-body-tertiary text-body";
               if (cell.mine) {
-                btn.textContent = "💣";
+                btn.appendChild(msIcon("mine")); btn.setAttribute("aria-label", "Mine");
                 btn.className += " bg-danger text-white";
               } else if (cell.count > 0) {
                 btn.textContent = cell.count;
               }
             } else if (cell.flagged) {
-              btn.textContent = "🚩";
+              btn.appendChild(msIcon("flag")); btn.setAttribute("aria-label", "Flagged cell");
               btn.className += " bg-warning-subtle";
             } else {
               btn.className += " bg-primary text-white";
@@ -2336,7 +2364,7 @@ main#main-content .bg-primary { background-color: #2b2f9e !important; color: #ff
 
         if (board[r][c].mine) {
           gameActive = false;
-          statusBadge.textContent = "💥 BOOM! Game Over!";
+          statusBadge.textContent = "BOOM! Game Over!";
           statusBadge.className = "badge bg-danger fs-6";
           // Reveal all mines
           board.forEach(row => row.forEach(cell => { if (cell.mine) cell.revealed = true; }));
@@ -2359,7 +2387,7 @@ main#main-content .bg-primary { background-color: #2b2f9e !important; color: #ff
 
         if (revealedCount === ROWS * COLS - MINES) {
           gameActive = false;
-          statusBadge.textContent = "🎉 Victory! All cleared!";
+          statusBadge.textContent = "Victory! All cleared!";
           statusBadge.className = "badge bg-success fs-6";
         }
         render();

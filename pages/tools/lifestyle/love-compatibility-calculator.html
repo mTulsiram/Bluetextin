@@ -1982,7 +1982,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       <input id="love-a" class="ide-input" placeholder="Alice">
       <label class="mt-2" for="love-b">Partner's Name</label>
       <input id="love-b" class="ide-input" placeholder="Bob">
-      <button id="love-calc" class="ide-btn ide-btn-primary mt-2">Calculate Compatibility ❤️</button>
+      <button id="love-calc" class="ide-btn ide-btn-primary mt-2">Calculate Compatibility <svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="vertical-align:-0.125em"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></button>
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">Compatibility Result</div>
@@ -2055,15 +2055,16 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       let hash = 0;
       for (let i = 0; i < combined.length; i++) hash = (hash * 31 + combined.charCodeAt(i)) & 0xffffffff;
       const pct = Math.abs(hash % 41) + 60; // 60-100 range for positivity
-      const emojis = ['💙','💛','❤️','💜','💚'];
-      const emoji = emojis[Math.abs(hash) % emojis.length];
+      const heartColors = ['#61afef','#e5c07b','#e06c75','#c678dd','#98c379'];
+      const heartColor = heartColors[Math.abs(hash) % heartColors.length];
+      const esc = (t) => t.replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
       const msgs = ['Great connection!','Amazing match!','True soulmates!','Perfect chemistry!','Wonderful bond!'];
       const msg = msgs[Math.abs(hash >> 4) % msgs.length];
       const col = pct > 80 ? '#e06c75' : pct > 70 ? '#d19a66' : '#98c379';
       document.getElementById('love-output').innerHTML =
-        '<div style="font-size:3rem">' + emoji + '</div>' +
+        '<div style="font-size:3rem;line-height:1"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="' + heartColor + '" stroke="' + heartColor + '" stroke-width="1" aria-hidden="true" focusable="false"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></div>' +
         '<div style="font-size:2.5rem;font-weight:bold;color:' + col + '">' + pct + '%</div>' +
-        '<div style="color:#abb2bf;margin-top:0.5rem">' + a + ' + ' + b + '</div>' +
+        '<div style="color:#abb2bf;margin-top:0.5rem">' + esc(a) + ' + ' + esc(b) + '</div>' +
         '<div style="color:#98c379;margin-top:0.25rem">' + msg + '</div>';
       setStatus('Compatibility: ' + pct + '%');
     });

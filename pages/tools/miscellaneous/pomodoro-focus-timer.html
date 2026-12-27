@@ -2070,7 +2070,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         pomDisplay.textContent = pomFmt(pomSecs);
         if (pomSecs <= 0) {
           clearInterval(pomTimer); pomRunning = false;
-          if (phase === '🍅 FOCUS') { pomPomodoros++; pomCount.textContent = 'Pomodoro #' + (pomPomodoros+1); }
+          if (phase === 'FOCUS') { pomPomodoros++; pomCount.textContent = 'Pomodoro #' + (pomPomodoros+1); }
           setStatus(phase + ' complete!');
         }
       }, 1000);
@@ -2078,12 +2078,12 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     }
     document.getElementById('pom-start').addEventListener('click', () => {
       const mins = parseInt(document.getElementById('pom-work').value) || 25;
-      startTimer(mins * 60, '🍅 FOCUS', '#61afef');
+      startTimer(mins * 60, 'FOCUS', '#61afef');
       setStatus('Focus session started...');
     });
     document.getElementById('pom-break').addEventListener('click', () => {
       const mins = parseInt(document.getElementById('pom-short').value) || 5;
-      startTimer(mins * 60, '☕ BREAK', '#98c379');
+      startTimer(mins * 60, 'BREAK', '#98c379');
       setStatus('Break started...');
     });
     document.getElementById('pom-reset').addEventListener('click', () => {

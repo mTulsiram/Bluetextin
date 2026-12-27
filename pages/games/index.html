@@ -1928,6 +1928,17 @@ main#main-content .bg-primary { background-color: #2b2f9e !important; color: #ff
   .gx-more { display: inline-block; margin: 0 0 .6rem; padding: .1rem .5rem; font-size: .8rem; color: var(--g-cyan); background: none; border: 1px solid var(--g-line); border-radius: 999px; cursor: pointer; }
 }
 @media (min-width: 769px) { .gx-more { display: none; } }
+
+/* Game controls on touch screens: no double-tap-zoom delay, no text
+   selection or long-press menus while tapping fast. */
+main#main-content button, main#main-content .btn, main#main-content canvas,
+main#main-content [role="grid"], main#main-content [role="gridcell"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none;
+}
+main#main-content canvas#game-canvas { touch-action: none; }
 </style>
   <style>
     .gx-hub { max-width: 1240px; margin: 0 auto; padding: 8px 16px 40px; }
@@ -1944,8 +1955,8 @@ main#main-content .bg-primary { background-color: #2b2f9e !important; color: #ff
     .gx-hero p { color: var(--g-text, #eef0ff); margin: 0 0 14px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
     .gx-hero-actions { display: flex; gap: 10px; flex-wrap: wrap; }
     .gx-play { font-size: .95rem !important; padding: 10px 22px !important; }
-    .gx-dots { position: absolute; right: 16px; bottom: 12px; display: flex; gap: 6px; }
-    .gx-dots button { width: 10px; height: 10px; border-radius: 50%; border: 0; padding: 0; background: rgba(255,255,255,.3); cursor: pointer; }
+    .gx-dots { position: absolute; right: 10px; bottom: 6px; display: flex; gap: 0; }
+    .gx-dots button { width: 26px; height: 26px; border-radius: 50%; border: 8px solid transparent; padding: 0; background: rgba(255,255,255,.3); background-clip: padding-box; cursor: pointer; touch-action: manipulation; }
     .gx-dots button[aria-current="true"] { background: var(--g-cyan, #22e6ff); box-shadow: 0 0 8px var(--g-cyan, #22e6ff); }
     .gx-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 22px 0 6px; }
     .gx-search { flex: 1 1 240px; min-width: 0; padding: 10px 14px; border-radius: 999px; font-size: 1rem;

@@ -1927,6 +1927,17 @@ main#main-content .bg-primary { background-color: #2b2f9e !important; color: #ff
   .gx-more { display: inline-block; margin: 0 0 .6rem; padding: .1rem .5rem; font-size: .8rem; color: var(--g-cyan); background: none; border: 1px solid var(--g-line); border-radius: 999px; cursor: pointer; }
 }
 @media (min-width: 769px) { .gx-more { display: none; } }
+
+/* Game controls on touch screens: no double-tap-zoom delay, no text
+   selection or long-press menus while tapping fast. */
+main#main-content button, main#main-content .btn, main#main-content canvas,
+main#main-content [role="grid"], main#main-content [role="gridcell"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none;
+}
+main#main-content canvas#game-canvas { touch-action: none; }
 </style>
 </head>
 <body>
@@ -2163,6 +2174,9 @@ main#main-content .bg-primary { background-color: #2b2f9e !important; color: #ff
       .tb-pad button{height:48px;display:flex;align-items:center;justify-content:center;padding:0}
       .tb-pad svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
       .tb-howto{text-align:left}
+      .tb-pad, .tb-pad button{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+      .tb-pad button.is-pressed{filter:brightness(1.5);transform:translateY(2px)}
+      #game-start,#tb-pause,#game-reset{touch-action:manipulation}
       /* Phones: board sized to the screen height, stats beside it, controls
          right underneath, so board and controls are visible together. */
       @media (max-width: 768px){
@@ -2426,7 +2440,25 @@ main#main-content .bg-primary { background-color: #2b2f9e !important; color: #ff
   document.getElementById("game-reset").addEventListener("click", reset);
   btnPause.addEventListener("click", togglePause);
   document.querySelectorAll(".tb-pad [data-act]").forEach(function (b) {
-    b.addEventListener("click", function () { act(b.getAttribute("data-act")); });
+    // Touch pad: act on press (no click delay), repeat while held for
+    // left/right/down, and ignore the click that follows a touch press.
+    var act1 = b.getAttribute("data-act"), repeatable = /^(left|right|down)$/.test(act1);
+    var holdT = null, repT = null, pressedByPointer = false;
+    function stopHold() { clearTimeout(holdT); clearInterval(repT); holdT = repT = null; b.classList.remove("is-pressed"); }
+    b.addEventListener("pointerdown", function (e) {
+      if (e.button > 0) return;
+      e.preventDefault();
+      pressedByPointer = true; b.classList.add("is-pressed");
+      act(act1);
+      if (repeatable) holdT = setTimeout(function () { repT = setInterval(function () { act(act1); }, act1 === "down" ? 45 : 70); }, 170);
+      try { b.setPointerCapture(e.pointerId); } catch (err) {}
+    });
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (t) { b.addEventListener(t, stopHold); });
+    b.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+    b.addEventListener("click", function () {
+      if (pressedByPointer) { pressedByPointer = false; return; }
+      act(act1); // keyboard (Enter/Space) activation
+    });
   });
   document.addEventListener("keydown", function (e) {
     if (!S || !S.playing) return;

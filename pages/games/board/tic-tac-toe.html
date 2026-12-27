@@ -1927,6 +1927,17 @@ main#main-content .bg-primary { background-color: #2b2f9e !important; color: #ff
   .gx-more { display: inline-block; margin: 0 0 .6rem; padding: .1rem .5rem; font-size: .8rem; color: var(--g-cyan); background: none; border: 1px solid var(--g-line); border-radius: 999px; cursor: pointer; }
 }
 @media (min-width: 769px) { .gx-more { display: none; } }
+
+/* Game controls on touch screens: no double-tap-zoom delay, no text
+   selection or long-press menus while tapping fast. */
+main#main-content button, main#main-content .btn, main#main-content canvas,
+main#main-content [role="grid"], main#main-content [role="gridcell"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none;
+}
+main#main-content canvas#game-canvas { touch-action: none; }
 </style>
 </head>
 <body>
@@ -2165,7 +2176,7 @@ main#main-content .bg-primary { background-color: #2b2f9e !important; color: #ff
       <div class="col-lg-8">
         <div class="card shadow-sm border mb-4">
           <div class="card-header bg-body-tertiary d-flex align-items-center justify-content-between py-3 px-4">
-            <h1 class="h4 mb-0 fw-bold">🎮 Tic Tac Toe Classic</h1>
+            <h1 class="h4 mb-0 fw-bold">Tic Tac Toe Classic</h1>
             <div class="badge bg-primary fs-6" id="status-badge" aria-live="polite">Turn: Player X</div>
           </div>
           <div class="card-body p-4 text-center">
@@ -2253,6 +2264,13 @@ main#main-content .bg-primary { background-color: #2b2f9e !important; color: #ff
       const scoreTies = document.getElementById("score-ties");
       const labelO = document.getElementById("label-o");
 
+      function updateCellLabels() {
+        cells.forEach((cell, i) => {
+          const v = board[i];
+          cell.setAttribute("aria-label", "Row " + (Math.floor(i / 3) + 1) + ", column " + (i % 3 + 1) + ", " + (v === "X" || v === "O" ? v : "empty"));
+        });
+      }
+
       function handleCellClick(e) {
         const index = parseInt(e.target.getAttribute("data-index"));
         if (board[index] !== "" || !gameActive) return;
@@ -2270,6 +2288,7 @@ main#main-content .bg-primary { background-color: #2b2f9e !important; color: #ff
         cells[index].classList.add(player === "X" ? "btn-primary" : "btn-danger");
         cells[index].classList.remove("btn-outline-primary");
 
+        updateCellLabels();
         checkResult();
       }
 
@@ -2284,7 +2303,7 @@ main#main-content .bg-primary { background-color: #2b2f9e !important; color: #ff
         }
 
         if (roundWon) {
-          statusBadge.textContent = `🎉 Player ${currentPlayer} Wins!`;
+          statusBadge.textContent = `Player ${currentPlayer} Wins!`;
           statusBadge.className = "badge bg-success fs-6";
           scores[currentPlayer]++;
           updateScoreboard();
@@ -2293,7 +2312,7 @@ main#main-content .bg-primary { background-color: #2b2f9e !important; color: #ff
         }
 
         if (!board.includes("")) {
-          statusBadge.textContent = "🤝 Game Draw!";
+          statusBadge.textContent = "Game Draw!";
           statusBadge.className = "badge bg-secondary fs-6";
           scores.ties++;
           updateScoreboard();
@@ -2329,9 +2348,11 @@ main#main-content .bg-primary { background-color: #2b2f9e !important; color: #ff
           cell.textContent = "";
           cell.className = "btn btn-outline-primary fs-1 fw-bold ttt-cell";
         });
+        updateCellLabels();
       }
 
       cells.forEach(cell => cell.addEventListener("click", handleCellClick));
+      updateCellLabels();
       resetBtn.addEventListener("click", resetGame);
 
       modeBtn.addEventListener("click", () => {
@@ -2372,6 +2393,7 @@ main#main-content .bg-primary { background-color: #2b2f9e !important; color: #ff
                 cells[idx].textContent = val;
                 cells[idx].className = val === "X" ? "btn btn-primary fs-1 fw-bold ttt-cell" : (val === "O" ? "btn btn-danger fs-1 fw-bold ttt-cell" : "btn btn-outline-primary fs-1 fw-bold ttt-cell");
               });
+              updateCellLabels();
               statusBadge.textContent = gameActive ? `Turn: Player ${currentPlayer}` : "Game Loaded";
             }
           } catch (err) {
