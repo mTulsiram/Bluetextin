@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Gimp Image Editing Basics on BlueTEXT.in.">
+  <meta name="description" content="Learn GIMP basics: XCF vs export, cropping and resizing with worked math, Levels and Curves, selections, layer masks, healing, sharpening and web export.">
   <meta name="robots" content="index,follow">
   <title>Gimp Image Editing Basics | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tutorials/design/gimp-image-editing-basics">
@@ -1794,7 +1794,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
       <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="/">Home</a></li>
         <li class="breadcrumb-item"><a href="/pages/tutorials/">Tutorials</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Gimp Image Editing Basics</li>
+        <li class="breadcrumb-item active" aria-current="page">GIMP Image Editing Basics</li>
       </ol>
     </nav>
 
@@ -1802,43 +1802,125 @@ nav[aria-label="Breadcrumb"] li:last-child {
       <div class="col-lg-8">
         <article class="blog-post">
           <header class="mb-4">
-            <h1 class="fw-bold mb-1">Gimp Image Editing Basics</h1>
-            <div class="text-muted fst-italic mb-2">Tutorial • 10 min read</div>
+            <h1 class="fw-bold mb-1">GIMP Image Editing Basics</h1>
+            <div class="text-muted fst-italic mb-2">Tutorial • 8 min read</div>
             <hr>
           </header>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">1. Introduction</h2>
-            <p>Welcome to this comprehensive guide on <strong>Gimp Image Editing Basics</strong>. Understanding these concepts is essential for developers, students, and professionals looking to master modern technology stacks.</p>
-            <p>In this section, we will explore the core concepts, examine real-world use cases, and walk through structured examples that make learning fast, interactive, and easy to follow.</p>
-          </section>
-
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">2. Core Concepts & Syntax</h2>
-            <p>Here are the key takeaways you need to know when working with Gimp Image Editing Basics:</p>
+          <section class="mb-5" id="introduction">
+            <h2 class="h3 fw-semibold">1. What GIMP Is and How It Thinks</h2>
+            <p><strong>GIMP</strong> (the GNU Image Manipulation Program) is a free, open-source raster image editor that runs on Windows, macOS and Linux. It handles the everyday jobs people often reach for paid software to do: cropping and resizing photos, fixing exposure and color, removing blemishes, combining images, adding text, and exporting files for the web or print.</p>
+            <p>Before touching any tools, learn three ideas that explain most of GIMP's behaviour:</p>
             <ul>
-              <li><strong>Efficiency:</strong> Always prioritize clean execution and resource optimization.</li>
-              <li><strong>Security:</strong> Follow best practices regarding data privacy and memory safety.</li>
-              <li><strong>Maintainability:</strong> Write clear, self-documenting structures that are easy to debug.</li>
+              <li><strong>Raster images are grids of pixels.</strong> Every edit changes pixel values. Enlarging a small image cannot invent detail that was never captured.</li>
+              <li><strong>Layers stack on top of each other.</strong> Each layer is a separate sheet; you edit one at a time, and the active layer is highlighted in the Layers dock.</li>
+              <li><strong>Selections limit where edits happen.</strong> If a selection exists (shown by "marching ants"), filters and painting only affect the selected area. Many beginner surprises come from a forgotten selection.</li>
             </ul>
-            
-            <div class="card bg-light border-start border-primary border-4 p-3 my-3">
-              <div class="card-body p-0">
-                <h3 class="h6 fw-bold">Code Example:</h3>
-                <pre class="bg-dark text-light p-3 rounded mb-0"><code>// Demonstration of Gimp Image Editing Basics
-function demo() {
-  console.log("Exploring: Gimp Image Editing Basics");
-  // Add your custom logic here
-}
-demo();</code></pre>
-              </div>
-            </div>
+            <p>Menu names below follow recent GIMP releases (2.10 and the 3.x series); the layout is very similar across them. Shortcuts use <kbd>Ctrl</kbd>; on macOS use <kbd>Cmd</kbd>.</p>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">3. Advanced Techniques</h2>
-            <p>Once you are comfortable with the basics of Gimp Image Editing Basics, you can start utilizing advanced patterns such as concurrent processing, structural design patterns, and automated pipeline integration.</p>
-            <p>Be sure to benchmark your implementations to find bottlenecks and memory leaks early in the development lifecycle.</p>
+          <section class="mb-5" id="workspace">
+            <h2 class="h3 fw-semibold">2. The Workspace and Your First Save</h2>
+            <p>Open an image with <em>File &gt; Open</em> (<kbd>Ctrl</kbd>+<kbd>O</kbd>). The window has three main areas: the <strong>Toolbox</strong> (left), the <strong>canvas</strong> (centre), and <strong>docks</strong> (right) such as Layers, Channels, Paths and Undo History. If you prefer everything in one window, check <em>Windows &gt; Single-Window Mode</em>. If a dock disappears, <em>Windows &gt; Dockable Dialogs</em> brings it back.</p>
+            <p>Below the Toolbox sits <strong>Tool Options</strong>. Whenever a tool does something unexpected, look here first: feathering, antialiasing, mode and opacity settings all live in this panel.</p>
+            <p>GIMP separates <strong>saving</strong> from <strong>exporting</strong>:</p>
+            <ul>
+              <li><em>File &gt; Save</em> (<kbd>Ctrl</kbd>+<kbd>S</kbd>) writes an <code>.xcf</code> file, GIMP's native format. It keeps layers, masks, selections, paths and text as editable objects. Save your working copy this way.</li>
+              <li><em>File &gt; Export As</em> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd>) produces a flattened file such as JPEG, PNG or WebP for sharing. Layers are merged in the output, but your XCF stays intact.</li>
+            </ul>
+            <p>A good habit: open the photo, immediately save it as <code>project.xcf</code>, edit, then export finished copies. You can always return to the XCF and change something.</p>
+          </section>
+
+          <section class="mb-5" id="crop-resize">
+            <h2 class="h3 fw-semibold">3. Cropping, Rotating and Resizing</h2>
+            <h3 class="h5 fw-semibold">Cropping to an aspect ratio</h3>
+            <p>Select the Crop tool (<kbd>Shift</kbd>+<kbd>C</kbd>). In Tool Options, tick <em>Fixed</em>, choose <em>Aspect ratio</em> and type a ratio such as <code>16:9</code>. Drag on the canvas, adjust the handles, then press <kbd>Enter</kbd>. Tick <em>Delete cropped pixels</em> if you want them permanently discarded rather than hidden outside the layer boundary.</p>
+            <p><strong>Worked example:</strong> a camera photo is 4000 &times; 3000 pixels (a 4:3 ratio). To make a 16:9 banner while keeping full width, the height must be 4000 &times; 9 &divide; 16 = <strong>2250 px</strong>. So the crop box is 4000 &times; 2250, removing 750 px of height (for instance 375 px from top and bottom).</p>
+            <h3 class="h5 fw-semibold">Straightening a tilted horizon</h3>
+            <p>Use the Measure tool to drag along the horizon, then click <em>Straighten</em> in its Tool Options. Alternatively use the Rotate tool (<kbd>Shift</kbd>+<kbd>R</kbd>) and enter a small angle. For exact quarter turns, use <em>Image &gt; Transform &gt; Rotate 90&deg; clockwise</em>.</p>
+            <h3 class="h5 fw-semibold">Scaling the image</h3>
+            <p><em>Image &gt; Scale Image</em> changes the pixel dimensions of the whole picture. Keep the chain icon linked so the proportions stay correct, and pick an interpolation method (the default is fine for most photos).</p>
+            <p><strong>Worked example:</strong> to post the 4000 &times; 2250 banner on a website at 1600 px wide, enter 1600 as width. GIMP computes height as 2250 &times; 1600 &divide; 4000 = <strong>900 px</strong>. The file shrinks to (1600 &times; 900) &divide; (4000 &times; 2250) = 16% of the original pixel count.</p>
+            <p>For print, think in pixels per inch (ppi). A 6 &times; 4 inch print at 300 ppi needs 6 &times; 300 = 1800 by 4 &times; 300 = <strong>1200 px</strong>. Changing only the resolution value under <em>Image &gt; Print Size</em> does not add or remove pixels; it only changes how large they are printed.</p>
+            <p>Note the difference between <em>Image &gt; Scale Image</em> (every layer) and <em>Layer &gt; Scale Layer</em> (only the active layer), and between <em>Image &gt; Canvas Size</em>, which adds or removes space around the image without resampling.</p>
+          </section>
+
+          <section class="mb-5" id="color">
+            <h2 class="h3 fw-semibold">4. Fixing Exposure and Color</h2>
+            <p>The <em>Colors</em> menu holds the most useful correction tools. Work in this order: exposure first, then contrast, then color.</p>
+            <ul>
+              <li><strong>Levels</strong> (<em>Colors &gt; Levels</em>): the histogram shows how many pixels sit at each brightness. If it stops well short of the right edge, the photo is dull. Drag the white input slider left to where the histogram ends on the right, and the black slider right to where it starts on the left. The middle (gamma) slider brightens or darkens midtones without clipping.</li>
+              <li><strong>Curves</strong> (<em>Colors &gt; Curves</em>): a more flexible version of Levels. A gentle "S" shape (raise a point in the highlights, lower one in the shadows) adds contrast. Pick a single channel (Red, Green, Blue) to correct a color cast.</li>
+              <li><strong>White balance</strong> (<em>Colors &gt; Auto &gt; White Balance</em>) is a quick automatic fix for a yellow or blue tint; check the result, as it can overcorrect.</li>
+              <li><strong>Hue-Saturation</strong> adjusts color intensity globally or for one color range, such as making a sky slightly more blue.</li>
+            </ul>
+            <p><strong>Worked example:</strong> an indoor photo looks gray and orange. Its histogram ends around value 200 out of 255. In Levels, move the white input point from 255 to about 200; pixels that were 200 now become pure white and the rest stretch to fill the range. Then in Curves select the Blue channel and lift the midpoint slightly to counter the orange tint. Toggle <em>Preview</em> to compare before and after.</p>
+            <p>To avoid destroying pixels, duplicate the layer first (<em>Layer &gt; Duplicate Layer</em>) and apply adjustments to the copy. Recent GIMP versions can also apply many filters non-destructively, letting you revisit them later, but a duplicate layer works in every version.</p>
+          </section>
+
+          <section class="mb-5" id="selections-layers">
+            <h2 class="h3 fw-semibold">5. Selections, Layers and Masks</h2>
+            <p>Common selection tools:</p>
+            <ul>
+              <li><strong>Rectangle</strong> (<kbd>R</kbd>) and <strong>Ellipse</strong> (<kbd>E</kbd>) select regular shapes.</li>
+              <li><strong>Free Select</strong> (<kbd>F</kbd>) draws freehand or polygonal outlines.</li>
+              <li><strong>Fuzzy Select</strong> (<kbd>U</kbd>) picks a connected area of similar color; the <em>Threshold</em> option controls how similar.</li>
+              <li><strong>Select by Color</strong> (<kbd>Shift</kbd>+<kbd>O</kbd>) picks all matching pixels anywhere in the layer.</li>
+            </ul>
+            <p>Hold <kbd>Shift</kbd> while selecting to add to a selection and <kbd>Ctrl</kbd> to subtract. <em>Select &gt; None</em> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd>) clears it. <em>Select &gt; Feather</em> softens edges so edits blend in.</p>
+            <p><strong>Layer masks</strong> are the beginner's best friend. A mask is a grayscale image attached to a layer: white shows the layer, black hides it, gray partially hides it. Because you paint on the mask rather than erasing pixels, you can always undo by painting white again.</p>
+            <p><strong>Worked example, brightening only the subject:</strong></p>
+            <ol>
+              <li>Duplicate the photo layer and apply Curves to the top copy until the person's face looks right (the background will be too bright).</li>
+              <li>Choose <em>Layer &gt; Mask &gt; Add Layer Mask</em> and pick <em>Black (full transparency)</em>. The top layer disappears.</li>
+              <li>Select the Paintbrush (<kbd>P</kbd>), set the foreground color to white and a soft brush, then paint over the face. The brightened version appears only there.</li>
+              <li>Lower the layer's opacity in the Layers dock if the effect is too strong.</li>
+            </ol>
+          </section>
+
+          <section class="mb-5" id="retouch-text">
+            <h2 class="h3 fw-semibold">6. Retouching, Sharpening and Text</h2>
+            <p>The <strong>Heal</strong> tool (<kbd>H</kbd>) removes dust spots and small blemishes. <kbd>Ctrl</kbd>-click a clean area to set the source, then paint over the flaw; GIMP blends texture and tone. The <strong>Clone</strong> tool (<kbd>C</kbd>) copies pixels exactly and suits straight edges or repeated patterns. Work on a new transparent layer with <em>Sample merged</em> enabled so retouching stays separate and reversible.</p>
+            <p>Sharpen last, after resizing, because scaling changes how sharp an image looks. Use <em>Filters &gt; Enhance &gt; Sharpen (Unsharp Mask)</em> with modest values and view at 100% zoom (<kbd>1</kbd>) to judge. Over-sharpening produces bright halos along edges.</p>
+            <p>The <strong>Text</strong> tool (<kbd>T</kbd>) creates editable text layers. Click on the canvas, type, and change font, size and color in Tool Options. The text stays editable in the XCF until you merge or flatten.</p>
+          </section>
+
+          <section class="mb-5" id="export">
+            <h2 class="h3 fw-semibold">7. Exporting for the Web and Print</h2>
+            <ul>
+              <li><strong>JPEG</strong>: best for photos. A quality setting around 80 to 90 usually balances size and appearance. JPEG has no transparency, and each re-save loses some quality, so always edit from the XCF.</li>
+              <li><strong>PNG</strong>: lossless with transparency; good for logos, screenshots and graphics with sharp edges, but large for photos.</li>
+              <li><strong>WebP</strong>: supports both lossy and lossless compression and transparency, and is widely supported by modern browsers.</li>
+            </ul>
+            <p>In the export dialog you can usually strip metadata such as location data (EXIF/GPS) before sharing photos publicly.</p>
+          </section>
+
+          <section class="mb-5" id="mistakes">
+            <h2 class="h3 fw-semibold">Common Mistakes</h2>
+            <ul>
+              <li><strong>"My tool does nothing."</strong> Usually a hidden selection, a locked layer, or the wrong active layer (often a text layer or a mask). Check the Layers dock and press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>A</kbd>.</li>
+              <li><strong>Looking for JPEG in Save.</strong> Save only writes XCF; use Export As.</li>
+              <li><strong>Erasing instead of masking.</strong> The Eraser destroys pixels; a mask is reversible.</li>
+              <li><strong>Upscaling small images</strong> and expecting more detail.</li>
+              <li><strong>Editing the only copy.</strong> Keep the original file untouched and work on duplicates.</li>
+            </ul>
+            <h3 class="h5 fw-semibold">Practice</h3>
+            <ol>
+              <li>Crop a landscape photo to 16:9, straighten it, and scale it to 1920 px wide. Check the height GIMP shows matches your own calculation.</li>
+              <li>Correct a dull photo with Levels, then a color cast with Curves, on a duplicate layer.</li>
+              <li>Use a black layer mask to brighten only one subject, then export as both JPEG and WebP and compare file sizes.</li>
+            </ol>
+          </section>
+
+          <section class="mb-5" id="takeaways">
+            <h2 class="h3 fw-semibold">Key Takeaways</h2>
+            <ul>
+              <li>Save working files as XCF; export JPEG, PNG or WebP copies.</li>
+              <li>Selections and the active layer control where every edit lands.</li>
+              <li>Crop first, adjust tone and color next, sharpen last after resizing.</li>
+              <li>Use duplicate layers and layer masks so edits stay reversible.</li>
+              <li>Pixel dimensions, not the ppi number, decide how much detail an image holds.</li>
+            </ul>
           </section>
 
           <hr class="my-4">
@@ -1850,9 +1932,15 @@ demo();</code></pre>
         <aside class="p-4 bg-body-tertiary rounded">
           <h4 class="fw-semibold">Table of Contents</h4>
           <ol class="list-unstyled mb-0">
-            <li><a href="#introduction">1. Introduction</a></li>
-            <li><a href="#core-concepts">2. Core Concepts</a></li>
-            <li><a href="#advanced">3. Advanced Techniques</a></li>
+            <li><a href="#introduction">1. What GIMP Is</a></li>
+            <li><a href="#workspace">2. Workspace and Saving</a></li>
+            <li><a href="#crop-resize">3. Crop, Rotate, Resize</a></li>
+            <li><a href="#color">4. Exposure and Color</a></li>
+            <li><a href="#selections-layers">5. Selections, Layers, Masks</a></li>
+            <li><a href="#retouch-text">6. Retouching and Text</a></li>
+            <li><a href="#export">7. Exporting</a></li>
+            <li><a href="#mistakes">Common Mistakes</a></li>
+            <li><a href="#takeaways">Key Takeaways</a></li>
           </ol>
         </aside>
       </div>

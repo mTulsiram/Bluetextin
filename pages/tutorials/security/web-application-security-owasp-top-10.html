@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Web Application Security Owasp Top 10 on BlueTEXT.in.">
+  <meta name="description" content="Learn the OWASP Top 10 web security risks: access control, injection, XSS, password hashing, misconfiguration and supply chain, with Node.js fixes.">
   <meta name="robots" content="index,follow">
   <title>Web Application Security Owasp Top 10 | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tutorials/security/web-application-security-owasp-top-10">
@@ -1803,42 +1803,150 @@ nav[aria-label="Breadcrumb"] li:last-child {
         <article class="blog-post">
           <header class="mb-4">
             <h1 class="fw-bold mb-1">Web Application Security Owasp Top 10</h1>
-            <div class="text-muted fst-italic mb-2">Tutorial • 10 min read</div>
+            <div class="text-muted fst-italic mb-2">Tutorial • 8 min read</div>
             <hr>
           </header>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">1. Introduction</h2>
-            <p>Welcome to this comprehensive guide on <strong>Web Application Security Owasp Top 10</strong>. Understanding these concepts is essential for developers, students, and professionals looking to master modern technology stacks.</p>
-            <p>In this section, we will explore the core concepts, examine real-world use cases, and walk through structured examples that make learning fast, interactive, and easy to follow.</p>
+          <section class="mb-5" id="introduction">
+            <h2 class="h3 fw-semibold">What the OWASP Top 10 is</h2>
+            <p>The <strong>OWASP Top 10</strong> is a short, community-built list of the most important risk categories for web applications, published by the Open Worldwide Application Security Project (OWASP), a non-profit. It is not a checklist of every bug, and it is not a standard you can be "certified" against. It is an awareness document: a shared vocabulary that developers, testers and managers can use to talk about where web apps usually go wrong.</p>
+            <p>The list is revised every few years. The 2021 edition was widely adopted, and a 2025 edition followed that reshuffled the rankings and added categories such as software supply chain failures and mishandling of exceptional conditions. Because the numbering changes between editions, this tutorial groups the risks by theme instead of memorising rank numbers. The ideas behind them change much more slowly than the order.</p>
+            <p>For each theme you will see what the risk looks like, a small vulnerable example, and the fix. The examples use Node.js because it is common and easy to read, but the lessons apply to any language or framework.</p>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">2. Core Concepts & Syntax</h2>
-            <p>Here are the key takeaways you need to know when working with Web Application Security Owasp Top 10:</p>
-            <ul>
-              <li><strong>Efficiency:</strong> Always prioritize clean execution and resource optimization.</li>
-              <li><strong>Security:</strong> Follow best practices regarding data privacy and memory safety.</li>
-              <li><strong>Maintainability:</strong> Write clear, self-documenting structures that are easy to debug.</li>
-            </ul>
-            
-            <div class="card bg-light border-start border-primary border-4 p-3 my-3">
-              <div class="card-body p-0">
-                <h3 class="h6 fw-bold">Code Example:</h3>
-                <pre class="bg-dark text-light p-3 rounded mb-0"><code>// Demonstration of Web Application Security Owasp Top 10
-function demo() {
-  console.log("Exploring: Web Application Security Owasp Top 10");
-  // Add your custom logic here
+          <section class="mb-5" id="access-control">
+            <h2 class="h3 fw-semibold">Broken access control</h2>
+            <p>Access control decides <em>who may do what</em>. It breaks when the server trusts the client to enforce it: hiding a button in the UI, or assuming users will only request their own record IDs. Broken access control has been at or near the top of recent editions because it is easy to get wrong and hard to detect with automated scanners.</p>
+            <p>The classic form is an <strong>insecure direct object reference (IDOR)</strong>. Suppose an invoice endpoint looks up an invoice by ID:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>// Vulnerable: any logged-in user can read any invoice by changing the ID
+app.get('/invoices/:id', requireLogin, async (req, res) =&gt; {
+  const invoice = await db.invoices.findById(req.params.id);
+  res.json(invoice);
+});</code></pre>
+            <p>User 42 can simply change <code>/invoices/1001</code> to <code>/invoices/1002</code>. The fix is to check ownership on the server, on every request:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>// Fixed: the query is scoped to the current user
+app.get('/invoices/:id', requireLogin, async (req, res) =&gt; {
+  const invoice = await db.invoices.findOne({
+    id: req.params.id,
+    ownerId: req.user.id
+  });
+  if (!invoice) return res.status(404).end(); // do not reveal it exists
+  res.json(invoice);
+});</code></pre>
+            <p>Good habits: deny by default, enforce permissions in one central place (middleware or a policy layer), and write tests that log in as user A and try to touch user B's data. Server-side request forgery (SSRF), where an attacker makes your server fetch an internal URL, is closely related and is now grouped under this theme: validate outbound URLs against an allow-list rather than a block-list.</p>
+          </section>
+
+          <section class="mb-5" id="injection">
+            <h2 class="h3 fw-semibold">Injection and cross-site scripting</h2>
+            <p>Injection happens when untrusted input is mixed into something that gets <em>interpreted</em>: a SQL query, a shell command, an LDAP filter, or HTML. The attacker's data becomes code.</p>
+            <p><strong>SQL injection.</strong> Building a query by string concatenation is the root mistake:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>// Vulnerable
+const sql = "SELECT * FROM users WHERE email = '" + email + "'";
+// email = "' OR '1'='1" turns the WHERE clause into a condition that is always true</code></pre>
+            <p>The fix is a parameterised query, where the database receives the SQL text and the values separately and never parses the values as SQL:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>// Fixed (node-postgres style placeholders)
+const result = await pool.query(
+  'SELECT id, email FROM users WHERE email = $1',
+  [email]
+);</code></pre>
+            <p><strong>Cross-site scripting (XSS)</strong> is injection into HTML. If you write user input into the page with <code>innerHTML</code>, a value like <code>&lt;img src=x onerror=alert(1)&gt;</code> runs script in other users' browsers. Prefer APIs that treat data as text, and escape when you must build HTML:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>// Safe: the browser treats the value as plain text
+commentEl.textContent = comment;
+
+// If you must build HTML, escape the five special characters
+function escapeHtml(s) {
+  return String(s)
+    .replace(/&amp;/g, '&amp;amp;')
+    .replace(/&lt;/g, '&amp;lt;')
+    .replace(/&gt;/g, '&amp;gt;')
+    .replace(/"/g, '&amp;quot;')
+    .replace(/'/g, '&amp;#39;');
 }
-demo();</code></pre>
-              </div>
-            </div>
+console.log(escapeHtml('&lt;b&gt;"Tom" &amp; \'Jerry\'&lt;/b&gt;'));
+// &amp;lt;b&amp;gt;&amp;quot;Tom&amp;quot; &amp;amp; &amp;#39;Jerry&amp;#39;&amp;lt;/b&amp;gt;</code></pre>
+            <p>Note that <code>&amp;</code> is replaced first; otherwise you would double-escape the entities you just created. A Content Security Policy header that disallows inline scripts is a strong second layer, but it does not replace output encoding. For shell commands, avoid passing input through a shell at all: use <code>execFile</code> with an argument array instead of <code>exec</code> with a string.</p>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">3. Advanced Techniques</h2>
-            <p>Once you are comfortable with the basics of Web Application Security Owasp Top 10, you can start utilizing advanced patterns such as concurrent processing, structural design patterns, and automated pipeline integration.</p>
-            <p>Be sure to benchmark your implementations to find bottlenecks and memory leaks early in the development lifecycle.</p>
+          <section class="mb-5" id="auth-crypto">
+            <h2 class="h3 fw-semibold">Authentication and cryptographic failures</h2>
+            <p>Authentication failures include weak password storage, missing rate limiting, predictable session IDs and sessions that never expire. Cryptographic failures cover sensitive data sent or stored without proper protection.</p>
+            <p><strong>Password storage.</strong> Never store passwords in plain text, and never use a fast hash such as MD5 or plain SHA-256 for them; fast hashes let attackers try billions of guesses per second on stolen data. Use a slow, salted password-hashing function designed for the job, such as Argon2id, scrypt or bcrypt. Node.js ships scrypt in its standard library:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>const crypto = require('crypto');
+
+function hashPassword(password) {
+  const salt = crypto.randomBytes(16);
+  const hash = crypto.scryptSync(password, salt, 64);
+  return salt.toString('hex') + ':' + hash.toString('hex');
+}
+
+function verifyPassword(password, stored) {
+  const [saltHex, hashHex] = stored.split(':');
+  const expected = Buffer.from(hashHex, 'hex');
+  const actual = crypto.scryptSync(password, Buffer.from(saltHex, 'hex'), 64);
+  return crypto.timingSafeEqual(expected, actual);
+}
+
+const stored = hashPassword('correct horse battery staple');
+console.log(verifyPassword('correct horse battery staple', stored)); // true
+console.log(verifyPassword('wrong guess', stored));                  // false</code></pre>
+            <p>The random salt means two users with the same password get different hashes, and <code>timingSafeEqual</code> avoids leaking information through comparison time.</p>
+            <p>Other essentials: serve everything over HTTPS and send an HSTS header; mark session cookies <code>HttpOnly</code>, <code>Secure</code> and <code>SameSite</code>; rotate the session ID after login; limit repeated login attempts; and support multi-factor authentication. Generate tokens with a cryptographically secure source (<code>crypto.randomBytes</code>), never <code>Math.random()</code>.</p>
+          </section>
+
+          <section class="mb-5" id="design-config">
+            <h2 class="h3 fw-semibold">Insecure design and security misconfiguration</h2>
+            <p><strong>Insecure design</strong> means the flaw is in the plan, not the code. A password-reset flow that asks a guessable "security question", or a checkout that trusts a price sent by the browser, is broken even if every line is written perfectly. The cure is threat modelling: before building a feature, ask "how could someone abuse this?" and design limits in, such as rate limits, server-side price lookups and step-by-step workflow checks.</p>
+            <p><strong>Security misconfiguration</strong> is the gap between a secure design and how it is actually deployed. Typical examples:</p>
+            <ul>
+              <li>Default admin accounts or sample apps left enabled.</li>
+              <li>Detailed stack traces shown to users in production.</li>
+              <li>Cloud storage buckets readable by anyone.</li>
+              <li>Directory listing switched on, or debug endpoints exposed.</li>
+              <li>Missing security headers and overly broad CORS rules such as reflecting any origin with credentials allowed.</li>
+            </ul>
+            <p>A minimal hardening step for an Express app:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>app.disable('x-powered-by');               // stop advertising the framework
+app.use((req, res, next) =&gt; {
+  res.set('X-Content-Type-Options', 'nosniff');
+  res.set('Content-Security-Policy', "default-src 'self'");
+  res.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  next();
+});
+app.use((err, req, res, next) =&gt; {
+  console.error(err);                         // full detail goes to logs
+  res.status(500).json({ error: 'Internal error' }); // not to the user
+});</code></pre>
+            <p>That last handler also illustrates <strong>mishandling of exceptional conditions</strong>: errors should fail closed (deny access) and reveal nothing useful to an attacker.</p>
+          </section>
+
+          <section class="mb-5" id="supply-chain">
+            <h2 class="h3 fw-semibold">Components, supply chain, integrity and logging</h2>
+            <p>Modern apps are mostly third-party code. <strong>Vulnerable and outdated components</strong> and broader <strong>software supply chain failures</strong> cover known-vulnerable libraries, typo-squatted packages and compromised build pipelines. Practical defences: commit a lock file, run <code>npm audit</code> (or an equivalent scanner) in CI, remove unused dependencies, and pin and review what your build system pulls in.</p>
+            <p><strong>Software and data integrity failures</strong> occur when code or data is trusted without verification: auto-updates without signatures, loading scripts from a CDN without Subresource Integrity, or deserialising untrusted objects into types that can execute code. Verify signatures and checksums, and accept only simple data formats such as JSON from untrusted sources.</p>
+            <p><strong>Logging and alerting failures</strong> mean an attack happens and nobody notices. Log authentication events, access-control denials and server errors with timestamps and user IDs, but never log passwords, tokens or full card numbers. Logs are only useful if someone or something alerts on suspicious patterns, such as hundreds of failed logins from one address.</p>
+          </section>
+
+          <section class="mb-5" id="mistakes">
+            <h2 class="h3 fw-semibold">Common mistakes and practice</h2>
+            <ul>
+              <li><strong>Client-side checks only.</strong> JavaScript validation improves usability; it is not security. Repeat every check on the server.</li>
+              <li><strong>Block-lists.</strong> Filtering out "&lt;script&gt;" or "DROP TABLE" misses endless variants. Use parameterisation, encoding and allow-lists.</li>
+              <li><strong>Rolling your own crypto.</strong> Use well-reviewed library functions with sensible defaults.</li>
+              <li><strong>Secrets in source code.</strong> Keep API keys in environment variables or a secrets manager, and rotate any key that was ever committed.</li>
+              <li><strong>Treating the Top 10 as complete.</strong> It is a starting point; the OWASP Application Security Verification Standard (ASVS) is the more detailed reference for requirements.</li>
+            </ul>
+            <p><strong>Practice:</strong> Take a small app you have written and try these exercises. (1) Log in as two different users and attempt to read or edit each other's records by changing IDs in URLs and request bodies. (2) Search the code for string-built SQL and every use of <code>innerHTML</code>, and fix each one. (3) Check how passwords are stored. (4) Trigger an error in production mode and confirm no stack trace reaches the browser. Only test applications you own or have written permission to test.</p>
+          </section>
+
+          <section class="mb-5" id="takeaways">
+            <h2 class="h3 fw-semibold">Key takeaways</h2>
+            <ul>
+              <li>The OWASP Top 10 is an awareness list of risk categories, updated every few years; learn the ideas, not the numbering.</li>
+              <li>Enforce access control on the server, per request, deny by default.</li>
+              <li>Keep data separate from code: parameterised queries, <code>textContent</code>, argument arrays.</li>
+              <li>Hash passwords with a slow, salted algorithm and use secure random tokens.</li>
+              <li>Harden configuration, keep dependencies patched, verify integrity, and log what matters.</li>
+            </ul>
           </section>
 
           <hr class="my-4">
@@ -1850,11 +1958,17 @@ demo();</code></pre>
         <aside class="p-4 bg-body-tertiary rounded">
           <h4 class="fw-semibold">Table of Contents</h4>
           <ol class="list-unstyled mb-0">
-            <li><a href="#introduction">1. Introduction</a></li>
-            <li><a href="#core-concepts">2. Core Concepts</a></li>
-            <li><a href="#advanced">3. Advanced Techniques</a></li>
+            <li><a href="#introduction">1. What the OWASP Top 10 is</a></li>
+            <li><a href="#access-control">2. Broken access control</a></li>
+            <li><a href="#injection">3. Injection and XSS</a></li>
+            <li><a href="#auth-crypto">4. Authentication and cryptography</a></li>
+            <li><a href="#design-config">5. Design and misconfiguration</a></li>
+            <li><a href="#supply-chain">6. Supply chain, integrity, logging</a></li>
+            <li><a href="#mistakes">7. Common mistakes and practice</a></li>
+            <li><a href="#takeaways">8. Key takeaways</a></li>
           </ol>
         </aside>
+      </div>
       </div>
     </div>
   </main>

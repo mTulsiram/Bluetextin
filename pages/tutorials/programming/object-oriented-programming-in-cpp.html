@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Object Oriented Programming In Cpp on BlueTEXT.in.">
+  <meta name="description" content="Learn object-oriented programming in C++: classes, encapsulation, constructors, RAII, inheritance, virtual functions and smart pointers, with runnable examples.">
   <meta name="robots" content="index,follow">
   <title>Object Oriented Programming In Cpp | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tutorials/programming/object-oriented-programming-in-cpp">
@@ -1803,42 +1803,165 @@ nav[aria-label="Breadcrumb"] li:last-child {
         <article class="blog-post">
           <header class="mb-4">
             <h1 class="fw-bold mb-1">Object Oriented Programming In Cpp</h1>
-            <div class="text-muted fst-italic mb-2">Tutorial • 10 min read</div>
+            <div class="text-muted fst-italic mb-2">Tutorial • 8 min read</div>
             <hr>
           </header>
 
-          <section class="mb-5">
+          <section class="mb-5" id="introduction">
             <h2 class="h3 fw-semibold">1. Introduction</h2>
-            <p>Welcome to this comprehensive guide on <strong>Object Oriented Programming In Cpp</strong>. Understanding these concepts is essential for developers, students, and professionals looking to master modern technology stacks.</p>
-            <p>In this section, we will explore the core concepts, examine real-world use cases, and walk through structured examples that make learning fast, interactive, and easy to follow.</p>
+            <p>Object-oriented programming (OOP) organizes a program around <em>objects</em>: bundles of data plus the functions that operate on that data. C++ supports OOP directly through classes, access control, inheritance and virtual functions, but it never forces you to use them. You can mix OOP with plain functions, templates and value types, which is exactly how most modern C++ is written.</p>
+            <p>This tutorial covers the four ideas usually listed as the pillars of OOP (encapsulation, abstraction, inheritance and polymorphism) and the C++-specific details that matter in practice: constructors, destructors, object lifetime, and how to own polymorphic objects safely. All examples compile with any C++17 compiler, for example <code>g++ -std=c++17 -Wall main.cpp</code>.</p>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">2. Core Concepts & Syntax</h2>
-            <p>Here are the key takeaways you need to know when working with Object Oriented Programming In Cpp:</p>
-            <ul>
-              <li><strong>Efficiency:</strong> Always prioritize clean execution and resource optimization.</li>
-              <li><strong>Security:</strong> Follow best practices regarding data privacy and memory safety.</li>
-              <li><strong>Maintainability:</strong> Write clear, self-documenting structures that are easy to debug.</li>
-            </ul>
-            
-            <div class="card bg-light border-start border-primary border-4 p-3 my-3">
-              <div class="card-body p-0">
-                <h3 class="h6 fw-bold">Code Example:</h3>
-                <pre class="bg-dark text-light p-3 rounded mb-0"><code>// Demonstration of Object Oriented Programming In Cpp
-function demo() {
-  console.log("Exploring: Object Oriented Programming In Cpp");
-  // Add your custom logic here
+          <section class="mb-5" id="classes-and-encapsulation">
+            <h2 class="h3 fw-semibold">2. Classes, Objects and Encapsulation</h2>
+            <p>A <code>class</code> is a user-defined type. An object is an instance of that type. Members declared <code>private</code> can only be touched by the class's own member functions; <code>public</code> members form the interface everyone else uses. (The only difference between <code>class</code> and <code>struct</code> is the default: members of a <code>struct</code> are public by default, members of a <code>class</code> are private.)</p>
+            <p>Encapsulation means hiding the data and exposing operations that keep it valid. A bank account should never have a negative balance, so we do not let outside code write the balance directly:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt;
+
+class BankAccount {
+public:
+    BankAccount(std::string owner, double balance)
+        : owner_(std::move(owner)), balance_(balance) {
+        if (balance &lt; 0) throw std::invalid_argument("negative balance");
+    }
+    void deposit(double amount) {
+        if (amount &lt;= 0) throw std::invalid_argument("deposit must be positive");
+        balance_ += amount;
+    }
+    bool withdraw(double amount) {
+        if (amount &lt;= 0 || amount &gt; balance_) return false;
+        balance_ -= amount;
+        return true;
+    }
+    double balance() const { return balance_; }
+    const std::string&amp; owner() const { return owner_; }
+private:
+    std::string owner_;
+    double balance_;
+};
+
+int main() {
+    BankAccount acc("Asha", 100.0);
+    acc.deposit(50.0);
+    bool ok = acc.withdraw(500.0);   // refused: not enough money
+    std::cout &lt;&lt; acc.owner() &lt;&lt; ": " &lt;&lt; acc.balance()
+              &lt;&lt; (ok ? "" : " (withdrawal refused)") &lt;&lt; '\n';
 }
-demo();</code></pre>
-              </div>
-            </div>
+// Output: Asha: 150 (withdrawal refused)</code></pre>
+            <p>Three details are worth noticing. The <strong>member initializer list</strong> (<code>: owner_(...), balance_(...)</code>) initializes members directly instead of assigning them after default construction. The <code>const</code> after <code>balance()</code> promises that the function does not modify the object, so it can be called on a <code>const BankAccount&amp;</code>. And the constructor enforces the class <strong>invariant</strong> (balance is never negative) from the moment the object exists. Real financial code would store money as an integer number of cents rather than a <code>double</code>, but the encapsulation idea is the same.</p>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">3. Advanced Techniques</h2>
-            <p>Once you are comfortable with the basics of Object Oriented Programming In Cpp, you can start utilizing advanced patterns such as concurrent processing, structural design patterns, and automated pipeline integration.</p>
-            <p>Be sure to benchmark your implementations to find bottlenecks and memory leaks early in the development lifecycle.</p>
+          <section class="mb-5" id="constructors-and-lifetime">
+            <h2 class="h3 fw-semibold">3. Constructors, Destructors and RAII</h2>
+            <p>A C++ object has a precise lifetime. A constructor runs when it is created; its destructor (<code>~ClassName()</code>) runs automatically when it goes out of scope, or when it is deleted if it lives on the heap. This deterministic cleanup is the basis of <strong>RAII</strong> (Resource Acquisition Is Initialization): acquire a resource in a constructor, release it in the destructor, and you can never forget to release it, even if an exception is thrown.</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>#include &lt;cstdio&gt;
+#include &lt;stdexcept&gt;
+
+class File {
+public:
+    explicit File(const char* path) : f_(std::fopen(path, "r")) {
+        if (!f_) throw std::runtime_error("cannot open file");
+    }
+    ~File() { std::fclose(f_); }
+
+    File(const File&amp;) = delete;            // copying would close twice
+    File&amp; operator=(const File&amp;) = delete;
+
+    std::FILE* get() const { return f_; }
+private:
+    std::FILE* f_;
+};</code></pre>
+            <p>Because two copies of <code>File</code> would both call <code>fclose</code> on the same handle, copying is explicitly deleted. This leads to the <strong>Rule of Three/Five</strong>: if you write a destructor, copy constructor or copy assignment, you probably need all of them (plus the two move operations in C++11 and later). The better default is the <strong>Rule of Zero</strong>: build your class from members that already manage themselves, such as <code>std::string</code>, <code>std::vector</code> and <code>std::unique_ptr</code>, and write none of those special functions at all. The compiler-generated versions then do the right thing.</p>
+          </section>
+
+          <section class="mb-5" id="inheritance">
+            <h2 class="h3 fw-semibold">4. Inheritance</h2>
+            <p>Inheritance lets a derived class reuse and extend a base class. Public inheritance models an "is-a" relationship: a <code>Circle</code> is a <code>Shape</code>, so code that works with a <code>Shape&amp;</code> should also work with a <code>Circle</code>.</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>#include &lt;string&gt;
+
+class Shape {
+public:
+    virtual ~Shape() = default;           // essential for polymorphic bases
+    virtual double area() const = 0;      // pure virtual: must be overridden
+    virtual std::string name() const { return "shape"; }
+};
+
+class Rectangle : public Shape {
+public:
+    Rectangle(double w, double h) : w_(w), h_(h) {}
+    double area() const override { return w_ * h_; }
+    std::string name() const override { return "rectangle"; }
+private:
+    double w_, h_;
+};
+
+class Circle : public Shape {
+public:
+    explicit Circle(double r) : r_(r) {}
+    double area() const override { return 3.14159265358979 * r_ * r_; }
+    std::string name() const override { return "circle"; }
+private:
+    double r_;
+};</code></pre>
+            <p>A class with at least one pure virtual function (<code>= 0</code>) is <strong>abstract</strong>: you cannot create a plain <code>Shape</code>, only concrete subclasses. This is how C++ expresses <strong>abstraction</strong>: the base class describes <em>what</em> a shape can do, and each subclass decides <em>how</em>. The <code>override</code> keyword asks the compiler to check that you really are overriding a virtual function; a typo in the name or a missing <code>const</code> becomes a compile error instead of a silent new function.</p>
+            <p>Use inheritance for genuine substitutability, not just to share code. If a class merely needs another class's functionality, make it a member (composition, "has-a") instead. Composition keeps coupling low and avoids deep, fragile hierarchies.</p>
+          </section>
+
+          <section class="mb-5" id="polymorphism">
+            <h2 class="h3 fw-semibold">5. Runtime Polymorphism and Ownership</h2>
+            <p>Polymorphism means one interface, many implementations. When you call a virtual function through a base-class pointer or reference, C++ dispatches to the most-derived override at runtime. Most compilers implement this with a hidden pointer to a per-class table of function addresses (a "vtable"), which is why virtual calls cost a small indirection.</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;vector&gt;
+// ... Shape, Rectangle and Circle from the previous section ...
+
+int main() {
+    std::vector&lt;std::unique_ptr&lt;Shape&gt;&gt; shapes;
+    shapes.push_back(std::make_unique&lt;Rectangle&gt;(3.0, 4.0));
+    shapes.push_back(std::make_unique&lt;Circle&gt;(1.0));
+
+    for (const auto&amp; s : shapes)
+        std::cout &lt;&lt; s-&gt;name() &lt;&lt; " area = " &lt;&lt; s-&gt;area() &lt;&lt; '\n';
+}
+// Output:
+// rectangle area = 12
+// circle area = 3.14159</code></pre>
+            <p>Polymorphism only works through pointers or references. If you store derived objects by value in a <code>std::vector&lt;Shape&gt;</code> (impossible here, since <code>Shape</code> is abstract) or pass them by value, they get <strong>sliced</strong>: only the base part is copied and the derived behaviour is lost. Storing <code>std::unique_ptr&lt;Shape&gt;</code> gives you polymorphism plus automatic cleanup: when the vector is destroyed, every shape is deleted, and because <code>~Shape()</code> is virtual, each object's correct destructor runs. Use <code>std::shared_ptr</code> only when ownership is truly shared.</p>
+            <p>C++ also has <em>compile-time</em> polymorphism through function overloading and templates. A function template such as <code>template &lt;typename T&gt; T maxOf(T a, T b)</code> works for many types with no virtual calls. Choose virtual functions when the concrete type is only known at runtime, such as shapes loaded from a file.</p>
+          </section>
+
+          <section class="mb-5" id="common-mistakes">
+            <h2 class="h3 fw-semibold">6. Common Mistakes</h2>
+            <ul>
+              <li><strong>Missing virtual destructor.</strong> Deleting a derived object through a base pointer whose destructor is not virtual is undefined behaviour. Any class meant to be used polymorphically needs <code>virtual ~Base() = default;</code>.</li>
+              <li><strong>Object slicing.</strong> Passing or storing derived objects by base value silently drops their derived part. Pass by <code>const Base&amp;</code> or hold <code>std::unique_ptr&lt;Base&gt;</code>.</li>
+              <li><strong>Calling virtual functions in constructors.</strong> During a base-class constructor the derived part does not exist yet, so the base version is called, not the override.</li>
+              <li><strong>Public data members.</strong> Making everything public removes the ability to enforce invariants. Keep data private and expose meaningful operations, not a getter and setter for every field.</li>
+              <li><strong>Raw <code>new</code>/<code>delete</code>.</strong> Manual memory management leaks on early returns and exceptions. Prefer <code>std::make_unique</code> and standard containers.</li>
+              <li><strong>Forgetting <code>explicit</code>.</strong> Single-argument constructors allow implicit conversions; <code>Circle c = 2.0;</code> would not compile with <code>explicit</code>, which is usually what you want.</li>
+            </ul>
+          </section>
+
+          <section class="mb-5" id="practice">
+            <h2 class="h3 fw-semibold">7. Practice and Key Takeaways</h2>
+            <p>Try these exercises to consolidate the ideas:</p>
+            <ol>
+              <li>Add a <code>Triangle</code> class (base and height) to the shape hierarchy and print the total area of all shapes in the vector. For a 3×4 rectangle, a radius-1 circle and a triangle with base 6 and height 2, the total is 12 + 3.14159 + 6 = 21.14159.</li>
+              <li>Change <code>BankAccount</code> to store the balance as <code>long long</code> cents, and add a <code>transfer(BankAccount&amp; to, long long cents)</code> member that either fully succeeds or changes nothing.</li>
+              <li>Write a <code>Timer</code> class that records the time in its constructor (using <code>std::chrono::steady_clock</code>) and prints the elapsed milliseconds in its destructor. Use it to time a loop by placing it inside a block.</li>
+            </ol>
+            <h3 class="h5 fw-semibold mt-4">Key takeaways</h3>
+            <ul>
+              <li>Classes bundle data with behaviour; private members plus a small public interface let a class protect its invariants.</li>
+              <li>Constructors establish invariants and destructors release resources automatically (RAII); prefer the Rule of Zero.</li>
+              <li>Public inheritance means "is-a"; prefer composition when you only need to reuse code.</li>
+              <li>Virtual functions give runtime polymorphism through pointers and references; mark overrides with <code>override</code> and give polymorphic bases a virtual destructor.</li>
+              <li>Own polymorphic objects with <code>std::unique_ptr</code> rather than raw pointers.</li>
+            </ul>
           </section>
 
           <hr class="my-4">
@@ -1851,8 +1974,12 @@ demo();</code></pre>
           <h4 class="fw-semibold">Table of Contents</h4>
           <ol class="list-unstyled mb-0">
             <li><a href="#introduction">1. Introduction</a></li>
-            <li><a href="#core-concepts">2. Core Concepts</a></li>
-            <li><a href="#advanced">3. Advanced Techniques</a></li>
+            <li><a href="#classes-and-encapsulation">2. Classes and Encapsulation</a></li>
+            <li><a href="#constructors-and-lifetime">3. Constructors and RAII</a></li>
+            <li><a href="#inheritance">4. Inheritance</a></li>
+            <li><a href="#polymorphism">5. Polymorphism and Ownership</a></li>
+            <li><a href="#common-mistakes">6. Common Mistakes</a></li>
+            <li><a href="#practice">7. Practice and Key Takeaways</a></li>
           </ol>
         </aside>
       </div>

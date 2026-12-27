@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Ludo Classic on BlueTEXT.in.">
+  <meta name="description" content="Play Ludo Classic free in your browser against 1-3 computer players. Roll sixes to leave base, capture rivals, and race all four tokens home first.">
   <meta name="robots" content="index,follow">
   <title>Ludo Classic | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/games/board/ludo-classic">
@@ -1797,95 +1797,375 @@ nav[aria-label="Breadcrumb"] li:last-child {
         <li class="breadcrumb-item active" aria-current="page">Ludo Classic</li>
       </ol>
     </nav>
+    <style>
+      .ludo-wrap{max-width:600px;margin:0 auto}
+      #game-canvas{display:block;width:100%;height:auto;aspect-ratio:1/1;cursor:pointer;background:#fff}
+      .ludo-status{min-height:1.5em;font-weight:600}
+      .ludo-die{display:inline-flex;align-items:center;justify-content:center;width:56px;height:56px;border:2px solid #333;border-radius:10px;background:#fff;vertical-align:middle}
+      .ludo-tokens{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center}
+      .ludo-tokens button[disabled]{opacity:.45}
+      .ludo-scores{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center;font-size:.9rem}
+      .ludo-dot{display:inline-block;width:.8em;height:.8em;border-radius:50%;margin-right:.3em;vertical-align:middle;border:1px solid #222}
+      .ludo-howto{text-align:left}
+    </style>
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
         <h1 class="mb-2">Ludo Classic</h1>
-        <p class="text-muted mb-4">A lightweight client-side version of Ludo Classic. Click play to start.</p>
-        
-        <div class="card p-3 bg-dark border rounded-4 mb-4">
-          <canvas id="game-canvas" width="600" height="400" class="border rounded bg-black w-100" style="max-width: 600px; touch-action: none;"></canvas>
+        <p class="text-muted mb-4">Race your four red tokens around the board and into the home column before the computer players do. Roll a 6 to leave base, land on rivals to send them back, and use exact rolls to finish.</p>
+
+        <div class="d-flex flex-wrap justify-content-center align-items-center gap-2 mb-3">
+          <label for="ludo-opponents" class="mb-0">Opponents:</label>
+          <select id="ludo-opponents" class="form-select form-select-sm" style="width:auto">
+            <option value="1">1 computer</option>
+            <option value="2">2 computers</option>
+            <option value="3" selected>3 computers</option>
+          </select>
         </div>
+
+        <div class="card p-2 border rounded-4 mb-3 ludo-wrap">
+          <canvas id="game-canvas" width="600" height="600" class="border rounded w-100" style="touch-action: manipulation;" role="img" aria-label="Ludo board"></canvas>
+        </div>
+
+        <div class="ludo-scores mb-2" id="ludo-scores" aria-live="polite"></div>
+        <p class="ludo-status mb-2" id="ludo-status" role="status" aria-live="polite">Press Start Game to begin.</p>
+
+        <div class="d-flex flex-wrap justify-content-center align-items-center gap-2 mb-3">
+          <span class="ludo-die" id="ludo-die" aria-label="Die: not rolled"></span>
+          <button id="ludo-roll" class="btn btn-primary" disabled aria-label="Roll the die (Space)">Roll die</button>
+        </div>
+        <div class="ludo-tokens mb-3" id="ludo-tokens" aria-label="Choose a token to move"></div>
 
         <div class="d-flex justify-content-center gap-2 mb-4">
           <button id="game-start" class="btn btn-success">Start Game</button>
           <button id="game-reset" class="btn btn-outline-danger">Reset</button>
         </div>
-        
-        <a href="../" class="btn btn-secondary btn-sm">← Back</a>
+
+        <section class="ludo-howto card p-3 mb-4">
+          <h2 class="h5">How to play</h2>
+          <ul class="mb-0">
+            <li>You are <strong>Red</strong> (top-left). Press <strong>Roll die</strong> or the <kbd>Space</kbd> key on your turn.</li>
+            <li>A token leaves base only on a roll of <strong>6</strong>. It enters on your coloured start square and moves clockwise.</li>
+            <li>Pick which token to move by clicking/tapping it, using the token buttons, or pressing <kbd>1</kbd>-<kbd>4</kbd>. If only one move is possible it is made for you.</li>
+            <li>Landing on a single rival token on a normal square sends it back to its base. Start squares and star squares are safe.</li>
+            <li>After a full lap, tokens turn into your home column. You need the exact number to reach the centre.</li>
+            <li>Rolling a 6, capturing, or bringing a token home earns an extra roll. Three 6s in a row forfeit the turn.</li>
+            <li>The first player to bring all four tokens home wins.</li>
+          </ul>
+        </section>
+
+        <a href="../" class="btn btn-secondary btn-sm">&larr; Back</a>
       </div>
     </div>
     <script>
-      (function() {
-        const canvas = document.getElementById("game-canvas");
-        const ctx = canvas.getContext("2d");
-        let score = 0;
-        let isPlaying = false;
-        let target = { x: 300, y: 200, r: 30 };
+      (function (root) {
+        "use strict";
+        var TRACK_LEN = 52, HOME_COL = 51, FINISH = 56;
+        var START_OFFSET = [0, 13, 26, 39];
+        var SAFE_ABS = [0, 8, 13, 21, 26, 34, 39, 47];
+        function absIndex(player, prog) { return (prog + START_OFFSET[player]) % TRACK_LEN; }
+        function isSafe(abs) { return SAFE_ABS.indexOf(abs) !== -1; }
+        function newState(players) {
+          return { players: players.slice(), tokens: [[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1]] };
+        }
+        function targetOf(prog, roll) {
+          if (prog === -1) return roll === 6 ? 0 : null;
+          if (prog === FINISH) return null;
+          var t = prog + roll;
+          return t > FINISH ? null : t;
+        }
+        function legalMoves(state, player, roll) {
+          var res = [];
+          for (var i = 0; i < 4; i++) {
+            var t = targetOf(state.tokens[player][i], roll);
+            if (t !== null) res.push({ token: i, from: state.tokens[player][i], to: t });
+          }
+          return res;
+        }
+        function capturesAt(state, player, to) {
+          if (to < 0 || to >= HOME_COL) return [];
+          var abs = absIndex(player, to);
+          if (isSafe(abs)) return [];
+          var out = [];
+          state.players.forEach(function (p) {
+            if (p === player) return;
+            for (var i = 0; i < 4; i++) {
+              var pr = state.tokens[p][i];
+              if (pr >= 0 && pr < HOME_COL && absIndex(p, pr) === abs) out.push({ player: p, token: i });
+            }
+          });
+          return out;
+        }
+        function applyMove(state, player, move) {
+          var caps = capturesAt(state, player, move.to);
+          caps.forEach(function (c) { state.tokens[c.player][c.token] = -1; });
+          state.tokens[player][move.token] = move.to;
+          return { captured: caps, finished: move.to === FINISH };
+        }
+        function hasWon(state, player) { return state.tokens[player].every(function (p) { return p === FINISH; }); }
+        function extraTurn(roll, result) { return roll === 6 || result.captured.length > 0 || result.finished; }
+        function score(state, player) { return state.tokens[player].reduce(function (s, p) { return s + (p < 0 ? 0 : p); }, 0); }
+        function threatened(state, player, prog) {
+          if (prog < 0 || prog >= HOME_COL) return false;
+          var abs = absIndex(player, prog);
+          if (isSafe(abs)) return false;
+          return state.players.some(function (p) {
+            if (p === player) return false;
+            return state.tokens[p].some(function (op) {
+              if (op < 0 || op >= HOME_COL) return false;
+              var d = (abs - absIndex(p, op) + TRACK_LEN) % TRACK_LEN;
+              return d >= 1 && d <= 6 && op + d < HOME_COL;
+            });
+          });
+        }
+        function chooseMove(state, player, roll) {
+          var moves = legalMoves(state, player, roll);
+          if (!moves.length) return null;
+          var best = null, bestScore = -Infinity;
+          moves.forEach(function (m) {
+            var s = 0;
+            if (m.to === FINISH) s += 100;
+            s += capturesAt(state, player, m.to).length * 80;
+            if (m.from === -1) s += 60;
+            if (m.to >= HOME_COL && m.from < HOME_COL) s += 40;
+            if (threatened(state, player, m.from)) s += 30;
+            if (m.to < HOME_COL && isSafe(absIndex(player, m.to))) s += 20;
+            if (threatened(state, player, m.to)) s -= 35;
+            s += m.to * 0.5;
+            if (s > bestScore) { bestScore = s; best = m; }
+          });
+          return best;
+        }
+        root.LudoRules = { TRACK_LEN: TRACK_LEN, HOME_COL: HOME_COL, FINISH: FINISH, START_OFFSET: START_OFFSET,
+          absIndex: absIndex, isSafe: isSafe, newState: newState, legalMoves: legalMoves, capturesAt: capturesAt,
+          applyMove: applyMove, hasWon: hasWon, extraTurn: extraTurn, score: score, chooseMove: chooseMove };
+      })(typeof window !== "undefined" ? window : this);
+    </script>
+    <script>
+      (function () {
+        "use strict";
+        var R = window.LudoRules;
+        var canvas = document.getElementById("game-canvas");
+        var ctx = canvas.getContext("2d");
+        var statusEl = document.getElementById("ludo-status");
+        var dieEl = document.getElementById("ludo-die");
+        var rollBtn = document.getElementById("ludo-roll");
+        var tokensEl = document.getElementById("ludo-tokens");
+        var scoresEl = document.getElementById("ludo-scores");
+        var oppSel = document.getElementById("ludo-opponents");
+        var NAMES = ["Red (you)", "Green", "Yellow", "Blue"];
+        var COLORS = ["#d93636", "#2e9e4a", "#e8b923", "#2f6fd6"];
+        var LIGHT = ["#f6c9c9", "#c8ebd1", "#f8ecbf", "#c9dbf6"];
+        var N = 15, CELL = 40;
 
+        // Build main track (52 cells) starting at Red's start square.
+        var TRACK = [];
+        function seg(c0, r0, c1, r1) {
+          var dc = Math.sign(c1 - c0), dr = Math.sign(r1 - r0), c = c0, r = r0;
+          for (;;) { TRACK.push([c, r]); if (c === c1 && r === r1) break; c += dc; r += dr; }
+        }
+        seg(1,6,5,6); seg(6,5,6,0); seg(7,0,8,0); seg(8,1,8,5); seg(9,6,14,6); seg(14,7,14,8);
+        seg(13,8,9,8); seg(8,9,8,14); seg(7,14,6,14); seg(6,13,6,9); seg(5,8,0,8); seg(0,7,0,6);
+        var HOME_PATH = [[], [], [], []];
+        for (var k = 1; k <= 5; k++) {
+          HOME_PATH[0].push([k, 7]); HOME_PATH[1].push([7, k]);
+          HOME_PATH[2].push([14 - k, 7]); HOME_PATH[3].push([7, 14 - k]);
+        }
+        var BASE_ORIGIN = [[0, 0], [9, 0], [9, 9], [0, 9]];
+        var BASE_SPOTS = [[1.5, 1.5], [4.5, 1.5], [1.5, 4.5], [4.5, 4.5]];
+        var FINISH_SPOT = [[6.4, 7.5], [7.5, 6.4], [8.6, 7.5], [7.5, 8.6]];
+
+        var state = null, turn = 0, roll = 0, sixes = 0, phase = "idle", pending = [], winner = -1, timer = null;
+
+        function tokenCenter(p, i) {
+          var prog = state.tokens[p][i], cx, cy;
+          if (prog === -1) { cx = BASE_ORIGIN[p][0] + BASE_SPOTS[i][0]; cy = BASE_ORIGIN[p][1] + BASE_SPOTS[i][1]; }
+          else if (prog === R.FINISH) { cx = FINISH_SPOT[p][0] + (i % 2 ? 0.25 : -0.25) * (p % 2 ? 1 : 0); cy = FINISH_SPOT[p][1] + (i % 2 ? 0.25 : -0.25) * (p % 2 ? 0 : 1); }
+          else {
+            var cell = prog < R.HOME_COL ? TRACK[R.absIndex(p, prog)] : HOME_PATH[p][prog - R.HOME_COL];
+            cx = cell[0] + 0.5; cy = cell[1] + 0.5;
+          }
+          return [cx * CELL, cy * CELL];
+        }
+        function star(x, y, r) {
+          ctx.beginPath();
+          for (var j = 0; j < 10; j++) {
+            var a = -Math.PI / 2 + j * Math.PI / 5, rr = j % 2 ? r * 0.45 : r;
+            ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+          }
+          ctx.closePath(); ctx.fill();
+        }
         function draw() {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          
-          if (!isPlaying) {
-            ctx.fillStyle = "#50fa7b";
-            ctx.font = "bold 24px sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillText("LUDO CLASSIC", canvas.width / 2, canvas.height / 2 - 20);
-            ctx.fillStyle = "#f8f8f2";
-            ctx.font = "14px sans-serif";
-            ctx.fillText("Click 'Start Game' to Play", canvas.width / 2, canvas.height / 2 + 20);
+          ctx.clearRect(0, 0, 600, 600);
+          ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, 600, 600);
+          ctx.lineWidth = 1; ctx.strokeStyle = "#555";
+          for (var p = 0; p < 4; p++) {
+            var o = BASE_ORIGIN[p];
+            ctx.fillStyle = COLORS[p]; ctx.fillRect(o[0] * CELL, o[1] * CELL, 6 * CELL, 6 * CELL);
+            ctx.fillStyle = "#fff"; ctx.fillRect((o[0] + 0.7) * CELL, (o[1] + 0.7) * CELL, 4.6 * CELL, 4.6 * CELL);
+            BASE_SPOTS.forEach(function (s) {
+              ctx.fillStyle = LIGHT[p]; ctx.beginPath();
+              ctx.arc((o[0] + s[0]) * CELL, (o[1] + s[1]) * CELL, CELL * 0.45, 0, Math.PI * 2); ctx.fill();
+            });
+          }
+          TRACK.forEach(function (c, idx) {
+            var fill = "#fff";
+            R.START_OFFSET.forEach(function (s, pl) { if (s === idx) fill = COLORS[pl]; });
+            ctx.fillStyle = fill; ctx.fillRect(c[0] * CELL, c[1] * CELL, CELL, CELL);
+            ctx.strokeRect(c[0] * CELL, c[1] * CELL, CELL, CELL);
+            if (R.isSafe(idx) && fill === "#fff") { ctx.fillStyle = "#999"; star((c[0] + 0.5) * CELL, (c[1] + 0.5) * CELL, CELL * 0.3); }
+          });
+          HOME_PATH.forEach(function (path, pl) {
+            path.forEach(function (c) {
+              ctx.fillStyle = COLORS[pl]; ctx.fillRect(c[0] * CELL, c[1] * CELL, CELL, CELL);
+              ctx.strokeRect(c[0] * CELL, c[1] * CELL, CELL, CELL);
+            });
+          });
+          var c6 = 6 * CELL, c9 = 9 * CELL, mid = 7.5 * CELL;
+          var tri = [[[c6, c6], [c6, c9]], [[c6, c6], [c9, c6]], [[c9, c6], [c9, c9]], [[c6, c9], [c9, c9]]];
+          tri.forEach(function (t, pl) {
+            ctx.fillStyle = COLORS[pl]; ctx.beginPath(); ctx.moveTo(t[0][0], t[0][1]); ctx.lineTo(t[1][0], t[1][1]);
+            ctx.lineTo(mid, mid); ctx.closePath(); ctx.fill(); ctx.stroke();
+          });
+          if (!state) return;
+          var movable = {};
+          if (phase === "choose") pending.forEach(function (m) { movable[m.token] = true; });
+          var seen = {};
+          state.players.forEach(function (pl) {
+            for (var i = 0; i < 4; i++) {
+              var pt = tokenCenter(pl, i), key = Math.round(pt[0]) + "," + Math.round(pt[1]);
+              var n = seen[key] = (seen[key] || 0) + 1;
+              var dx = state.tokens[pl][i] >= 0 && state.tokens[pl][i] < R.FINISH ? (n - 1) * 5 : 0;
+              var x = pt[0] + dx, y = pt[1] - dx;
+              var hl = pl === 0 && turn === 0 && movable[i];
+              ctx.beginPath(); ctx.arc(x, y, CELL * 0.34, 0, Math.PI * 2);
+              ctx.fillStyle = COLORS[pl]; ctx.fill();
+              ctx.lineWidth = hl ? 4 : 2; ctx.strokeStyle = hl ? "#111" : "#fff"; ctx.stroke();
+              ctx.lineWidth = 1; ctx.strokeStyle = "#555";
+              ctx.fillStyle = "#fff"; ctx.font = "bold 13px sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+              ctx.fillText(String(i + 1), x, y + 1);
+            }
+          });
+        }
+        function dieSvg(v) {
+          var pips = { 1: [[2, 2]], 2: [[1, 1], [3, 3]], 3: [[1, 1], [2, 2], [3, 3]], 4: [[1, 1], [3, 1], [1, 3], [3, 3]],
+            5: [[1, 1], [3, 1], [2, 2], [1, 3], [3, 3]], 6: [[1, 1], [3, 1], [1, 2], [3, 2], [1, 3], [3, 3]] }[v] || [];
+          var s = '<svg width="44" height="44" viewBox="0 0 4 4" aria-hidden="true">';
+          pips.forEach(function (q) { s += '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="0.38" fill="#222"/>'; });
+          return s + "</svg>";
+        }
+        function updateUI() {
+          dieEl.innerHTML = dieSvg(roll);
+          dieEl.setAttribute("aria-label", roll ? "Die shows " + roll : "Die: not rolled");
+          rollBtn.disabled = !(state && turn === 0 && phase === "roll");
+          tokensEl.textContent = "";
+          if (state && turn === 0 && phase === "choose") {
+            pending.forEach(function (m) {
+              var b = document.createElement("button");
+              b.className = "btn btn-outline-danger btn-sm";
+              b.textContent = "Move token " + (m.token + 1);
+              b.setAttribute("aria-label", "Move red token " + (m.token + 1) + (m.from === -1 ? " out of base" : " forward " + roll));
+              b.addEventListener("click", function () { humanPick(m.token); });
+              tokensEl.appendChild(b);
+            });
+          }
+          scoresEl.textContent = "";
+          if (state) state.players.forEach(function (pl) {
+            var sp = document.createElement("span");
+            var dot = document.createElement("span"); dot.className = "ludo-dot"; dot.style.background = COLORS[pl];
+            var home = state.tokens[pl].filter(function (x) { return x === R.FINISH; }).length;
+            sp.appendChild(dot);
+            sp.appendChild(document.createTextNode(NAMES[pl] + ": " + home + "/4 home" + (pl === turn && winner < 0 ? " \u25C0" : "")));
+            scoresEl.appendChild(sp);
+          });
+          draw();
+        }
+        function setStatus(t) { statusEl.textContent = t; }
+        function nextTurn(extra) {
+          if (!extra) {
+            sixes = 0;
+            var idx = state.players.indexOf(turn);
+            turn = state.players[(idx + 1) % state.players.length];
+          }
+          phase = "roll"; pending = [];
+          if (turn === 0) { setStatus((extra ? "Extra roll! " : "") + "Your turn: roll the die."); updateUI(); }
+          else { setStatus(NAMES[turn] + (extra ? " rolls again..." : " is thinking...")); updateUI(); timer = setTimeout(doRoll, 700); }
+        }
+        function doRoll() {
+          if (phase !== "roll" || winner >= 0) return;
+          roll = 1 + Math.floor(Math.random() * 6);
+          if (roll === 6) sixes++; else sixes = 0;
+          if (sixes === 3) {
+            setStatus(NAMES[turn] + " rolled three 6s in a row: turn lost.");
+            phase = "wait"; updateUI(); timer = setTimeout(function () { nextTurn(false); }, 900); return;
+          }
+          pending = R.legalMoves(state, turn, roll);
+          if (!pending.length) {
+            setStatus(NAMES[turn] + " rolled " + roll + ": no legal move.");
+            phase = "wait"; updateUI(); timer = setTimeout(function () { nextTurn(false); }, 900); return;
+          }
+          if (turn === 0) {
+            if (pending.length === 1) { phase = "wait"; updateUI(); setStatus("You rolled " + roll + "."); timer = setTimeout(function () { execute(pending[0]); }, 450); return; }
+            phase = "choose"; setStatus("You rolled " + roll + ". Choose a token to move."); updateUI();
+          } else {
+            phase = "wait"; setStatus(NAMES[turn] + " rolled " + roll + "."); updateUI();
+            var m = R.chooseMove(state, turn, roll);
+            timer = setTimeout(function () { execute(m); }, 650);
+          }
+        }
+        function execute(m) {
+          var res = R.applyMove(state, turn, m);
+          var msg = NAMES[turn] + " moved token " + (m.token + 1) + ".";
+          if (res.captured.length) msg += " Captured " + res.captured.map(function (c) { return NAMES[c.player]; }).join(", ") + "!";
+          if (res.finished) msg += " A token reached home!";
+          if (R.hasWon(state, turn)) {
+            winner = turn; phase = "over"; updateUI();
+            setStatus(turn === 0 ? "You win! All four tokens are home. Press Start Game to play again." : NAMES[turn] + " wins. Press Start Game to try again.");
             return;
           }
-
-          // Draw Target
-          ctx.beginPath();
-          ctx.arc(target.x, target.y, target.r, 0, Math.PI * 2);
-          ctx.fillStyle = "#ff5555";
-          ctx.fill();
-          ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = 3;
-          ctx.stroke();
-
-          // Draw Score
-          ctx.fillStyle = "#f1fa8c";
-          ctx.font = "bold 16px sans-serif";
-          ctx.textAlign = "left";
-          ctx.fillText("Score: " + score, 20, 40);
+          setStatus(msg); phase = "wait"; updateUI();
+          var extra = R.extraTurn(roll, res);
+          timer = setTimeout(function () { nextTurn(extra); }, turn === 0 ? 500 : 700);
         }
-
-        function moveTarget() {
-          target.x = Math.random() * (canvas.width - 80) + 40;
-          target.y = Math.random() * (canvas.height - 80) + 40;
-          draw();
+        function humanPick(tok) {
+          if (turn !== 0 || phase !== "choose") return;
+          var m = pending.filter(function (x) { return x.token === tok; })[0];
+          if (m) { phase = "wait"; execute(m); }
         }
-
-        canvas.addEventListener("mousedown", (e) => {
-          if (!isPlaying) return;
-          const rect = canvas.getBoundingClientRect();
-          const scaleX = canvas.width / rect.width;
-          const scaleY = canvas.height / rect.height;
-          const mouseX = (e.clientX - rect.left) * scaleX;
-          const mouseY = (e.clientY - rect.top) * scaleY;
-
-          const dist = Math.hypot(mouseX - target.x, mouseY - target.y);
-          if (dist < target.r) {
-            score += 10;
-            moveTarget();
-          }
+        function start() {
+          clearTimeout(timer);
+          var n = parseInt(oppSel.value, 10);
+          var players = n === 1 ? [0, 2] : n === 2 ? [0, 1, 2] : [0, 1, 2, 3];
+          state = R.newState(players); turn = 0; roll = 0; sixes = 0; winner = -1; phase = "roll"; pending = [];
+          setStatus("Your turn: roll the die."); updateUI(); rollBtn.focus();
+        }
+        function reset() {
+          clearTimeout(timer); state = null; roll = 0; phase = "idle"; winner = -1; pending = [];
+          setStatus("Press Start Game to begin."); updateUI();
+        }
+        rollBtn.addEventListener("click", function () { if (turn === 0) doRoll(); });
+        document.getElementById("game-start").addEventListener("click", start);
+        document.getElementById("game-reset").addEventListener("click", reset);
+        canvas.addEventListener("click", function (e) {
+          if (!state || turn !== 0) return;
+          if (phase === "roll") { doRoll(); return; }
+          if (phase !== "choose") return;
+          var r = canvas.getBoundingClientRect();
+          var x = (e.clientX - r.left) * 600 / r.width, y = (e.clientY - r.top) * 600 / r.height;
+          var best = null, bd = CELL * 0.6;
+          pending.forEach(function (m) {
+            var c = tokenCenter(0, m.token), d = Math.hypot(c[0] - x, c[1] - y);
+            if (d < bd) { bd = d; best = m.token; }
+          });
+          if (best !== null) humanPick(best);
         });
-
-        document.getElementById("game-start").addEventListener("click", () => {
-          isPlaying = true;
-          score = 0;
-          moveTarget();
+        document.addEventListener("keydown", function (e) {
+          var t = e.target && e.target.tagName;
+          if (t === "INPUT" || t === "SELECT" || t === "TEXTAREA") return;
+          if (!state || turn !== 0) return;
+          if ((e.key === " " || e.key === "Enter") && phase === "roll" && t !== "BUTTON") { e.preventDefault(); doRoll(); }
+          else if (/^[1-4]$/.test(e.key) && phase === "choose") humanPick(parseInt(e.key, 10) - 1);
         });
-
-        document.getElementById("game-reset").addEventListener("click", () => {
-          isPlaying = false;
-          score = 0;
-          draw();
-        });
-
-        draw();
+        updateUI();
       })();
     </script>
   </main>

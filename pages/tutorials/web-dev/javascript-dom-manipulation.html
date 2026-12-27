@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Javascript Dom Manipulation on BlueTEXT.in.">
+  <meta name="description" content="JavaScript DOM manipulation: select elements, change text, classes and attributes, create and remove nodes, and handle events with delegation, plus examples.">
   <meta name="robots" content="index,follow">
-  <title>Javascript Dom Manipulation | BlueTEXT</title>
+  <title>JavaScript DOM Manipulation | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tutorials/web-dev/javascript-dom-manipulation">
     <style data-inline="css/main.css">
 /* =========================================================================
@@ -1794,7 +1794,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
       <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="/">Home</a></li>
         <li class="breadcrumb-item"><a href="/pages/tutorials/">Tutorials</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Javascript Dom Manipulation</li>
+        <li class="breadcrumb-item active" aria-current="page">JavaScript DOM Manipulation</li>
       </ol>
     </nav>
 
@@ -1802,43 +1802,169 @@ nav[aria-label="Breadcrumb"] li:last-child {
       <div class="col-lg-8">
         <article class="blog-post">
           <header class="mb-4">
-            <h1 class="fw-bold mb-1">Javascript Dom Manipulation</h1>
-            <div class="text-muted fst-italic mb-2">Tutorial • 10 min read</div>
+            <h1 class="fw-bold mb-1">JavaScript DOM Manipulation</h1>
+            <div class="text-muted fst-italic mb-2">Tutorial • 7 min read</div>
             <hr>
           </header>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">1. Introduction</h2>
-            <p>Welcome to this comprehensive guide on <strong>Javascript Dom Manipulation</strong>. Understanding these concepts is essential for developers, students, and professionals looking to master modern technology stacks.</p>
-            <p>In this section, we will explore the core concepts, examine real-world use cases, and walk through structured examples that make learning fast, interactive, and easy to follow.</p>
+          <section class="mb-5" id="introduction">
+            <h2 class="h3 fw-semibold">1. What the DOM is</h2>
+            <p>When a browser loads an HTML page, it parses the markup into a tree of objects called the <strong>Document Object Model (DOM)</strong>. Every element, text run and comment becomes a node, and the global <code>document</code> object is the root you start from. JavaScript never edits the HTML file itself; it edits this live tree, and the browser re-renders the page to match.</p>
+            <p>That distinction explains a lot. If you view the page source after a script runs, you see the original HTML. If you open the developer tools Elements panel, you see the current DOM, including everything your code added or removed. This tutorial covers the everyday operations: finding elements, reading and changing them, creating and removing nodes, and responding to user events, with the mistakes beginners hit most often.</p>
+            <p>All examples use standard Web APIs that work in every current browser without libraries. Assume this small page for the examples:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>&lt;ul id="todo-list"&gt;
+  &lt;li class="item"&gt;Buy milk&lt;/li&gt;
+  &lt;li class="item done"&gt;Walk the dog&lt;/li&gt;
+&lt;/ul&gt;
+&lt;input id="new-item" type="text"&gt;
+&lt;button id="add-btn" type="button"&gt;Add&lt;/button&gt;</code></pre>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">2. Core Concepts & Syntax</h2>
-            <p>Here are the key takeaways you need to know when working with Javascript Dom Manipulation:</p>
+          <section class="mb-5" id="selecting">
+            <h2 class="h3 fw-semibold">2. Selecting elements</h2>
+            <p>Before you can change something you need a reference to it. Two methods cover nearly every case:</p>
             <ul>
-              <li><strong>Efficiency:</strong> Always prioritize clean execution and resource optimization.</li>
-              <li><strong>Security:</strong> Follow best practices regarding data privacy and memory safety.</li>
-              <li><strong>Maintainability:</strong> Write clear, self-documenting structures that are easy to debug.</li>
+              <li><code>document.querySelector(selector)</code> returns the <em>first</em> element matching a CSS selector, or <code>null</code> if nothing matches.</li>
+              <li><code>document.querySelectorAll(selector)</code> returns a static <code>NodeList</code> of <em>all</em> matches (possibly empty).</li>
             </ul>
-            
-            <div class="card bg-light border-start border-primary border-4 p-3 my-3">
-              <div class="card-body p-0">
-                <h3 class="h6 fw-bold">Code Example:</h3>
-                <pre class="bg-dark text-light p-3 rounded mb-0"><code>// Demonstration of Javascript Dom Manipulation
-function demo() {
-  console.log("Exploring: Javascript Dom Manipulation");
-  // Add your custom logic here
-}
-demo();</code></pre>
-              </div>
-            </div>
+            <pre class="bg-dark text-light p-3 rounded"><code>const list = document.querySelector('#todo-list');
+const firstItem = document.querySelector('.item');
+const allItems = document.querySelectorAll('#todo-list .item');
+
+console.log(allItems.length);          // 2
+allItems.forEach(li =&gt; console.log(li.textContent));
+
+// NodeList has forEach, but not map/filter. Convert first:
+const doneItems = Array.from(allItems).filter(li =&gt; li.classList.contains('done'));</code></pre>
+            <p>Older methods such as <code>getElementById</code> and <code>getElementsByClassName</code> still work. <code>getElementById</code> is fine and fast. Note that <code>getElementsByClassName</code> returns a <em>live</em> <code>HTMLCollection</code> that updates itself as the DOM changes, which can surprise you if you loop over it while adding or removing elements. The static result of <code>querySelectorAll</code> is usually easier to reason about.</p>
+            <p>You can also call <code>querySelector</code> on any element to search only inside it, for example <code>list.querySelector('.done')</code>. Searching from a known container is both clearer and cheaper than searching the whole document.</p>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">3. Advanced Techniques</h2>
-            <p>Once you are comfortable with the basics of Javascript Dom Manipulation, you can start utilizing advanced patterns such as concurrent processing, structural design patterns, and automated pipeline integration.</p>
-            <p>Be sure to benchmark your implementations to find bottlenecks and memory leaks early in the development lifecycle.</p>
+          <section class="mb-5" id="changing">
+            <h2 class="h3 fw-semibold">3. Reading and changing content, attributes and styles</h2>
+            <h3 class="h5 fw-semibold">Text and HTML</h3>
+            <p><code>textContent</code> gets or sets the plain text of an element. Setting it replaces all children with a single text node, and any angle brackets are shown literally, never parsed as markup. <code>innerHTML</code> parses a string as HTML. It is convenient, but if any part of that string comes from a user, a URL or an API, it can inject script-running markup (cross-site scripting). Default to <code>textContent</code>.</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>const heading = document.querySelector('h1');
+heading.textContent = 'My tasks';
+
+const userInput = '&lt;img src=x onerror="alert(1)"&gt;';
+heading.textContent = userInput;  // safe: displayed as literal text
+// heading.innerHTML = userInput; // unsafe: the onerror handler would run</code></pre>
+            <h3 class="h5 fw-semibold">Classes</h3>
+            <p>The <code>classList</code> object is the cleanest way to change styling, because the actual rules stay in your CSS:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>firstItem.classList.add('highlight');
+firstItem.classList.remove('highlight');
+firstItem.classList.toggle('done');              // add if missing, remove if present
+firstItem.classList.toggle('done', true);        // force on
+console.log(firstItem.classList.contains('done')); // true</code></pre>
+            <h3 class="h5 fw-semibold">Attributes, properties and data</h3>
+            <p>Many attributes are mirrored as properties (<code>input.value</code>, <code>link.href</code>, <code>img.alt</code>). For arbitrary attributes use <code>getAttribute</code>, <code>setAttribute</code> and <code>removeAttribute</code>. Custom <code>data-*</code> attributes appear on <code>element.dataset</code> with camelCase names:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>// &lt;li data-task-id="42"&gt;...&lt;/li&gt;
+const id = li.dataset.taskId;        // "42" (always a string)
+li.dataset.priority = 'high';        // adds data-priority="high"
+button.setAttribute('aria-pressed', 'true');
+button.disabled = true;              // boolean property</code></pre>
+            <p>One subtlety: for form fields, the <code>value</code> <em>attribute</em> is the initial value, while the <code>value</code> <em>property</em> is what the user has currently typed. Read <code>input.value</code>, not <code>input.getAttribute('value')</code>.</p>
+            <h3 class="h5 fw-semibold">Inline styles</h3>
+            <p><code>element.style</code> sets inline styles using camelCase property names, such as <code>el.style.backgroundColor = 'yellow'</code>. To read the style actually applied (from all stylesheets), use <code>getComputedStyle(el).backgroundColor</code>. Prefer toggling classes over writing many inline styles.</p>
+          </section>
+
+          <section class="mb-5" id="creating">
+            <h2 class="h3 fw-semibold">4. Creating, inserting and removing nodes</h2>
+            <p>To add content safely, create elements with <code>document.createElement</code>, fill them with <code>textContent</code>, then insert them. The modern insertion methods accept elements or plain strings (strings become text nodes, not HTML):</p>
+            <ul>
+              <li><code>parent.append(node)</code> / <code>parent.prepend(node)</code>: add as the last / first child.</li>
+              <li><code>el.before(node)</code> / <code>el.after(node)</code>: add as a sibling.</li>
+              <li><code>el.replaceWith(node)</code>: swap one node for another.</li>
+              <li><code>el.remove()</code>: detach the element from the DOM.</li>
+            </ul>
+            <pre class="bg-dark text-light p-3 rounded"><code>function createItem(text) {
+  const li = document.createElement('li');
+  li.className = 'item';
+  li.textContent = text;
+  return li;
+}
+
+list.append(createItem('Read a chapter'));
+list.prepend(createItem('Urgent: pay rent'));
+list.querySelector('.done')?.remove();</code></pre>
+            <p>Inserting an element that is already in the document <em>moves</em> it rather than copying it. Use <code>el.cloneNode(true)</code> if you need a deep copy.</p>
+            <p>When adding many elements at once, build them in a <code>DocumentFragment</code> and insert it once. The fragment itself is not added; only its children are. This keeps the number of live-DOM insertions to one:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>const tasks = ['Email Sam', 'Fix bug #12', 'Plan sprint'];
+const fragment = document.createDocumentFragment();
+for (const t of tasks) {
+  fragment.append(createItem(t));
+}
+list.append(fragment);</code></pre>
+            <p>To clear an element, <code>list.replaceChildren()</code> with no arguments removes every child; passing nodes replaces the contents with them.</p>
+          </section>
+
+          <section class="mb-5" id="events">
+            <h2 class="h3 fw-semibold">5. Handling events and event delegation</h2>
+            <p>Interactivity comes from events. <code>addEventListener(type, handler)</code> registers a function that receives an <code>Event</code> object when the event fires:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>const input = document.querySelector('#new-item');
+const addBtn = document.querySelector('#add-btn');
+
+function addFromInput() {
+  const text = input.value.trim();
+  if (!text) return;              // ignore empty input
+  list.append(createItem(text));
+  input.value = '';
+  input.focus();
+}
+
+addBtn.addEventListener('click', addFromInput);
+input.addEventListener('keydown', (event) =&gt; {
+  if (event.key === 'Enter') addFromInput();
+});</code></pre>
+            <p>Most events <strong>bubble</strong>: a click on an <code>&lt;li&gt;</code> fires on the <code>&lt;li&gt;</code>, then on the <code>&lt;ul&gt;</code>, then up to <code>document</code>. That enables <strong>event delegation</strong>: attach one listener to a stable parent and use <code>event.target</code> to work out what was clicked. It works for items added later, which per-item listeners would miss:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>list.addEventListener('click', (event) =&gt; {
+  const li = event.target.closest('li.item');
+  if (!li || !list.contains(li)) return;
+  li.classList.toggle('done');
+});</code></pre>
+            <p><code>closest()</code> walks up from the clicked node to the nearest ancestor matching the selector (including itself), so it still works if the <code>&lt;li&gt;</code> contains nested elements like a <code>&lt;span&gt;</code>.</p>
+            <p>Other useful pieces: <code>event.preventDefault()</code> stops default behaviour such as a form submitting and reloading the page; <code>removeEventListener</code> needs the <em>same function reference</em> you passed to <code>addEventListener</code>; and the option <code>{ once: true }</code> removes a listener automatically after its first call.</p>
+          </section>
+
+          <section class="mb-5" id="timing">
+            <h2 class="h3 fw-semibold">6. Running code at the right time</h2>
+            <p>A script can only find elements that have already been parsed. If a classic <code>&lt;script&gt;</code> sits in the <code>&lt;head&gt;</code> and runs immediately, <code>querySelector('#todo-list')</code> returns <code>null</code>, and the next line throws <em>Cannot read properties of null</em>. Three common fixes:</p>
+            <ol>
+              <li>Put the script at the end of <code>&lt;body&gt;</code>.</li>
+              <li>Add the <code>defer</code> attribute to an external script (module scripts are deferred by default).</li>
+              <li>Wrap setup code in <code>document.addEventListener('DOMContentLoaded', init)</code>.</li>
+            </ol>
+          </section>
+
+          <section class="mb-5" id="mistakes">
+            <h2 class="h3 fw-semibold">7. Common mistakes and practice</h2>
+            <h3 class="h5 fw-semibold">Common mistakes</h3>
+            <ul>
+              <li><strong>Treating a NodeList like a single element.</strong> <code>document.querySelectorAll('.item').classList</code> is <code>undefined</code>; loop over the list instead.</li>
+              <li><strong>Building HTML strings from user data.</strong> Concatenating input into <code>innerHTML</code> is the classic XSS hole. Use <code>createElement</code> and <code>textContent</code>.</li>
+              <li><strong>Using <code>innerHTML +=</code> to append.</strong> It re-parses and recreates every existing child, discarding their event listeners and any typed input. Use <code>append</code>.</li>
+              <li><strong>Calling the handler instead of passing it.</strong> <code>btn.addEventListener('click', save())</code> runs <code>save</code> immediately; write <code>save</code> without parentheses.</li>
+              <li><strong>Reading layout in a write loop.</strong> Alternating writes (changing styles) with reads such as <code>offsetHeight</code> forces repeated layout calculations. Do all reads first, then all writes.</li>
+            </ul>
+            <h3 class="h5 fw-semibold">Practice</h3>
+            <ol>
+              <li>Add a small &times; button inside each new list item and use the delegated listener on the list to remove the item when it is clicked.</li>
+              <li>Show a live counter like &ldquo;2 of 5 done&rdquo; that updates after every add, toggle or removal.</li>
+              <li>Add a filter input that hides items (via a <code>hidden</code> class) whose text does not contain the typed string, case-insensitively.</li>
+            </ol>
+          </section>
+
+          <section class="mb-5" id="takeaways">
+            <h2 class="h3 fw-semibold">Key takeaways</h2>
+            <ul>
+              <li>The DOM is a live tree of objects; JavaScript changes it and the browser re-renders.</li>
+              <li><code>querySelector</code> and <code>querySelectorAll</code> select with CSS selectors; check for <code>null</code>.</li>
+              <li>Prefer <code>textContent</code>, <code>classList</code> and <code>dataset</code>; treat <code>innerHTML</code> with untrusted data as unsafe.</li>
+              <li>Create nodes with <code>createElement</code> and insert with <code>append</code>, <code>prepend</code>, <code>before</code>, <code>after</code>; batch with a <code>DocumentFragment</code>.</li>
+              <li>Use event delegation with <code>closest()</code> for lists whose items change.</li>
+              <li>Make sure scripts run after the elements they need exist.</li>
+            </ul>
           </section>
 
           <hr class="my-4">
@@ -1850,9 +1976,14 @@ demo();</code></pre>
         <aside class="p-4 bg-body-tertiary rounded">
           <h4 class="fw-semibold">Table of Contents</h4>
           <ol class="list-unstyled mb-0">
-            <li><a href="#introduction">1. Introduction</a></li>
-            <li><a href="#core-concepts">2. Core Concepts</a></li>
-            <li><a href="#advanced">3. Advanced Techniques</a></li>
+            <li><a href="#introduction">1. What the DOM is</a></li>
+            <li><a href="#selecting">2. Selecting elements</a></li>
+            <li><a href="#changing">3. Content, attributes and styles</a></li>
+            <li><a href="#creating">4. Creating and removing nodes</a></li>
+            <li><a href="#events">5. Events and delegation</a></li>
+            <li><a href="#timing">6. Running code at the right time</a></li>
+            <li><a href="#mistakes">7. Common mistakes and practice</a></li>
+            <li><a href="#takeaways">Key takeaways</a></li>
           </ol>
         </aside>
       </div>

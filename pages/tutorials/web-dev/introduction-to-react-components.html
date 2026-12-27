@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Introduction To React Components on BlueTEXT.in.">
+  <meta name="description" content="Learn React function components step by step: JSX rules, props and children, useState, event handling, list keys, lifting state up, and common beginner mistakes.">
   <meta name="robots" content="index,follow">
   <title>Introduction To React Components | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tutorials/web-dev/introduction-to-react-components">
@@ -1803,42 +1803,230 @@ nav[aria-label="Breadcrumb"] li:last-child {
         <article class="blog-post">
           <header class="mb-4">
             <h1 class="fw-bold mb-1">Introduction To React Components</h1>
-            <div class="text-muted fst-italic mb-2">Tutorial • 10 min read</div>
+            <div class="text-muted fst-italic mb-2">Tutorial • 8 min read</div>
             <hr>
           </header>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">1. Introduction</h2>
-            <p>Welcome to this comprehensive guide on <strong>Introduction To React Components</strong>. Understanding these concepts is essential for developers, students, and professionals looking to master modern technology stacks.</p>
-            <p>In this section, we will explore the core concepts, examine real-world use cases, and walk through structured examples that make learning fast, interactive, and easy to follow.</p>
+          <section class="mb-5" id="introduction">
+            <h2 class="h3 fw-semibold">1. What is a component?</h2>
+            <p>React is a JavaScript library for building user interfaces out of small, reusable pieces called <strong>components</strong>. A component is simply a JavaScript function that returns a description of what should appear on the screen. Instead of writing one giant HTML file and then poking at it with DOM code, you split the interface into pieces such as <code>Header</code>, <code>SearchBox</code>, <code>ProductCard</code> and <code>CartButton</code>, and compose them like building blocks.</p>
+            <p>The key idea is that a component describes the UI <em>for a given set of data</em>. When the data changes, React calls your component again, compares the new description with the previous one, and updates only the parts of the real DOM that changed. You describe <em>what</em> the screen should look like; React works out <em>how</em> to get there.</p>
+            <p>This tutorial covers modern function components: JSX, props, state with the <code>useState</code> Hook, rendering lists, handling events and composing components together. Older React code used class components; they still work, but new code is written with functions and Hooks.</p>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">2. Core Concepts & Syntax</h2>
-            <p>Here are the key takeaways you need to know when working with Introduction To React Components:</p>
-            <ul>
-              <li><strong>Efficiency:</strong> Always prioritize clean execution and resource optimization.</li>
-              <li><strong>Security:</strong> Follow best practices regarding data privacy and memory safety.</li>
-              <li><strong>Maintainability:</strong> Write clear, self-documenting structures that are easy to debug.</li>
-            </ul>
-            
-            <div class="card bg-light border-start border-primary border-4 p-3 my-3">
-              <div class="card-body p-0">
-                <h3 class="h6 fw-bold">Code Example:</h3>
-                <pre class="bg-dark text-light p-3 rounded mb-0"><code>// Demonstration of Introduction To React Components
-function demo() {
-  console.log("Exploring: Introduction To React Components");
-  // Add your custom logic here
+          <section class="mb-5" id="first-component">
+            <h2 class="h3 fw-semibold">2. Your first component and JSX</h2>
+            <p>Here is the smallest useful component:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>function Greeting() {
+  return &lt;h1&gt;Hello, React!&lt;/h1&gt;;
 }
-demo();</code></pre>
-              </div>
-            </div>
+
+export default Greeting;</code></pre>
+            <p>The HTML-looking syntax is <strong>JSX</strong>. It is not a string and not real HTML; a build tool (such as the one bundled with Vite or Next.js) compiles it into ordinary JavaScript function calls that create React elements. A few rules matter right away:</p>
+            <ul>
+              <li><strong>Component names start with a capital letter.</strong> React treats <code>&lt;greeting /&gt;</code> as a built-in HTML tag and <code>&lt;Greeting /&gt;</code> as your component.</li>
+              <li><strong>Return a single root element.</strong> If you need several siblings, wrap them in a fragment: <code>&lt;&gt;...&lt;/&gt;</code>.</li>
+              <li><strong>Close every tag</strong>, including self-closing ones like <code>&lt;img /&gt;</code> and <code>&lt;br /&gt;</code>.</li>
+              <li><strong>Use <code>className</code> instead of <code>class</code></strong> and <code>htmlFor</code> instead of <code>for</code>, because JSX attributes map to DOM properties.</li>
+              <li><strong>Curly braces embed JavaScript expressions</strong>: <code>{user.name}</code>, <code>{2 + 2}</code>, <code>{isOpen ? "Close" : "Open"}</code>.</li>
+            </ul>
+            <p>To put a component on the page, you create a root once and render your top-level component into it:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>import { createRoot } from "react-dom/client";
+import Greeting from "./Greeting";
+
+const root = createRoot(document.getElementById("root"));
+root.render(&lt;Greeting /&gt;);</code></pre>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">3. Advanced Techniques</h2>
-            <p>Once you are comfortable with the basics of Introduction To React Components, you can start utilizing advanced patterns such as concurrent processing, structural design patterns, and automated pipeline integration.</p>
-            <p>Be sure to benchmark your implementations to find bottlenecks and memory leaks early in the development lifecycle.</p>
+          <section class="mb-5" id="props">
+            <h2 class="h3 fw-semibold">3. Props: passing data into components</h2>
+            <p>A component that always prints the same text is not very reusable. <strong>Props</strong> (short for properties) let a parent pass data to a child, much like arguments to a function. React collects the attributes you write in JSX into a single object and passes it as the first parameter. Destructuring that object keeps the code tidy:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>function ProductCard({ name, price, inStock = true }) {
+  return (
+    &lt;div className="card"&gt;
+      &lt;h2&gt;{name}&lt;/h2&gt;
+      &lt;p&gt;${price.toFixed(2)}&lt;/p&gt;
+      {!inStock &amp;&amp; &lt;p className="warning"&gt;Out of stock&lt;/p&gt;}
+    &lt;/div&gt;
+  );
+}
+
+function App() {
+  return (
+    &lt;&gt;
+      &lt;ProductCard name="Notebook" price={4.5} /&gt;
+      &lt;ProductCard name="Fountain pen" price={18} inStock={false} /&gt;
+    &lt;/&gt;
+  );
+}</code></pre>
+            <p>Notice three things. Strings can be passed with quotes, but numbers, booleans, objects and functions need curly braces (<code>price={4.5}</code>). A default value (<code>inStock = true</code>) covers props the parent leaves out. And <code>{condition &amp;&amp; &lt;Element /&gt;}</code> is a common way to render something only when a condition is true.</p>
+            <p>Props are <strong>read-only</strong>. A component must never modify the props it receives. If something needs to change over time, that is a job for state.</p>
+            <p>There is also a special prop called <code>children</code>, which holds whatever you nest between a component's opening and closing tags. It makes wrapper components easy:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>function Panel({ title, children }) {
+  return (
+    &lt;section className="panel"&gt;
+      &lt;h3&gt;{title}&lt;/h3&gt;
+      {children}
+    &lt;/section&gt;
+  );
+}
+
+// Usage
+&lt;Panel title="Shipping"&gt;
+  &lt;p&gt;Orders ship within two business days.&lt;/p&gt;
+&lt;/Panel&gt;</code></pre>
+          </section>
+
+          <section class="mb-5" id="state">
+            <h2 class="h3 fw-semibold">4. State and events with useState</h2>
+            <p><strong>State</strong> is data a component remembers between renders and that can change in response to user actions. You add it with the <code>useState</code> Hook, which returns the current value and a setter function:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>import { useState } from "react";
+
+function Counter() {
+  const [count, setCount] = useState(0);
+
+  return (
+    &lt;div&gt;
+      &lt;p&gt;You clicked {count} times&lt;/p&gt;
+      &lt;button onClick={() =&gt; setCount(count + 1)}&gt;Add one&lt;/button&gt;
+      &lt;button onClick={() =&gt; setCount(0)}&gt;Reset&lt;/button&gt;
+    &lt;/div&gt;
+  );
+}</code></pre>
+            <p>When you call <code>setCount</code>, React schedules a re-render. On the next render, <code>useState</code> returns the new value and the JSX reflects it. You never touch the DOM yourself. Each <code>&lt;Counter /&gt;</code> you render keeps its own independent count.</p>
+            <p>Event handlers are passed as functions: <code>onClick={handleClick}</code>, not <code>onClick={handleClick()}</code>. The second form calls the function immediately during rendering, which is a classic bug.</p>
+            <p>When the new state depends on the old one, prefer the <em>updater form</em>, which receives the latest value:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>function addThree() {
+  setCount(c =&gt; c + 1);
+  setCount(c =&gt; c + 1);
+  setCount(c =&gt; c + 1); // count increases by 3
+}</code></pre>
+            <p>Writing <code>setCount(count + 1)</code> three times would only add one, because <code>count</code> is a fixed snapshot for the current render.</p>
+            <p>Objects and arrays in state must be replaced, not mutated. Create a new copy with the change applied:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>const [todos, setTodos] = useState([]);
+
+function addTodo(text) {
+  setTodos([...todos, { id: crypto.randomUUID(), text, done: false }]);
+}
+
+function toggleTodo(id) {
+  setTodos(todos.map(t =&gt; (t.id === id ? { ...t, done: !t.done } : t)));
+}</code></pre>
+            <p>Hooks have two rules: call them only at the top level of a component (never inside loops, conditions or nested functions), and call them only from components or from your own custom Hooks. React relies on the call order to match each Hook with its stored value.</p>
+          </section>
+
+          <section class="mb-5" id="lists">
+            <h2 class="h3 fw-semibold">5. Rendering lists with keys</h2>
+            <p>To render a list, transform an array of data into an array of elements with <code>map</code>. Each item needs a <code>key</code> prop that is unique among its siblings and stable across renders:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>function TodoList({ todos, onToggle }) {
+  if (todos.length === 0) {
+    return &lt;p&gt;Nothing to do yet.&lt;/p&gt;;
+  }
+  return (
+    &lt;ul&gt;
+      {todos.map(todo =&gt; (
+        &lt;li key={todo.id}&gt;
+          &lt;label&gt;
+            &lt;input
+              type="checkbox"
+              checked={todo.done}
+              onChange={() =&gt; onToggle(todo.id)}
+            /&gt;
+            {todo.text}
+          &lt;/label&gt;
+        &lt;/li&gt;
+      ))}
+    &lt;/ul&gt;
+  );
+}</code></pre>
+            <p>Keys let React tell which item is which when the list is reordered, filtered or added to. Use an ID from your data. Array indexes work only for lists that never reorder or have items inserted; otherwise state (like a half-typed input) can end up attached to the wrong row.</p>
+            <p>The example also shows an early <code>return</code> for the empty case, which is often clearer than nesting ternaries inside JSX.</p>
+          </section>
+
+          <section class="mb-5" id="composition">
+            <h2 class="h3 fw-semibold">6. Composing components and lifting state up</h2>
+            <p>Data in React flows one way: <strong>down</strong> from parents to children through props. When two components need the same data, move the state to their closest common parent and pass it down. Children report changes upward by calling functions they received as props. This pattern is called <em>lifting state up</em>.</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>import { useState } from "react";
+
+function AddTodoForm({ onAdd }) {
+  const [text, setText] = useState("");
+
+  function handleSubmit(e) {
+    e.preventDefault();
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    onAdd(trimmed);
+    setText("");
+  }
+
+  return (
+    &lt;form onSubmit={handleSubmit}&gt;
+      &lt;input value={text} onChange={e =&gt; setText(e.target.value)} /&gt;
+      &lt;button type="submit"&gt;Add&lt;/button&gt;
+    &lt;/form&gt;
+  );
+}
+
+export default function TodoApp() {
+  const [todos, setTodos] = useState([]);
+
+  function addTodo(text) {
+    setTodos(prev =&gt; [...prev, { id: crypto.randomUUID(), text, done: false }]);
+  }
+
+  function toggleTodo(id) {
+    setTodos(prev =&gt;
+      prev.map(t =&gt; (t.id === id ? { ...t, done: !t.done } : t))
+    );
+  }
+
+  const remaining = todos.filter(t =&gt; !t.done).length;
+
+  return (
+    &lt;main&gt;
+      &lt;h1&gt;Todos ({remaining} left)&lt;/h1&gt;
+      &lt;AddTodoForm onAdd={addTodo} /&gt;
+      &lt;TodoList todos={todos} onToggle={toggleTodo} /&gt;
+    &lt;/main&gt;
+  );
+}</code></pre>
+            <p>This example reuses the <code>TodoList</code> component from section 5, so keep both in the same file (or import it). <code>TodoApp</code> owns the list. <code>AddTodoForm</code> owns only its own input text, because nobody else needs it. <code>TodoList</code> owns nothing; it just displays props. Notice that <code>remaining</code> is <strong>calculated during render</strong> rather than stored in a second piece of state. Deriving values keeps them from getting out of sync.</p>
+            <p>The input is a <em>controlled component</em>: its <code>value</code> comes from state and every keystroke updates that state, so React is the single source of truth for what the field contains.</p>
+            <p>A good rule for splitting components: if a piece of UI has its own clear purpose, is repeated, or makes a parent hard to read, extract it. Keep each component focused on one job.</p>
+          </section>
+
+          <section class="mb-5" id="mistakes">
+            <h2 class="h3 fw-semibold">7. Common mistakes and practice</h2>
+            <h3 class="h5 fw-semibold">Common mistakes</h3>
+            <ul>
+              <li><strong>Mutating state directly</strong>, e.g. <code>todos.push(item); setTodos(todos);</code>. The array reference is unchanged, so React may skip the update. Always create a new array or object.</li>
+              <li><strong>Calling a handler during render</strong> with <code>onClick={save()}</code> instead of <code>onClick={save}</code> or <code>onClick={() =&gt; save(id)}</code>.</li>
+              <li><strong>Expecting state to change immediately.</strong> After <code>setCount(5)</code>, the variable <code>count</code> still holds the old value until the next render.</li>
+              <li><strong>Missing or index-based keys</strong> on lists that reorder.</li>
+              <li><strong>Duplicating derived data in state</strong>, such as storing both <code>todos</code> and <code>remainingCount</code>.</li>
+              <li><strong>Defining a component inside another component.</strong> It gets recreated on every render, which resets its state. Define components at the top level of the module.</li>
+              <li><strong>Lowercase component names</strong>, which React treats as unknown HTML tags.</li>
+            </ul>
+            <h3 class="h5 fw-semibold">Practice exercises</h3>
+            <ol>
+              <li>Add a "Clear completed" button to <code>TodoApp</code> that removes every todo where <code>done</code> is true. (Hint: <code>filter</code>.)</li>
+              <li>Add a filter with three buttons, All / Active / Done. Store only the selected filter in state and compute the visible list during render.</li>
+              <li>Build a <code>Rating</code> component that takes a <code>max</code> prop (default 5) and lets the user click to choose a value from 1 to <code>max</code>.</li>
+              <li>Make a <code>Tabs</code> component that receives an array of <code>{ label, content }</code> objects and shows one panel at a time.</li>
+            </ol>
+          </section>
+
+          <section class="mb-5" id="takeaways">
+            <h2 class="h3 fw-semibold">Key takeaways</h2>
+            <ul>
+              <li>A React component is a capitalized function that returns JSX describing the UI.</li>
+              <li>Props pass data down and are read-only; <code>children</code> holds nested content.</li>
+              <li><code>useState</code> gives a component memory; calling the setter triggers a re-render.</li>
+              <li>Treat state as immutable: replace arrays and objects with updated copies.</li>
+              <li>Render lists with <code>map</code> and give each item a stable, unique <code>key</code>.</li>
+              <li>Lift shared state to the closest common parent and pass callbacks down for changes.</li>
+              <li>Compute derived values during render instead of storing them separately.</li>
+            </ul>
           </section>
 
           <hr class="my-4">
@@ -1850,9 +2038,14 @@ demo();</code></pre>
         <aside class="p-4 bg-body-tertiary rounded">
           <h4 class="fw-semibold">Table of Contents</h4>
           <ol class="list-unstyled mb-0">
-            <li><a href="#introduction">1. Introduction</a></li>
-            <li><a href="#core-concepts">2. Core Concepts</a></li>
-            <li><a href="#advanced">3. Advanced Techniques</a></li>
+            <li><a href="#introduction">1. What is a component?</a></li>
+            <li><a href="#first-component">2. Your first component and JSX</a></li>
+            <li><a href="#props">3. Props</a></li>
+            <li><a href="#state">4. State and events</a></li>
+            <li><a href="#lists">5. Rendering lists with keys</a></li>
+            <li><a href="#composition">6. Composing components</a></li>
+            <li><a href="#mistakes">7. Common mistakes and practice</a></li>
+            <li><a href="#takeaways">Key takeaways</a></li>
           </ol>
         </aside>
       </div>

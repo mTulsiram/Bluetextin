@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Setting Up A Secure Firewall on BlueTEXT.in.">
+  <meta name="description" content="Build a default-deny Linux firewall step by step: stateful rules, SSH restricted to admin networks, ufw and nftables configs, safe testing, and common mistakes.">
   <meta name="robots" content="index,follow">
   <title>Setting Up A Secure Firewall | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tutorials/security/setting-up-a-secure-firewall">
@@ -1803,42 +1803,148 @@ nav[aria-label="Breadcrumb"] li:last-child {
         <article class="blog-post">
           <header class="mb-4">
             <h1 class="fw-bold mb-1">Setting Up A Secure Firewall</h1>
-            <div class="text-muted fst-italic mb-2">Tutorial • 10 min read</div>
+            <div class="text-muted fst-italic mb-2">Tutorial • 8 min read</div>
             <hr>
           </header>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">1. Introduction</h2>
-            <p>Welcome to this comprehensive guide on <strong>Setting Up A Secure Firewall</strong>. Understanding these concepts is essential for developers, students, and professionals looking to master modern technology stacks.</p>
-            <p>In this section, we will explore the core concepts, examine real-world use cases, and walk through structured examples that make learning fast, interactive, and easy to follow.</p>
+          <section class="mb-5" id="introduction">
+            <h2 class="h3 fw-semibold">1. Introduction: what a firewall actually does</h2>
+            <p>A firewall is a set of rules that decides which network packets may enter, leave, or pass through a machine. On a Linux server it is not a separate box: the kernel's packet filter (netfilter) inspects every packet and compares it with the rules you load. If a packet matches a rule, the rule's verdict (accept, drop, or reject) is applied; if nothing matches, the chain's <em>default policy</em> decides.</p>
+            <p>A firewall does not make insecure software safe. It shrinks your <em>attack surface</em>: services that should only be reached from a private network, or not at all, become unreachable from the internet. Combined with patching, strong authentication, and least-privilege services, it is one of the cheapest and most effective layers of defense.</p>
+            <p>This tutorial walks through the principles, then builds a working host firewall for a typical web server twice: once with <code>ufw</code> (the friendly front end shipped with Ubuntu) and once directly with <code>nftables</code>, the modern netfilter interface that replaced iptables on current Linux distributions.</p>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">2. Core Concepts & Syntax</h2>
-            <p>Here are the key takeaways you need to know when working with Setting Up A Secure Firewall:</p>
+          <section class="mb-5" id="principles">
+            <h2 class="h3 fw-semibold">2. Core principles: default deny and stateful filtering</h2>
+            <p><strong>Default deny.</strong> Start by blocking everything inbound, then open only what you can justify. An allow-list is easy to audit: every open port has a reason. A block-list is never finished, because you cannot predict every service that might start listening later.</p>
+            <p><strong>Stateful inspection.</strong> Netfilter's connection tracking remembers flows. When your server opens an outbound connection (for example, to download updates), replies come back as packets belonging to an <em>established</em> connection. A single rule, "accept established and related traffic", lets those replies in without opening any inbound ports. Packets in the <em>invalid</em> state (not part of any known flow and not a valid start of one) should be dropped.</p>
+            <p><strong>Drop vs. reject.</strong> <code>drop</code> silently discards a packet; <code>reject</code> sends back an error (a TCP reset or an ICMP "port unreachable"). Dropping slows down scanners slightly, while rejecting makes troubleshooting faster for legitimate users. Either is acceptable; be consistent.</p>
+            <p><strong>Directions.</strong> Rules are organised into hooks: <em>input</em> (traffic addressed to this host), <em>output</em> (traffic this host sends), and <em>forward</em> (traffic routed through it, relevant for routers, VPN gateways, and container hosts).</p>
+          </section>
+
+          <section class="mb-5" id="plan">
+            <h2 class="h3 fw-semibold">3. Plan before you type</h2>
+            <p>Write down the rule set as a table first. For a public web server that you administer over SSH from an office network, it might look like this:</p>
             <ul>
-              <li><strong>Efficiency:</strong> Always prioritize clean execution and resource optimization.</li>
-              <li><strong>Security:</strong> Follow best practices regarding data privacy and memory safety.</li>
-              <li><strong>Maintainability:</strong> Write clear, self-documenting structures that are easy to debug.</li>
+              <li>Loopback interface (<code>lo</code>): allow everything, because many local services talk to each other over 127.0.0.1.</li>
+              <li>Established/related traffic: allow. Invalid: drop.</li>
+              <li>TCP 22 (SSH): allow only from the admin network, say <code>203.0.113.0/24</code>.</li>
+              <li>TCP 80 and 443 (HTTP/HTTPS): allow from anywhere.</li>
+              <li>ICMP and ICMPv6: allow the essential types. IPv6 in particular breaks without neighbour discovery, and path-MTU discovery needs "packet too big" / "fragmentation needed" messages.</li>
+              <li>Everything else inbound: drop. Forwarding: drop (this host is not a router). Outbound: allow (tighten later if you need egress control).</li>
             </ul>
-            
-            <div class="card bg-light border-start border-primary border-4 p-3 my-3">
-              <div class="card-body p-0">
-                <h3 class="h6 fw-bold">Code Example:</h3>
-                <pre class="bg-dark text-light p-3 rounded mb-0"><code>// Demonstration of Setting Up A Secure Firewall
-function demo() {
-  console.log("Exploring: Setting Up A Secure Firewall");
-  // Add your custom logic here
-}
-demo();</code></pre>
-              </div>
-            </div>
+            <p>Check what is actually listening so you do not forget something, using <code>ss</code>:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code># list listening TCP and UDP sockets with the owning process
+sudo ss -tulpn</code></pre>
+            <p>Anything bound to <code>0.0.0.0</code> or <code>[::]</code> is reachable on all interfaces unless the firewall blocks it. A database bound to all interfaces is a classic finding; fix it at the service (bind to 127.0.0.1) <em>and</em> at the firewall.</p>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">3. Advanced Techniques</h2>
-            <p>Once you are comfortable with the basics of Setting Up A Secure Firewall, you can start utilizing advanced patterns such as concurrent processing, structural design patterns, and automated pipeline integration.</p>
-            <p>Be sure to benchmark your implementations to find bottlenecks and memory leaks early in the development lifecycle.</p>
+          <section class="mb-5" id="ufw">
+            <h2 class="h3 fw-semibold">4. Quick setup with ufw</h2>
+            <p><code>ufw</code> ("uncomplicated firewall") already includes rules for loopback, established connections, and essential ICMP, so you only add your services. The single most important rule: <strong>allow SSH before you enable the firewall</strong> when working remotely, or you will lock yourself out.</p>
+            <pre class="bg-dark text-light p-3 rounded"><code># defaults: deny inbound, allow outbound
+sudo ufw default deny incoming
+sudo ufw default allow outgoing
+
+# SSH only from the admin network
+sudo ufw allow from 203.0.113.0/24 to any port 22 proto tcp
+
+# public web traffic
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+
+# turn it on and review
+sudo ufw enable
+sudo ufw status verbose</code></pre>
+            <p>Rules are matched in order and the first match wins. <code>sudo ufw status numbered</code> shows positions, and <code>sudo ufw delete 3</code> removes rule 3. To slow down password-guessing against a publicly exposed SSH port, <code>sudo ufw limit 22/tcp</code> denies a source address that opens six or more connections within 30 seconds. Make sure <code>IPV6=yes</code> is set in <code>/etc/default/ufw</code> so the same policy covers IPv6.</p>
+          </section>
+
+          <section class="mb-5" id="nftables">
+            <h2 class="h3 fw-semibold">5. The same policy in nftables</h2>
+            <p>Writing nftables directly gives you full control and a single file that is easy to review in version control. The <code>inet</code> family handles IPv4 and IPv6 in one table. Save this as <code>/etc/nftables.conf</code>:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>#!/usr/sbin/nft -f
+flush ruleset
+
+table inet filter {
+    set admin_v4 {
+        type ipv4_addr
+        flags interval
+        elements = { 203.0.113.0/24 }
+    }
+
+    chain input {
+        type filter hook input priority filter; policy drop;
+
+        iif "lo" accept
+        ct state established,related accept
+        ct state invalid drop
+
+        # essential ICMP / ICMPv6
+        ip protocol icmp icmp type { echo-request, destination-unreachable, time-exceeded } accept
+        ip6 nexthdr icmpv6 icmpv6 type { echo-request, destination-unreachable, packet-too-big, time-exceeded, parameter-problem, nd-router-advert, nd-neighbor-solicit, nd-neighbor-advert } accept
+
+        # SSH from admins only
+        tcp dport 22 ip saddr @admin_v4 accept
+
+        # web
+        tcp dport { 80, 443 } accept
+
+        # log a sample of what gets dropped
+        limit rate 5/minute log prefix "nft-drop: "
+    }
+
+    chain forward {
+        type filter hook forward priority filter; policy drop;
+    }
+
+    chain output {
+        type filter hook output priority filter; policy accept;
+    }
+}</code></pre>
+            <p>Validate the syntax before loading, then load and enable it at boot:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>sudo nft -c -f /etc/nftables.conf   # check only, changes nothing
+sudo nft -f /etc/nftables.conf      # load atomically
+sudo nft list ruleset               # confirm what is active
+sudo systemctl enable nftables</code></pre>
+            <p>Because the file starts with <code>flush ruleset</code> and nft loads it as one transaction, a syntax error leaves the previous rules in place rather than a half-applied set. Note that <code>flush ruleset</code> also removes rules created by other tools (Docker, ufw, fail2ban), so do not mix management tools on one host without understanding how they interact.</p>
+          </section>
+
+          <section class="mb-5" id="testing">
+            <h2 class="h3 fw-semibold">6. Testing safely and keeping it working</h2>
+            <p><strong>Keep a way back.</strong> When changing rules over SSH, keep your existing session open and test with a <em>second</em> login. Many admins schedule an automatic rollback before experimenting, for example a command that flushes the rules after five minutes unless cancelled, or use a provider's out-of-band console.</p>
+            <p><strong>Test from outside.</strong> A firewall must be verified from a different network than the one it trusts. From an outside machine you are authorised to test from:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code># expect 80 and 443 open, 22 filtered from a non-admin address
+nmap -Pn -p 22,80,443,3306 server.example.com
+
+# or a single port check
+nc -vz server.example.com 443</code></pre>
+            <p>Only scan hosts you own or have written permission to test.</p>
+            <p><strong>Watch the logs.</strong> Dropped packets logged with the <code>nft-drop:</code> prefix appear in the kernel log (<code>sudo journalctl -k | grep nft-drop</code>). Rate-limiting the log rule, as above, keeps an internet-facing server from filling its disk with scan noise.</p>
+            <p><strong>Remember cloud and container layers.</strong> Cloud security groups filter before traffic reaches your VM, and Docker inserts its own rules for published ports that can bypass a host firewall's input chain. Publish container ports only on 127.0.0.1 when a reverse proxy fronts them, and keep cloud security groups as restrictive as the host rules: two layers that agree are defense in depth.</p>
+          </section>
+
+          <section class="mb-5" id="mistakes">
+            <h2 class="h3 fw-semibold">7. Common mistakes</h2>
+            <ul>
+              <li><strong>Enabling default deny before allowing SSH</strong>, locking yourself out of a remote server.</li>
+              <li><strong>Forgetting IPv6.</strong> A tight IPv4 policy with an open IPv6 path leaves every service exposed over IPv6.</li>
+              <li><strong>Blocking all ICMP.</strong> This breaks path-MTU discovery (symptoms: connections that hang on large transfers) and IPv6 neighbour discovery.</li>
+              <li><strong>Omitting the established/related rule</strong>, so replies to the server's own outbound requests (DNS, updates) are dropped.</li>
+              <li><strong>Opening ports "temporarily"</strong> and never closing them. Review rules on a schedule and keep the config in version control.</li>
+              <li><strong>Relying on the firewall alone.</strong> An open port 443 still exposes your web application; patch and harden what you allow.</li>
+            </ul>
+            <p><strong>Practice:</strong> extend the nftables file to allow PostgreSQL (TCP 5432) only from an application server at <code>10.0.0.5</code>. One answer: <code>tcp dport 5432 ip saddr 10.0.0.5 accept</code>, placed before the log rule.</p>
+          </section>
+
+          <section class="mb-5" id="takeaways">
+            <h2 class="h3 fw-semibold">Key takeaways</h2>
+            <ul>
+              <li>Default-deny inbound, then allow only services with a documented reason.</li>
+              <li>Accept established/related traffic, drop invalid, always allow loopback.</li>
+              <li>Restrict administrative ports to known source networks.</li>
+              <li>Cover IPv4 and IPv6 equally, and allow essential ICMP types.</li>
+              <li>Validate rules before loading, test from outside, and keep a rollback path.</li>
+            </ul>
           </section>
 
           <hr class="my-4">
@@ -1851,8 +1957,13 @@ demo();</code></pre>
           <h4 class="fw-semibold">Table of Contents</h4>
           <ol class="list-unstyled mb-0">
             <li><a href="#introduction">1. Introduction</a></li>
-            <li><a href="#core-concepts">2. Core Concepts</a></li>
-            <li><a href="#advanced">3. Advanced Techniques</a></li>
+            <li><a href="#principles">2. Core Principles</a></li>
+            <li><a href="#plan">3. Planning the Rules</a></li>
+            <li><a href="#ufw">4. Setup with ufw</a></li>
+            <li><a href="#nftables">5. Setup with nftables</a></li>
+            <li><a href="#testing">6. Testing and Maintenance</a></li>
+            <li><a href="#mistakes">7. Common Mistakes</a></li>
+            <li><a href="#takeaways">Key Takeaways</a></li>
           </ol>
         </aside>
       </div>

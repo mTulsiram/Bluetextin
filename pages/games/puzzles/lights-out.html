@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Lights Out on BlueTEXT.in.">
+  <meta name="description" content="Play Lights Out free in your browser: tap a square to flip it and its neighbours, switch every light off. Solvable 3x3 to 7x7 grids, hints and best scores.">
   <meta name="robots" content="index,follow">
   <title>Lights Out | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/games/puzzles/lights-out">
@@ -1797,95 +1797,239 @@ nav[aria-label="Breadcrumb"] li:last-child {
         <li class="breadcrumb-item active" aria-current="page">Lights Out</li>
       </ol>
     </nav>
+    <style>
+      .lo-wrap { max-width: 460px; margin: 0 auto; }
+      .lo-grid { display: grid; gap: 6px; padding: 10px; background: #0d1117; border-radius: 14px; touch-action: manipulation; }
+      .lo-cell { aspect-ratio: 1 / 1; border: 2px solid #30363d; border-radius: 10px; background: #1b2230; cursor: pointer; padding: 0; transition: background .12s, box-shadow .12s, transform .08s; }
+      .lo-cell:active { transform: scale(.94); }
+      .lo-cell.on { background: #ffd84d; border-color: #ffe98a; box-shadow: 0 0 14px rgba(255, 216, 77, .65); }
+      .lo-cell.hint { outline: 3px dashed #4cc2ff; outline-offset: -6px; }
+      .lo-cell:focus-visible { outline: 3px solid #4cc2ff; outline-offset: 2px; }
+      .lo-stats { display: flex; justify-content: center; gap: 1.25rem; flex-wrap: wrap; font-weight: 600; }
+      .lo-status { min-height: 1.6em; font-weight: 600; }
+      .lo-status.win { color: #2ea043; }
+      .lo-controls { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem; align-items: center; }
+      .lo-howto { text-align: left; }
+    </style>
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
         <h1 class="mb-2">Lights Out</h1>
-        <p class="text-muted mb-4">A lightweight client-side version of Lights Out. Click play to start.</p>
-        
-        <div class="card p-3 bg-dark border rounded-4 mb-4">
-          <canvas id="game-canvas" width="600" height="400" class="border rounded bg-black w-100" style="max-width: 600px; touch-action: none;"></canvas>
+        <p class="text-muted mb-4">Tap a light to toggle it and its four neighbours. Switch every light off in as few moves as you can. Every puzzle is guaranteed solvable; pick a grid from 3x3 to 7x7.</p>
+
+        <div class="card p-3 border rounded-4 mb-3 lo-wrap">
+          <canvas id="game-canvas" width="600" height="400" hidden aria-hidden="true"></canvas>
+          <div class="lo-stats mb-2" aria-live="polite">
+            <span>Moves: <span id="lo-moves">0</span></span>
+            <span>Lights on: <span id="lo-lit">0</span></span>
+            <span>Best: <span id="lo-best">-</span></span>
+          </div>
+          <div id="lo-grid" class="lo-grid" role="grid" aria-label="Lights Out board"></div>
+          <p id="lo-status" class="lo-status mt-2 mb-0" role="status" aria-live="polite">Press New Puzzle to begin.</p>
         </div>
 
-        <div class="d-flex justify-content-center gap-2 mb-4">
-          <button id="game-start" class="btn btn-success">Start Game</button>
-          <button id="game-reset" class="btn btn-outline-danger">Reset</button>
+        <div class="lo-controls mb-4">
+          <label for="lo-size" class="mb-0">Grid</label>
+          <select id="lo-size" class="form-select form-select-sm" style="width:auto" aria-label="Grid size">
+            <option value="3">3 x 3</option><option value="4">4 x 4</option><option value="5" selected>5 x 5</option><option value="6">6 x 6</option><option value="7">7 x 7</option>
+          </select>
+          <button id="game-start" class="btn btn-success" type="button">New Puzzle</button>
+          <button id="game-reset" class="btn btn-outline-danger" type="button">Restart Puzzle</button>
+          <button id="lo-hint" class="btn btn-outline-info" type="button">Hint</button>
         </div>
-        
-        <a href="../" class="btn btn-secondary btn-sm">← Back</a>
+
+        <section class="lo-howto card p-3 mb-4" aria-labelledby="lo-howto-title">
+          <h2 id="lo-howto-title" class="h5">How to play</h2>
+          <ul class="mb-0">
+            <li>Clicking (or tapping) a square flips it and the squares directly above, below, left and right of it. Lit squares go dark and dark squares light up.</li>
+            <li>Your goal is to turn every light off. The move counter tracks how many presses you used; your best result per grid size is saved in this browser.</li>
+            <li>Keyboard: use the arrow keys to move between squares and Enter or Space to press one.</li>
+            <li>Pressing the same square twice cancels out, and the order of presses never matters. Hint highlights one square that belongs to a solution.</li>
+            <li>Restart Puzzle returns the current board to its starting pattern; New Puzzle deals a fresh one.</li>
+          </ul>
+        </section>
+
+        <a href="../" class="btn btn-secondary btn-sm">Back</a>
       </div>
     </div>
     <script>
-      (function() {
-        const canvas = document.getElementById("game-canvas");
-        const ctx = canvas.getContext("2d");
-        let score = 0;
-        let isPlaying = false;
-        let target = { x: 300, y: 200, r: 30 };
-
-        function draw() {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          
-          if (!isPlaying) {
-            ctx.fillStyle = "#50fa7b";
-            ctx.font = "bold 24px sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillText("LIGHTS OUT", canvas.width / 2, canvas.height / 2 - 20);
-            ctx.fillStyle = "#f8f8f2";
-            ctx.font = "14px sans-serif";
-            ctx.fillText("Click 'Start Game' to Play", canvas.width / 2, canvas.height / 2 + 20);
-            return;
+      (function () {
+        "use strict";
+        // ---- Pure rules (no DOM) ----
+        function makeBoard(n) { return new Array(n * n).fill(0); }
+        function press(board, n, idx) {
+          var b = board.slice(), r = Math.floor(idx / n), c = idx % n;
+          var t = [[r, c], [r - 1, c], [r + 1, c], [r, c - 1], [r, c + 1]];
+          for (var i = 0; i < t.length; i++) {
+            var rr = t[i][0], cc = t[i][1];
+            if (rr >= 0 && rr < n && cc >= 0 && cc < n) b[rr * n + cc] ^= 1;
           }
-
-          // Draw Target
-          ctx.beginPath();
-          ctx.arc(target.x, target.y, target.r, 0, Math.PI * 2);
-          ctx.fillStyle = "#ff5555";
-          ctx.fill();
-          ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = 3;
-          ctx.stroke();
-
-          // Draw Score
-          ctx.fillStyle = "#f1fa8c";
-          ctx.font = "bold 16px sans-serif";
-          ctx.textAlign = "left";
-          ctx.fillText("Score: " + score, 20, 40);
+          return b;
         }
-
-        function moveTarget() {
-          target.x = Math.random() * (canvas.width - 80) + 40;
-          target.y = Math.random() * (canvas.height - 80) + 40;
-          draw();
+        function litCount(board) { var s = 0; for (var i = 0; i < board.length; i++) s += board[i]; return s; }
+        function isSolved(board) { return litCount(board) === 0; }
+        function generate(n, rand) {
+          rand = rand || Math.random;
+          var b;
+          do {
+            b = makeBoard(n);
+            for (var i = 0; i < n * n; i++) if (rand() < 0.5) b = press(b, n, i);
+          } while (isSolved(b));
+          return b;
         }
-
-        canvas.addEventListener("mousedown", (e) => {
-          if (!isPlaying) return;
-          const rect = canvas.getBoundingClientRect();
-          const scaleX = canvas.width / rect.width;
-          const scaleY = canvas.height / rect.height;
-          const mouseX = (e.clientX - rect.left) * scaleX;
-          const mouseY = (e.clientY - rect.top) * scaleY;
-
-          const dist = Math.hypot(mouseX - target.x, mouseY - target.y);
-          if (dist < target.r) {
-            score += 10;
-            moveTarget();
+        // Solve via Gaussian elimination over GF(2). Returns array of 0/1 presses (minimal over free vars) or null.
+        function solve(board, n) {
+          var N = n * n, rows = [], i, j, k;
+          for (i = 0; i < N; i++) {
+            var row = new Array(N + 1).fill(0);
+            var eff = press(makeBoard(n), n, i); // column i effect; matrix symmetric
+            for (j = 0; j < N; j++) row[j] = eff[j];
+            row[N] = board[i];
+            rows.push(row);
           }
-        });
+          var pivCols = [], rIdx = 0;
+          for (var col = 0; col < N && rIdx < N; col++) {
+            var p = -1;
+            for (k = rIdx; k < N; k++) if (rows[k][col]) { p = k; break; }
+            if (p < 0) continue;
+            var tmp = rows[p]; rows[p] = rows[rIdx]; rows[rIdx] = tmp;
+            for (k = 0; k < N; k++) if (k !== rIdx && rows[k][col]) for (j = col; j <= N; j++) rows[k][j] ^= rows[rIdx][j];
+            pivCols.push(col); rIdx++;
+          }
+          for (k = rIdx; k < N; k++) if (rows[k][N]) return null;
+          var free = [];
+          for (j = 0; j < N; j++) if (pivCols.indexOf(j) < 0) free.push(j);
+          var best = null, bestCnt = Infinity, combos = Math.min(1 << free.length, 1 << 12);
+          for (var m = 0; m < combos; m++) {
+            var x = new Array(N).fill(0);
+            for (k = 0; k < free.length; k++) x[free[k]] = (m >> k) & 1;
+            for (k = 0; k < pivCols.length; k++) {
+              var v = rows[k][N];
+              for (j = 0; j < N; j++) if (j !== pivCols[k] && rows[k][j] && x[j]) v ^= 1;
+              x[pivCols[k]] = v;
+            }
+            var cnt = litCount(x);
+            if (cnt < bestCnt) { bestCnt = cnt; best = x; }
+          }
+          return best;
+        }
+        var Rules = { makeBoard: makeBoard, press: press, litCount: litCount, isSolved: isSolved, generate: generate, solve: solve };
+        if (typeof window !== "undefined") window.LightsOutRules = Rules;
+        if (typeof document === "undefined" || !document.getElementById("lo-grid")) return;
 
-        document.getElementById("game-start").addEventListener("click", () => {
-          isPlaying = true;
-          score = 0;
-          moveTarget();
-        });
+        // ---- UI ----
+        var gridEl = document.getElementById("lo-grid");
+        var movesEl = document.getElementById("lo-moves");
+        var litEl = document.getElementById("lo-lit");
+        var bestEl = document.getElementById("lo-best");
+        var statusEl = document.getElementById("lo-status");
+        var sizeEl = document.getElementById("lo-size");
+        var n = 5, board = [], start = [], moves = 0, done = false, focusIdx = 0, cells = [];
 
-        document.getElementById("game-reset").addEventListener("click", () => {
-          isPlaying = false;
-          score = 0;
-          draw();
-        });
+        function bestKey() { return "lightsout-best-" + n; }
+        function getBest() { try { return parseInt(localStorage.getItem(bestKey()), 10) || null; } catch (e) { return null; } }
+        function setBest(v) { try { localStorage.setItem(bestKey(), String(v)); } catch (e) {} }
 
-        draw();
+        function build() {
+          gridEl.textContent = "";
+          gridEl.style.gridTemplateColumns = "repeat(" + n + ", 1fr)";
+          cells = [];
+          for (var r = 0; r < n; r++) {
+            var rowEl = document.createElement("div");
+            rowEl.setAttribute("role", "row");
+            rowEl.style.display = "contents";
+            for (var c = 0; c < n; c++) {
+              var i = r * n + c;
+              var b = document.createElement("button");
+              b.type = "button";
+              b.className = "lo-cell";
+              b.setAttribute("role", "gridcell");
+              b.dataset.idx = String(i);
+              b.tabIndex = i === focusIdx ? 0 : -1;
+              rowEl.appendChild(b);
+              cells.push(b);
+            }
+            gridEl.appendChild(rowEl);
+          }
+        }
+        function render() {
+          for (var i = 0; i < cells.length; i++) {
+            var on = board[i] === 1;
+            cells[i].classList.toggle("on", on);
+            cells[i].classList.remove("hint");
+            cells[i].setAttribute("aria-label", "Row " + (Math.floor(i / n) + 1) + ", column " + (i % n + 1) + ", " + (on ? "on" : "off"));
+            cells[i].setAttribute("aria-pressed", on ? "true" : "false");
+          }
+          movesEl.textContent = String(moves);
+          litEl.textContent = String(litCount(board));
+          var best = getBest();
+          bestEl.textContent = best ? String(best) : "-";
+        }
+        function newPuzzle() {
+          n = parseInt(sizeEl.value, 10) || 5;
+          focusIdx = 0;
+          start = generate(n);
+          board = start.slice();
+          moves = 0; done = false;
+          build(); render();
+          statusEl.className = "lo-status mt-2 mb-0";
+          var sol = solve(start, n);
+          statusEl.textContent = "Turn all the lights off." + (sol ? " Par: " + litCount(sol) + " moves." : "");
+        }
+        function restart() {
+          if (!start.length) return newPuzzle();
+          board = start.slice(); moves = 0; done = false;
+          statusEl.className = "lo-status mt-2 mb-0";
+          statusEl.textContent = "Puzzle restarted. Turn all the lights off.";
+          render();
+        }
+        function doPress(i) {
+          if (done || !board.length) return;
+          board = press(board, n, i);
+          moves++;
+          render();
+          if (isSolved(board)) {
+            done = true;
+            var best = getBest();
+            var rec = !best || moves < best;
+            if (rec) setBest(moves);
+            render();
+            statusEl.className = "lo-status win mt-2 mb-0";
+            statusEl.textContent = "Solved in " + moves + " moves!" + (rec ? " New best for " + n + "x" + n + "." : "");
+          } else {
+            statusEl.className = "lo-status mt-2 mb-0";
+            statusEl.textContent = litCount(board) + " lights still on.";
+          }
+        }
+        function setFocus(i) {
+          if (!cells[i]) return;
+          cells[focusIdx] && (cells[focusIdx].tabIndex = -1);
+          focusIdx = i; cells[i].tabIndex = 0; cells[i].focus();
+        }
+        gridEl.addEventListener("click", function (e) {
+          var t = e.target.closest(".lo-cell");
+          if (!t) return;
+          var i = parseInt(t.dataset.idx, 10);
+          setFocus(i); doPress(i);
+        });
+        gridEl.addEventListener("keydown", function (e) {
+          var r = Math.floor(focusIdx / n), c = focusIdx % n;
+          if (e.key === "ArrowUp") r = Math.max(0, r - 1);
+          else if (e.key === "ArrowDown") r = Math.min(n - 1, r + 1);
+          else if (e.key === "ArrowLeft") c = Math.max(0, c - 1);
+          else if (e.key === "ArrowRight") c = Math.min(n - 1, c + 1);
+          else return;
+          e.preventDefault(); setFocus(r * n + c);
+        });
+        document.getElementById("game-start").addEventListener("click", newPuzzle);
+        document.getElementById("game-reset").addEventListener("click", restart);
+        sizeEl.addEventListener("change", newPuzzle);
+        document.getElementById("lo-hint").addEventListener("click", function () {
+          if (done || !board.length) return;
+          var sol = solve(board, n);
+          if (!sol) { statusEl.textContent = "No solution from here; try Restart."; return; }
+          for (var i = 0; i < sol.length; i++) if (sol[i]) { cells[i].classList.add("hint"); statusEl.textContent = "Try the highlighted square. " + litCount(sol) + " presses remain in the shortest plan."; return; }
+        });
+        newPuzzle();
       })();
     </script>
   </main>

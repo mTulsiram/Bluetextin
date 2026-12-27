@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Mongodb Crud Operations Guide on BlueTEXT.in.">
+  <meta name="description" content="Learn MongoDB CRUD in mongosh and Node.js: insertOne, find with filters and projections, $set and $inc updates, upserts, deletes, indexes and common mistakes.">
   <meta name="robots" content="index,follow">
-  <title>Mongodb Crud Operations Guide | BlueTEXT</title>
+  <title>MongoDB CRUD Operations Guide | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tutorials/backend/mongodb-crud-operations-guide">
     <style data-inline="css/main.css">
 /* =========================================================================
@@ -1794,7 +1794,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
       <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="/">Home</a></li>
         <li class="breadcrumb-item"><a href="/pages/tutorials/">Tutorials</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Mongodb Crud Operations Guide</li>
+        <li class="breadcrumb-item active" aria-current="page">MongoDB CRUD Operations Guide</li>
       </ol>
     </nav>
 
@@ -1802,43 +1802,174 @@ nav[aria-label="Breadcrumb"] li:last-child {
       <div class="col-lg-8">
         <article class="blog-post">
           <header class="mb-4">
-            <h1 class="fw-bold mb-1">Mongodb Crud Operations Guide</h1>
-            <div class="text-muted fst-italic mb-2">Tutorial • 10 min read</div>
+            <h1 class="fw-bold mb-1">MongoDB CRUD Operations Guide</h1>
+            <div class="text-muted fst-italic mb-2">Tutorial • 8 min read</div>
             <hr>
           </header>
 
-          <section class="mb-5">
+          <section class="mb-5" id="introduction">
             <h2 class="h3 fw-semibold">1. Introduction</h2>
-            <p>Welcome to this comprehensive guide on <strong>Mongodb Crud Operations Guide</strong>. Understanding these concepts is essential for developers, students, and professionals looking to master modern technology stacks.</p>
-            <p>In this section, we will explore the core concepts, examine real-world use cases, and walk through structured examples that make learning fast, interactive, and easy to follow.</p>
+            <p>CRUD stands for <strong>Create, Read, Update and Delete</strong>, the four basic things every application does with stored data. MongoDB is a document database: instead of rows in tables it stores <em>documents</em> (JSON-like objects, saved internally as BSON) inside <em>collections</em>. A document can hold nested objects and arrays, and two documents in the same collection do not need identical fields.</p>
+            <p>This guide uses <code>mongosh</code>, the MongoDB shell, so you can paste every example straight into a terminal. The same methods exist with almost identical names in the official drivers for Node.js, Python and other languages. We will build a small <code>books</code> collection and run through each operation, explaining what the server actually does.</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>// Switch to (or lazily create) a database
+use library
+
+// Collections are created automatically on first insert
+db.books.countDocuments()   // 0</code></pre>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">2. Core Concepts & Syntax</h2>
-            <p>Here are the key takeaways you need to know when working with Mongodb Crud Operations Guide:</p>
-            <ul>
-              <li><strong>Efficiency:</strong> Always prioritize clean execution and resource optimization.</li>
-              <li><strong>Security:</strong> Follow best practices regarding data privacy and memory safety.</li>
-              <li><strong>Maintainability:</strong> Write clear, self-documenting structures that are easy to debug.</li>
-            </ul>
-            
-            <div class="card bg-light border-start border-primary border-4 p-3 my-3">
-              <div class="card-body p-0">
-                <h3 class="h6 fw-bold">Code Example:</h3>
-                <pre class="bg-dark text-light p-3 rounded mb-0"><code>// Demonstration of Mongodb Crud Operations Guide
-function demo() {
-  console.log("Exploring: Mongodb Crud Operations Guide");
-  // Add your custom logic here
+          <section class="mb-5" id="create">
+            <h2 class="h3 fw-semibold">2. Create: insertOne and insertMany</h2>
+            <p>Use <code>insertOne()</code> for a single document and <code>insertMany()</code> for an array. If you do not supply an <code>_id</code> field, MongoDB generates a unique <code>ObjectId</code> for you. Every document must have a unique <code>_id</code> within its collection.</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>db.books.insertOne({
+  title: "Dune",
+  author: "Frank Herbert",
+  year: 1965,
+  genres: ["sci-fi", "classic"],
+  stock: 4
+})
+// { acknowledged: true, insertedId: ObjectId("...") }
+
+db.books.insertMany([
+  { title: "Neuromancer", author: "William Gibson", year: 1984, genres: ["sci-fi", "cyberpunk"], stock: 0 },
+  { title: "Emma", author: "Jane Austen", year: 1815, genres: ["classic", "romance"], stock: 7 },
+  { title: "The Hobbit", author: "J.R.R. Tolkien", year: 1937, genres: ["fantasy", "classic"], stock: 2 }
+])
+// { acknowledged: true, insertedIds: { '0': ObjectId(...), '1': ..., '2': ... } }</code></pre>
+            <p>By default <code>insertMany()</code> is <strong>ordered</strong>: if the third document fails (for example a duplicate <code>_id</code>), the first two stay inserted and the rest are skipped. Pass <code>{ ordered: false }</code> to let the server keep going past errors and report all failures at the end.</p>
+          </section>
+
+          <section class="mb-5" id="read">
+            <h2 class="h3 fw-semibold">3. Read: find, filters and projections</h2>
+            <p><code>find(filter, projection)</code> returns a <em>cursor</em> over matching documents; <code>findOne()</code> returns the first match or <code>null</code>. An empty filter <code>{}</code> matches everything.</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>// Equality match
+db.books.find({ author: "Jane Austen" })
+
+// Comparison operators: $gt, $gte, $lt, $lte, $ne, $in, $nin
+db.books.find({ year: { $lt: 1950 } })            // Emma, The Hobbit
+db.books.find({ stock: { $gt: 0, $lte: 4 } })    // Dune, The Hobbit
+
+// Matching inside arrays: a scalar matches any element
+db.books.find({ genres: "classic" })             // Dune, Emma, The Hobbit
+db.books.find({ genres: { $all: ["sci-fi", "classic"] } })  // Dune
+
+// Logical operators
+db.books.find({ $or: [{ stock: 0 }, { year: { $gte: 1980 } }] })  // Neuromancer
+
+// Projection: include title and year, hide _id
+db.books.find({}, { title: 1, year: 1, _id: 0 })
+
+// Sort, skip and limit (pagination)
+db.books.find().sort({ year: -1 }).skip(0).limit(2)
+// Neuromancer (1984), Dune (1965)</code></pre>
+            <p>Listing several fields in one filter object is an implicit AND. Use dot notation for nested fields, for example <code>{ "publisher.country": "UK" }</code>, and remember the quotes are required around dotted keys. A projection may include fields (<code>1</code>) or exclude them (<code>0</code>), but not mix both, with the single exception of <code>_id</code>.</p>
+            <p>To count, use <code>db.books.countDocuments({ stock: 0 })</code>. For fast whole-collection estimates on large data, <code>estimatedDocumentCount()</code> reads metadata instead of scanning.</p>
+          </section>
+
+          <section class="mb-5" id="update">
+            <h2 class="h3 fw-semibold">4. Update: update operators and upserts</h2>
+            <p><code>updateOne(filter, update)</code> changes the first matching document and <code>updateMany()</code> changes all of them. The update document must use <strong>update operators</strong>; passing a plain object is an error in these methods (use <code>replaceOne()</code> if you really want to swap the whole document).</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>// $set adds or overwrites fields
+db.books.updateOne({ title: "Dune" }, { $set: { stock: 5, language: "en" } })
+// { acknowledged: true, matchedCount: 1, modifiedCount: 1, ... }
+
+// $inc adds a number (negative to subtract)
+db.books.updateOne({ title: "The Hobbit" }, { $inc: { stock: -1 } })  // 2 -> 1
+
+// $unset removes a field
+db.books.updateOne({ title: "Dune" }, { $unset: { language: "" } })
+
+// Array operators
+db.books.updateOne({ title: "Emma" }, { $push: { genres: "satire" } })
+db.books.updateOne({ title: "Emma" }, { $addToSet: { genres: "classic" } }) // no duplicate added
+db.books.updateOne({ title: "Emma" }, { $pull: { genres: "satire" } })
+
+// Update many: mark every out-of-stock book
+db.books.updateMany({ stock: 0 }, { $set: { status: "backorder" } })
+
+// Upsert: update if found, otherwise insert
+db.books.updateOne(
+  { title: "Beloved" },
+  { $set: { author: "Toni Morrison", year: 1987, stock: 3 } },
+  { upsert: true }
+)
+// matchedCount: 0, upsertedId: ObjectId(...)</code></pre>
+            <p>Note the difference between <code>matchedCount</code> and <code>modifiedCount</code>: if you <code>$set</code> a field to the value it already has, the document matches but is not modified. Each single-document update is <strong>atomic</strong>, so two clients running <code>$inc</code> on the same counter will never lose an increment. That is why <code>$inc</code> is safer than reading a value, adding to it in application code, and writing it back.</p>
+            <p>If you need the document itself back, <code>findOneAndUpdate()</code> returns it; pass <code>{ returnDocument: "after" }</code> to get the updated version rather than the original.</p>
+          </section>
+
+          <section class="mb-5" id="delete">
+            <h2 class="h3 fw-semibold">5. Delete: deleteOne and deleteMany</h2>
+            <pre class="bg-dark text-light p-3 rounded"><code>db.books.deleteOne({ title: "Beloved" })
+// { acknowledged: true, deletedCount: 1 }
+
+db.books.deleteMany({ status: "backorder" })   // removes Neuromancer
+
+// DANGER: an empty filter removes every document
+// db.books.deleteMany({})</code></pre>
+            <p>Before running a delete, run the same filter with <code>find()</code> or <code>countDocuments()</code> to see exactly what will go. To discard a whole collection including its indexes, <code>db.books.drop()</code> is faster than <code>deleteMany({})</code>. Many applications prefer a <em>soft delete</em> instead: set a field such as <code>deletedAt</code> and filter it out of normal queries, so data can be recovered.</p>
+          </section>
+
+          <section class="mb-5" id="nodejs">
+            <h2 class="h3 fw-semibold">6. The same operations from Node.js</h2>
+            <p>The official <code>mongodb</code> npm driver mirrors the shell, except every call returns a Promise and <code>find()</code> needs <code>toArray()</code> (or async iteration) to fetch results.</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>const { MongoClient } = require("mongodb");
+
+async function main() {
+  const client = new MongoClient("mongodb://localhost:27017");
+  try {
+    await client.connect();
+    const books = client.db("library").collection("books");
+
+    await books.insertOne({ title: "Kindred", author: "Octavia E. Butler", year: 1979, stock: 2 });
+    const classics = await books.find({ year: { $lt: 1950 } }).sort({ year: 1 }).toArray();
+    console.log(classics.map(b =&gt; b.title));
+
+    const res = await books.updateOne({ title: "Kindred" }, { $inc: { stock: 1 } });
+    console.log(res.modifiedCount); // 1
+
+    await books.deleteOne({ title: "Kindred" });
+  } finally {
+    await client.close();
+  }
 }
-demo();</code></pre>
-              </div>
-            </div>
+
+main().catch(console.error);</code></pre>
+            <p>Create one <code>MongoClient</code> per process and reuse it: it maintains a connection pool. Never build filters by concatenating raw request input; validate types so a user cannot send an object such as <code>{ "$ne": null }</code> where you expected a string.</p>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">3. Advanced Techniques</h2>
-            <p>Once you are comfortable with the basics of Mongodb Crud Operations Guide, you can start utilizing advanced patterns such as concurrent processing, structural design patterns, and automated pipeline integration.</p>
-            <p>Be sure to benchmark your implementations to find bottlenecks and memory leaks early in the development lifecycle.</p>
+          <section class="mb-5" id="indexes">
+            <h2 class="h3 fw-semibold">7. Making reads and writes fast with indexes</h2>
+            <p>Without an index, a filter on <code>author</code> forces a <em>collection scan</em> of every document. An index lets MongoDB jump to matches, and it also helps updates and deletes find their targets.</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>db.books.createIndex({ author: 1, year: -1 })
+db.books.createIndex({ isbn: 1 }, { unique: true, sparse: true })
+
+// Check the plan: look for IXSCAN rather than COLLSCAN
+db.books.find({ author: "Jane Austen" }).explain("executionStats")</code></pre>
+            <p>A compound index on <code>{ author: 1, year: -1 }</code> supports queries on <code>author</code> alone or on <code>author</code> plus <code>year</code>, but not on <code>year</code> alone (the prefix rule). Each index speeds up reads but adds work to every write, so index the queries you actually run.</p>
+          </section>
+
+          <section class="mb-5" id="mistakes">
+            <h2 class="h3 fw-semibold">8. Common mistakes and practice</h2>
+            <ul>
+              <li><strong>Forgetting <code>$set</code>.</strong> <code>updateOne(f, { stock: 1 })</code> throws; <code>replaceOne(f, { stock: 1 })</code> silently wipes every other field.</li>
+              <li><strong>Comparing ObjectIds as strings.</strong> <code>{ _id: "65a..." }</code> does not match an ObjectId; use <code>{ _id: ObjectId("65a...") }</code> (or <code>new ObjectId(id)</code> in Node).</li>
+              <li><strong>Type mismatches.</strong> <code>{ year: "1965" }</code> will not match the number <code>1965</code>.</li>
+              <li><strong>Unbounded queries.</strong> Returning a whole large collection to the client; always <code>limit()</code> and project only needed fields.</li>
+              <li><strong>Unbounded array growth.</strong> Documents have a 16 MB size limit; endlessly <code>$push</code>ing log entries into one document will eventually fail.</li>
+            </ul>
+            <p><strong>Practice:</strong> using the <code>books</code> collection, (1) find all classics with stock above 1, showing only titles; (2) add a <code>rating</code> of 5 to every book published before 1900; (3) add "adventure" to The Hobbit's genres without duplicating it; (4) delete books with no stock. Answers: <code>find({ genres: "classic", stock: { $gt: 1 } }, { title: 1, _id: 0 })</code>, <code>updateMany({ year: { $lt: 1900 } }, { $set: { rating: 5 } })</code>, <code>updateOne({ title: "The Hobbit" }, { $addToSet: { genres: "adventure" } })</code>, <code>deleteMany({ stock: 0 })</code>.</p>
+          </section>
+
+          <section class="mb-5" id="takeaways">
+            <h2 class="h3 fw-semibold">Key takeaways</h2>
+            <ul>
+              <li>Create with <code>insertOne</code>/<code>insertMany</code>; MongoDB adds a unique <code>_id</code> if you omit it.</li>
+              <li>Read with <code>find</code> plus query operators, projections, <code>sort</code> and <code>limit</code>.</li>
+              <li>Update with operators such as <code>$set</code>, <code>$inc</code>, <code>$push</code> and <code>$addToSet</code>; single-document updates are atomic.</li>
+              <li>Delete with <code>deleteOne</code>/<code>deleteMany</code>, and preview the filter first.</li>
+              <li>Index the fields you filter and sort on, and confirm with <code>explain()</code>.</li>
+            </ul>
           </section>
 
           <hr class="my-4">
@@ -1851,8 +1982,14 @@ demo();</code></pre>
           <h4 class="fw-semibold">Table of Contents</h4>
           <ol class="list-unstyled mb-0">
             <li><a href="#introduction">1. Introduction</a></li>
-            <li><a href="#core-concepts">2. Core Concepts</a></li>
-            <li><a href="#advanced">3. Advanced Techniques</a></li>
+            <li><a href="#create">2. Create</a></li>
+            <li><a href="#read">3. Read</a></li>
+            <li><a href="#update">4. Update</a></li>
+            <li><a href="#delete">5. Delete</a></li>
+            <li><a href="#nodejs">6. Node.js Driver</a></li>
+            <li><a href="#indexes">7. Indexes</a></li>
+            <li><a href="#mistakes">8. Mistakes &amp; Practice</a></li>
+            <li><a href="#takeaways">Key Takeaways</a></li>
           </ol>
         </aside>
       </div>

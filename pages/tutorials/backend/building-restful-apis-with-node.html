@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Building Restful Apis With Node on BlueTEXT.in.">
+  <meta name="description" content="Learn to build a RESTful API in Node.js: resource design, HTTP methods, status codes, a full CRUD server with the http module, then Express, and curl tests.">
   <meta name="robots" content="index,follow">
-  <title>Building Restful Apis With Node | BlueTEXT</title>
+  <title>Building RESTful APIs With Node | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tutorials/backend/building-restful-apis-with-node">
     <style data-inline="css/main.css">
 /* =========================================================================
@@ -1789,7 +1789,266 @@ nav[aria-label="Breadcrumb"] li:last-child {
 
 <!-- MODALS_END -->
 
-  <main>TEST</main>
+  <main class="container py-4" id="main-content">
+    <nav aria-label="Breadcrumb" class="mb-4">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="/">Home</a></li>
+        <li class="breadcrumb-item"><a href="/pages/tutorials/">Tutorials</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Building RESTful APIs With Node</li>
+      </ol>
+    </nav>
+
+    <div class="row g-4">
+      <div class="col-lg-8">
+        <article class="blog-post">
+          <header class="mb-4">
+            <h1 class="fw-bold mb-1">Building RESTful APIs With Node</h1>
+            <div class="text-muted fst-italic mb-2">Tutorial • 9 min read</div>
+            <hr>
+          </header>
+
+          <section class="mb-5" id="introduction">
+            <h2 class="h3 fw-semibold">1. Introduction</h2>
+            <p>Most web and mobile apps talk to a server through an HTTP API. A <strong>RESTful API</strong> is one designed around <em>resources</em> (books, users, orders) that clients read and change using standard HTTP methods, URLs and status codes. Because REST reuses what HTTP already provides, any client that can send an HTTP request, from a browser to <code>curl</code>, can use it.</p>
+            <p>Node.js is a popular choice for APIs because it handles many concurrent connections with a non-blocking, event-driven model, and because you can use JavaScript on both the client and the server. In this tutorial you will build a small "books" API twice: first with only Node's built-in <code>http</code> module, so you see exactly what happens on every request, and then with the Express framework, which removes most of the boilerplate.</p>
+            <p>You need a recent Node.js LTS release installed. The first example has no dependencies at all.</p>
+          </section>
+
+          <section class="mb-5" id="rest-principles">
+            <h2 class="h3 fw-semibold">2. REST Principles in Practice</h2>
+            <p>REST is an architectural style rather than a strict standard, but a few conventions make an API predictable:</p>
+            <ul>
+              <li><strong>Resources are nouns in the URL.</strong> Use <code>/books</code> for the collection and <code>/books/42</code> for one item. Avoid verbs like <code>/getBook</code>; the HTTP method already says what you are doing.</li>
+              <li><strong>Methods express the action.</strong> <code>GET</code> reads, <code>POST</code> creates, <code>PUT</code> replaces, <code>PATCH</code> partially updates and <code>DELETE</code> removes.</li>
+              <li><strong>Status codes report the outcome.</strong> Clients should be able to react to the code alone, without parsing an error message.</li>
+              <li><strong>Requests are stateless.</strong> Each request carries everything the server needs (for example an auth token). The server does not rely on remembering earlier requests from that client.</li>
+              <li><strong>Representations are usually JSON.</strong> Send <code>Content-Type: application/json</code> so clients know how to parse the body.</li>
+            </ul>
+            <p>Two method properties matter when clients retry after network failures. <code>GET</code>, <code>PUT</code> and <code>DELETE</code> are <em>idempotent</em>: repeating the same request leaves the server in the same state as sending it once. <code>POST</code> is not; sending it twice normally creates two records.</p>
+            <p>The API we build maps like this:</p>
+            <div class="table-responsive">
+              <table class="table table-sm table-bordered">
+                <thead><tr><th>Method &amp; path</th><th>Action</th><th>Success code</th></tr></thead>
+                <tbody>
+                  <tr><td><code>GET /books</code></td><td>List all books</td><td>200 OK</td></tr>
+                  <tr><td><code>POST /books</code></td><td>Create a book</td><td>201 Created</td></tr>
+                  <tr><td><code>GET /books/:id</code></td><td>Read one book</td><td>200 OK</td></tr>
+                  <tr><td><code>PUT /books/:id</code></td><td>Replace a book</td><td>200 OK</td></tr>
+                  <tr><td><code>DELETE /books/:id</code></td><td>Delete a book</td><td>204 No Content</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="mb-5" id="plain-node">
+            <h2 class="h3 fw-semibold">3. A Complete API With Plain Node</h2>
+            <p>Save the following as <code>server.js</code> and run <code>node server.js</code>. It stores books in a <code>Map</code> in memory, which is enough to learn the request/response cycle (data disappears when the process stops).</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>const http = require('node:http');
+
+const books = new Map();
+let nextId = 1;
+
+function sendJson(res, status, body) {
+  res.writeHead(status, { 'Content-Type': 'application/json' });
+  res.end(body === undefined ? '' : JSON.stringify(body));
+}
+
+function readJson(req) {
+  return new Promise((resolve, reject) =&gt; {
+    let raw = '';
+    req.on('data', (chunk) =&gt; { raw += chunk; });
+    req.on('end', () =&gt; {
+      try { resolve(raw ? JSON.parse(raw) : {}); }
+      catch (err) { reject(err); }
+    });
+    req.on('error', reject);
+  });
+}
+
+const server = http.createServer(async (req, res) =&gt; {
+  const url = new URL(req.url, `http://${req.headers.host}`);
+  const parts = url.pathname.split('/').filter(Boolean); // ['books', '3']
+
+  if (parts[0] !== 'books' || parts.length &gt; 2) {
+    return sendJson(res, 404, { error: 'Not found' });
+  }
+  const id = parts[1] ? Number(parts[1]) : null;
+
+  try {
+    if (req.method === 'GET' &amp;&amp; id === null) {
+      return sendJson(res, 200, [...books.values()]);
+    }
+    if (req.method === 'POST' &amp;&amp; id === null) {
+      const { title, author } = await readJson(req);
+      if (typeof title !== 'string' || !title.trim()) {
+        return sendJson(res, 400, { error: 'title is required' });
+      }
+      const book = { id: nextId++, title: title.trim(), author: author || null };
+      books.set(book.id, book);
+      res.setHeader('Location', `/books/${book.id}`);
+      return sendJson(res, 201, book);
+    }
+    if (id === null) {
+      res.setHeader('Allow', 'GET, POST');
+      return sendJson(res, 405, { error: 'Method not allowed' });
+    }
+    if (!books.has(id)) {
+      return sendJson(res, 404, { error: 'Book not found' });
+    }
+    if (req.method === 'GET') {
+      return sendJson(res, 200, books.get(id));
+    }
+    if (req.method === 'PUT') {
+      const { title, author } = await readJson(req);
+      if (typeof title !== 'string' || !title.trim()) {
+        return sendJson(res, 400, { error: 'title is required' });
+      }
+      const book = { id, title: title.trim(), author: author || null };
+      books.set(id, book);
+      return sendJson(res, 200, book);
+    }
+    if (req.method === 'DELETE') {
+      books.delete(id);
+      res.writeHead(204);
+      return res.end();
+    }
+    res.setHeader('Allow', 'GET, PUT, DELETE');
+    return sendJson(res, 405, { error: 'Method not allowed' });
+  } catch (err) {
+    return sendJson(res, 400, { error: 'Invalid JSON body' });
+  }
+});
+
+server.listen(3000, () =&gt; console.log('API on http://localhost:3000'));</code></pre>
+            <p>Things worth noticing:</p>
+            <ul>
+              <li><strong>Body parsing is manual.</strong> Node delivers the request body as a stream of chunks, so <code>readJson</code> collects them and parses once the <code>end</code> event fires. Malformed JSON becomes a <code>400 Bad Request</code> instead of crashing the server.</li>
+              <li><strong>Routing is just string work.</strong> The path is split into segments; <code>/books/3</code> becomes <code>['books', '3']</code>.</li>
+              <li><strong>Validation happens before storage.</strong> A missing or empty <code>title</code> returns 400 with a clear message.</li>
+              <li><strong>Creation returns 201 plus a <code>Location</code> header</strong> pointing at the new resource, and <code>DELETE</code> returns 204 with an empty body.</li>
+              <li><strong>Unsupported methods get 405</strong> together with an <code>Allow</code> header listing what is permitted.</li>
+            </ul>
+          </section>
+
+          <section class="mb-5" id="testing">
+            <h2 class="h3 fw-semibold">4. Testing With curl</h2>
+            <p>With the server running, open another terminal. The <code>-i</code> flag prints the status line and headers so you can check codes, not just bodies.</p>
+            <pre class="bg-dark text-light p-3 rounded"><code># Create a book
+curl -i -X POST http://localhost:3000/books \
+  -H "Content-Type: application/json" \
+  -d '{"title": "Dune", "author": "Frank Herbert"}'
+
+# List, read, replace, delete
+curl -i http://localhost:3000/books
+curl -i http://localhost:3000/books/1
+curl -i -X PUT http://localhost:3000/books/1 \
+  -H "Content-Type: application/json" \
+  -d '{"title": "Dune Messiah", "author": "Frank Herbert"}'
+curl -i -X DELETE http://localhost:3000/books/1</code></pre>
+            <p>The first command should answer <code>HTTP/1.1 201 Created</code> with <code>Location: /books/1</code> and the body <code>{"id":1,"title":"Dune","author":"Frank Herbert"}</code>. After the <code>DELETE</code>, requesting <code>/books/1</code> again returns 404. Try sending <code>{bad</code> as the body to confirm you get a 400 rather than a crash.</p>
+          </section>
+
+          <section class="mb-5" id="express">
+            <h2 class="h3 fw-semibold">5. The Same API With Express</h2>
+            <p>Writing routing and parsing by hand gets tedious as an API grows. Express is a minimal, widely used framework that adds a router, route parameters such as <code>:id</code>, JSON body parsing and response helpers. Install it with <code>npm install express</code>, then:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>const express = require('express');
+const app = express();
+app.use(express.json());
+
+const books = new Map();
+let nextId = 1;
+
+app.get('/books', (req, res) =&gt; {
+  res.json([...books.values()]);
+});
+
+app.get('/books/:id', (req, res) =&gt; {
+  const book = books.get(Number(req.params.id));
+  if (!book) return res.status(404).json({ error: 'Book not found' });
+  res.json(book);
+});
+
+app.post('/books', (req, res) =&gt; {
+  const { title, author } = req.body ?? {};
+  if (typeof title !== 'string' || !title.trim()) {
+    return res.status(400).json({ error: 'title is required' });
+  }
+  const book = { id: nextId++, title: title.trim(), author: author || null };
+  books.set(book.id, book);
+  res.status(201).location(`/books/${book.id}`).json(book);
+});
+
+app.delete('/books/:id', (req, res) =&gt; {
+  if (!books.delete(Number(req.params.id))) {
+    return res.status(404).json({ error: 'Book not found' });
+  }
+  res.status(204).end();
+});
+
+app.listen(3000, () =&gt; console.log('API on http://localhost:3000'));</code></pre>
+            <p><code>express.json()</code> is <em>middleware</em>: a function that runs before your route handlers and fills <code>req.body</code> with the parsed JSON. <code>res.status(...).json(...)</code> sets the status, the <code>Content-Type</code> header and the body in one step. Note that <code>req.params.id</code> is always a string, so it is converted with <code>Number()</code> before the <code>Map</code> lookup. Adding <code>PUT</code> works exactly like <code>POST</code> but uses <code>app.put('/books/:id', ...)</code>.</p>
+          </section>
+
+          <section class="mb-5" id="production">
+            <h2 class="h3 fw-semibold">6. Toward a Production API</h2>
+            <p>The examples above teach the shape of a REST API. Before real users depend on it, you would normally add:</p>
+            <ul>
+              <li><strong>A database.</strong> Replace the <code>Map</code> with PostgreSQL, MySQL, MongoDB or similar, and use parameterized queries to prevent injection.</li>
+              <li><strong>Schema validation.</strong> Describe the expected body once and reject anything that does not match, instead of hand-written <code>if</code> checks.</li>
+              <li><strong>Consistent error format.</strong> Return the same JSON shape (for example <code>{ "error": "..." }</code>) for every failure, and use a central error handler so unexpected exceptions become a 500 without leaking stack traces.</li>
+              <li><strong>Authentication and authorization.</strong> Verify a token on each request and return 401 when it is missing or invalid, 403 when the user is known but not allowed.</li>
+              <li><strong>Pagination.</strong> Never return an unbounded list; accept query parameters such as <code>?limit=20&amp;offset=40</code>.</li>
+              <li><strong>Versioning.</strong> Prefix routes with <code>/v1</code> so you can change behavior later without breaking existing clients.</li>
+              <li><strong>Configuration from the environment.</strong> Read the port and secrets from environment variables (for example <code>process.env.PORT</code>) instead of hard-coding them.</li>
+            </ul>
+          </section>
+
+          <section class="mb-5" id="common-mistakes">
+            <h2 class="h3 fw-semibold">7. Common Mistakes and Practice</h2>
+            <ul>
+              <li><strong>Returning 200 for everything.</strong> An error body with a 200 status hides failures from clients and monitoring tools.</li>
+              <li><strong>Verbs in URLs.</strong> <code>POST /createBook</code> duplicates what the method already expresses; use <code>POST /books</code>.</li>
+              <li><strong>Forgetting the JSON content type.</strong> Without <code>Content-Type: application/json</code> on the request, <code>express.json()</code> skips the body, so <code>req.body</code> is undefined (Express 5) or an empty object (Express 4).</li>
+              <li><strong>Comparing string IDs to numbers.</strong> <code>"3" === 3</code> is false, so lookups silently fail.</li>
+              <li><strong>Trusting client input.</strong> Validate types and lengths, and never build SQL by concatenating strings.</li>
+              <li><strong>Unhandled async errors.</strong> A rejected promise in a handler can leave the request hanging; always catch and respond.</li>
+            </ul>
+            <p><strong>Practice:</strong> extend the plain-Node server with <code>PATCH /books/:id</code> that updates only the fields provided; add <code>?author=</code> filtering to <code>GET /books</code>; and make <code>POST</code> reject titles longer than 200 characters with a 400 response.</p>
+          </section>
+
+          <section class="mb-5" id="key-takeaways">
+            <h2 class="h3 fw-semibold">Key Takeaways</h2>
+            <ul>
+              <li>Model your API as resources (nouns) and let HTTP methods supply the actions.</li>
+              <li>Use precise status codes: 200, 201, 204, 400, 404, 405 and 500 cover most cases.</li>
+              <li>Node's <code>http</code> module is enough to build an API; Express removes the repetitive routing and parsing.</li>
+              <li>Validate every input and return a consistent JSON error shape.</li>
+              <li>Add persistence, auth, pagination and versioning before going to production.</li>
+            </ul>
+          </section>
+
+          <hr class="my-4">
+          <p><a href="../" class="btn btn-secondary btn-sm">← Back to Index</a></p>
+        </article>
+      </div>
+
+      <div class="col-lg-4">
+        <aside class="p-4 bg-body-tertiary rounded">
+          <h4 class="fw-semibold">Table of Contents</h4>
+          <ol class="list-unstyled mb-0">
+            <li><a href="#introduction">1. Introduction</a></li>
+            <li><a href="#rest-principles">2. REST Principles in Practice</a></li>
+            <li><a href="#plain-node">3. A Complete API With Plain Node</a></li>
+            <li><a href="#testing">4. Testing With curl</a></li>
+            <li><a href="#express">5. The Same API With Express</a></li>
+            <li><a href="#production">6. Toward a Production API</a></li>
+            <li><a href="#common-mistakes">7. Common Mistakes and Practice</a></li>
+            <li><a href="#key-takeaways">Key Takeaways</a></li>
+          </ol>
+        </aside>
+      </div>
+    </div>
+  </main>
 
   <div id="footer-component"><!-- FOOTER_START -->
 <!-- =========================================================================

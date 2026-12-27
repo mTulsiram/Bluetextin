@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="How To Prevent Xss And Sql Injection on BlueTEXT.in.">
+  <meta name="description" content="Learn how XSS and SQL injection work and how to stop them with parameterized queries, context-aware escaping, safe DOM APIs, sanitizers and CSP headers.">
   <meta name="robots" content="index,follow">
-  <title>How To Prevent Xss And Sql Injection | BlueTEXT</title>
+  <title>How to Prevent XSS and SQL Injection | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tutorials/security/how-to-prevent-xss-and-sql-injection">
     <style data-inline="css/main.css">
 /* =========================================================================
@@ -1794,7 +1794,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
       <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="/">Home</a></li>
         <li class="breadcrumb-item"><a href="/pages/tutorials/">Tutorials</a></li>
-        <li class="breadcrumb-item active" aria-current="page">How To Prevent Xss And Sql Injection</li>
+        <li class="breadcrumb-item active" aria-current="page">How to Prevent XSS and SQL Injection</li>
       </ol>
     </nav>
 
@@ -1802,43 +1802,186 @@ nav[aria-label="Breadcrumb"] li:last-child {
       <div class="col-lg-8">
         <article class="blog-post">
           <header class="mb-4">
-            <h1 class="fw-bold mb-1">How To Prevent Xss And Sql Injection</h1>
-            <div class="text-muted fst-italic mb-2">Tutorial • 10 min read</div>
+            <h1 class="fw-bold mb-1">How to Prevent XSS and SQL Injection</h1>
+            <div class="text-muted fst-italic mb-2">Tutorial • 8 min read</div>
             <hr>
           </header>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">1. Introduction</h2>
-            <p>Welcome to this comprehensive guide on <strong>How To Prevent Xss And Sql Injection</strong>. Understanding these concepts is essential for developers, students, and professionals looking to master modern technology stacks.</p>
-            <p>In this section, we will explore the core concepts, examine real-world use cases, and walk through structured examples that make learning fast, interactive, and easy to follow.</p>
+          <section class="mb-5" id="introduction">
+            <h2 class="h3 fw-semibold">1. Introduction: one root cause, two attacks</h2>
+            <p>Cross-site scripting (XSS) and SQL injection look like different problems. One runs JavaScript in a victim's browser; the other runs unintended commands against your database. Underneath, they share a single root cause: <strong>untrusted data is mixed into a string that some interpreter treats as code</strong>. For XSS the interpreter is the browser's HTML and JavaScript parser. For SQL injection it is the database's query parser.</p>
+            <p>Once you see it that way, the defences follow naturally. You either keep data and code in separate channels (parameterized queries, <code>textContent</code>), or you encode data so the interpreter can only ever read it as data (context-aware output escaping). Input validation and defence-in-depth headers help, but they are a second line, not the first.</p>
+            <p>This tutorial walks through how each attack works, shows vulnerable and fixed code side by side in JavaScript (Node.js) and Python, and finishes with a checklist you can apply to any project.</p>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">2. Core Concepts & Syntax</h2>
-            <p>Here are the key takeaways you need to know when working with How To Prevent Xss And Sql Injection:</p>
-            <ul>
-              <li><strong>Efficiency:</strong> Always prioritize clean execution and resource optimization.</li>
-              <li><strong>Security:</strong> Follow best practices regarding data privacy and memory safety.</li>
-              <li><strong>Maintainability:</strong> Write clear, self-documenting structures that are easy to debug.</li>
-            </ul>
-            
-            <div class="card bg-light border-start border-primary border-4 p-3 my-3">
-              <div class="card-body p-0">
-                <h3 class="h6 fw-bold">Code Example:</h3>
-                <pre class="bg-dark text-light p-3 rounded mb-0"><code>// Demonstration of How To Prevent Xss And Sql Injection
-function demo() {
-  console.log("Exploring: How To Prevent Xss And Sql Injection");
-  // Add your custom logic here
+          <section class="mb-5" id="sql-injection">
+            <h2 class="h3 fw-semibold">2. How SQL injection works</h2>
+            <p>Imagine a login lookup built by gluing strings together:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>// VULNERABLE: never build SQL by concatenation
+const sql = "SELECT id, name FROM users WHERE email = '" + email + "'";</code></pre>
+            <p>If a user submits the email <code>alice@example.com</code>, the query is fine. But if they submit <code>' OR '1'='1</code>, the final string becomes:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>SELECT id, name FROM users WHERE email = '' OR '1'='1'</code></pre>
+            <p>The condition is now true for every row, so the query returns the whole table. The attacker's quote character closed your string literal and everything after it became SQL. Depending on the database, driver and permissions, the same trick can read other tables (using <code>UNION SELECT</code>), modify data, or, in badly configured systems, run operating-system commands. Even when results are not shown directly, attackers can extract data one bit at a time with "blind" techniques that measure true/false responses or time delays.</p>
+            <p>Notice that the problem is not the quote character itself. Names like O'Brien are legitimate. The problem is that the database cannot tell which parts of the string you wrote and which parts the user supplied.</p>
+          </section>
+
+          <section class="mb-5" id="parameterized-queries">
+            <h2 class="h3 fw-semibold">3. The fix: parameterized queries</h2>
+            <p>A parameterized query (also called a prepared statement or bound parameters) sends the SQL text and the values separately. The database parses the query structure first, with placeholders, and only then plugs in the values as pure data. No value can change the structure, no matter what characters it contains.</p>
+            <h3 class="h5 fw-semibold mt-4">Python with sqlite3</h3>
+            <p>This example is complete and runnable with the Python standard library:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>import sqlite3
+
+conn = sqlite3.connect(":memory:")
+conn.execute("CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, email TEXT)")
+conn.executemany(
+    "INSERT INTO users (name, email) VALUES (?, ?)",
+    [("Alice", "alice@example.com"), ("Bob", "bob@example.com")],
+)
+
+attack = "' OR '1'='1"
+
+# Vulnerable: string formatting lets the input rewrite the query
+unsafe = conn.execute(
+    f"SELECT name FROM users WHERE email = '{attack}'"
+).fetchall()
+print("unsafe:", unsafe)   # unsafe: [('Alice',), ('Bob',)]
+
+# Safe: the ? placeholder binds the value as data
+safe = conn.execute(
+    "SELECT name FROM users WHERE email = ?", (attack,)
+).fetchall()
+print("safe:", safe)       # safe: []</code></pre>
+            <p>The safe query looks for a user whose email is literally <code>' OR '1'='1</code>, finds none, and returns an empty list.</p>
+            <h3 class="h5 fw-semibold mt-4">Node.js with node-postgres</h3>
+            <pre class="bg-dark text-light p-3 rounded"><code>// npm install pg
+const { Pool } = require("pg");
+const pool = new Pool(); // reads PG* environment variables
+
+async function findUserByEmail(email) {
+  const result = await pool.query(
+    "SELECT id, name FROM users WHERE email = $1",
+    [email]
+  );
+  return result.rows[0] || null;
+}</code></pre>
+            <p>Placeholder syntax varies by driver: <code>?</code> for SQLite and MySQL drivers, <code>$1, $2</code> for PostgreSQL, <code>%s</code> for Python's psycopg. Note that <code>%s</code> in psycopg is a placeholder passed as a separate argument, not Python string formatting. Writing <code>cursor.execute("... = '%s'" % email)</code> is still vulnerable.</p>
+            <h3 class="h5 fw-semibold mt-4">When you cannot use a placeholder</h3>
+            <p>Placeholders work for <em>values</em> only. You cannot bind a table name, column name or sort direction. For those, use an allow-list that maps user input to known-good identifiers:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>const SORTABLE = { name: "name", created: "created_at" };
+const DIRECTIONS = { asc: "ASC", desc: "DESC" };
+
+function buildOrderBy(sortKey, dir) {
+  const column = SORTABLE[sortKey] || "created_at";
+  const direction = DIRECTIONS[dir] || "DESC";
+  return `ORDER BY ${column} ${direction}`;
 }
-demo();</code></pre>
-              </div>
-            </div>
+
+console.log(buildOrderBy("name", "asc"));          // ORDER BY name ASC
+console.log(buildOrderBy("id; DROP TABLE x", "")); // ORDER BY created_at DESC</code></pre>
+            <p>ORMs and query builders such as SQLAlchemy, Django's ORM, Prisma or Knex parameterize values for you, but every one of them also has a "raw SQL" escape hatch. Raw queries need the same care as hand-written ones.</p>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">3. Advanced Techniques</h2>
-            <p>Once you are comfortable with the basics of How To Prevent Xss And Sql Injection, you can start utilizing advanced patterns such as concurrent processing, structural design patterns, and automated pipeline integration.</p>
-            <p>Be sure to benchmark your implementations to find bottlenecks and memory leaks early in the development lifecycle.</p>
+          <section class="mb-5" id="xss">
+            <h2 class="h3 fw-semibold">4. How cross-site scripting works</h2>
+            <p>XSS happens when an attacker gets their input rendered as active content in someone else's browser. Because the script runs on your origin, it can read anything the page can: the DOM, non-HttpOnly cookies, tokens in <code>localStorage</code>, and it can send requests as the logged-in user. There are three common variants:</p>
+            <ul>
+              <li><strong>Stored XSS:</strong> the payload is saved (a comment, a profile name) and served to every visitor.</li>
+              <li><strong>Reflected XSS:</strong> the payload arrives in a request, such as a search query parameter, and the server echoes it straight back into the page.</li>
+              <li><strong>DOM-based XSS:</strong> client-side JavaScript reads untrusted data (for example <code>location.hash</code>) and writes it into a dangerous sink like <code>innerHTML</code>, with no server involvement.</li>
+            </ul>
+            <p>A classic DOM-based bug:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>// VULNERABLE: untrusted text treated as HTML
+const params = new URLSearchParams(location.search);
+document.getElementById("greeting").innerHTML =
+  "Hello, " + params.get("name");</code></pre>
+            <p>Visiting <code>?name=&lt;img src=x onerror=alert(document.domain)&gt;</code> makes the browser create an image element whose error handler runs the attacker's code. Blocking the word "script" does not help: event handlers, <code>javascript:</code> URLs and SVG elements offer many other routes.</p>
+          </section>
+
+          <section class="mb-5" id="preventing-xss">
+            <h2 class="h3 fw-semibold">5. Preventing XSS: encode for the context</h2>
+            <h3 class="h5 fw-semibold mt-4">Use safe DOM APIs</h3>
+            <p>The simplest fix for the example above is to stop asking the browser to parse HTML at all:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>// SAFE: textContent never parses markup
+document.getElementById("greeting").textContent =
+  "Hello, " + params.get("name");</code></pre>
+            <p>Prefer <code>textContent</code>, <code>setAttribute</code> for ordinary attributes, and <code>document.createElement</code> over <code>innerHTML</code>, <code>outerHTML</code>, <code>insertAdjacentHTML</code> and <code>document.write</code>.</p>
+            <h3 class="h5 fw-semibold mt-4">Escape when you must build HTML strings</h3>
+            <p>Server-side templates and some client code do build HTML as text. In that case, escape the five characters that are special in HTML text and quoted attribute values:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>function escapeHtml(value) {
+  return String(value)
+    .replace(/&amp;/g, "&amp;amp;")
+    .replace(/&lt;/g, "&amp;lt;")
+    .replace(/&gt;/g, "&amp;gt;")
+    .replace(/"/g, "&amp;quot;")
+    .replace(/'/g, "&amp;#39;");
+}
+
+console.log(escapeHtml('&lt;img src=x onerror="alert(1)"&gt;'));
+// &amp;lt;img src=x onerror=&amp;quot;alert(1)&amp;quot;&amp;gt;</code></pre>
+            <p>The ampersand must be replaced first, otherwise you would double-encode the entities you just created. Most template engines (Jinja2, Django templates, EJS's <code>&lt;%= %&gt;</code>, Handlebars' <code>{{ }}</code>) and frameworks like React do this escaping automatically. Bugs appear when developers switch it off with features such as <code>|safe</code>, <code>&lt;%- %&gt;</code>, <code>{{{ }}}</code> or React's <code>dangerouslySetInnerHTML</code>.</p>
+            <h3 class="h5 fw-semibold mt-4">Context matters</h3>
+            <p>HTML escaping protects HTML text and quoted attributes. It is not enough everywhere:</p>
+            <ul>
+              <li><strong>URLs in <code>href</code>/<code>src</code>:</strong> escaping does not stop <code>javascript:alert(1)</code>. Parse the URL and allow only <code>http:</code> and <code>https:</code> (and perhaps <code>mailto:</code>).</li>
+              <li><strong>Inside <code>&lt;script&gt;</code> blocks:</strong> do not interpolate user data into JavaScript source. Put it in a <code>data-</code> attribute or a JSON block and read it at runtime.</li>
+              <li><strong>Inline event handlers and CSS:</strong> avoid placing untrusted data there entirely.</li>
+            </ul>
+            <pre class="bg-dark text-light p-3 rounded"><code>function safeHref(input) {
+  try {
+    const url = new URL(input, "https://example.com");
+    return ["http:", "https:"].includes(url.protocol) ? url.href : "#";
+  } catch {
+    return "#";
+  }
+}
+
+console.log(safeHref("https://example.com/docs")); // https://example.com/docs
+console.log(safeHref("javascript:alert(1)"));       // #</code></pre>
+            <h3 class="h5 fw-semibold mt-4">When users need to submit HTML</h3>
+            <p>Rich-text editors and Markdown renderers produce HTML on purpose. Run that HTML through a well-maintained sanitizer such as DOMPurify (browser and Node) or a server-side equivalent, configured with an allow-list of tags and attributes. Do not write your own regex-based sanitizer; HTML parsing has too many edge cases.</p>
+          </section>
+
+          <section class="mb-5" id="defense-in-depth">
+            <h2 class="h3 fw-semibold">6. Defence in depth</h2>
+            <p>Correct escaping and parameterization are the real fixes. These layers limit the damage when something slips through:</p>
+            <ul>
+              <li><strong>Content Security Policy (CSP):</strong> a response header like <code>Content-Security-Policy: script-src 'self'; object-src 'none'; base-uri 'none'</code> stops the browser from running inline scripts and scripts from unknown hosts. Nonce- or hash-based policies allow specific inline scripts you trust.</li>
+              <li><strong>Cookie flags:</strong> mark session cookies <code>HttpOnly</code> (not readable from JavaScript), <code>Secure</code> and <code>SameSite=Lax</code> or <code>Strict</code>.</li>
+              <li><strong>Input validation:</strong> reject data that does not match the expected shape, such as a numeric ID that is not a number or an email without an <code>@</code>. Validation reduces attack surface but does not replace output encoding, because valid data (like O'Brien) can still contain special characters.</li>
+              <li><strong>Least-privilege database accounts:</strong> the web app's database user should not own the schema or have rights it never needs, such as dropping tables or reading unrelated databases.</li>
+              <li><strong>Generic error messages:</strong> do not show raw database errors to users; they help attackers map your schema.</li>
+              <li><strong>Automated checks:</strong> static analysis, linters that flag <code>innerHTML</code> and string-built SQL, and dynamic scanners in CI catch regressions early.</li>
+            </ul>
+          </section>
+
+          <section class="mb-5" id="common-mistakes">
+            <h2 class="h3 fw-semibold">7. Common mistakes and practice</h2>
+            <h3 class="h5 fw-semibold">Common mistakes</h3>
+            <ul>
+              <li>Escaping quotes by hand (<code>replace("'", "''")</code>) instead of using placeholders. It is easy to miss an edge case, and it does nothing for numeric contexts like <code>WHERE id = 1 OR 1=1</code>.</li>
+              <li>Trusting data because it came from your own database. Stored XSS works precisely because yesterday's input is today's output.</li>
+              <li>Filtering input with a blocklist (removing <code>&lt;script&gt;</code>) instead of encoding output.</li>
+              <li>Escaping twice, which shows users <code>&amp;amp;lt;</code> garbage, or escaping on input and then storing the encoded form, which breaks non-HTML uses of the data.</li>
+              <li>Using framework escape hatches (<code>dangerouslySetInnerHTML</code>, <code>|safe</code>, raw SQL) without a sanitizer or parameters.</li>
+            </ul>
+            <h3 class="h5 fw-semibold">Practice</h3>
+            <ol>
+              <li>Run the Python sqlite3 example above, then change the unsafe query to search by <code>name</code> and craft an input that returns every row.</li>
+              <li>Find every use of <code>innerHTML</code> in a project you own. For each, decide whether it can become <code>textContent</code> or needs <code>escapeHtml</code> or a sanitizer.</li>
+              <li>Add a strict CSP header to a test site and use the browser console to see which inline scripts it blocks.</li>
+            </ol>
+          </section>
+
+          <section class="mb-5" id="key-takeaways">
+            <h2 class="h3 fw-semibold">Key takeaways</h2>
+            <ul>
+              <li>Both attacks come from mixing untrusted data into code.</li>
+              <li>Use parameterized queries for every SQL value; use allow-lists for identifiers.</li>
+              <li>Render untrusted text with <code>textContent</code> or auto-escaping templates; encode for the exact output context.</li>
+              <li>Sanitize user-supplied HTML with a proven library, never a homemade regex.</li>
+              <li>Add CSP, HttpOnly cookies and least-privilege database users as backup layers.</li>
+            </ul>
           </section>
 
           <hr class="my-4">
@@ -1851,8 +1994,13 @@ demo();</code></pre>
           <h4 class="fw-semibold">Table of Contents</h4>
           <ol class="list-unstyled mb-0">
             <li><a href="#introduction">1. Introduction</a></li>
-            <li><a href="#core-concepts">2. Core Concepts</a></li>
-            <li><a href="#advanced">3. Advanced Techniques</a></li>
+            <li><a href="#sql-injection">2. How SQL injection works</a></li>
+            <li><a href="#parameterized-queries">3. Parameterized queries</a></li>
+            <li><a href="#xss">4. How XSS works</a></li>
+            <li><a href="#preventing-xss">5. Preventing XSS</a></li>
+            <li><a href="#defense-in-depth">6. Defence in depth</a></li>
+            <li><a href="#common-mistakes">7. Common mistakes and practice</a></li>
+            <li><a href="#key-takeaways">Key takeaways</a></li>
           </ol>
         </aside>
       </div>

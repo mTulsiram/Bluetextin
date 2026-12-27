@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Data Structures And Algorithms Guide on BlueTEXT.in.">
+  <meta name="description" content="Learn data structures and algorithms with Big-O, hash tables, stacks, queues, trees, graphs, BFS, sorting and dynamic programming, with runnable JS examples.">
   <meta name="robots" content="index,follow">
   <title>Data Structures And Algorithms Guide | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tutorials/programming/data-structures-and-algorithms-guide">
@@ -1803,42 +1803,155 @@ nav[aria-label="Breadcrumb"] li:last-child {
         <article class="blog-post">
           <header class="mb-4">
             <h1 class="fw-bold mb-1">Data Structures And Algorithms Guide</h1>
-            <div class="text-muted fst-italic mb-2">Tutorial • 10 min read</div>
+            <div class="text-muted fst-italic mb-2">Tutorial • 9 min read</div>
             <hr>
           </header>
 
-          <section class="mb-5">
+          <section class="mb-5" id="introduction">
             <h2 class="h3 fw-semibold">1. Introduction</h2>
-            <p>Welcome to this comprehensive guide on <strong>Data Structures And Algorithms Guide</strong>. Understanding these concepts is essential for developers, students, and professionals looking to master modern technology stacks.</p>
-            <p>In this section, we will explore the core concepts, examine real-world use cases, and walk through structured examples that make learning fast, interactive, and easy to follow.</p>
+            <p>A <strong>data structure</strong> is a way of organising data in memory so that certain operations are cheap. An <strong>algorithm</strong> is a precise, finite sequence of steps that solves a problem. The two are inseparable: the structure you pick decides which algorithms are fast, and the algorithm you need decides which structure to pick.</p>
+            <p>This guide covers the core ideas every programmer should know: how to measure cost with Big-O notation, the handful of structures you will use daily (arrays, hash tables, stacks, queues, trees and graphs), and the classic techniques of searching, sorting, traversal and dynamic programming. All examples are in JavaScript and run as-is in Node.js or a browser console.</p>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">2. Core Concepts & Syntax</h2>
-            <p>Here are the key takeaways you need to know when working with Data Structures And Algorithms Guide:</p>
+          <section class="mb-5" id="big-o">
+            <h2 class="h3 fw-semibold">2. Measuring Cost with Big-O</h2>
+            <p>Big-O notation describes how the running time (or memory use) of an algorithm grows as the input size <em>n</em> grows. It ignores constant factors and keeps only the dominant term, so an algorithm that does <code>3n + 10</code> steps is simply O(n).</p>
             <ul>
-              <li><strong>Efficiency:</strong> Always prioritize clean execution and resource optimization.</li>
-              <li><strong>Security:</strong> Follow best practices regarding data privacy and memory safety.</li>
-              <li><strong>Maintainability:</strong> Write clear, self-documenting structures that are easy to debug.</li>
+              <li><strong>O(1)</strong> constant: reading <code>arr[i]</code>, looking up a key in a hash table (on average).</li>
+              <li><strong>O(log n)</strong> logarithmic: binary search, operations on a balanced binary search tree. Doubling <em>n</em> adds only one step.</li>
+              <li><strong>O(n)</strong> linear: scanning every element once.</li>
+              <li><strong>O(n log n)</strong>: efficient comparison sorts such as merge sort and heapsort.</li>
+              <li><strong>O(n²)</strong> quadratic: two nested loops over the same input, e.g. bubble sort.</li>
+              <li><strong>O(2ⁿ)</strong> exponential: trying every subset; only feasible for small <em>n</em>.</li>
             </ul>
-            
-            <div class="card bg-light border-start border-primary border-4 p-3 my-3">
-              <div class="card-body p-0">
-                <h3 class="h6 fw-bold">Code Example:</h3>
-                <pre class="bg-dark text-light p-3 rounded mb-0"><code>// Demonstration of Data Structures And Algorithms Guide
-function demo() {
-  console.log("Exploring: Data Structures And Algorithms Guide");
-  // Add your custom logic here
+            <p>To get a feel for the difference, take <em>n</em> = 1,000,000. A linear scan does about a million steps. Binary search needs at most 20 comparisons, because 2²⁰ = 1,048,576 ≥ 1,000,000. A quadratic algorithm would need around 10¹² steps, which is minutes to hours even on fast hardware.</p>
+            <p>Binary search shows how a structural property (the array is sorted) enables a faster algorithm. Each comparison halves the remaining range:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>function binarySearch(arr, target) {
+  let lo = 0, hi = arr.length - 1;
+  while (lo &lt;= hi) {
+    const mid = lo + Math.floor((hi - lo) / 2);
+    if (arr[mid] === target) return mid;
+    if (arr[mid] &lt; target) lo = mid + 1;
+    else hi = mid - 1;
+  }
+  return -1; // not found
 }
-demo();</code></pre>
-              </div>
-            </div>
+
+console.log(binarySearch([2, 5, 8, 12, 16, 23, 38, 56, 72, 91], 23)); // 5</code></pre>
+            <p>Tracing it: the range starts at indices 0..9, so <code>mid</code> = 4 (value 16). 16 &lt; 23, so the search moves to 5..9, <code>mid</code> = 7 (value 56). 56 &gt; 23, so the range becomes 5..6, <code>mid</code> = 5, and the value 23 is found in three comparisons.</p>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">3. Advanced Techniques</h2>
-            <p>Once you are comfortable with the basics of Data Structures And Algorithms Guide, you can start utilizing advanced patterns such as concurrent processing, structural design patterns, and automated pipeline integration.</p>
-            <p>Be sure to benchmark your implementations to find bottlenecks and memory leaks early in the development lifecycle.</p>
+          <section class="mb-5" id="linear-structures">
+            <h2 class="h3 fw-semibold">3. Arrays, Hash Tables, Stacks and Queues</h2>
+            <p><strong>Arrays</strong> store elements contiguously, giving O(1) access by index and O(1) amortised append at the end. Inserting or deleting at the front or middle is O(n) because later elements must shift.</p>
+            <p><strong>Hash tables</strong> (JavaScript's <code>Map</code> and <code>Set</code>, Python's <code>dict</code> and <code>set</code>) map keys to slots with a hash function, giving average O(1) insert, delete and lookup. The worst case is O(n) when many keys collide, but good hash functions make that rare. A classic use is replacing a nested loop with a single pass:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>function hasDuplicate(nums) {
+  const seen = new Set();
+  for (const n of nums) {
+    if (seen.has(n)) return true;
+    seen.add(n);
+  }
+  return false;
+}
+
+console.log(hasDuplicate([3, 1, 4, 1, 5])); // true</code></pre>
+            <p>Comparing every pair would be O(n²); the set version is O(n) time at the cost of O(n) extra memory. Trading memory for speed like this is one of the most common moves in algorithm design.</p>
+            <p>A <strong>stack</strong> is last-in, first-out (LIFO): you push and pop at the same end. Stacks model function calls, undo history and nested structures. Checking balanced brackets is the textbook example:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>function isBalanced(str) {
+  const pairs = { ')': '(', ']': '[', '}': '{' };
+  const stack = [];
+  for (const ch of str) {
+    if (ch === '(' || ch === '[' || ch === '{') stack.push(ch);
+    else if (ch in pairs) {
+      if (stack.pop() !== pairs[ch]) return false;
+    }
+  }
+  return stack.length === 0;
+}
+
+console.log(isBalanced('{[()()]}')); // true
+console.log(isBalanced('([)]'));     // false</code></pre>
+            <p>A <strong>queue</strong> is first-in, first-out (FIFO): add at the back, remove from the front. Queues model task scheduling and breadth-first search. In JavaScript, <code>array.shift()</code> is O(n), so for large queues keep a head index (as in the BFS example below) or use a linked list or ring buffer.</p>
+          </section>
+
+          <section class="mb-5" id="trees-graphs">
+            <h2 class="h3 fw-semibold">4. Trees, Heaps and Graphs</h2>
+            <p>A <strong>tree</strong> is a hierarchy of nodes with one root and no cycles. In a <strong>binary search tree</strong> (BST), every node's left subtree holds smaller keys and its right subtree larger keys, so search, insert and delete take O(h) time, where <em>h</em> is the height. A balanced tree (AVL, red-black) keeps <em>h</em> at O(log n); an unbalanced one built from already-sorted input degrades into a linked list with O(n) operations.</p>
+            <p>A <strong>binary heap</strong> is a complete binary tree, usually stored in an array, where each parent is no larger (min-heap) or no smaller (max-heap) than its children. It gives O(1) access to the minimum or maximum and O(log n) insert and remove, which makes it the standard implementation of a <strong>priority queue</strong>. For the node at index <code>i</code>, the children are at <code>2i + 1</code> and <code>2i + 2</code> and the parent at <code>Math.floor((i - 1) / 2)</code>.</p>
+            <p>A <strong>graph</strong> is a set of vertices connected by edges, which may be directed or weighted. Road maps, social networks and package dependencies are all graphs. They are usually stored as an <em>adjacency list</em> (each vertex maps to its neighbours), which uses O(V + E) memory. Breadth-first search (BFS) explores a graph level by level using a queue, so in an unweighted graph it finds the path with the fewest edges:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>function shortestPath(graph, start, goal) {
+  const dist = new Map([[start, 0]]);
+  const queue = [start];
+  let head = 0;               // index of the front of the queue
+  while (head &lt; queue.length) {
+    const node = queue[head++];
+    if (node === goal) return dist.get(node);
+    for (const next of graph[node] || []) {
+      if (!dist.has(next)) {
+        dist.set(next, dist.get(node) + 1);
+        queue.push(next);
+      }
+    }
+  }
+  return -1; // unreachable
+}
+
+const graph = { A: ['B', 'C'], B: ['D'], C: ['D', 'E'], D: ['F'], E: ['F'], F: [] };
+console.log(shortestPath(graph, 'A', 'F')); // 3  (A -&gt; B -&gt; D -&gt; F)</code></pre>
+            <p>BFS runs in O(V + E). Depth-first search (DFS) uses a stack or recursion instead and is the natural fit for cycle detection, topological sorting and exploring every path. For weighted graphs with non-negative weights, Dijkstra's algorithm replaces the plain queue with a priority queue.</p>
+          </section>
+
+          <section class="mb-5" id="sorting">
+            <h2 class="h3 fw-semibold">5. Sorting and Divide and Conquer</h2>
+            <p>Sorting is worth studying because so many other problems become easy once data is ordered: binary search, finding duplicates, merging ranges. Simple sorts such as insertion sort are O(n²) in general but are very fast on small or nearly sorted inputs. Merge sort splits the array in half, sorts each half recursively and merges the results, for O(n log n) time in every case and O(n) extra memory. Quicksort partitions around a pivot; it averages O(n log n) but can hit O(n²) with consistently bad pivots, which randomised pivot choice makes unlikely.</p>
+            <p>It has been proven that any sort that only compares elements needs Ω(n log n) comparisons in the worst case, so merge sort and heapsort are asymptotically optimal among comparison sorts. In practice, use your language's built-in sort. Note that JavaScript's <code>Array.prototype.sort</code> compares elements as strings by default, so <code>[10, 9, 1].sort()</code> returns <code>[1, 10, 9]</code>; pass a comparator like <code>(a, b) =&gt; a - b</code> for numbers.</p>
+          </section>
+
+          <section class="mb-5" id="dynamic-programming">
+            <h2 class="h3 fw-semibold">6. Recursion and Dynamic Programming</h2>
+            <p>Many problems break into smaller copies of themselves. When those subproblems overlap, plain recursion recomputes the same answers again and again. <strong>Dynamic programming</strong> (DP) stores each subproblem's answer once, either top-down with memoisation or bottom-up with a table.</p>
+            <p>Example: how many ways are there to climb <em>n</em> stairs taking 1 or 2 steps at a time? The last move is either a 1-step from stair <em>n</em>−1 or a 2-step from stair <em>n</em>−2, so <code>ways(n) = ways(n−1) + ways(n−2)</code> with <code>ways(0) = ways(1) = 1</code>. That gives 1, 1, 2, 3, 5, 8 for n = 0..5. Naive recursion is O(2ⁿ); the bottom-up version keeps only the last two values:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>function climbStairs(n) {
+  let prev = 1, curr = 1;      // ways(0), ways(1)
+  for (let i = 2; i &lt;= n; i++) {
+    [prev, curr] = [curr, prev + curr];
+  }
+  return curr;
+}
+
+console.log(climbStairs(5)); // 8</code></pre>
+            <p>This runs in O(n) time and O(1) memory. The recipe generalises: define the state, write the recurrence, set the base cases, then choose an order to fill in answers so every dependency is computed first.</p>
+          </section>
+
+          <section class="mb-5" id="practice">
+            <h2 class="h3 fw-semibold">7. Common Mistakes and Practice</h2>
+            <h3 class="h5 fw-semibold">Common mistakes</h3>
+            <ul>
+              <li><strong>Off-by-one errors in binary search:</strong> mixing <code>lo &lt; hi</code> with <code>hi = arr.length - 1</code>, or setting <code>lo = mid</code> instead of <code>mid + 1</code>, which can loop forever.</li>
+              <li><strong>Hidden linear costs:</strong> calling <code>array.includes</code>, <code>indexOf</code> or <code>shift</code> inside a loop quietly turns O(n) code into O(n²).</li>
+              <li><strong>Forgetting the visited set</strong> in graph traversal, which causes infinite loops on cycles.</li>
+              <li><strong>Missing base cases</strong> in recursion, leading to stack overflows.</li>
+              <li><strong>Optimising too early:</strong> for n under a few hundred, the clearest solution is usually fast enough.</li>
+            </ul>
+            <h3 class="h5 fw-semibold">Practice exercises</h3>
+            <ol>
+              <li>Modify <code>binarySearch</code> to return the index of the <em>first</em> occurrence of the target in an array with duplicates.</li>
+              <li>Using a <code>Map</code>, return the indices of two numbers in an array that add up to a target, in O(n).</li>
+              <li>Implement a queue using two stacks and argue why each operation is O(1) amortised.</li>
+              <li>Change <code>shortestPath</code> to return the actual path, not just its length, by recording each node's parent.</li>
+              <li>Extend <code>climbStairs</code> to allow steps of 1, 2 or 3.</li>
+            </ol>
+          </section>
+
+          <section class="mb-5" id="key-takeaways">
+            <h2 class="h3 fw-semibold">Key Takeaways</h2>
+            <ul>
+              <li>Big-O describes growth rate; compare algorithms by their dominant term.</li>
+              <li>Hash tables give average O(1) lookups and often replace nested loops.</li>
+              <li>Stacks (LIFO) suit nesting and backtracking; queues (FIFO) suit level-by-level processing.</li>
+              <li>Balanced trees and heaps give O(log n) operations; BFS and DFS explore graphs in O(V + E).</li>
+              <li>Dynamic programming turns exponential recursion into polynomial time by reusing subproblem answers.</li>
+            </ul>
           </section>
 
           <hr class="my-4">
@@ -1851,8 +1964,13 @@ demo();</code></pre>
           <h4 class="fw-semibold">Table of Contents</h4>
           <ol class="list-unstyled mb-0">
             <li><a href="#introduction">1. Introduction</a></li>
-            <li><a href="#core-concepts">2. Core Concepts</a></li>
-            <li><a href="#advanced">3. Advanced Techniques</a></li>
+            <li><a href="#big-o">2. Measuring Cost with Big-O</a></li>
+            <li><a href="#linear-structures">3. Arrays, Hash Tables, Stacks and Queues</a></li>
+            <li><a href="#trees-graphs">4. Trees, Heaps and Graphs</a></li>
+            <li><a href="#sorting">5. Sorting and Divide and Conquer</a></li>
+            <li><a href="#dynamic-programming">6. Recursion and Dynamic Programming</a></li>
+            <li><a href="#practice">7. Common Mistakes and Practice</a></li>
+            <li><a href="#key-takeaways">Key Takeaways</a></li>
           </ol>
         </aside>
       </div>

@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Networking Basics Ip Subnets Dns on BlueTEXT.in.">
+  <meta name="description" content="Learn IPv4 and IPv6 addressing, subnet masks and CIDR with worked subnetting examples, a Python checker, and how DNS resolution and record types work.">
   <meta name="robots" content="index,follow">
-  <title>Networking Basics Ip Subnets Dns | BlueTEXT</title>
+  <title>Networking Basics: IP, Subnets, DNS | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tutorials/security/networking-basics-ip-subnets-dns">
     <style data-inline="css/main.css">
 /* =========================================================================
@@ -1794,7 +1794,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
       <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="/">Home</a></li>
         <li class="breadcrumb-item"><a href="/pages/tutorials/">Tutorials</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Networking Basics Ip Subnets Dns</li>
+        <li class="breadcrumb-item active" aria-current="page">Networking Basics: IP, Subnets, DNS</li>
       </ol>
     </nav>
 
@@ -1802,43 +1802,171 @@ nav[aria-label="Breadcrumb"] li:last-child {
       <div class="col-lg-8">
         <article class="blog-post">
           <header class="mb-4">
-            <h1 class="fw-bold mb-1">Networking Basics Ip Subnets Dns</h1>
-            <div class="text-muted fst-italic mb-2">Tutorial • 10 min read</div>
+            <h1 class="fw-bold mb-1">Networking Basics: IP Addresses, Subnets, and DNS</h1>
+            <div class="text-muted fst-italic mb-2">Tutorial • 8 min read</div>
             <hr>
           </header>
 
-          <section class="mb-5">
+          <section class="mb-5" id="introduction">
             <h2 class="h3 fw-semibold">1. Introduction</h2>
-            <p>Welcome to this comprehensive guide on <strong>Networking Basics Ip Subnets Dns</strong>. Understanding these concepts is essential for developers, students, and professionals looking to master modern technology stacks.</p>
-            <p>In this section, we will explore the core concepts, examine real-world use cases, and walk through structured examples that make learning fast, interactive, and easy to follow.</p>
+            <p>Every time you open a website, three ideas work together. <strong>IP addresses</strong> identify machines, <strong>subnets</strong> group those addresses into networks that routers can reason about, and <strong>DNS</strong> turns human-friendly names like <code>www.example.com</code> into addresses. If you work in security, these basics come up constantly: firewall rules are written in CIDR notation, network scans target subnets, and many attacks (phishing domains, DNS spoofing, data exfiltration over DNS) abuse name resolution.</p>
+            <p>This tutorial walks through each piece with worked examples you can check by hand, plus a short Python script that does the subnet math for you.</p>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">2. Core Concepts & Syntax</h2>
-            <p>Here are the key takeaways you need to know when working with Networking Basics Ip Subnets Dns:</p>
+          <section class="mb-5" id="ip-addresses">
+            <h2 class="h3 fw-semibold">2. IP Addresses: IPv4 and IPv6</h2>
+            <p>An <strong>IPv4 address</strong> is a 32-bit number, usually written as four decimal octets separated by dots, for example <code>192.168.10.77</code>. Each octet is 8 bits, so each ranges from 0 to 255. Written in binary, that address is:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>192      .168      .10       .77
+11000000 .10101000 .00001010 .01001101</code></pre>
+            <p>32 bits gives about 4.3 billion addresses (2<sup>32</sup> = 4,294,967,296), which is not enough for today's internet. Two things filled the gap:</p>
             <ul>
-              <li><strong>Efficiency:</strong> Always prioritize clean execution and resource optimization.</li>
-              <li><strong>Security:</strong> Follow best practices regarding data privacy and memory safety.</li>
-              <li><strong>Maintainability:</strong> Write clear, self-documenting structures that are easy to debug.</li>
+              <li><strong>Private address ranges</strong> (RFC 1918) that anyone can use internally and that are not routed on the public internet: <code>10.0.0.0/8</code>, <code>172.16.0.0/12</code> (172.16.0.0 to 172.31.255.255), and <code>192.168.0.0/16</code>. A home router uses <strong>NAT</strong> (Network Address Translation) to let many private devices share one public address.</li>
+              <li><strong>IPv6</strong>, which uses 128-bit addresses written as eight groups of four hex digits, e.g. <code>2001:db8:0:0:0:0:0:1</code>, shortened to <code>2001:db8::1</code> (a single run of zero groups can be replaced with <code>::</code>, and leading zeros in a group can be dropped).</li>
             </ul>
-            
-            <div class="card bg-light border-start border-primary border-4 p-3 my-3">
-              <div class="card-body p-0">
-                <h3 class="h6 fw-bold">Code Example:</h3>
-                <pre class="bg-dark text-light p-3 rounded mb-0"><code>// Demonstration of Networking Basics Ip Subnets Dns
-function demo() {
-  console.log("Exploring: Networking Basics Ip Subnets Dns");
-  // Add your custom logic here
-}
-demo();</code></pre>
-              </div>
-            </div>
+            <p>A few special IPv4 addresses are worth memorising: <code>127.0.0.1</code> is loopback (your own machine), <code>0.0.0.0</code> means "any/unspecified" when a server binds to it, and <code>169.254.0.0/16</code> is link-local, which often means a device failed to get an address from DHCP.</p>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">3. Advanced Techniques</h2>
-            <p>Once you are comfortable with the basics of Networking Basics Ip Subnets Dns, you can start utilizing advanced patterns such as concurrent processing, structural design patterns, and automated pipeline integration.</p>
-            <p>Be sure to benchmark your implementations to find bottlenecks and memory leaks early in the development lifecycle.</p>
+          <section class="mb-5" id="subnets-cidr">
+            <h2 class="h3 fw-semibold">3. Subnets, Masks, and CIDR Notation</h2>
+            <p>An IP address has two parts: a <strong>network portion</strong> (which network you are on) and a <strong>host portion</strong> (which device on that network). The <strong>subnet mask</strong> says where the split happens. In <strong>CIDR notation</strong>, the number after the slash is how many leading bits belong to the network.</p>
+            <div class="table-responsive">
+              <table class="table table-sm table-bordered">
+                <thead><tr><th>CIDR</th><th>Subnet mask</th><th>Total addresses</th><th>Usable hosts</th></tr></thead>
+                <tbody>
+                  <tr><td>/8</td><td>255.0.0.0</td><td>16,777,216</td><td>16,777,214</td></tr>
+                  <tr><td>/16</td><td>255.255.0.0</td><td>65,536</td><td>65,534</td></tr>
+                  <tr><td>/22</td><td>255.255.252.0</td><td>1,024</td><td>1,022</td></tr>
+                  <tr><td>/24</td><td>255.255.255.0</td><td>256</td><td>254</td></tr>
+                  <tr><td>/26</td><td>255.255.255.192</td><td>64</td><td>62</td></tr>
+                  <tr><td>/30</td><td>255.255.255.252</td><td>4</td><td>2</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>The formula is simple: with prefix length <em>n</em>, there are <em>h</em> = 32 &minus; <em>n</em> host bits, so the block holds 2<sup><em>h</em></sup> addresses. In a normal IPv4 subnet the first address (all host bits 0) is the <strong>network address</strong> and the last (all host bits 1) is the <strong>broadcast address</strong>, leaving 2<sup><em>h</em></sup> &minus; 2 usable hosts. (A /31 point-to-point link and a /32 single-host route are special cases.)</p>
+            <p>Devices use the mask to decide whether a destination is <em>local</em> (send it directly) or <em>remote</em> (send it to the <strong>default gateway</strong>, usually the router).</p>
+          </section>
+
+          <section class="mb-5" id="worked-examples">
+            <h2 class="h3 fw-semibold">4. Worked Subnetting Examples</h2>
+            <h3 class="h5 fw-semibold">Example A: Which network is 192.168.10.77/26 on?</h3>
+            <ol>
+              <li>/26 leaves 32 &minus; 26 = 6 host bits, so each block is 2<sup>6</sup> = 64 addresses. The mask is 255.255.255.192 (256 &minus; 64 = 192).</li>
+              <li>The last octet blocks start at 0, 64, 128, 192. Since 64 &le; 77 &lt; 128, the network is <code>192.168.10.64</code>.</li>
+              <li>Broadcast is 64 + 64 &minus; 1 = 127, so <code>192.168.10.127</code>.</li>
+              <li>Usable hosts: <code>192.168.10.65</code> to <code>192.168.10.126</code>, which is 62 hosts.</li>
+            </ol>
+            <p>In binary, the mask just ANDs away the host bits: 77 = <code>01001101</code>; AND with 192 = <code>11000000</code> gives <code>01000000</code> = 64.</p>
+
+            <h3 class="h5 fw-semibold">Example B: How big is 10.0.0.0/22?</h3>
+            <p>32 &minus; 22 = 10 host bits, so 2<sup>10</sup> = 1,024 addresses and 1,022 usable hosts. The block size lands in the third octet: 2<sup>10</sup> / 256 = 4, so the range spans 10.0.0.0 through 10.0.3.255. Mask: 255.255.252.0 (256 &minus; 4 = 252).</p>
+
+            <h3 class="h5 fw-semibold">Example C: Split 192.168.1.0/24 into four equal subnets</h3>
+            <p>Four subnets need 2 extra network bits (2<sup>2</sup> = 4), so each becomes a /26 of 64 addresses: <code>192.168.1.0/26</code>, <code>192.168.1.64/26</code>, <code>192.168.1.128/26</code>, and <code>192.168.1.192/26</code>. A typical use is separating staff, guests, servers, and IoT devices so a firewall can control traffic between them.</p>
+
+            <h3 class="h5 fw-semibold">Check your math with Python</h3>
+            <p>Python's standard <code>ipaddress</code> module does all of this. Save as <code>subnet.py</code> and run with <code>python3 subnet.py</code>:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>import ipaddress
+
+def describe(cidr):
+    iface = ipaddress.ip_interface(cidr)
+    net = iface.network
+    hosts = list(net.hosts())
+    print(f"Address:   {iface.ip}")
+    print(f"Network:   {net.network_address}/{net.prefixlen}")
+    print(f"Netmask:   {net.netmask}")
+    print(f"Broadcast: {net.broadcast_address}")
+    print(f"Usable:    {hosts[0]} - {hosts[-1]} ({len(hosts)} hosts)")
+    print(f"Private:   {iface.ip.is_private}")
+
+describe("192.168.10.77/26")
+
+for sub in ipaddress.ip_network("192.168.1.0/24").subnets(new_prefix=26):
+    print(sub)</code></pre>
+            <p>Output:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>Address:   192.168.10.77
+Network:   192.168.10.64/26
+Netmask:   255.255.255.192
+Broadcast: 192.168.10.127
+Usable:    192.168.10.65 - 192.168.10.126 (62 hosts)
+Private:   True
+192.168.1.0/26
+192.168.1.64/26
+192.168.1.128/26
+192.168.1.192/26</code></pre>
+          </section>
+
+          <section class="mb-5" id="dns">
+            <h2 class="h3 fw-semibold">5. DNS: Turning Names into Addresses</h2>
+            <p>The <strong>Domain Name System</strong> is a distributed, hierarchical database. When you visit <code>www.example.com</code>, resolution typically goes like this:</p>
+            <ol>
+              <li>Your OS checks its local cache and the hosts file, then asks a <strong>recursive resolver</strong> (from your ISP, company, or a public service).</li>
+              <li>If the resolver has no cached answer, it asks a <strong>root server</strong>, which refers it to the servers for <code>.com</code>.</li>
+              <li>The <code>.com</code> TLD servers refer it to the <strong>authoritative name servers</strong> for <code>example.com</code>.</li>
+              <li>The authoritative server returns the record. The resolver caches it for the record's <strong>TTL</strong> (time to live, in seconds) and replies to you.</li>
+            </ol>
+            <p>Common record types:</p>
+            <ul>
+              <li><strong>A</strong>: name to IPv4 address. <strong>AAAA</strong>: name to IPv6 address.</li>
+              <li><strong>CNAME</strong>: alias from one name to another (not allowed at the zone apex alongside other records).</li>
+              <li><strong>MX</strong>: mail servers for the domain, with priorities.</li>
+              <li><strong>TXT</strong>: free text, widely used for SPF, DKIM, DMARC, and domain-ownership verification.</li>
+              <li><strong>NS</strong>: which servers are authoritative for a zone. <strong>PTR</strong>: reverse lookup, address to name.</li>
+            </ul>
+            <p>You can watch DNS work with <code>dig</code> (or <code>nslookup</code> on Windows):</p>
+            <pre class="bg-dark text-light p-3 rounded"><code># A record, short output
+dig example.com A +short
+
+# Mail servers
+dig example.com MX +short
+
+# Follow the full chain from the root servers
+dig www.example.com +trace
+
+# Reverse lookup of an address
+dig -x 8.8.8.8 +short</code></pre>
+            <p>DNS traditionally runs over UDP port 53 (with TCP 53 for large responses and zone transfers). Encrypted variants such as DNS over HTTPS (DoH) and DNS over TLS (DoT, port 853) hide queries from on-path observers.</p>
+          </section>
+
+          <section class="mb-5" id="security">
+            <h2 class="h3 fw-semibold">6. Why These Basics Matter for Security</h2>
+            <ul>
+              <li><strong>Firewall rules and allowlists</strong> are written in CIDR. Allowing <code>10.0.0.0/8</code> when you meant <code>10.0.5.0/24</code> opens access to over 16 million addresses instead of 256.</li>
+              <li><strong>Segmentation</strong>: putting servers, users, and IoT devices in separate subnets limits how far an attacker can move after compromising one machine.</li>
+              <li><strong>DNS spoofing and cache poisoning</strong>: forged responses can send users to an attacker's server. DNSSEC signs records so resolvers can verify them.</li>
+              <li><strong>Lookalike domains</strong> used in phishing rely on users trusting names they barely read.</li>
+              <li><strong>DNS tunnelling</strong> hides data in queries to attacker-controlled domains; unusually long or frequent queries to one domain are a red flag in DNS logs.</li>
+              <li><strong>Exposed services</strong>: a service bound to <code>0.0.0.0</code> listens on every interface, not just localhost.</li>
+            </ul>
+          </section>
+
+          <section class="mb-5" id="mistakes-practice">
+            <h2 class="h3 fw-semibold">7. Common Mistakes and Practice</h2>
+            <h3 class="h5 fw-semibold">Common mistakes</h3>
+            <ul>
+              <li>Forgetting to subtract 2 for the network and broadcast addresses when counting hosts.</li>
+              <li>Assigning an address like <code>192.168.10.64</code> to a host in a /26, where it is the network address.</li>
+              <li>Assuming <code>172.32.x.x</code> is private; the private 172 range stops at 172.31.255.255.</li>
+              <li>Changing a DNS record and expecting it to apply instantly; old answers stay cached until their TTL expires.</li>
+              <li>Mismatched masks on hosts in the same network, which makes some peers look "remote" and breaks local traffic.</li>
+            </ul>
+            <h3 class="h5 fw-semibold">Practice (answers below)</h3>
+            <ol>
+              <li>What are the network and broadcast addresses of <code>172.16.45.200/20</code>?</li>
+              <li>How many usable hosts are in a /27?</li>
+              <li>Which DNS record would you add to prove domain ownership to a service?</li>
+            </ol>
+            <p><strong>Answers:</strong> (1) /20 leaves 12 host bits; the block size in the third octet is 16, and 45 falls in 32 to 47, so the network is <code>172.16.32.0</code> and broadcast <code>172.16.47.255</code>. (2) 2<sup>5</sup> &minus; 2 = 30. (3) A TXT record.</p>
+          </section>
+
+          <section class="mb-5" id="key-takeaways">
+            <h2 class="h3 fw-semibold">Key Takeaways</h2>
+            <ul>
+              <li>IPv4 addresses are 32 bits; IPv6 addresses are 128 bits.</li>
+              <li>A /<em>n</em> prefix leaves 32 &minus; <em>n</em> host bits: 2<sup>32&minus;<em>n</em></sup> addresses, 2 fewer usable hosts.</li>
+              <li>Find a network address by ANDing the IP with the mask, or by finding the block it falls in.</li>
+              <li>DNS resolves names through resolvers, root, TLD, and authoritative servers, with caching controlled by TTL.</li>
+              <li>CIDR ranges and DNS are core to firewall rules, segmentation, and spotting attacks.</li>
+            </ul>
           </section>
 
           <hr class="my-4">
@@ -1851,8 +1979,13 @@ demo();</code></pre>
           <h4 class="fw-semibold">Table of Contents</h4>
           <ol class="list-unstyled mb-0">
             <li><a href="#introduction">1. Introduction</a></li>
-            <li><a href="#core-concepts">2. Core Concepts</a></li>
-            <li><a href="#advanced">3. Advanced Techniques</a></li>
+            <li><a href="#ip-addresses">2. IP Addresses</a></li>
+            <li><a href="#subnets-cidr">3. Subnets and CIDR</a></li>
+            <li><a href="#worked-examples">4. Worked Examples</a></li>
+            <li><a href="#dns">5. DNS</a></li>
+            <li><a href="#security">6. Security Relevance</a></li>
+            <li><a href="#mistakes-practice">7. Mistakes and Practice</a></li>
+            <li><a href="#key-takeaways">Key Takeaways</a></li>
           </ol>
         </aside>
       </div>

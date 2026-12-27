@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Binary And Hexadecimal Number Systems on BlueTEXT.in.">
+  <meta name="description" content="Learn binary and hexadecimal: place value, step-by-step conversions, the 4-bit hex shortcut, binary addition, two's complement, and practice problems.">
   <meta name="robots" content="index,follow">
-  <title>Binary And Hexadecimal Number Systems | BlueTEXT</title>
+  <title>Binary and Hexadecimal Number Systems | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/education/math/binary-and-hexadecimal-number-systems">
     <style data-inline="css/main.css">
 /* =========================================================================
@@ -1794,7 +1794,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
       <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="/">Home</a></li>
         <li class="breadcrumb-item"><a href="/pages/education/">Education</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Binary And Hexadecimal Number Systems</li>
+        <li class="breadcrumb-item active" aria-current="page">Binary and Hexadecimal Number Systems</li>
       </ol>
     </nav>
 
@@ -1802,43 +1802,147 @@ nav[aria-label="Breadcrumb"] li:last-child {
       <div class="col-lg-8">
         <article class="blog-post">
           <header class="mb-4">
-            <h1 class="fw-bold mb-1">Binary And Hexadecimal Number Systems</h1>
-            <div class="text-muted fst-italic mb-2">Study Guide • 10 min read</div>
+            <h1 class="fw-bold mb-1">Binary and Hexadecimal Number Systems</h1>
+            <div class="text-muted fst-italic mb-2">Tutorial • 7 min read</div>
             <hr>
           </header>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">1. Introduction</h2>
-            <p>Welcome to this comprehensive guide on <strong>Binary And Hexadecimal Number Systems</strong>. Understanding these concepts is essential for developers, students, and professionals looking to master modern technology stacks.</p>
-            <p>In this section, we will explore the core concepts, examine real-world use cases, and walk through structured examples that make learning fast, interactive, and easy to follow.</p>
+          <section class="mb-5" id="introduction">
+            <h2 class="h3 fw-semibold">1. Why other number systems?</h2>
+            <p>Everyday arithmetic uses <strong>decimal</strong> (base 10): ten digits, 0 to 9, where each position is worth ten times the one to its right. Nothing about counting requires ten, though. Computers store everything as tiny switches that are either off or on, so the natural system for them is <strong>binary</strong> (base 2), which has only the digits 0 and 1. Long binary strings are hard for people to read, so programmers also use <strong>hexadecimal</strong> (base 16), a compact shorthand that maps neatly onto binary.</p>
+            <p>This guide explains how positional notation works in any base, then shows step by step how to convert between decimal, binary and hexadecimal, how binary addition and negative numbers work, and where you will meet these systems in practice.</p>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">2. Core Concepts & Syntax</h2>
-            <p>Here are the key takeaways you need to know when working with Binary And Hexadecimal Number Systems:</p>
-            <ul>
-              <li><strong>Efficiency:</strong> Always prioritize clean execution and resource optimization.</li>
-              <li><strong>Security:</strong> Follow best practices regarding data privacy and memory safety.</li>
-              <li><strong>Maintainability:</strong> Write clear, self-documenting structures that are easy to debug.</li>
-            </ul>
-            
-            <div class="card bg-light border-start border-primary border-4 p-3 my-3">
-              <div class="card-body p-0">
-                <h3 class="h6 fw-bold">Code Example:</h3>
-                <pre class="bg-dark text-light p-3 rounded mb-0"><code>// Demonstration of Binary And Hexadecimal Number Systems
-function demo() {
-  console.log("Exploring: Binary And Hexadecimal Number Systems");
-  // Add your custom logic here
-}
-demo();</code></pre>
-              </div>
+          <section class="mb-5" id="place-value">
+            <h2 class="h3 fw-semibold">2. Place value in any base</h2>
+            <p>In a positional system with base <em>b</em>, the rightmost digit is worth <em>b</em><sup>0</sup> = 1, the next is worth <em>b</em><sup>1</sup>, then <em>b</em><sup>2</sup>, and so on. A number's value is the sum of each digit times its place value. For decimal 347:</p>
+            <p><code>3 &times; 10<sup>2</sup> + 4 &times; 10<sup>1</sup> + 7 &times; 10<sup>0</sup> = 300 + 40 + 7 = 347</code></p>
+            <p>The same rule applies to every base. The only differences are which digits are allowed (0 to <em>b</em>&minus;1) and what each position is worth. To avoid confusion, a subscript or prefix marks the base: 1011<sub>2</sub> or <code>0b1011</code> for binary, 2F<sub>16</sub> or <code>0x2F</code> for hexadecimal.</p>
+            <div class="table-responsive">
+              <table class="table table-sm table-bordered">
+                <thead><tr><th>Position</th><th>7</th><th>6</th><th>5</th><th>4</th><th>3</th><th>2</th><th>1</th><th>0</th></tr></thead>
+                <tbody>
+                  <tr><th>Binary place value</th><td>128</td><td>64</td><td>32</td><td>16</td><td>8</td><td>4</td><td>2</td><td>1</td></tr>
+                  <tr><th>Hex place value</th><td colspan="4">&hellip;</td><td>4096</td><td>256</td><td>16</td><td>1</td></tr>
+                </tbody>
+              </table>
             </div>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">3. Advanced Techniques</h2>
-            <p>Once you are comfortable with the basics of Binary And Hexadecimal Number Systems, you can start utilizing advanced patterns such as concurrent processing, structural design patterns, and automated pipeline integration.</p>
-            <p>Be sure to benchmark your implementations to find bottlenecks and memory leaks early in the development lifecycle.</p>
+          <section class="mb-5" id="binary">
+            <h2 class="h3 fw-semibold">3. Binary: converting both ways</h2>
+            <h3 class="h5">Binary to decimal</h3>
+            <p>Write the place values above each bit and add those where the bit is 1. For 1011<sub>2</sub>:</p>
+            <p><code>1&times;8 + 0&times;4 + 1&times;2 + 1&times;1 = 8 + 2 + 1 = 11</code></p>
+            <p>A longer example, 10011100<sub>2</sub>: the 1 bits sit in the 128, 16, 8 and 4 positions, so the value is 128 + 16 + 8 + 4 = <strong>156</strong>.</p>
+            <h3 class="h5">Decimal to binary (repeated division)</h3>
+            <p>Divide by 2 repeatedly and record each remainder. The remainders, read from the <em>last</em> to the <em>first</em>, are the binary digits. Converting 156:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>156 &divide; 2 = 78  remainder 0
+ 78 &divide; 2 = 39  remainder 0
+ 39 &divide; 2 = 19  remainder 1
+ 19 &divide; 2 =  9  remainder 1
+  9 &divide; 2 =  4  remainder 1
+  4 &divide; 2 =  2  remainder 0
+  2 &divide; 2 =  1  remainder 0
+  1 &divide; 2 =  0  remainder 1
+Read bottom to top: 10011100</code></pre>
+            <p>That matches the previous example, which is a good habit: convert back to check your answer. An alternative for small numbers is subtracting powers of two: 156 &minus; 128 = 28, 28 &minus; 16 = 12, 12 &minus; 8 = 4, 4 &minus; 4 = 0, so bits 128, 16, 8 and 4 are set.</p>
+            <h3 class="h5">Bits and bytes</h3>
+            <p>A single binary digit is a <strong>bit</strong>. Eight bits make a <strong>byte</strong>, which can hold 2<sup>8</sup> = 256 different patterns, 00000000 to 11111111, or 0 to 255 in decimal. In general, <em>n</em> bits represent 2<sup><em>n</em></sup> values, so the largest unsigned <em>n</em>-bit number is 2<sup><em>n</em></sup> &minus; 1.</p>
+          </section>
+
+          <section class="mb-5" id="hexadecimal">
+            <h2 class="h3 fw-semibold">4. Hexadecimal and the four-bit shortcut</h2>
+            <p>Hexadecimal needs sixteen digits, so after 0 to 9 it uses the letters A to F for ten to fifteen: A = 10, B = 11, C = 12, D = 13, E = 14, F = 15.</p>
+            <p><strong>Hex to decimal:</strong> 0x2F = 2 &times; 16 + 15 = 47. And 0x1A3 = 1 &times; 256 + 10 &times; 16 + 3 = 256 + 160 + 3 = <strong>419</strong>.</p>
+            <p><strong>Decimal to hex:</strong> divide by 16 instead of 2. For 419: 419 &divide; 16 = 26 remainder 3; 26 &divide; 16 = 1 remainder 10 (A); 1 &divide; 16 = 0 remainder 1. Reading upward gives 1A3.</p>
+            <h3 class="h5">Why hex pairs so well with binary</h3>
+            <p>Because 16 = 2<sup>4</sup>, every hex digit corresponds to exactly four bits (a <em>nibble</em>). You can convert without touching decimal at all: group the bits in fours from the right and translate each group.</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>1001 1100   (binary)
+   9    C   (hex)      -&gt;  0x9C  = 9&times;16 + 12 = 156</code></pre>
+            <p>Going the other way, expand each hex digit to four bits: 0x3F becomes 0011 1111, and 0x7E becomes 0111 1110. If the leftmost group is short, pad it with zeros: 101101<sub>2</sub> becomes 0010 1101 = 0x2D. One byte is always exactly two hex digits, from 0x00 to 0xFF.</p>
+            <div class="table-responsive">
+              <table class="table table-sm table-bordered">
+                <thead><tr><th>Hex</th><th>Binary</th><th>Hex</th><th>Binary</th><th>Hex</th><th>Binary</th><th>Hex</th><th>Binary</th></tr></thead>
+                <tbody>
+                  <tr><td>0</td><td>0000</td><td>4</td><td>0100</td><td>8</td><td>1000</td><td>C</td><td>1100</td></tr>
+                  <tr><td>1</td><td>0001</td><td>5</td><td>0101</td><td>9</td><td>1001</td><td>D</td><td>1101</td></tr>
+                  <tr><td>2</td><td>0010</td><td>6</td><td>0110</td><td>A</td><td>1010</td><td>E</td><td>1110</td></tr>
+                  <tr><td>3</td><td>0011</td><td>7</td><td>0111</td><td>B</td><td>1011</td><td>F</td><td>1111</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="mb-5" id="arithmetic">
+            <h2 class="h3 fw-semibold">5. Binary addition and negative numbers</h2>
+            <p>Binary addition follows the same column method as decimal, with only four rules: 0 + 0 = 0, 0 + 1 = 1, 1 + 1 = 10 (write 0, carry 1), and 1 + 1 + 1 = 11 (write 1, carry 1). Adding 5 and 3:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>  carries: 111
+     0101   (5)
+   + 0011   (3)
+   ------
+     1000   (8)</code></pre>
+            <h3 class="h5">Two's complement</h3>
+            <p>Most computers store signed integers in <strong>two's complement</strong>. To negate a number, invert every bit and add 1. For &minus;5 in 8 bits:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>+5          = 0000 0101
+invert bits = 1111 1010
+add 1       = 1111 1011   = 0xFB  -&gt;  -5</code></pre>
+            <p>Read as an unsigned number, 1111 1011 is 251, which equals 256 &minus; 5. The leftmost bit acts as a sign bit (1 means negative), and an 8-bit signed value covers &minus;128 to +127. The advantage is that the ordinary addition circuit works for both signs: 0000 0101 + 1111 1011 = 1 0000 0000, and discarding the carry out of the eighth bit leaves 0.</p>
+          </section>
+
+          <section class="mb-5" id="in-practice">
+            <h2 class="h3 fw-semibold">6. Where you will see them</h2>
+            <ul>
+              <li><strong>Web colours:</strong> <code>#FF8000</code> is three bytes, red FF = 255, green 80 = 128, blue 00 = 0, giving orange.</li>
+              <li><strong>Memory addresses and debugging:</strong> addresses and raw bytes are shown in hex because two digits per byte are far easier to scan than eight bits.</li>
+              <li><strong>Character encodings:</strong> Unicode code points are written in hex, such as U+0041 for the letter A (decimal 65).</li>
+              <li><strong>Permissions and flags:</strong> individual bits switch options on and off, and masks like <code>0xFF</code> select a byte.</li>
+              <li><strong>Networking:</strong> MAC addresses and IPv6 addresses are written in hexadecimal groups.</li>
+            </ul>
+            <p>Most programming languages convert for you. In JavaScript:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>console.log((156).toString(2));        // "10011100"
+console.log((156).toString(16));       // "9c"
+console.log(parseInt("10011100", 2));  // 156
+console.log(parseInt("1A3", 16));      // 419
+console.log(0b1011, 0x2F);             // 11 47</code></pre>
+          </section>
+
+          <section class="mb-5" id="mistakes-practice">
+            <h2 class="h3 fw-semibold">7. Common mistakes and practice</h2>
+            <h3 class="h5">Common mistakes</h3>
+            <ul>
+              <li>Reading division remainders top to bottom instead of bottom to top, which reverses the number.</li>
+              <li>Grouping bits into fours from the left instead of the right when converting to hex.</li>
+              <li>Forgetting that A to F stand for 10 to 15, for example treating 0x1A as 1 &times; 16 + 1.</li>
+              <li>Confusing 10<sub>2</sub> (two), 10<sub>10</sub> (ten) and 10<sub>16</sub> (sixteen). Always mark the base.</li>
+              <li>Interpreting a two's complement byte as unsigned (or the reverse) without knowing which was intended.</li>
+            </ul>
+            <h3 class="h5">Practice (answers below)</h3>
+            <ol>
+              <li>Convert 45 to binary.</li>
+              <li>Convert 0xC8 to decimal and to binary.</li>
+              <li>What is 1111 1111<sub>2</sub> in decimal and in hex?</li>
+              <li>Write &minus;1 as an 8-bit two's complement number.</li>
+            </ol>
+            <details class="mb-3">
+              <summary>Show answers</summary>
+              <ol>
+                <li>101101 (32 + 8 + 4 + 1 = 45).</li>
+                <li>12 &times; 16 + 8 = 200; C = 1100 and 8 = 1000, so 1100 1000.</li>
+                <li>255, which is 0xFF.</li>
+                <li>0000 0001 inverted is 1111 1110; add 1 to get 1111 1111 (0xFF).</li>
+              </ol>
+            </details>
+          </section>
+
+          <section class="mb-5" id="key-takeaways">
+            <h2 class="h3 fw-semibold">Key takeaways</h2>
+            <ul>
+              <li>Every positional system values each digit by a power of its base.</li>
+              <li>Convert to decimal by summing digit &times; place value; convert from decimal by repeated division, reading remainders upward.</li>
+              <li>One hex digit equals four bits, and one byte equals two hex digits.</li>
+              <li><em>n</em> bits hold 2<sup><em>n</em></sup> values; negatives usually use two's complement (invert and add 1).</li>
+            </ul>
           </section>
 
           <hr class="my-4">
@@ -1850,9 +1954,14 @@ demo();</code></pre>
         <aside class="p-4 bg-body-tertiary rounded">
           <h4 class="fw-semibold">Table of Contents</h4>
           <ol class="list-unstyled mb-0">
-            <li><a href="#introduction">1. Introduction</a></li>
-            <li><a href="#core-concepts">2. Core Concepts</a></li>
-            <li><a href="#advanced">3. Advanced Techniques</a></li>
+            <li><a href="#introduction">1. Why other number systems?</a></li>
+            <li><a href="#place-value">2. Place value in any base</a></li>
+            <li><a href="#binary">3. Binary conversions</a></li>
+            <li><a href="#hexadecimal">4. Hexadecimal</a></li>
+            <li><a href="#arithmetic">5. Addition and negatives</a></li>
+            <li><a href="#in-practice">6. Where you will see them</a></li>
+            <li><a href="#mistakes-practice">7. Mistakes and practice</a></li>
+            <li><a href="#key-takeaways">Key takeaways</a></li>
           </ol>
         </aside>
       </div>

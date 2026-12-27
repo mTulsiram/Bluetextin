@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Figma Prototyping For Beginners on BlueTEXT.in.">
+  <meta name="description" content="Learn Figma prototyping step by step: frames, triggers, actions, overlays, Smart animate, and interactive components, with a worked three-screen sign-up flow.">
   <meta name="robots" content="index,follow">
   <title>Figma Prototyping For Beginners | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tutorials/design/figma-prototyping-for-beginners">
@@ -1803,42 +1803,84 @@ nav[aria-label="Breadcrumb"] li:last-child {
         <article class="blog-post">
           <header class="mb-4">
             <h1 class="fw-bold mb-1">Figma Prototyping For Beginners</h1>
-            <div class="text-muted fst-italic mb-2">Tutorial • 10 min read</div>
+            <div class="text-muted fst-italic mb-2">Tutorial • 8 min read</div>
             <hr>
           </header>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">1. Introduction</h2>
-            <p>Welcome to this comprehensive guide on <strong>Figma Prototyping For Beginners</strong>. Understanding these concepts is essential for developers, students, and professionals looking to master modern technology stacks.</p>
-            <p>In this section, we will explore the core concepts, examine real-world use cases, and walk through structured examples that make learning fast, interactive, and easy to follow.</p>
+          <section class="mb-5" id="introduction">
+            <h2 class="h3 fw-semibold">1. What a prototype is (and is not)</h2>
+            <p>A static mockup shows what a screen looks like. A <strong>prototype</strong> shows how a product behaves: what happens when someone taps a button, opens a menu, or scrolls a list. In Figma, prototyping means wiring your existing design frames together with interactions so that you, your teammates, or test participants can click through the flow as if it were a real app.</p>
+            <p>A Figma prototype is not production code. It does not store data, validate real input, or talk to a server. Its job is to answer questions early and cheaply: Does the navigation make sense? Can a new user find the checkout? Does this transition feel natural or distracting? Getting those answers before developers start building saves rework later.</p>
+            <p>This guide walks through the core building blocks, then builds a small three-screen sign-up flow so you can see each concept in practice. Figma's interface changes over time, so panel names are described by function; if a label looks slightly different in your version, look for the same idea nearby.</p>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">2. Core Concepts & Syntax</h2>
-            <p>Here are the key takeaways you need to know when working with Figma Prototyping For Beginners:</p>
+          <section class="mb-5" id="building-blocks">
+            <h2 class="h3 fw-semibold">2. The building blocks: frames, connections, triggers, actions</h2>
+            <p>Every Figma prototype is made of the same few pieces. Learn these and the rest is combination.</p>
             <ul>
-              <li><strong>Efficiency:</strong> Always prioritize clean execution and resource optimization.</li>
-              <li><strong>Security:</strong> Follow best practices regarding data privacy and memory safety.</li>
-              <li><strong>Maintainability:</strong> Write clear, self-documenting structures that are easy to debug.</li>
+              <li><strong>Frames (screens):</strong> Top-level frames on the canvas act as screens. Use a device-sized frame (for example a common phone preset) so the preview matches the target device.</li>
+              <li><strong>Flow starting point:</strong> The frame where a prototype begins. A file can have several flows, each with its own starting point and name, such as "Sign up" and "Reset password".</li>
+              <li><strong>Connections (noodles):</strong> In the Prototype tab of the right sidebar, select a layer and drag the small circle handle onto a destination frame. The arrow that appears is a connection.</li>
+              <li><strong>Trigger:</strong> What the user does: <em>On click/tap</em>, <em>On drag</em>, <em>While hovering</em>, <em>While pressing</em>, <em>Mouse enter/leave</em>, <em>Key/gamepad</em>, or <em>After delay</em> (fires automatically after a set time).</li>
+              <li><strong>Action:</strong> What happens: <em>Navigate to</em> another frame, <em>Change to</em> another component variant, <em>Open overlay</em>, <em>Swap overlay</em>, <em>Close overlay</em>, <em>Back</em>, <em>Scroll to</em>, or <em>Open link</em>.</li>
+              <li><strong>Animation:</strong> How the change looks: <em>Instant</em>, <em>Dissolve</em>, <em>Move in/out</em>, <em>Push</em>, <em>Slide in/out</em>, or <em>Smart animate</em>, plus an easing curve and a duration in milliseconds.</li>
             </ul>
-            
-            <div class="card bg-light border-start border-primary border-4 p-3 my-3">
-              <div class="card-body p-0">
-                <h3 class="h6 fw-bold">Code Example:</h3>
-                <pre class="bg-dark text-light p-3 rounded mb-0"><code>// Demonstration of Figma Prototyping For Beginners
-function demo() {
-  console.log("Exploring: Figma Prototyping For Beginners");
-  // Add your custom logic here
-}
-demo();</code></pre>
-              </div>
-            </div>
+            <p>Read a connection as a sentence: "<em>On tap</em> of the Continue button, <em>navigate to</em> the Profile screen with a <em>push left</em> animation over 300 ms." If you can say it that way, you have configured it correctly.</p>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">3. Advanced Techniques</h2>
-            <p>Once you are comfortable with the basics of Figma Prototyping For Beginners, you can start utilizing advanced patterns such as concurrent processing, structural design patterns, and automated pipeline integration.</p>
-            <p>Be sure to benchmark your implementations to find bottlenecks and memory leaks early in the development lifecycle.</p>
+          <section class="mb-5" id="worked-example">
+            <h2 class="h3 fw-semibold">3. Worked example: a three-screen sign-up flow</h2>
+            <p>Create three phone-sized frames named <code>01 Welcome</code>, <code>02 Email</code>, and <code>03 Done</code>. Numbered, descriptive names keep the connection list readable as the file grows.</p>
+            <ol>
+              <li><strong>Design the screens.</strong> Welcome has a heading and a "Get started" button. Email has an input field, a "Continue" button, and a back arrow. Done has a success message and an "Open app" button.</li>
+              <li><strong>Set the starting point.</strong> Switch to the Prototype tab, select <code>01 Welcome</code>, and add a flow starting point. Rename the flow "Sign up".</li>
+              <li><strong>Connect forward.</strong> Select the "Get started" button and drag its handle to <code>02 Email</code>. Set trigger <em>On tap</em>, action <em>Navigate to</em>, animation <em>Push</em> from the right, <em>Ease out</em>, 300 ms. Repeat from "Continue" to <code>03 Done</code>.</li>
+              <li><strong>Connect back.</strong> Select the back arrow on <code>02 Email</code>, set <em>On tap</em> and choose the <em>Back</em> action. Back returns to whichever screen the user came from, so it keeps working even if you later add more entry points.</li>
+              <li><strong>Preview.</strong> Press the Present/Preview button (the play icon) at the top right. Click through, then use the <em>Restart</em> option to begin again. The keyboard shortcut <kbd>R</kbd> restarts the flow in presentation view.</li>
+            </ol>
+            <p>Notice that the connections live on the <em>button layer</em>, not on the whole frame. Attaching a tap to the entire frame makes every click anywhere advance the screen, which hides real usability problems during testing.</p>
+          </section>
+
+          <section class="mb-5" id="overlays-scrolling">
+            <h2 class="h3 fw-semibold">4. Overlays, scrolling, and fixed elements</h2>
+            <p><strong>Overlays</strong> place one frame on top of the current one without leaving it, which suits menus, modals, toasts, and bottom sheets. Design the menu as its own small frame, connect a trigger to it with <em>Open overlay</em>, then choose a position (centered, top, bottom, or manual) and options such as <em>Close when clicking outside</em> and <em>Add background behind overlay</em> (a dimmed backdrop). Inside the overlay, a close icon uses <em>Close overlay</em>.</p>
+            <p><strong>Scrolling:</strong> If a frame's content is taller than the device size, Figma lets that frame scroll vertically in preview. You can also make an inner frame scroll on its own, such as a horizontal carousel: give the inner frame fixed dimensions, turn on <em>Clip content</em>, and set its overflow behavior to horizontal scrolling.</p>
+            <p><strong>Fixed elements:</strong> For a header or tab bar that stays put while content scrolls, set the layer's scroll behavior to <em>Fixed</em> (Figma may call this "Fix position when scrolling" in older versions). Fixed layers must sit above scrolling content in the layer order.</p>
+            <p><strong>Example:</strong> On <code>03 Done</code>, add a hamburger icon. Build a <code>Menu</code> frame 280 px wide. Connect the icon with <em>On tap → Open overlay</em>, position <em>Manual</em> anchored to the left edge, animation <em>Move in</em> from the left, with a dimmed background and close-on-outside-click enabled. You now have a slide-out drawer without duplicating the whole screen.</p>
+          </section>
+
+          <section class="mb-5" id="smart-animate">
+            <h2 class="h3 fw-semibold">5. Smart animate and interactive components</h2>
+            <p><strong>Smart animate</strong> compares the source and destination frames, finds layers with <em>matching names and hierarchy</em>, and animates the differences in position, size, rotation, opacity, and fill. If a card is called <code>Card</code> on both screens but moves from the bottom to the top, Smart animate slides it smoothly. If the names differ, Figma cannot match them and simply cross-fades.</p>
+            <p>Try it: on screen A, place a circle named <code>Dot</code> at the left with 40% opacity. Duplicate the frame to screen B, move <code>Dot</code> to the right and set it to 100%. Connect A to B with <em>On tap</em> (or <em>After delay</em> with a short delay such as 500 ms) and <em>Smart animate</em>, <em>Ease in and out</em>, 400 ms. In preview the dot glides and brightens.</p>
+            <p><strong>Interactive components</strong> put prototype logic inside a component itself. Create a toggle component with two variants, <code>State=Off</code> and <code>State=On</code>. In the Off variant, add <em>On tap → Change to → On</em> with Smart animate; in On, add the reverse. Now every instance of the toggle in your file flips on tap automatically, without wiring each screen. The same approach works for checkboxes, hover states on buttons (<em>While hovering</em>), and accordion headers.</p>
+            <p><strong>Variables and conditional logic</strong> are available in Figma's paid plans for more advanced prototypes: for instance, a number variable that counts items in a cart, or a boolean that remembers whether the user is signed in, combined with <em>Set variable</em> and <em>Conditional</em> actions. Beginners should master plain connections first; reach for variables only when you would otherwise duplicate many near-identical screens.</p>
+          </section>
+
+          <section class="mb-5" id="sharing-testing">
+            <h2 class="h3 fw-semibold">6. Sharing and testing your prototype</h2>
+            <p>Use the Share button in presentation view to copy a prototype link. Check who can open it and whether viewers can see the underlying design file. In presentation settings you can choose the device frame, background color, and whether hotspot hints appear when someone clicks a non-interactive area; hints help reviewers but should usually be off during a usability test, because they reveal the answer.</p>
+            <p>The Figma mobile app can mirror a prototype on a real phone, which is the best way to judge tap target size and thumb reach. For a quick test, give a participant one task ("Create an account and open the app"), stay silent, and note where they hesitate or tap something that is not connected. Those dead taps are your most valuable findings.</p>
+          </section>
+
+          <section class="mb-5" id="common-mistakes">
+            <h2 class="h3 fw-semibold">7. Common mistakes and practice</h2>
+            <ul>
+              <li><strong>Inconsistent layer names</strong> break Smart animate. Rename layers deliberately before animating.</li>
+              <li><strong>No back path:</strong> every forward step should have a way back, or testers get stuck.</li>
+              <li><strong>Overlong animations:</strong> durations much past half a second feel sluggish for routine navigation; 200-400 ms is a sensible starting range.</li>
+              <li><strong>Duplicating screens for small state changes</strong> instead of using overlays or interactive components, which multiplies maintenance.</li>
+              <li><strong>Prototyping too early:</strong> wiring rough wireframes is fine, but avoid polishing transitions before the flow itself is validated.</li>
+            </ul>
+            <p><strong>Practice:</strong> Extend the sign-up flow with an error state. Add frame <code>02b Email error</code> with a red helper message, connect a "Continue (invalid)" hotspot to it, and give the field an interactive focus state using a component variant. Then ask one friend to complete the flow and record every place they paused.</p>
+            <h3 class="h5 fw-semibold mt-4">Key takeaways</h3>
+            <ul>
+              <li>A prototype is frames plus connections; each connection is trigger + action + animation.</li>
+              <li>Attach interactions to specific layers, and always provide a way back.</li>
+              <li>Overlays handle menus and modals without duplicating screens.</li>
+              <li>Smart animate relies on matching layer names; interactive components reuse behavior everywhere.</li>
+              <li>Test on a real device with hints off, and watch for dead taps.</li>
+            </ul>
           </section>
 
           <hr class="my-4">
@@ -1850,9 +1892,13 @@ demo();</code></pre>
         <aside class="p-4 bg-body-tertiary rounded">
           <h4 class="fw-semibold">Table of Contents</h4>
           <ol class="list-unstyled mb-0">
-            <li><a href="#introduction">1. Introduction</a></li>
-            <li><a href="#core-concepts">2. Core Concepts</a></li>
-            <li><a href="#advanced">3. Advanced Techniques</a></li>
+            <li><a href="#introduction">1. What a prototype is</a></li>
+            <li><a href="#building-blocks">2. Building blocks</a></li>
+            <li><a href="#worked-example">3. Worked example</a></li>
+            <li><a href="#overlays-scrolling">4. Overlays and scrolling</a></li>
+            <li><a href="#smart-animate">5. Smart animate</a></li>
+            <li><a href="#sharing-testing">6. Sharing and testing</a></li>
+            <li><a href="#common-mistakes">7. Mistakes and practice</a></li>
           </ol>
         </aside>
       </div>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Maze Generator on BlueTEXT.in.">
+  <meta name="description" content="Play a free random maze game: generate easy to expert mazes, steer through with keys, swipes or a touch pad, and beat the shortest path for a top score.">
   <meta name="robots" content="index,follow">
   <title>Maze Generator | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/games/puzzles/maze-generator">
@@ -1790,6 +1790,20 @@ nav[aria-label="Breadcrumb"] li:last-child {
 <!-- MODALS_END -->
 
   <main class="container py-4" id="main-content">
+    <style>
+      .mz-wrap{max-width:640px;margin:0 auto}
+      .mz-stats{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-bottom:.75rem}
+      .mz-stat{background:rgba(127,127,127,.12);border-radius:.5rem;padding:.35rem .75rem;font-weight:600;min-width:6rem}
+      .mz-controls{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;align-items:center;margin-bottom:1rem}
+      .mz-controls select{padding:.35rem .5rem;border-radius:.4rem}
+      #game-canvas{display:block;margin:0 auto;width:100%;max-width:600px;height:auto;aspect-ratio:1/1;touch-action:none;background:#0f172a}
+      #game-canvas:focus{outline:3px solid #3b82f6;outline-offset:2px}
+      .mz-pad{display:grid;grid-template-columns:repeat(3,3rem);grid-template-rows:repeat(2,3rem);gap:.35rem;justify-content:center;margin:1rem auto}
+      .mz-pad button{display:flex;align-items:center;justify-content:center;padding:0}
+      .mz-pad .up{grid-column:2;grid-row:1}.mz-pad .left{grid-column:1;grid-row:2}.mz-pad .down{grid-column:2;grid-row:2}.mz-pad .right{grid-column:3;grid-row:2}
+      #mz-status{min-height:1.5rem;font-weight:600}
+      .mz-howto{text-align:left;max-width:640px;margin:1.5rem auto 0}
+    </style>
     <nav aria-label="Breadcrumb" class="mb-4">
       <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="/">Home</a></li>
@@ -1800,92 +1814,211 @@ nav[aria-label="Breadcrumb"] li:last-child {
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
         <h1 class="mb-2">Maze Generator</h1>
-        <p class="text-muted mb-4">A lightweight client-side version of Maze Generator. Click play to start.</p>
-        
-        <div class="card p-3 bg-dark border rounded-4 mb-4">
-          <canvas id="game-canvas" width="600" height="400" class="border rounded bg-black w-100" style="max-width: 600px; touch-action: none;"></canvas>
+        <p class="text-muted mb-4">Generate a fresh random maze, then guide the dot from the green start square to the gold exit using arrow keys, WASD, swipes or the on-screen pad. Fewer moves and less time earn a higher score.</p>
+
+        <div class="mz-wrap">
+          <div class="mz-controls">
+            <label for="mz-size" class="fw-semibold">Size</label>
+            <select id="mz-size" aria-label="Maze size">
+              <option value="10">Easy (10 x 10)</option>
+              <option value="16" selected>Medium (16 x 16)</option>
+              <option value="24">Hard (24 x 24)</option>
+              <option value="32">Expert (32 x 32)</option>
+            </select>
+            <button id="game-start" class="btn btn-success" type="button">New Maze</button>
+            <button id="game-reset" class="btn btn-outline-danger" type="button">Restart Maze</button>
+            <button id="mz-solve" class="btn btn-outline-secondary" type="button" aria-pressed="false">Show Path</button>
+          </div>
+          <div class="mz-stats" aria-live="polite">
+            <span class="mz-stat">Moves: <span id="mz-moves">0</span></span>
+            <span class="mz-stat">Time: <span id="mz-time">0.0</span>s</span>
+            <span class="mz-stat">Best path: <span id="mz-opt">0</span></span>
+            <span class="mz-stat">Wins: <span id="mz-wins">0</span></span>
+          </div>
+          <div class="card p-3 bg-dark border rounded-4 mb-3">
+            <canvas id="game-canvas" width="600" height="600" class="border rounded" tabindex="0" role="img" aria-label="Maze board. Use arrow keys or WASD to move."></canvas>
+          </div>
+          <p id="mz-status" role="status" aria-live="polite"></p>
+          <div class="mz-pad" aria-label="Movement pad">
+            <button class="btn btn-outline-primary up" type="button" data-dir="up" aria-label="Move up"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5l-7 8h14z" fill="currentColor"/></svg></button>
+            <button class="btn btn-outline-primary left" type="button" data-dir="left" aria-label="Move left"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l8-7v14z" fill="currentColor"/></svg></button>
+            <button class="btn btn-outline-primary down" type="button" data-dir="down" aria-label="Move down"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19l-7-8h14z" fill="currentColor"/></svg></button>
+            <button class="btn btn-outline-primary right" type="button" data-dir="right" aria-label="Move right"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12l-8-7v14z" fill="currentColor"/></svg></button>
+          </div>
         </div>
 
-        <div class="d-flex justify-content-center gap-2 mb-4">
-          <button id="game-start" class="btn btn-success">Start Game</button>
-          <button id="game-reset" class="btn btn-outline-danger">Reset</button>
-        </div>
-        
-        <a href="../" class="btn btn-secondary btn-sm">← Back</a>
+        <section class="mz-howto">
+          <h2 class="h4">How to play</h2>
+          <ul>
+            <li>Pick a size and press <strong>New Maze</strong>. Every maze is generated randomly with a depth-first backtracker, so there is exactly one route between any two squares.</li>
+            <li>Move with the arrow keys, W/A/S/D, by swiping on the board, or with the on-screen pad. Walls block movement and do not count as moves.</li>
+            <li>Reach the gold exit in the bottom-right corner. Your score is based on how close your move count is to the shortest path, minus a small time penalty.</li>
+            <li><strong>Restart Maze</strong> returns you to the start of the same maze. <strong>Show Path</strong> reveals the shortest route, but a win with the path shown scores zero.</li>
+          </ul>
+        </section>
+
+        <a href="../" class="btn btn-secondary btn-sm mt-3">Back to games</a>
       </div>
     </div>
     <script>
-      (function() {
-        const canvas = document.getElementById("game-canvas");
-        const ctx = canvas.getContext("2d");
-        let score = 0;
-        let isPlaying = false;
-        let target = { x: 300, y: 200, r: 30 };
+      var MazeRules = (function () {
+        var N = 1, E = 2, S = 4, W = 8;
+        var DIRS = { up: [0, -1, N, S], right: [1, 0, E, W], down: [0, 1, S, N], left: [-1, 0, W, E] };
+        function generate(w, h, rand) {
+          rand = rand || Math.random;
+          var cells = new Array(w * h).fill(0), seen = new Array(w * h).fill(false);
+          var stack = [0]; seen[0] = true;
+          var keys = Object.keys(DIRS);
+          while (stack.length) {
+            var c = stack[stack.length - 1], x = c % w, y = (c / w) | 0, opts = [];
+            for (var i = 0; i < 4; i++) {
+              var d = DIRS[keys[i]], nx = x + d[0], ny = y + d[1];
+              if (nx >= 0 && ny >= 0 && nx < w && ny < h && !seen[ny * w + nx]) opts.push(d);
+            }
+            if (!opts.length) { stack.pop(); continue; }
+            var p = opts[Math.floor(rand() * opts.length)], n = (y + p[1]) * w + x + p[0];
+            cells[c] |= p[2]; cells[n] |= p[3]; seen[n] = true; stack.push(n);
+          }
+          return { w: w, h: h, cells: cells };
+        }
+        function canMove(m, x, y, dir) {
+          var d = DIRS[dir]; if (!d) return false;
+          var nx = x + d[0], ny = y + d[1];
+          if (nx < 0 || ny < 0 || nx >= m.w || ny >= m.h) return false;
+          return (m.cells[y * m.w + x] & d[2]) !== 0;
+        }
+        function step(m, pos, dir) {
+          if (!canMove(m, pos.x, pos.y, dir)) return null;
+          var d = DIRS[dir]; return { x: pos.x + d[0], y: pos.y + d[1] };
+        }
+        function solve(m, sx, sy, tx, ty) {
+          var prev = new Array(m.w * m.h).fill(-1), start = sy * m.w + sx, goal = ty * m.w + tx;
+          var q = [start]; prev[start] = start;
+          while (q.length) {
+            var c = q.shift(); if (c === goal) break;
+            var x = c % m.w, y = (c / m.w) | 0;
+            for (var k in DIRS) if (canMove(m, x, y, k)) {
+              var n = (y + DIRS[k][1]) * m.w + x + DIRS[k][0];
+              if (prev[n] === -1) { prev[n] = c; q.push(n); }
+            }
+          }
+          if (prev[goal] === -1) return null;
+          var path = [], cur = goal;
+          while (cur !== start) { path.push({ x: cur % m.w, y: (cur / m.w) | 0 }); cur = prev[cur]; }
+          path.push({ x: sx, y: sy }); return path.reverse();
+        }
+        function score(optimal, moves, seconds, assisted) {
+          if (assisted || moves <= 0) return 0;
+          var eff = Math.min(1, optimal / moves);
+          return Math.max(0, Math.round(1000 * eff - seconds * 2));
+        }
+        return { generate: generate, canMove: canMove, step: step, solve: solve, score: score, N: N, E: E, S: S, W: W };
+      })();
+      if (typeof module !== "undefined" && module.exports) module.exports = MazeRules;
 
+      (function () {
+        if (typeof document === "undefined") return;
+        var canvas = document.getElementById("game-canvas");
+        if (!canvas) return;
+        var ctx = canvas.getContext("2d");
+        var $ = function (id) { return document.getElementById(id); };
+        var maze, pos, moves, startTime, elapsed, timer, done, showPath, assisted, optimal, trail, wins = 0;
+
+        function setStatus(t) { $("mz-status").textContent = t; }
+        function newMaze() {
+          var n = parseInt($("mz-size").value, 10) || 16;
+          maze = MazeRules.generate(n, n);
+          optimal = MazeRules.solve(maze, 0, 0, n - 1, n - 1).length - 1;
+          showPath = false; $("mz-solve").setAttribute("aria-pressed", "false"); $("mz-solve").textContent = "Show Path";
+          restart();
+        }
+        function restart() {
+          pos = { x: 0, y: 0 }; moves = 0; elapsed = 0; startTime = 0; done = false; assisted = showPath; trail = {};
+          trail["0,0"] = true;
+          clearInterval(timer); timer = null;
+          $("mz-opt").textContent = optimal;
+          setStatus("Find your way to the gold exit. Timer starts on your first move.");
+          update(); draw(); canvas.focus({ preventScroll: true });
+        }
+        function update() {
+          $("mz-moves").textContent = moves;
+          $("mz-time").textContent = elapsed.toFixed(1);
+          $("mz-wins").textContent = wins;
+        }
+        function move(dir) {
+          if (!maze || done) return;
+          var np = MazeRules.step(maze, pos, dir);
+          if (!np) return;
+          if (!timer) {
+            startTime = performance.now();
+            timer = setInterval(function () { elapsed = (performance.now() - startTime) / 1000; update(); }, 100);
+          }
+          pos = np; moves++; trail[pos.x + "," + pos.y] = true;
+          if (pos.x === maze.w - 1 && pos.y === maze.h - 1) {
+            done = true; clearInterval(timer); timer = null;
+            elapsed = (performance.now() - startTime) / 1000; wins++;
+            var sc = MazeRules.score(optimal, moves, elapsed, assisted);
+            setStatus("Solved in " + moves + " moves and " + elapsed.toFixed(1) + "s. Score: " + sc + (assisted ? " (path was shown)" : "") + ". Press New Maze to play again.");
+          }
+          update(); draw();
+        }
         function draw() {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          
-          if (!isPlaying) {
-            ctx.fillStyle = "#50fa7b";
-            ctx.font = "bold 24px sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillText("MAZE GENERATOR", canvas.width / 2, canvas.height / 2 - 20);
-            ctx.fillStyle = "#f8f8f2";
-            ctx.font = "14px sans-serif";
-            ctx.fillText("Click 'Start Game' to Play", canvas.width / 2, canvas.height / 2 + 20);
-            return;
+          var W = canvas.width, n = maze.w, cs = W / n;
+          ctx.fillStyle = "#0f172a"; ctx.fillRect(0, 0, W, W);
+          ctx.fillStyle = "rgba(59,130,246,0.18)";
+          for (var k in trail) { var p = k.split(","); ctx.fillRect(p[0] * cs, p[1] * cs, cs, cs); }
+          ctx.fillStyle = "#16a34a"; ctx.fillRect(2, 2, cs - 4, cs - 4);
+          ctx.fillStyle = "#eab308"; ctx.fillRect((n - 1) * cs + 2, (n - 1) * cs + 2, cs - 4, cs - 4);
+          if (showPath) {
+            var path = MazeRules.solve(maze, pos.x, pos.y, n - 1, n - 1);
+            ctx.strokeStyle = "#f472b6"; ctx.lineWidth = Math.max(2, cs / 6); ctx.lineCap = "round"; ctx.lineJoin = "round";
+            ctx.beginPath();
+            path.forEach(function (c, i) { var x = c.x * cs + cs / 2, y = c.y * cs + cs / 2; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+            ctx.stroke();
           }
-
-          // Draw Target
+          ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = Math.max(2, cs / 10); ctx.lineCap = "square";
           ctx.beginPath();
-          ctx.arc(target.x, target.y, target.r, 0, Math.PI * 2);
-          ctx.fillStyle = "#ff5555";
-          ctx.fill();
-          ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = 3;
-          ctx.stroke();
-
-          // Draw Score
-          ctx.fillStyle = "#f1fa8c";
-          ctx.font = "bold 16px sans-serif";
-          ctx.textAlign = "left";
-          ctx.fillText("Score: " + score, 20, 40);
-        }
-
-        function moveTarget() {
-          target.x = Math.random() * (canvas.width - 80) + 40;
-          target.y = Math.random() * (canvas.height - 80) + 40;
-          draw();
-        }
-
-        canvas.addEventListener("mousedown", (e) => {
-          if (!isPlaying) return;
-          const rect = canvas.getBoundingClientRect();
-          const scaleX = canvas.width / rect.width;
-          const scaleY = canvas.height / rect.height;
-          const mouseX = (e.clientX - rect.left) * scaleX;
-          const mouseY = (e.clientY - rect.top) * scaleY;
-
-          const dist = Math.hypot(mouseX - target.x, mouseY - target.y);
-          if (dist < target.r) {
-            score += 10;
-            moveTarget();
+          for (var y = 0; y < n; y++) for (var x = 0; x < n; x++) {
+            var c = maze.cells[y * n + x], X = x * cs, Y = y * cs;
+            if (!(c & MazeRules.N)) { ctx.moveTo(X, Y); ctx.lineTo(X + cs, Y); }
+            if (!(c & MazeRules.W)) { ctx.moveTo(X, Y); ctx.lineTo(X, Y + cs); }
+            if (x === n - 1 && !(c & MazeRules.E)) { ctx.moveTo(X + cs, Y); ctx.lineTo(X + cs, Y + cs); }
+            if (y === n - 1 && !(c & MazeRules.S)) { ctx.moveTo(X, Y + cs); ctx.lineTo(X + cs, Y + cs); }
           }
+          ctx.stroke();
+          ctx.fillStyle = done ? "#22c55e" : "#60a5fa";
+          ctx.beginPath(); ctx.arc(pos.x * cs + cs / 2, pos.y * cs + cs / 2, cs * 0.32, 0, Math.PI * 2); ctx.fill();
+        }
+        var KEYS = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", w: "up", s: "down", a: "left", d: "right", W: "up", S: "down", A: "left", D: "right" };
+        document.addEventListener("keydown", function (e) {
+          var t = e.target, tag = t && t.tagName;
+          if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) return;
+          var dir = KEYS[e.key];
+          if (!dir) return;
+          if (!canvas.contains(t) && t !== document.body && !(t && t.closest && t.closest(".mz-wrap"))) return;
+          e.preventDefault(); move(dir);
         });
-
-        document.getElementById("game-start").addEventListener("click", () => {
-          isPlaying = true;
-          score = 0;
-          moveTarget();
+        var touch = null;
+        canvas.addEventListener("pointerdown", function (e) { touch = { x: e.clientX, y: e.clientY }; canvas.focus({ preventScroll: true }); });
+        canvas.addEventListener("pointerup", function (e) {
+          if (!touch) return;
+          var dx = e.clientX - touch.x, dy = e.clientY - touch.y; touch = null;
+          if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) return;
+          move(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? "right" : "left") : (dy > 0 ? "down" : "up"));
         });
-
-        document.getElementById("game-reset").addEventListener("click", () => {
-          isPlaying = false;
-          score = 0;
+        document.querySelectorAll(".mz-pad button").forEach(function (b) {
+          b.addEventListener("click", function () { move(b.getAttribute("data-dir")); });
+        });
+        $("game-start").addEventListener("click", newMaze);
+        $("game-reset").addEventListener("click", restart);
+        $("mz-size").addEventListener("change", newMaze);
+        $("mz-solve").addEventListener("click", function () {
+          showPath = !showPath; if (showPath && !done) assisted = true;
+          this.setAttribute("aria-pressed", String(showPath));
+          this.textContent = showPath ? "Hide Path" : "Show Path";
           draw();
         });
-
-        draw();
+        newMaze();
       })();
     </script>
   </main>

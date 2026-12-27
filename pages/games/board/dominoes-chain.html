@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Dominoes Chain on BlueTEXT.in.">
+  <meta name="description" content="Play Dominoes Chain free in your browser: block dominoes with a double-six set against the computer. Match the ends, draw from the boneyard, first to 100 wins.">
   <meta name="robots" content="index,follow">
   <title>Dominoes Chain | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/games/board/dominoes-chain">
@@ -1798,94 +1798,246 @@ nav[aria-label="Breadcrumb"] li:last-child {
       </ol>
     </nav>
     <div class="row justify-content-center">
-      <div class="col-lg-8 text-center">
+      <div class="col-lg-10 text-center">
         <h1 class="mb-2">Dominoes Chain</h1>
-        <p class="text-muted mb-4">A lightweight client-side version of Dominoes Chain. Click play to start.</p>
-        
-        <div class="card p-3 bg-dark border rounded-4 mb-4">
-          <canvas id="game-canvas" width="600" height="400" class="border rounded bg-black w-100" style="max-width: 600px; touch-action: none;"></canvas>
+        <p class="text-muted mb-4">Play a block-dominoes match against the computer with a double-six set. Match a tile to either open end of the chain, draw from the boneyard when stuck, and be first to 100 points.</p>
+
+        <canvas id="game-canvas" width="600" height="400" hidden aria-hidden="true"></canvas>
+        <div class="card p-3 border rounded-4 mb-3 dc-wrap">
+          <div class="d-flex justify-content-between flex-wrap gap-2 mb-2 small">
+            <span>You: <strong id="dc-score-p">0</strong></span>
+            <span>Computer: <strong id="dc-score-c">0</strong> (<span id="dc-ccount">0</span> tiles)</span>
+            <span>Boneyard: <strong id="dc-bone">0</strong></span>
+          </div>
+          <p id="dc-status" class="fw-semibold mb-2" role="status" aria-live="polite">Press Start Game to deal.</p>
+          <div id="dc-chain" class="dc-chain" aria-label="Chain of played tiles"></div>
+          <div class="d-flex justify-content-center gap-2 my-2 flex-wrap">
+            <button id="dc-left" class="btn btn-outline-primary btn-sm" disabled>Play on left end</button>
+            <button id="dc-right" class="btn btn-outline-primary btn-sm" disabled>Play on right end</button>
+            <button id="dc-draw" class="btn btn-outline-secondary btn-sm" disabled>Draw from boneyard</button>
+            <button id="dc-pass" class="btn btn-outline-secondary btn-sm" disabled>Pass</button>
+          </div>
+          <div id="dc-hand" class="dc-hand" role="listbox" aria-label="Your tiles"></div>
         </div>
 
         <div class="d-flex justify-content-center gap-2 mb-4">
           <button id="game-start" class="btn btn-success">Start Game</button>
           <button id="game-reset" class="btn btn-outline-danger">Reset</button>
         </div>
-        
-        <a href="../" class="btn btn-secondary btn-sm">← Back</a>
+
+        <section class="text-start mb-4">
+          <h2 class="h5">How to play</h2>
+          <ul>
+            <li>Each player gets 7 tiles from a 28-tile double-six set; 14 stay face down in the boneyard.</li>
+            <li>The player holding the highest double leads it (or the heaviest tile if nobody has a double).</li>
+            <li>On your turn, place a tile whose number matches the left or right open end of the chain. Click or tap a tile, or use arrow keys and Enter; if it fits both ends, choose an end.</li>
+            <li>If you cannot play, draw from the boneyard until you can. When the boneyard is empty and you cannot play, pass.</li>
+            <li>A round ends when someone plays their last tile, or when nobody can move (blocked). The winner scores the pips left in the opponent's hand; in a block, the lower hand wins. Equal hands in a block score nothing.</li>
+            <li>First to 100 points wins the match.</li>
+          </ul>
+        </section>
+
+        <a href="../" class="btn btn-secondary btn-sm">&larr; Back</a>
       </div>
     </div>
+    <style>
+      .dc-chain{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center;min-height:70px;padding:8px;border-radius:12px;background:#0b6b3a;}
+      .dc-hand{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:80px;padding:8px;}
+      .dc-tile{display:inline-flex;flex-direction:column;background:#fffdf5;border:2px solid #333;border-radius:8px;padding:2px;cursor:pointer;color:#111;}
+      .dc-tile.h{flex-direction:row;}
+      .dc-tile .half{width:30px;height:30px;}
+      .dc-tile .div{background:#333;}
+      .dc-tile:not(.h) .div{height:2px;width:100%;}
+      .dc-tile.h .div{width:2px;height:auto;}
+      .dc-chain .dc-tile{cursor:default;}
+      .dc-chain .dc-tile .half{width:22px;height:22px;}
+      .dc-tile.playable{border-color:#198754;box-shadow:0 0 0 2px #19875466;}
+      .dc-tile.sel{transform:translateY(-6px);border-color:#0d6efd;box-shadow:0 0 0 3px #0d6efd88;}
+      .dc-tile:focus-visible{outline:3px solid #fd7e14;outline-offset:2px;}
+      .dc-tile[aria-disabled="true"]{opacity:.55;}
+    </style>
     <script>
-      (function() {
-        const canvas = document.getElementById("game-canvas");
-        const ctx = canvas.getContext("2d");
-        let score = 0;
-        let isPlaying = false;
-        let target = { x: 300, y: 200, r: 30 };
-
-        function draw() {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          
-          if (!isPlaying) {
-            ctx.fillStyle = "#50fa7b";
-            ctx.font = "bold 24px sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillText("DOMINOES CHAIN", canvas.width / 2, canvas.height / 2 - 20);
-            ctx.fillStyle = "#f8f8f2";
-            ctx.font = "14px sans-serif";
-            ctx.fillText("Click 'Start Game' to Play", canvas.width / 2, canvas.height / 2 + 20);
-            return;
-          }
-
-          // Draw Target
-          ctx.beginPath();
-          ctx.arc(target.x, target.y, target.r, 0, Math.PI * 2);
-          ctx.fillStyle = "#ff5555";
-          ctx.fill();
-          ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = 3;
-          ctx.stroke();
-
-          // Draw Score
-          ctx.fillStyle = "#f1fa8c";
-          ctx.font = "bold 16px sans-serif";
-          ctx.textAlign = "left";
-          ctx.fillText("Score: " + score, 20, 40);
+      const DominoRules = (function () {
+        function fullSet() { const s = []; for (let a = 0; a <= 6; a++) for (let b = a; b <= 6; b++) s.push([a, b]); return s; }
+        function shuffle(arr, rnd) { rnd = rnd || Math.random; const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+        function pips(hand) { return hand.reduce((s, t) => s + t[0] + t[1], 0); }
+        // ends: null when chain empty, else [left, right]
+        function fits(tile, ends) {
+          if (!ends) return ['left'];
+          const r = [];
+          if (tile[0] === ends[0] || tile[1] === ends[0]) r.push('left');
+          if (tile[0] === ends[1] || tile[1] === ends[1]) r.push('right');
+          return r;
         }
-
-        function moveTarget() {
-          target.x = Math.random() * (canvas.width - 80) + 40;
-          target.y = Math.random() * (canvas.height - 80) + 40;
-          draw();
-        }
-
-        canvas.addEventListener("mousedown", (e) => {
-          if (!isPlaying) return;
-          const rect = canvas.getBoundingClientRect();
-          const scaleX = canvas.width / rect.width;
-          const scaleY = canvas.height / rect.height;
-          const mouseX = (e.clientX - rect.left) * scaleX;
-          const mouseY = (e.clientY - rect.top) * scaleY;
-
-          const dist = Math.hypot(mouseX - target.x, mouseY - target.y);
-          if (dist < target.r) {
-            score += 10;
-            moveTarget();
+        function legalMoves(hand, ends) { const m = []; hand.forEach((t, i) => fits(t, ends).forEach(side => m.push({ index: i, side }))); return m; }
+        // returns oriented tile and new ends
+        function place(tile, side, ends) {
+          if (!ends) return { tile: [tile[0], tile[1]], ends: [tile[0], tile[1]] };
+          if (side === 'left') {
+            const t = tile[1] === ends[0] ? [tile[0], tile[1]] : tile[0] === ends[0] ? [tile[1], tile[0]] : null;
+            if (!t) throw new Error('illegal');
+            return { tile: t, ends: [t[0], ends[1]] };
           }
-        });
+          const t = tile[0] === ends[1] ? [tile[0], tile[1]] : tile[1] === ends[1] ? [tile[1], tile[0]] : null;
+          if (!t) throw new Error('illegal');
+          return { tile: t, ends: [ends[0], t[1]] };
+        }
+        // who leads: highest double, else heaviest tile. returns {player, index}
+        function leader(hands) {
+          let best = null;
+          hands.forEach((h, p) => h.forEach((t, i) => {
+            const dbl = t[0] === t[1];
+            const key = (dbl ? 100 : 0) + t[0] + t[1] + (dbl ? 0 : Math.max(t[0], t[1]) / 10);
+            if (!best || key > best.key) best = { key, player: p, index: i };
+          }));
+          return best;
+        }
+        // round result: winner index or -1 for tie, points
+        function roundScore(hands, blocked, lastPlayer) {
+          const a = pips(hands[0]), b = pips(hands[1]);
+          if (!blocked) { const w = hands[0].length === 0 ? 0 : 1; return { winner: w, points: w === 0 ? b : a }; }
+          if (a === b) return { winner: -1, points: 0 };
+          return a < b ? { winner: 0, points: b } : { winner: 1, points: a };
+        }
+        // simple AI: play heaviest legal tile, prefer doubles
+        function aiChoose(hand, ends) {
+          const m = legalMoves(hand, ends);
+          if (!m.length) return null;
+          m.sort((x, y) => {
+            const tx = hand[x.index], ty = hand[y.index];
+            const sx = tx[0] + tx[1] + (tx[0] === tx[1] ? 3 : 0), sy = ty[0] + ty[1] + (ty[0] === ty[1] ? 3 : 0);
+            return sy - sx;
+          });
+          return m[0];
+        }
+        return { fullSet, shuffle, pips, fits, legalMoves, place, leader, roundScore, aiChoose, TARGET: 100 };
+      })();
 
-        document.getElementById("game-start").addEventListener("click", () => {
-          isPlaying = true;
-          score = 0;
-          moveTarget();
+      if (typeof document !== 'undefined') (function () {
+        const R = DominoRules;
+        const $ = id => document.getElementById(id);
+        const st = { hands: [[], []], bone: [], chain: [], ends: null, turn: 0, over: true, score: [0, 0], sel: -1, focus: 0, passes: 0, matchOver: false, gen: 0 };
+        const pipPos = { 0: [], 1: [[50, 50]], 2: [[25, 25], [75, 75]], 3: [[25, 25], [50, 50], [75, 75]], 4: [[25, 25], [75, 25], [25, 75], [75, 75]], 5: [[25, 25], [75, 25], [50, 50], [25, 75], [75, 75]], 6: [[25, 25], [75, 25], [25, 50], [75, 50], [25, 75], [75, 75]] };
+        const NS = 'http://www.w3.org/2000/svg';
+        function half(n) {
+          const s = document.createElementNS(NS, 'svg'); s.setAttribute('viewBox', '0 0 100 100'); s.setAttribute('class', 'half'); s.setAttribute('aria-hidden', 'true');
+          pipPos[n].forEach(p => { const c = document.createElementNS(NS, 'circle'); c.setAttribute('cx', p[0]); c.setAttribute('cy', p[1]); c.setAttribute('r', 11); c.setAttribute('fill', '#111'); s.appendChild(c); });
+          return s;
+        }
+        function tileEl(t, horiz) {
+          const d = document.createElement('div'); d.className = 'dc-tile' + (horiz ? ' h' : '');
+          d.appendChild(half(t[0])); const dv = document.createElement('span'); dv.className = 'div'; d.appendChild(dv); d.appendChild(half(t[1]));
+          return d;
+        }
+        function setStatus(s) { $('dc-status').textContent = s; }
+        function render() {
+          $('dc-score-p').textContent = st.score[0]; $('dc-score-c').textContent = st.score[1];
+          $('dc-ccount').textContent = st.hands[1].length; $('dc-bone').textContent = st.bone.length;
+          const ch = $('dc-chain'); ch.textContent = '';
+          st.chain.forEach(t => { const e = tileEl(t, t[0] !== t[1]); e.setAttribute('role', 'img'); e.setAttribute('aria-label', t[0] + '-' + t[1]); ch.appendChild(e); });
+          if (!st.chain.length) { const p = document.createElement('span'); p.className = 'text-white-50 small'; p.textContent = 'Empty table'; ch.appendChild(p); }
+          const h = $('dc-hand'); h.textContent = '';
+          const myTurn = !st.over && st.turn === 0;
+          st.hands[0].forEach((t, i) => {
+            const e = tileEl(t, false); const ok = myTurn && R.fits(t, st.ends).length > 0;
+            e.setAttribute('role', 'option'); e.tabIndex = i === st.focus ? 0 : -1;
+            e.setAttribute('aria-label', 'Tile ' + t[0] + ' and ' + t[1] + (ok ? ', playable' : ''));
+            e.setAttribute('aria-selected', i === st.sel ? 'true' : 'false');
+            if (!ok) e.setAttribute('aria-disabled', 'true');
+            if (ok) e.classList.add('playable'); if (i === st.sel) e.classList.add('sel');
+            e.addEventListener('click', () => { st.focus = i; choose(i); });
+            h.appendChild(e);
+          });
+          const moves = myTurn ? R.legalMoves(st.hands[0], st.ends) : [];
+          const selSides = st.sel >= 0 && myTurn ? R.fits(st.hands[0][st.sel], st.ends) : [];
+          $('dc-left').disabled = !selSides.includes('left'); $('dc-right').disabled = !selSides.includes('right');
+          $('dc-draw').disabled = !(myTurn && !moves.length && st.bone.length);
+          $('dc-pass').disabled = !(myTurn && !moves.length && !st.bone.length);
+          $('game-start').textContent = st.matchOver || st.score[0] + st.score[1] === 0 && st.over ? 'Start Game' : 'Next Round';
+          $('game-start').disabled = !st.over;
+        }
+        function focusHand() { const el = $('dc-hand').children[st.focus]; if (el) el.focus(); }
+        function deal() {
+          if (st.matchOver) { st.score = [0, 0]; st.matchOver = false; }
+          const d = R.shuffle(R.fullSet());
+          st.hands = [d.slice(0, 7), d.slice(7, 14)]; st.bone = d.slice(14); st.chain = []; st.ends = null; st.sel = -1; st.focus = 0; st.passes = 0; st.over = false; st.gen++;
+          const L = R.leader(st.hands); const t = st.hands[L.player][L.index];
+          doPlay(L.player, L.index, 'left');
+          setStatus((L.player === 0 ? 'You lead' : 'Computer leads') + ' with ' + t[0] + '-' + t[1] + '.');
+          afterMove(L.player);
+        }
+        function doPlay(p, i, side) {
+          const t = st.hands[p][i]; const r = R.place(t, side, st.ends);
+          st.hands[p].splice(i, 1); st.ends = r.ends;
+          if (side === 'left') st.chain.unshift(r.tile); else st.chain.push(r.tile);
+          st.passes = 0;
+        }
+        function afterMove(p) {
+          if (st.hands[p].length === 0) return endRound(false);
+          st.turn = 1 - p; render();
+          if (st.turn === 1) { const g = st.gen; setTimeout(() => { if (g === st.gen) aiTurn(); }, 600); } else if (!R.legalMoves(st.hands[0], st.ends).length) setStatus(st.bone.length ? 'No match: draw from the boneyard.' : 'No match and boneyard empty: pass.'); else setStatus('Your turn. Ends: ' + st.ends[0] + ' and ' + st.ends[1] + '.');
+        }
+        function aiTurn() {
+          if (st.over) return;
+          let drew = 0;
+          while (!R.legalMoves(st.hands[1], st.ends).length && st.bone.length) { st.hands[1].push(st.bone.pop()); drew++; }
+          const m = R.aiChoose(st.hands[1], st.ends);
+          const dt = drew ? 'Computer drew ' + drew + '. ' : '';
+          if (!m) { st.passes++; setStatus(dt + 'Computer passes.'); if (st.passes >= 2) return endRound(true); st.turn = 0; render(); afterPass(); return; }
+          const t = st.hands[1][m.index]; doPlay(1, m.index, m.side);
+          setStatus(dt + 'Computer played ' + t[0] + '-' + t[1] + ' on the ' + m.side + '.');
+          if (st.hands[1].length === 0) return endRound(false);
+          st.turn = 0; render();
+          const mv = R.legalMoves(st.hands[0], st.ends);
+          if (!mv.length) $('dc-status').textContent += st.bone.length ? ' You must draw.' : ' You must pass.';
+        }
+        function afterPass() { if (!R.legalMoves(st.hands[0], st.ends).length && !st.bone.length) $('dc-status').textContent += ' You must pass too.'; }
+        function endRound(blocked) {
+          st.over = true; st.sel = -1;
+          const r = R.roundScore(st.hands, blocked);
+          let msg = blocked ? 'Blocked! ' : '';
+          if (r.winner === -1) msg += 'Hands are equal, no points.';
+          else { st.score[r.winner] += r.points; msg += (r.winner === 0 ? 'You win the round' : 'Computer wins the round') + ' (+' + r.points + ').'; }
+          if (st.score[0] >= R.TARGET || st.score[1] >= R.TARGET) { st.matchOver = true; msg += st.score[0] > st.score[1] ? ' You win the match!' : st.score[0] < st.score[1] ? ' Computer wins the match.' : ' The match is a draw.'; }
+          else msg += ' Press Next Round.';
+          const left = st.hands[1].map(t => t[0] + '-' + t[1]).join(', ');
+          if (left) msg += ' Computer held: ' + left + '.';
+          setStatus(msg); render();
+        }
+        function choose(i) {
+          if (st.over || st.turn !== 0) return;
+          const sides = R.fits(st.hands[0][i], st.ends);
+          if (!sides.length) { setStatus('That tile does not match ' + st.ends[0] + ' or ' + st.ends[1] + '.'); return; }
+          if (sides.length === 1 || st.ends[0] === st.ends[1]) return playMine(i, sides[0]);
+          st.sel = i; render(); setStatus('Choose an end: left (' + st.ends[0] + ') or right (' + st.ends[1] + '). Keys L / R.'); focusHand();
+        }
+        function playMine(i, side) { doPlay(0, i, side); st.sel = -1; st.focus = Math.min(st.focus, Math.max(0, st.hands[0].length - 1)); setStatus('You played on the ' + side + '.'); afterMove(0); }
+        $('dc-left').addEventListener('click', () => { if (st.sel >= 0) playMine(st.sel, 'left'); });
+        $('dc-right').addEventListener('click', () => { if (st.sel >= 0) playMine(st.sel, 'right'); });
+        $('dc-draw').addEventListener('click', () => {
+          if (st.over || st.turn !== 0 || !st.bone.length) return;
+          const t = st.bone.pop(); st.hands[0].push(t); st.focus = st.hands[0].length - 1;
+          setStatus('You drew ' + t[0] + '-' + t[1] + '.' + (R.fits(t, st.ends).length ? '' : (st.bone.length ? ' Still no match.' : ' Boneyard empty.')));
+          render(); focusHand();
         });
-
-        document.getElementById("game-reset").addEventListener("click", () => {
-          isPlaying = false;
-          score = 0;
-          draw();
+        $('dc-pass').addEventListener('click', () => {
+          if (st.over || st.turn !== 0) return;
+          st.passes++; if (st.passes >= 2) return endRound(true);
+          st.turn = 1; render(); setStatus('You pass.'); const g = st.gen; setTimeout(() => { if (g === st.gen) aiTurn(); }, 600);
         });
-
-        draw();
+        $('dc-hand').addEventListener('keydown', e => {
+          const n = st.hands[0].length; if (!n) return;
+          if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { st.focus = (st.focus + 1) % n; }
+          else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { st.focus = (st.focus - 1 + n) % n; }
+          else if (e.key === 'Enter' || e.key === ' ') { choose(st.focus); }
+          else if ((e.key === 'l' || e.key === 'L') && st.sel >= 0) { playMine(st.sel, 'left'); }
+          else if ((e.key === 'r' || e.key === 'R') && st.sel >= 0) { playMine(st.sel, 'right'); }
+          else return;
+          e.preventDefault(); if (!st.over) { render(); focusHand(); }
+        });
+        $('game-start').addEventListener('click', () => { if (st.over) deal(); });
+        $('game-reset').addEventListener('click', () => { st.score = [0, 0]; st.matchOver = false; st.over = true; deal(); });
+        render();
       })();
     </script>
   </main>

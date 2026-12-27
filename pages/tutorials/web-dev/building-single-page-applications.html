@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Building Single Page Applications on BlueTEXT.in.">
+  <meta name="description" content="Learn to build a single page application in plain JavaScript: History API routing, safe DOM views, data loading, SEO, accessibility, and common pitfalls.">
   <meta name="robots" content="index,follow">
   <title>Building Single Page Applications | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tutorials/web-dev/building-single-page-applications">
@@ -1803,42 +1803,189 @@ nav[aria-label="Breadcrumb"] li:last-child {
         <article class="blog-post">
           <header class="mb-4">
             <h1 class="fw-bold mb-1">Building Single Page Applications</h1>
-            <div class="text-muted fst-italic mb-2">Tutorial • 10 min read</div>
+            <div class="text-muted fst-italic mb-2">Tutorial • 9 min read</div>
             <hr>
           </header>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">1. Introduction</h2>
-            <p>Welcome to this comprehensive guide on <strong>Building Single Page Applications</strong>. Understanding these concepts is essential for developers, students, and professionals looking to master modern technology stacks.</p>
-            <p>In this section, we will explore the core concepts, examine real-world use cases, and walk through structured examples that make learning fast, interactive, and easy to follow.</p>
+          <section class="mb-5" id="introduction">
+            <h2 class="h3 fw-semibold">1. What a single page application is</h2>
+            <p>In a traditional multi-page website, every click on a link sends a request to the server, which responds with a complete new HTML document. The browser throws away the current page, parses the new one, re-runs its scripts, and repaints everything. A <strong>single page application (SPA)</strong> works differently: the browser loads one HTML document once, and from then on JavaScript swaps parts of the page in place, fetching only the data it needs.</p>
+            <p>Gmail, Figma, and most dashboards behave this way. Navigating between views feels instant, state (such as a half-typed form or an open audio player) survives across "pages", and the server can become a plain data API. The trade-off is that you take over jobs the browser used to do for free: updating the URL, handling the Back button, managing focus for screen readers, and making content visible to search engines.</p>
+            <p>This tutorial builds a tiny SPA in plain JavaScript, with no framework, so you can see exactly what libraries such as React Router, Vue Router, or SvelteKit do for you. Everything below runs in any modern browser.</p>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">2. Core Concepts & Syntax</h2>
-            <p>Here are the key takeaways you need to know when working with Building Single Page Applications:</p>
+          <section class="mb-5" id="anatomy">
+            <h2 class="h3 fw-semibold">2. The anatomy of an SPA</h2>
+            <p>Almost every SPA, regardless of framework, has the same four parts:</p>
             <ul>
-              <li><strong>Efficiency:</strong> Always prioritize clean execution and resource optimization.</li>
-              <li><strong>Security:</strong> Follow best practices regarding data privacy and memory safety.</li>
-              <li><strong>Maintainability:</strong> Write clear, self-documenting structures that are easy to debug.</li>
+              <li><strong>A shell:</strong> one HTML file with a container element (often <code>&lt;div id="app"&gt;</code>) where views are rendered, plus persistent chrome such as a navigation bar.</li>
+              <li><strong>A router:</strong> code that maps the current URL to a view and listens for navigation.</li>
+              <li><strong>Views (components):</strong> functions that turn data into DOM.</li>
+              <li><strong>State and data loading:</strong> where the app keeps what it knows and how it fetches more from an API.</li>
             </ul>
-            
+            <p>Here is the shell for our example. Notice that the links are ordinary <code>&lt;a href&gt;</code> elements; we will intercept them in JavaScript rather than using buttons, so that middle-click, "open in new tab", and crawlers still work.</p>
             <div class="card bg-light border-start border-primary border-4 p-3 my-3">
               <div class="card-body p-0">
-                <h3 class="h6 fw-bold">Code Example:</h3>
-                <pre class="bg-dark text-light p-3 rounded mb-0"><code>// Demonstration of Building Single Page Applications
-function demo() {
-  console.log("Exploring: Building Single Page Applications");
-  // Add your custom logic here
-}
-demo();</code></pre>
+                <h3 class="h6 fw-bold">index.html</h3>
+                <pre class="bg-dark text-light p-3 rounded mb-0"><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;title&gt;Notes&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;nav&gt;
+    &lt;a href="/" data-link&gt;Home&lt;/a&gt;
+    &lt;a href="/notes" data-link&gt;Notes&lt;/a&gt;
+    &lt;a href="/about" data-link&gt;About&lt;/a&gt;
+  &lt;/nav&gt;
+  &lt;main id="app" tabindex="-1"&gt;&lt;/main&gt;
+  &lt;script type="module" src="/app.js"&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
               </div>
             </div>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">3. Advanced Techniques</h2>
-            <p>Once you are comfortable with the basics of Building Single Page Applications, you can start utilizing advanced patterns such as concurrent processing, structural design patterns, and automated pipeline integration.</p>
-            <p>Be sure to benchmark your implementations to find bottlenecks and memory leaks early in the development lifecycle.</p>
+          <section class="mb-5" id="routing">
+            <h2 class="h3 fw-semibold">3. Client-side routing with the History API</h2>
+            <p>The browser's History API lets you change the address bar without a page load. <code>history.pushState(state, "", url)</code> adds a new entry to the session history, and the <code>popstate</code> event fires when the user presses Back or Forward. Note that <code>pushState</code> itself does <em>not</em> fire <code>popstate</code>, so your code must render after calling it.</p>
+            <div class="card bg-light border-start border-primary border-4 p-3 my-3">
+              <div class="card-body p-0">
+                <h3 class="h6 fw-bold">app.js: a minimal router</h3>
+                <pre class="bg-dark text-light p-3 rounded mb-0"><code>const routes = [
+  { pattern: /^\/$/, view: homeView },
+  { pattern: /^\/notes$/, view: notesView },
+  { pattern: /^\/notes\/(\d+)$/, view: noteView },
+  { pattern: /^\/about$/, view: aboutView },
+];
+
+function matchRoute(path) {
+  for (const route of routes) {
+    const m = path.match(route.pattern);
+    if (m) return { view: route.view, params: m.slice(1) };
+  }
+  return { view: notFoundView, params: [] };
+}
+
+async function render() {
+  const app = document.getElementById("app");
+  const { view, params } = matchRoute(location.pathname);
+  const node = await view(...params);
+  app.replaceChildren(node);
+  document.title = node.dataset.title || "Notes";
+  app.focus(); // move focus so screen readers announce the new view
+}
+
+function navigate(url) {
+  history.pushState(null, "", url);
+  render();
+}
+
+document.addEventListener("click", (e) =&gt; {
+  const link = e.target.closest("a[data-link]");
+  if (!link) return;
+  // let modified clicks open new tabs as usual
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+  e.preventDefault();
+  navigate(link.getAttribute("href"));
+});
+
+window.addEventListener("popstate", render);
+render();</code></pre>
+              </div>
+            </div>
+            <p>Two details matter. First, the click handler uses event delegation on <code>document</code>, so links added later by views also work. Second, a refresh on <code>/notes/3</code> asks the <em>server</em> for that path. Your host must be configured to answer every unknown path with <code>index.html</code> (often called a "history fallback" or "SPA rewrite"), otherwise users get a 404. If you cannot configure the server, hash routing (<code>/#/notes/3</code>) avoids the problem because the part after <code>#</code> is never sent to the server; you would listen for <code>hashchange</code> instead of <code>popstate</code>.</p>
+          </section>
+
+          <section class="mb-5" id="views-state">
+            <h2 class="h3 fw-semibold">4. Views, data, and state</h2>
+            <p>A view is just a function that returns a DOM node. Building nodes with <code>document.createElement</code> and <code>textContent</code> is safer than concatenating strings into <code>innerHTML</code>, because any text coming from users or an API cannot be interpreted as markup, which closes off a whole class of cross-site scripting bugs.</p>
+            <div class="card bg-light border-start border-primary border-4 p-3 my-3">
+              <div class="card-body p-0">
+                <h3 class="h6 fw-bold">Views with a tiny helper</h3>
+                <pre class="bg-dark text-light p-3 rounded mb-0"><code>function h(tag, props = {}, ...children) {
+  const el = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) {
+    if (key.startsWith("data-")) el.setAttribute(key, value);
+    else el[key] = value;
+  }
+  el.append(...children); // strings become text nodes, never HTML
+  return el;
+}
+
+const cache = new Map();
+
+async function loadNotes() {
+  if (cache.has("notes")) return cache.get("notes");
+  const res = await fetch("/api/notes");
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const notes = await res.json();
+  cache.set("notes", notes);
+  return notes;
+}
+
+async function notesView() {
+  try {
+    const notes = await loadNotes();
+    const items = notes.map((n) =&gt;
+      h("li", {}, h("a", { href: "/notes/" + n.id, "data-link": "" }, n.title))
+    );
+    return h("section", { "data-title": "All notes" },
+      h("h1", {}, "Notes"), h("ul", {}, ...items));
+  } catch (err) {
+    return h("p", { role: "alert" }, "Could not load notes: " + err.message);
+  }
+}
+
+function homeView() {
+  return h("section", { "data-title": "Home" }, h("h1", {}, "Welcome"));
+}</code></pre>
+              </div>
+            </div>
+            <p>The <code>cache</code> map is the simplest form of client state: once notes are loaded, going Back to the list is instant and makes no network request. Real apps grow this into a store (Redux, Pinia, Zustand, signals) or a query library that also handles invalidation, retries, and loading indicators. The principle stays the same: keep a single source of truth and re-render views from it rather than poking at the DOM from many places.</p>
+            <p>Every async view should show three states: loading, success, and error. In the example above a slow network would leave the old view on screen; a production router typically renders a spinner or skeleton first, then replaces it.</p>
+          </section>
+
+          <section class="mb-5" id="seo-performance">
+            <h2 class="h3 fw-semibold">5. Performance, SEO, and accessibility</h2>
+            <p>A naive SPA ships an empty <code>&lt;main&gt;</code> and a large JavaScript bundle. Until that bundle downloads, parses, and runs, the user sees nothing. Common remedies:</p>
+            <ul>
+              <li><strong>Code splitting:</strong> load each view on demand with dynamic <code>import()</code>, e.g. <code>const { aboutView } = await import("./views/about.js");</code>, so the first visit only downloads what the first screen needs.</li>
+              <li><strong>Server-side rendering (SSR) or static generation:</strong> send real HTML for the first request, then "hydrate" it into an interactive app. Frameworks such as Next.js, Nuxt, SvelteKit, and Astro do this, and it also gives crawlers and link previews meaningful content.</li>
+              <li><strong>Per-route metadata:</strong> update <code>document.title</code> (and meta tags if you render on the server) for every view, as the router above does.</li>
+            </ul>
+            <p>Accessibility needs deliberate work because no real page load happens. Screen readers announce a new page automatically on a full navigation, but not when you swap DOM nodes. Moving focus to the main region or the new heading (as <code>render()</code> does) and updating the title restores that cue. Also restore scroll position sensibly: scroll to the top on new navigations, and consider keeping the previous position when the user goes Back.</p>
+          </section>
+
+          <section class="mb-5" id="when-to-use">
+            <h2 class="h3 fw-semibold">6. When an SPA is (and is not) the right choice</h2>
+            <p>SPAs shine for application-like experiences: editors, dashboards, chat, tools where users stay for a long session and interact heavily. They are often a poor fit for content sites such as blogs, documentation, or marketing pages, where readers arrive from search, read one page, and leave. For those, server-rendered or static multi-page sites load faster and are simpler. Many modern frameworks blend both: the server renders each page, and client-side navigation takes over after the first load.</p>
+            <p>Browsers have also narrowed the gap from the other side. Cross-document view transitions, supported in current Chromium-based browsers and gaining support elsewhere, let multi-page sites animate between pages, which used to be a main reason to build an SPA. Check current browser support before relying on it.</p>
+          </section>
+
+          <section class="mb-5" id="mistakes">
+            <h2 class="h3 fw-semibold">7. Common mistakes and practice</h2>
+            <ul>
+              <li><strong>Using buttons or <code>onclick</code> on divs instead of links.</strong> You lose open-in-new-tab, copyable URLs, and keyboard behavior.</li>
+              <li><strong>Forgetting the server fallback.</strong> Everything works until someone refreshes a deep URL and gets a 404.</li>
+              <li><strong>Not handling <code>popstate</code>.</strong> The URL changes on Back, but the view does not.</li>
+              <li><strong>Inserting API data with <code>innerHTML</code>.</strong> This invites XSS; use <code>textContent</code> or a framework that escapes by default.</li>
+              <li><strong>Leaking listeners and timers.</strong> Views that start intervals or subscriptions must clean them up when they are replaced.</li>
+              <li><strong>Race conditions.</strong> If the user clicks two links quickly, a slow first response can overwrite the second view. Track a navigation counter or use an <code>AbortController</code> and ignore stale results.</li>
+            </ul>
+            <p><strong>Practice:</strong> extend the router to (1) implement <code>noteView(id)</code> that fetches <code>/api/notes/:id</code> and shows a "not found" message for unknown ids, (2) add an <code>AbortController</code> so that navigating away cancels in-flight requests, and (3) lazy-load <code>aboutView</code> with <code>import()</code> and confirm in your browser's Network panel that it only downloads when visited.</p>
+          </section>
+
+          <section class="mb-5" id="key-takeaways">
+            <h2 class="h3 fw-semibold">Key takeaways</h2>
+            <ul>
+              <li>An SPA loads one document and swaps views with JavaScript; the router maps URLs to views.</li>
+              <li><code>history.pushState</code> changes the URL, <code>popstate</code> handles Back and Forward, and the server must fall back to <code>index.html</code>.</li>
+              <li>Build DOM safely, keep one source of truth for state, and show loading and error states.</li>
+              <li>Manage focus, titles, and scroll yourself, because no real page load happens.</li>
+              <li>Use code splitting and SSR when first-load speed or SEO matters, and prefer plain pages for content sites.</li>
+            </ul>
           </section>
 
           <hr class="my-4">
@@ -1850,9 +1997,14 @@ demo();</code></pre>
         <aside class="p-4 bg-body-tertiary rounded">
           <h4 class="fw-semibold">Table of Contents</h4>
           <ol class="list-unstyled mb-0">
-            <li><a href="#introduction">1. Introduction</a></li>
-            <li><a href="#core-concepts">2. Core Concepts</a></li>
-            <li><a href="#advanced">3. Advanced Techniques</a></li>
+            <li><a href="#introduction">1. What an SPA is</a></li>
+            <li><a href="#anatomy">2. Anatomy of an SPA</a></li>
+            <li><a href="#routing">3. Client-side routing</a></li>
+            <li><a href="#views-state">4. Views, data, and state</a></li>
+            <li><a href="#seo-performance">5. Performance, SEO, accessibility</a></li>
+            <li><a href="#when-to-use">6. When to use an SPA</a></li>
+            <li><a href="#mistakes">7. Common mistakes and practice</a></li>
+            <li><a href="#key-takeaways">Key takeaways</a></li>
           </ol>
         </aside>
       </div>

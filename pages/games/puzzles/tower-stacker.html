@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Tower Stacker on BlueTEXT.in.">
+  <meta name="description" content="Play Tower Stacker free in your browser: drop sliding blocks to build the tallest tower. Overhangs are sliced off, so time each drop for a perfect stack.">
   <meta name="robots" content="index,follow">
   <title>Tower Stacker | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/games/puzzles/tower-stacker">
@@ -1800,92 +1800,169 @@ nav[aria-label="Breadcrumb"] li:last-child {
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
         <h1 class="mb-2">Tower Stacker</h1>
-        <p class="text-muted mb-4">A lightweight client-side version of Tower Stacker. Click play to start.</p>
-        
-        <div class="card p-3 bg-dark border rounded-4 mb-4">
-          <canvas id="game-canvas" width="600" height="400" class="border rounded bg-black w-100" style="max-width: 600px; touch-action: none;"></canvas>
+        <p class="text-muted mb-4">Drop each sliding block onto the tower. Any part hanging over the edge is sliced off, so the next block gets smaller. Land a perfect drop to keep full width. Press Space, Enter, click or tap to drop.</p>
+
+        <div class="card p-3 bg-dark border rounded-4 mb-3">
+          <canvas id="game-canvas" width="400" height="560" class="border rounded bg-black w-100" style="max-width: 400px; margin: 0 auto; touch-action: none; cursor: pointer;" role="img" aria-label="Tower Stacker play area. Press Space or click to drop the moving block."></canvas>
         </div>
+
+        <div class="ts-stats mb-3" aria-live="polite">
+          <span>Height: <strong id="ts-score">0</strong></span>
+          <span>Perfect drops: <strong id="ts-perfect">0</strong></span>
+          <span>Best: <strong id="ts-best">0</strong></span>
+        </div>
+        <p id="ts-status" class="mb-3" role="status">Press Start Game to begin.</p>
 
         <div class="d-flex justify-content-center gap-2 mb-4">
-          <button id="game-start" class="btn btn-success">Start Game</button>
-          <button id="game-reset" class="btn btn-outline-danger">Reset</button>
+          <button id="game-start" class="btn btn-success" type="button">Start Game</button>
+          <button id="ts-drop" class="btn btn-primary" type="button" aria-label="Drop block">Drop</button>
+          <button id="game-reset" class="btn btn-outline-danger" type="button">Reset</button>
         </div>
-        
-        <a href="../" class="btn btn-secondary btn-sm">← Back</a>
+
+        <section class="text-start mb-4" aria-labelledby="ts-howto">
+          <h2 id="ts-howto" class="h5">How to play</h2>
+          <ul>
+            <li>A block slides back and forth above the tower. Drop it with Space, Enter, the Drop button, a click or a tap.</li>
+            <li>Only the part that overlaps the block below stays; the overhang falls away.</li>
+            <li>A drop within 4 pixels of perfect snaps into place and keeps the full width.</li>
+            <li>Each level adds 1 to your height, and the block speeds up as the tower grows.</li>
+            <li>Miss the tower entirely and the game ends. Your best height is saved on this device.</li>
+          </ul>
+        </section>
+
+        <a href="../" class="btn btn-secondary btn-sm">Back</a>
       </div>
     </div>
+    <style>
+      .ts-stats { display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap; }
+      #ts-status { font-weight: 600; min-height: 1.5em; }
+    </style>
     <script>
-      (function() {
-        const canvas = document.getElementById("game-canvas");
-        const ctx = canvas.getContext("2d");
-        let score = 0;
-        let isPlaying = false;
-        let target = { x: 300, y: 200, r: 30 };
+      (function () {
+        "use strict";
+        var W = 400, H = 560, BLOCK_H = 24, START_W = 200, PERFECT_TOL = 4;
 
-        function draw() {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          
-          if (!isPlaying) {
-            ctx.fillStyle = "#50fa7b";
-            ctx.font = "bold 24px sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillText("TOWER STACKER", canvas.width / 2, canvas.height / 2 - 20);
-            ctx.fillStyle = "#f8f8f2";
-            ctx.font = "14px sans-serif";
-            ctx.fillText("Click 'Start Game' to Play", canvas.width / 2, canvas.height / 2 + 20);
+        // Pure rule: place moving block (x,w) on top block (px,pw).
+        function placeBlock(px, pw, x, w, tol) {
+          if (tol === undefined) tol = PERFECT_TOL;
+          if (Math.abs(x - px) <= tol && Math.abs(w - pw) <= tol) {
+            return { ok: true, perfect: true, x: px, w: pw, cut: 0 };
+          }
+          var left = Math.max(px, x), right = Math.min(px + pw, x + w);
+          var nw = right - left;
+          if (nw <= 0) return { ok: false, perfect: false, x: x, w: 0, cut: w };
+          return { ok: true, perfect: false, x: left, w: nw, cut: w - nw };
+        }
+        function speedFor(level) { return Math.min(2 + level * 0.25, 9); }
+        function stepSlider(x, w, dir, speed) {
+          x += dir * speed;
+          if (x + w >= W) { x = W - w; dir = -1; }
+          if (x <= 0) { x = 0; dir = 1; }
+          return { x: x, dir: dir };
+        }
+        var rules = { placeBlock: placeBlock, speedFor: speedFor, stepSlider: stepSlider };
+        if (typeof window !== "undefined") window.TowerStackerRules = rules;
+        if (typeof document === "undefined" || !document.getElementById("game-canvas")) return;
+
+        var canvas = document.getElementById("game-canvas");
+        var ctx = canvas.getContext("2d");
+        var elScore = document.getElementById("ts-score");
+        var elPerf = document.getElementById("ts-perfect");
+        var elBest = document.getElementById("ts-best");
+        var elStatus = document.getElementById("ts-status");
+        var best = 0;
+        try { best = parseInt(localStorage.getItem("ts-best") || "0", 10) || 0; } catch (e) {}
+        elBest.textContent = best;
+
+        var stack, cur, dir, state, perfects, debris, raf, camY;
+        function hue(i) { return (200 + i * 17) % 360; }
+
+        function reset() {
+          stack = [{ x: (W - START_W) / 2, w: START_W }];
+          cur = { x: 0, w: START_W }; dir = 1; perfects = 0; debris = []; camY = 0;
+          state = "idle";
+          update(); elStatus.textContent = "Press Start Game to begin.";
+          draw();
+        }
+        function update() {
+          elScore.textContent = stack.length - 1;
+          elPerf.textContent = perfects;
+          elBest.textContent = best;
+        }
+        function start() {
+          reset(); state = "play";
+          elStatus.textContent = "Drop the block!";
+          canvas.focus && canvas.focus();
+          if (!raf) loop();
+        }
+        function drop() {
+          if (state === "idle" || state === "over") { start(); return; }
+          var top = stack[stack.length - 1];
+          var r = placeBlock(top.x, top.w, cur.x, cur.w);
+          if (!r.ok) {
+            debris.push({ x: cur.x, w: cur.w, y: stack.length, vy: 0, i: stack.length });
+            state = "over";
+            var h = stack.length - 1;
+            if (h > best) { best = h; try { localStorage.setItem("ts-best", String(best)); } catch (e) {} }
+            update();
+            elStatus.textContent = "Missed! Final height " + h + ". Press Start Game or Space to play again.";
             return;
           }
-
-          // Draw Target
-          ctx.beginPath();
-          ctx.arc(target.x, target.y, target.r, 0, Math.PI * 2);
-          ctx.fillStyle = "#ff5555";
-          ctx.fill();
-          ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = 3;
-          ctx.stroke();
-
-          // Draw Score
-          ctx.fillStyle = "#f1fa8c";
-          ctx.font = "bold 16px sans-serif";
-          ctx.textAlign = "left";
-          ctx.fillText("Score: " + score, 20, 40);
+          if (r.cut > 0) {
+            var cx = cur.x < top.x ? cur.x : r.x + r.w;
+            debris.push({ x: cx, w: r.cut, y: stack.length, vy: 0, i: stack.length });
+          }
+          if (r.perfect) perfects++;
+          stack.push({ x: r.x, w: r.w });
+          cur = { x: dir > 0 ? 0 : W - r.w, w: r.w };
+          update();
+          elStatus.textContent = r.perfect ? "Perfect drop!" : "Trimmed " + Math.round(r.cut) + " px.";
         }
-
-        function moveTarget() {
-          target.x = Math.random() * (canvas.width - 80) + 40;
-          target.y = Math.random() * (canvas.height - 80) + 40;
+        function loop() {
+          raf = requestAnimationFrame(loop);
+          if (state === "play") {
+            var s = stepSlider(cur.x, cur.w, dir, speedFor(stack.length));
+            cur.x = s.x; dir = s.dir;
+          }
+          var target = Math.max(0, stack.length - 14) * BLOCK_H;
+          camY += (target - camY) * 0.1;
+          debris.forEach(function (d) { d.vy += 0.4; d.y -= d.vy / BLOCK_H; });
+          debris = debris.filter(function (d) { return d.y > -40; });
           draw();
         }
+        function yOf(level) { return H - 20 - (level + 1) * BLOCK_H + camY; }
+        function rect(x, level, w, i, a) {
+          ctx.globalAlpha = a || 1;
+          ctx.fillStyle = "hsl(" + hue(i) + ",70%,55%)";
+          ctx.fillRect(x, yOf(level), w, BLOCK_H - 2);
+          ctx.globalAlpha = 1;
+        }
+        function draw() {
+          ctx.fillStyle = "#0b1020"; ctx.fillRect(0, 0, W, H);
+          ctx.fillStyle = "#334"; ctx.fillRect(0, H - 20 + camY, W, 20);
+          for (var i = 0; i < stack.length; i++) rect(stack[i].x, i, stack[i].w, i);
+          debris.forEach(function (d) { rect(d.x, d.y, d.w, d.i, 0.6); });
+          if (state === "play") rect(cur.x, stack.length, cur.w, stack.length);
+          ctx.fillStyle = "#f8f8f2"; ctx.font = "bold 20px sans-serif"; ctx.textAlign = "center";
+          if (state === "idle") ctx.fillText("Press Space or Start", W / 2, 80);
+          else if (state === "over") ctx.fillText("Game over - height " + (stack.length - 1), W / 2, 80);
+          else ctx.fillText(String(stack.length - 1), W / 2, 50);
+        }
 
-        canvas.addEventListener("mousedown", (e) => {
-          if (!isPlaying) return;
-          const rect = canvas.getBoundingClientRect();
-          const scaleX = canvas.width / rect.width;
-          const scaleY = canvas.height / rect.height;
-          const mouseX = (e.clientX - rect.left) * scaleX;
-          const mouseY = (e.clientY - rect.top) * scaleY;
-
-          const dist = Math.hypot(mouseX - target.x, mouseY - target.y);
-          if (dist < target.r) {
-            score += 10;
-            moveTarget();
+        canvas.setAttribute("tabindex", "0");
+        canvas.addEventListener("pointerdown", function (e) { e.preventDefault(); drop(); });
+        document.addEventListener("keydown", function (e) {
+          if (e.code === "Space" || e.key === "Enter") {
+            if (e.repeat) { e.preventDefault(); return; }
+            var t = e.target && e.target.tagName;
+            if (t === "BUTTON" || t === "INPUT" || t === "TEXTAREA" || t === "SELECT" || t === "A") return;
+            e.preventDefault(); drop();
           }
         });
-
-        document.getElementById("game-start").addEventListener("click", () => {
-          isPlaying = true;
-          score = 0;
-          moveTarget();
-        });
-
-        document.getElementById("game-reset").addEventListener("click", () => {
-          isPlaying = false;
-          score = 0;
-          draw();
-        });
-
-        draw();
+        document.getElementById("ts-drop").addEventListener("click", drop);
+        document.getElementById("game-start").addEventListener("click", start);
+        document.getElementById("game-reset").addEventListener("click", reset);
+        reset();
       })();
     </script>
   </main>

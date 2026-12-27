@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Webgl And Html5 Canvas Basics on BlueTEXT.in.">
+  <meta name="description" content="Learn HTML5 canvas 2D drawing, sharp high-DPI setup, requestAnimationFrame animation, and your first WebGL 2 triangle with shaders and buffers.">
   <meta name="robots" content="index,follow">
-  <title>Webgl And Html5 Canvas Basics | BlueTEXT</title>
+  <title>WebGL and HTML5 Canvas Basics | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tutorials/web-dev/webgl-and-html5-canvas-basics">
     <style data-inline="css/main.css">
 /* =========================================================================
@@ -1794,7 +1794,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
       <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="/">Home</a></li>
         <li class="breadcrumb-item"><a href="/pages/tutorials/">Tutorials</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Webgl And Html5 Canvas Basics</li>
+        <li class="breadcrumb-item active" aria-current="page">WebGL and HTML5 Canvas Basics</li>
       </ol>
     </nav>
 
@@ -1802,43 +1802,241 @@ nav[aria-label="Breadcrumb"] li:last-child {
       <div class="col-lg-8">
         <article class="blog-post">
           <header class="mb-4">
-            <h1 class="fw-bold mb-1">Webgl And Html5 Canvas Basics</h1>
-            <div class="text-muted fst-italic mb-2">Tutorial • 10 min read</div>
+            <h1 class="fw-bold mb-1">WebGL and HTML5 Canvas Basics</h1>
+            <div class="text-muted fst-italic mb-2">Tutorial • 9 min read</div>
             <hr>
           </header>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">1. Introduction</h2>
-            <p>Welcome to this comprehensive guide on <strong>Webgl And Html5 Canvas Basics</strong>. Understanding these concepts is essential for developers, students, and professionals looking to master modern technology stacks.</p>
-            <p>In this section, we will explore the core concepts, examine real-world use cases, and walk through structured examples that make learning fast, interactive, and easy to follow.</p>
-          </section>
-
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">2. Core Concepts & Syntax</h2>
-            <p>Here are the key takeaways you need to know when working with Webgl And Html5 Canvas Basics:</p>
+          <section class="mb-5" id="introduction">
+            <h2 class="h3 fw-semibold">1. Introduction: one element, two drawing APIs</h2>
+            <p>The HTML <code>&lt;canvas&gt;</code> element is a rectangle of pixels that you draw into with JavaScript. Unlike SVG or ordinary HTML, a canvas does not remember what you drew as separate objects: once a circle is painted, it is just coloured pixels. If you want the circle to move, you clear the canvas and draw it again in its new position. This model is called <em>immediate mode</em> rendering.</p>
+            <p>A canvas can hand you one of several <em>rendering contexts</em>. The two most common are:</p>
             <ul>
-              <li><strong>Efficiency:</strong> Always prioritize clean execution and resource optimization.</li>
-              <li><strong>Security:</strong> Follow best practices regarding data privacy and memory safety.</li>
-              <li><strong>Maintainability:</strong> Write clear, self-documenting structures that are easy to debug.</li>
+              <li><strong>2D context</strong> (<code>getContext("2d")</code>) &ndash; a high-level API with methods such as <code>fillRect</code>, <code>arc</code> and <code>drawImage</code>. Ideal for charts, simple games, image editing and drawing apps.</li>
+              <li><strong>WebGL</strong> (<code>getContext("webgl2")</code> or <code>getContext("webgl")</code>) &ndash; a low-level API based on OpenGL ES that runs small programs called <em>shaders</em> on the GPU. Ideal for 3D scenes, large particle systems and image effects.</li>
             </ul>
-            
-            <div class="card bg-light border-start border-primary border-4 p-3 my-3">
-              <div class="card-body p-0">
-                <h3 class="h6 fw-bold">Code Example:</h3>
-                <pre class="bg-dark text-light p-3 rounded mb-0"><code>// Demonstration of Webgl And Html5 Canvas Basics
-function demo() {
-  console.log("Exploring: Webgl And Html5 Canvas Basics");
-  // Add your custom logic here
-}
-demo();</code></pre>
-              </div>
-            </div>
+            <p>Modern browsers also offer WebGPU, a newer GPU API, but WebGL remains widely supported and is the best place to learn how GPU rendering works. This tutorial starts with the 2D context, builds an animation loop, and then draws a triangle with WebGL so you can see how the two approaches differ.</p>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">3. Advanced Techniques</h2>
-            <p>Once you are comfortable with the basics of Webgl And Html5 Canvas Basics, you can start utilizing advanced patterns such as concurrent processing, structural design patterns, and automated pipeline integration.</p>
-            <p>Be sure to benchmark your implementations to find bottlenecks and memory leaks early in the development lifecycle.</p>
+          <section class="mb-5" id="canvas-setup">
+            <h2 class="h3 fw-semibold">2. Setting up a canvas correctly</h2>
+            <p>A canvas has two sizes: its <strong>drawing buffer size</strong> (the <code>width</code> and <code>height</code> attributes, in pixels) and its <strong>display size</strong> (set by CSS). If they differ, the browser stretches the bitmap and your drawing looks blurry. The default buffer is 300&times;150.</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>&lt;canvas id="scene" style="width: 400px; height: 300px"&gt;
+  Your browser does not support canvas.
+&lt;/canvas&gt;
+
+&lt;script&gt;
+  const canvas = document.getElementById("scene");
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+
+  // Match the buffer to the on-screen size times the pixel ratio
+  canvas.width = Math.round(rect.width * dpr);
+  canvas.height = Math.round(rect.height * dpr);
+
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr); // now draw in CSS pixels
+&lt;/script&gt;</code></pre>
+            <p>On a screen with a <code>devicePixelRatio</code> of 2, a 400&times;300 CSS-pixel canvas gets an 800&times;600 buffer. That is 480,000 pixels instead of 120,000, so text and lines stay sharp. The <code>ctx.scale(dpr, dpr)</code> call lets the rest of your code keep using CSS-pixel coordinates.</p>
+            <p>The coordinate system starts at the <strong>top-left corner</strong>: x grows to the right and y grows <em>downward</em>. This surprises people who expect the maths-class convention where y grows upward.</p>
+          </section>
+
+          <section class="mb-5" id="drawing-2d">
+            <h2 class="h3 fw-semibold">3. Drawing with the 2D context</h2>
+            <p>The 2D context is a <em>state machine</em>: you set properties such as <code>fillStyle</code>, <code>strokeStyle</code> and <code>lineWidth</code>, and they apply to every later drawing call until you change them.</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>// Rectangles: x, y, width, height
+ctx.fillStyle = "#0d6efd";
+ctx.fillRect(20, 20, 120, 80);
+
+ctx.strokeStyle = "#dc3545";
+ctx.lineWidth = 4;
+ctx.strokeRect(160, 20, 120, 80);
+
+// Paths: lines, arcs, curves
+ctx.beginPath();
+ctx.moveTo(20, 200);
+ctx.lineTo(120, 130);
+ctx.lineTo(220, 200);
+ctx.closePath();
+ctx.fillStyle = "#198754";
+ctx.fill();
+
+// A circle is a full arc: centre x, centre y, radius, start, end (radians)
+ctx.beginPath();
+ctx.arc(320, 170, 40, 0, Math.PI * 2);
+ctx.fillStyle = "orange";
+ctx.fill();
+
+// Text
+ctx.font = "20px sans-serif";
+ctx.fillStyle = "#212529";
+ctx.fillText("Hello, canvas", 20, 260);</code></pre>
+            <p>Angles are in <strong>radians</strong>, not degrees. A full circle is 2&pi; (about 6.283) radians, so 90&deg; is &pi;/2 &asymp; 1.571. To convert, use <code>degrees * Math.PI / 180</code>.</p>
+            <p>Two habits prevent most beginner bugs. First, always call <code>beginPath()</code> before starting a new shape; otherwise the new shape is added to the old path and earlier shapes get redrawn with the new colour. Second, wrap temporary changes in <code>ctx.save()</code> and <code>ctx.restore()</code>, which push and pop the whole drawing state, including transforms:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>ctx.save();
+ctx.translate(200, 150);          // move origin to (200, 150)
+ctx.rotate(Math.PI / 4);          // rotate 45 degrees
+ctx.fillRect(-25, -25, 50, 50);   // square centred on the new origin
+ctx.restore();                    // origin and rotation are back to normal</code></pre>
+          </section>
+
+          <section class="mb-5" id="animation">
+            <h2 class="h3 fw-semibold">4. Animation with requestAnimationFrame</h2>
+            <p>Animation on a canvas means: update your data, clear, redraw, repeat. Use <code>requestAnimationFrame</code> rather than <code>setInterval</code>. The browser calls your function just before the next screen repaint, pauses it in background tabs, and passes a high-resolution timestamp you can use to make motion independent of the frame rate.</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>const ball = { x: 50, y: 100, vx: 150, r: 20 }; // vx in pixels per second
+let last = performance.now();
+
+function frame(now) {
+  const dt = (now - last) / 1000; // seconds since last frame
+  last = now;
+
+  // Update
+  ball.x += ball.vx * dt;
+  if (ball.x + ball.r &gt; 400) {
+    ball.x = 400 - ball.r;            // push back inside, then bounce
+    ball.vx = -Math.abs(ball.vx);
+  } else if (ball.x - ball.r &lt; 0) {
+    ball.x = ball.r;
+    ball.vx = Math.abs(ball.vx);
+  }
+
+  // Draw
+  ctx.clearRect(0, 0, 400, 300);
+  ctx.beginPath();
+  ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+  ctx.fill();
+
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);</code></pre>
+            <p><strong>Worked example:</strong> on a 60 Hz display each frame lasts about 1/60 &asymp; 0.0167 s, so the ball moves 150 &times; 0.0167 &asymp; 2.5 px per frame. On a 120 Hz display it moves about 1.25 px per frame, twice as often. Either way it covers 150 px per second. If you instead wrote <code>ball.x += 2.5</code>, the ball would move twice as fast on the 120 Hz screen.</p>
+          </section>
+
+          <section class="mb-5" id="webgl-pipeline">
+            <h2 class="h3 fw-semibold">5. How WebGL thinks: the GPU pipeline</h2>
+            <p>WebGL has no <code>drawCircle</code>. It draws only points, lines and triangles. Everything else, from a cube to a character model, is built from triangles. To draw, you supply:</p>
+            <ol>
+              <li><strong>Vertex data</strong> &ndash; numbers (positions, colours, texture coordinates) uploaded into GPU <em>buffers</em>.</li>
+              <li>A <strong>vertex shader</strong> &ndash; a small GLSL program that runs once per vertex and outputs its position in <em>clip space</em>.</li>
+              <li>A <strong>fragment shader</strong> &ndash; runs once per covered pixel (fragment) and outputs its colour.</li>
+            </ol>
+            <p>Clip space runs from &minus;1 to +1 on both axes, with (0, 0) at the centre and y pointing <em>up</em> &ndash; the opposite of the 2D canvas. To convert a pixel position, divide by the canvas size, multiply by 2 and subtract 1, then flip y. For a 400&times;300 canvas, the pixel (100, 75) becomes x = 100/400 &times; 2 &minus; 1 = &minus;0.5 and y = &minus;(75/300 &times; 2 &minus; 1) = &minus;(&minus;0.5) = 0.5.</p>
+            <p>Shaders are written in GLSL ES. WebGL 2 uses GLSL ES 3.00, which must start with <code>#version 300 es</code> on the very first line, with nothing before it &ndash; not even a blank line.</p>
+          </section>
+
+          <section class="mb-5" id="first-triangle">
+            <h2 class="h3 fw-semibold">6. Your first WebGL triangle</h2>
+            <p>This complete script draws a triangle with a different colour at each corner. The GPU blends (interpolates) the colours across the surface automatically.</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>const canvas = document.getElementById("scene");
+const gl = canvas.getContext("webgl2");
+if (!gl) throw new Error("WebGL 2 is not available");
+
+const vsSource = `#version 300 es
+in vec2 aPosition;
+in vec3 aColor;
+out vec3 vColor;
+void main() {
+  vColor = aColor;
+  gl_Position = vec4(aPosition, 0.0, 1.0);
+}`;
+
+const fsSource = `#version 300 es
+precision mediump float;
+in vec3 vColor;
+out vec4 outColor;
+void main() {
+  outColor = vec4(vColor, 1.0);
+}`;
+
+function compile(type, source) {
+  const shader = gl.createShader(type);
+  gl.shaderSource(shader, source);
+  gl.compileShader(shader);
+  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+    throw new Error(gl.getShaderInfoLog(shader));
+  }
+  return shader;
+}
+
+const program = gl.createProgram();
+gl.attachShader(program, compile(gl.VERTEX_SHADER, vsSource));
+gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fsSource));
+gl.linkProgram(program);
+if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+  throw new Error(gl.getProgramInfoLog(program));
+}
+
+// x, y, r, g, b for each of the 3 vertices
+const data = new Float32Array([
+   0.0,  0.6,   1, 0, 0,
+  -0.6, -0.6,   0, 1, 0,
+   0.6, -0.6,   0, 0, 1,
+]);
+
+const vao = gl.createVertexArray();
+gl.bindVertexArray(vao);
+
+const buffer = gl.createBuffer();
+gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+
+const stride = 5 * 4; // 5 floats per vertex, 4 bytes each = 20 bytes
+const posLoc = gl.getAttribLocation(program, "aPosition");
+gl.enableVertexAttribArray(posLoc);
+gl.vertexAttribPointer(posLoc, 2, gl.FLOAT, false, stride, 0);
+
+const colorLoc = gl.getAttribLocation(program, "aColor");
+gl.enableVertexAttribArray(colorLoc);
+gl.vertexAttribPointer(colorLoc, 3, gl.FLOAT, false, stride, 2 * 4);
+
+gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
+gl.clearColor(0.1, 0.1, 0.1, 1);
+gl.clear(gl.COLOR_BUFFER_BIT);
+
+gl.useProgram(program);
+gl.drawArrays(gl.TRIANGLES, 0, 3);</code></pre>
+            <p>The key lines are the two <code>vertexAttribPointer</code> calls. They tell WebGL how to read the interleaved buffer: each vertex is 20 bytes (the <em>stride</em>); position is 2 floats starting at byte 0; colour is 3 floats starting at byte 8 (2 floats &times; 4 bytes). Getting stride or offset wrong is the single most common cause of garbled or missing geometry.</p>
+            <p>The <code>out vColor</code> in the vertex shader and <code>in vColor</code> in the fragment shader must have the same name and type. Each pixel receives a weighted blend of the three corner colours, which is why the triangle shows a smooth gradient.</p>
+          </section>
+
+          <section class="mb-5" id="choosing">
+            <h2 class="h3 fw-semibold">7. Choosing between 2D and WebGL</h2>
+            <ul>
+              <li><strong>Use the 2D context</strong> for UI-like graphics, charts, sketches and games with up to a few thousand simple shapes. It is far less code and handles text well.</li>
+              <li><strong>Use WebGL</strong> for 3D, for tens of thousands of moving sprites or particles, or for per-pixel effects such as blurs and colour grading on images or video.</li>
+              <li>A canvas can only have <strong>one</strong> context type. After you call <code>getContext("2d")</code>, asking the same canvas for <code>"webgl2"</code> returns <code>null</code>. Use two stacked canvases if you need both.</li>
+            </ul>
+            <p>Libraries such as Three.js or PixiJS wrap WebGL and save a lot of boilerplate, but understanding the raw API above makes their behaviour and error messages much easier to follow.</p>
+          </section>
+
+          <section class="mb-5" id="mistakes">
+            <h2 class="h3 fw-semibold">8. Common mistakes</h2>
+            <ul>
+              <li><strong>Blurry output</strong> &ndash; resizing the canvas only with CSS. Set the <code>width</code>/<code>height</code> attributes to match the display size times <code>devicePixelRatio</code>.</li>
+              <li><strong>Shapes joined by stray lines</strong> &ndash; forgetting <code>beginPath()</code> between shapes.</li>
+              <li><strong>Using degrees in <code>arc()</code> or <code>rotate()</code></strong> &ndash; they expect radians.</li>
+              <li><strong>Trails behind moving objects</strong> &ndash; not calling <code>clearRect</code> (2D) or <code>gl.clear</code> (WebGL) each frame.</li>
+              <li><strong>Black WebGL canvas with no error</strong> &ndash; not checking <code>COMPILE_STATUS</code> and <code>LINK_STATUS</code>; shader errors are silent unless you read the info log.</li>
+              <li><strong>Stretched WebGL image after resizing</strong> &ndash; forgetting to call <code>gl.viewport</code> with the new buffer size.</li>
+            </ul>
+          </section>
+
+          <section class="mb-5" id="takeaways">
+            <h2 class="h3 fw-semibold">9. Key takeaways and practice</h2>
+            <ul>
+              <li>A canvas is a pixel buffer; you redraw everything each frame.</li>
+              <li>The 2D context is a stateful, high-level API with y pointing down.</li>
+              <li>Animate with <code>requestAnimationFrame</code> and scale motion by elapsed time.</li>
+              <li>WebGL draws triangles using a vertex shader and a fragment shader; clip space spans &minus;1 to 1 with y pointing up.</li>
+              <li>Buffers plus correct stride and offset tell the GPU how to read your vertex data.</li>
+            </ul>
+            <p><strong>Practice:</strong></p>
+            <ol>
+              <li>Extend the bouncing ball so it also moves vertically and bounces off the top and bottom edges.</li>
+              <li>Draw a clock face with 12 tick marks using <code>save</code>, <code>translate</code>, <code>rotate</code> and <code>restore</code> (each tick is &pi;/6 radians apart).</li>
+              <li>Add a fourth vertex to the WebGL example and draw a square using two triangles (<code>gl.TRIANGLES</code> with 6 vertices, or <code>gl.TRIANGLE_STRIP</code> with 4).</li>
+              <li>Pass a <code>uniform float uTime</code> to the fragment shader and use <code>sin(uTime)</code> to make the triangle pulse.</li>
+            </ol>
           </section>
 
           <hr class="my-4">
@@ -1851,8 +2049,14 @@ demo();</code></pre>
           <h4 class="fw-semibold">Table of Contents</h4>
           <ol class="list-unstyled mb-0">
             <li><a href="#introduction">1. Introduction</a></li>
-            <li><a href="#core-concepts">2. Core Concepts</a></li>
-            <li><a href="#advanced">3. Advanced Techniques</a></li>
+            <li><a href="#canvas-setup">2. Setting up a canvas</a></li>
+            <li><a href="#drawing-2d">3. Drawing with the 2D context</a></li>
+            <li><a href="#animation">4. Animation loop</a></li>
+            <li><a href="#webgl-pipeline">5. The WebGL pipeline</a></li>
+            <li><a href="#first-triangle">6. Your first triangle</a></li>
+            <li><a href="#choosing">7. 2D or WebGL?</a></li>
+            <li><a href="#mistakes">8. Common mistakes</a></li>
+            <li><a href="#takeaways">9. Takeaways and practice</a></li>
           </ol>
         </aside>
       </div>

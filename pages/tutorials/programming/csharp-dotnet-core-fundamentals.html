@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Csharp Dotnet Core Fundamentals on BlueTEXT.in.">
+  <meta name="description" content="Learn C# and .NET fundamentals: the dotnet CLI, value vs reference types, nullability, classes and records, LINQ, async/await, and common beginner mistakes.">
   <meta name="robots" content="index,follow">
   <title>Csharp Dotnet Core Fundamentals | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tutorials/programming/csharp-dotnet-core-fundamentals">
@@ -1794,7 +1794,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
       <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="/">Home</a></li>
         <li class="breadcrumb-item"><a href="/pages/tutorials/">Tutorials</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Csharp Dotnet Core Fundamentals</li>
+        <li class="breadcrumb-item active" aria-current="page">C# and .NET Core Fundamentals</li>
       </ol>
     </nav>
 
@@ -1802,43 +1802,163 @@ nav[aria-label="Breadcrumb"] li:last-child {
       <div class="col-lg-8">
         <article class="blog-post">
           <header class="mb-4">
-            <h1 class="fw-bold mb-1">Csharp Dotnet Core Fundamentals</h1>
-            <div class="text-muted fst-italic mb-2">Tutorial • 10 min read</div>
+            <h1 class="fw-bold mb-1">C# and .NET Core Fundamentals</h1>
+            <div class="text-muted fst-italic mb-2">Tutorial • 7 min read</div>
             <hr>
           </header>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">1. Introduction</h2>
-            <p>Welcome to this comprehensive guide on <strong>Csharp Dotnet Core Fundamentals</strong>. Understanding these concepts is essential for developers, students, and professionals looking to master modern technology stacks.</p>
-            <p>In this section, we will explore the core concepts, examine real-world use cases, and walk through structured examples that make learning fast, interactive, and easy to follow.</p>
+          <section class="mb-5" id="introduction">
+            <h2 class="h3 fw-semibold">1. What C# and .NET Actually Are</h2>
+            <p><strong>C#</strong> is a statically typed, object-oriented language designed by Microsoft. <strong>.NET</strong> is the runtime and set of libraries that C# programs run on. The two are often mentioned together, but they are separate things: C# is the language you write, and .NET is the platform that compiles, loads and executes it.</p>
+            <p>The name ".NET Core" refers to the cross-platform, open-source rewrite of the older Windows-only .NET Framework. Starting with version 5, Microsoft dropped the word "Core" and now simply calls it <strong>.NET</strong> (.NET 5, 6, 7, 8 and so on). If you read ".NET Core" in older articles, it means the same modern, cross-platform line. It runs on Windows, Linux and macOS, and releases ship yearly each November; even-numbered versions are Long Term Support (LTS) releases, which is what most teams pick for production.</p>
+            <p>When you build a C# project, the compiler turns your source into <em>Intermediate Language</em> (IL) stored in a <code>.dll</code>. At run time the Common Language Runtime (CLR) uses a Just-In-Time (JIT) compiler to turn IL into native machine code, and a garbage collector (GC) manages memory for you. This article walks through the tooling, the core language features, and the patterns you will use every day.</p>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">2. Core Concepts & Syntax</h2>
-            <p>Here are the key takeaways you need to know when working with Csharp Dotnet Core Fundamentals:</p>
+          <section class="mb-5" id="setup">
+            <h2 class="h3 fw-semibold">2. Setting Up and Your First Program</h2>
+            <p>Install the .NET SDK (not just the runtime) from Microsoft's official site or your OS package manager. The SDK provides the <code>dotnet</code> command-line tool, which creates, builds, runs and tests projects. Check your install with <code>dotnet --version</code>.</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>dotnet new console -o HelloApp
+cd HelloApp
+dotnet run</code></pre>
+            <p>This creates a folder with two important files: <code>HelloApp.csproj</code> (the project file, which declares the target framework and package references) and <code>Program.cs</code>. Modern templates use <strong>top-level statements</strong>, so <code>Program.cs</code> can be a single line:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>Console.WriteLine("Hello, .NET!");</code></pre>
+            <p>Behind the scenes the compiler generates a <code>Program</code> class and a <code>Main</code> method for you. Templates also enable <em>implicit usings</em>, so common namespaces such as <code>System</code>, <code>System.Linq</code> and <code>System.Collections.Generic</code> are imported automatically. Third-party libraries come from NuGet, the .NET package registry: <code>dotnet add package &lt;PackageName&gt;</code> adds a reference to your <code>.csproj</code>.</p>
+          </section>
+
+          <section class="mb-5" id="types">
+            <h2 class="h3 fw-semibold">3. Types, Variables and Nullability</h2>
+            <p>Every value in C# has a type known at compile time. Types fall into two families:</p>
             <ul>
-              <li><strong>Efficiency:</strong> Always prioritize clean execution and resource optimization.</li>
-              <li><strong>Security:</strong> Follow best practices regarding data privacy and memory safety.</li>
-              <li><strong>Maintainability:</strong> Write clear, self-documenting structures that are easy to debug.</li>
+              <li><strong>Value types</strong> (<code>int</code>, <code>double</code>, <code>bool</code>, <code>decimal</code>, <code>DateTime</code>, any <code>struct</code> or <code>enum</code>) hold their data directly. Assigning one copies the value.</li>
+              <li><strong>Reference types</strong> (<code>string</code>, arrays, any <code>class</code>, <code>record</code> or interface) hold a reference to an object on the managed heap. Assigning one copies the reference, so two variables can point to the same object.</li>
             </ul>
-            
-            <div class="card bg-light border-start border-primary border-4 p-3 my-3">
-              <div class="card-body p-0">
-                <h3 class="h6 fw-bold">Code Example:</h3>
-                <pre class="bg-dark text-light p-3 rounded mb-0"><code>// Demonstration of Csharp Dotnet Core Fundamentals
-function demo() {
-  console.log("Exploring: Csharp Dotnet Core Fundamentals");
-  // Add your custom logic here
-}
-demo();</code></pre>
-              </div>
-            </div>
+            <p>The <code>var</code> keyword lets the compiler infer a local variable's type; the variable is still statically typed.</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>int count = 3;
+var price = 19.99m;          // decimal: use for money
+string name = "Ada";
+int[] scores = { 90, 75, 88 };
+
+int copy = count;            // value copy
+copy++;                      // count is still 3
+
+Console.WriteLine($"{name} has {scores.Length} scores; count = {count}");</code></pre>
+            <p>New projects enable <strong>nullable reference types</strong>. With this on, <code>string</code> means "never null" and <code>string?</code> means "may be null", and the compiler warns when you might dereference a null. Use the null-conditional <code>?.</code> and null-coalescing <code>??</code> operators to handle missing values cleanly:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>string? nickname = null;
+int length = nickname?.Length ?? 0;   // 0 instead of a NullReferenceException
+Console.WriteLine(length);</code></pre>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">3. Advanced Techniques</h2>
-            <p>Once you are comfortable with the basics of Csharp Dotnet Core Fundamentals, you can start utilizing advanced patterns such as concurrent processing, structural design patterns, and automated pipeline integration.</p>
-            <p>Be sure to benchmark your implementations to find bottlenecks and memory leaks early in the development lifecycle.</p>
+          <section class="mb-5" id="oop">
+            <h2 class="h3 fw-semibold">4. Classes, Records and Interfaces</h2>
+            <p>Classes bundle data (fields and properties) with behavior (methods). Properties with <code>get</code>/<code>set</code> accessors are the idiomatic way to expose state. An <strong>interface</strong> describes a contract that several classes can implement, which is the foundation for testable, loosely coupled code.</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>public interface IShape
+{
+    double Area();
+}
+
+public class Rectangle : IShape
+{
+    public double Width { get; }
+    public double Height { get; }
+
+    public Rectangle(double width, double height)
+    {
+        Width = width;
+        Height = height;
+    }
+
+    public double Area() =&gt; Width * Height;
+}
+
+public class Circle(double radius) : IShape   // primary constructor (C# 12+)
+{
+    public double Area() =&gt; Math.PI * radius * radius;
+}</code></pre>
+            <p>Calling code depends only on <code>IShape</code>, so new shapes can be added without changing it:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>IShape[] shapes = { new Rectangle(3, 4), new Circle(1) };
+foreach (var s in shapes)
+    Console.WriteLine($"{s.GetType().Name}: {s.Area():F2}");
+// Rectangle: 12.00
+// Circle: 3.14</code></pre>
+            <p>For data-centric types, use a <strong>record</strong>. Records give you value-based equality, a readable <code>ToString()</code>, and non-destructive copies with <code>with</code>:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>public record Product(string Name, decimal Price);
+
+var a = new Product("Pen", 1.50m);
+var b = new Product("Pen", 1.50m);
+Console.WriteLine(a == b);            // True: compared by value
+var c = a with { Price = 2.00m };     // a is unchanged
+Console.WriteLine(c);                 // Product { Name = Pen, Price = 2.00 }</code></pre>
+            <p>Note that when top-level statements and type declarations share a file, the type declarations must come after the statements.</p>
+          </section>
+
+          <section class="mb-5" id="collections-linq">
+            <h2 class="h3 fw-semibold">5. Collections and LINQ</h2>
+            <p>The workhorse collections live in <code>System.Collections.Generic</code>: <code>List&lt;T&gt;</code> for ordered, growable lists, <code>Dictionary&lt;TKey, TValue&gt;</code> for key lookups, and <code>HashSet&lt;T&gt;</code> for unique items. Generics keep them type-safe: a <code>List&lt;int&gt;</code> cannot accidentally hold a string.</p>
+            <p><strong>LINQ</strong> (Language Integrated Query) adds query methods such as <code>Where</code>, <code>Select</code>, <code>OrderBy</code>, <code>GroupBy</code> and <code>Sum</code> to any sequence. Here is a worked example:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>var orders = new List&lt;(string Customer, decimal Total)&gt;
+{
+    ("Asha", 120m), ("Ben", 45m), ("Asha", 80m), ("Chen", 200m)
+};
+
+var byCustomer = orders
+    .GroupBy(o =&gt; o.Customer)
+    .Select(g =&gt; new { Customer = g.Key, Spent = g.Sum(o =&gt; o.Total) })
+    .OrderByDescending(x =&gt; x.Spent);
+
+foreach (var row in byCustomer)
+    Console.WriteLine($"{row.Customer}: {row.Spent}");
+// Asha: 200
+// Chen: 200
+// Ben: 45</code></pre>
+            <p>Asha's two orders add up to 120 + 80 = 200, tying Chen. <code>OrderByDescending</code> is a stable sort, so tied items keep their original order, and Asha (seen first) prints before Chen. LINQ queries are <strong>lazily evaluated</strong>: nothing runs until you enumerate the result, for example with <code>foreach</code>, <code>ToList()</code> or <code>Count()</code>.</p>
+          </section>
+
+          <section class="mb-5" id="async-errors">
+            <h2 class="h3 fw-semibold">6. Async/Await and Exception Handling</h2>
+            <p>I/O such as network calls, file access and database queries should not block a thread while waiting. C# models this with <code>Task</code> and the <code>async</code>/<code>await</code> keywords. An <code>async</code> method returns a <code>Task</code> (or <code>Task&lt;T&gt;</code>), and <code>await</code> pauses the method until the task finishes, freeing the thread for other work.</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>static async Task&lt;int&gt; CountLinesAsync(string path)
+{
+    try
+    {
+        string[] allLines = await File.ReadAllLinesAsync(path);
+        return allLines.Length;
+    }
+    catch (FileNotFoundException ex)
+    {
+        Console.Error.WriteLine($"Missing file: {ex.FileName}");
+        return 0;
+    }
+}
+
+int lines = await CountLinesAsync("notes.txt");
+Console.WriteLine($"Lines: {lines}");</code></pre>
+            <p>Top-level statements may use <code>await</code> directly. Catch the most specific exception you can handle, and let unexpected ones propagate. For objects that hold unmanaged resources (files, sockets, database connections), use a <code>using</code> declaration so <code>Dispose()</code> runs automatically when the variable goes out of scope:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>using var writer = new StreamWriter("log.txt");
+writer.WriteLine("Started");   // file is flushed and closed at end of scope</code></pre>
+          </section>
+
+          <section class="mb-5" id="mistakes">
+            <h2 class="h3 fw-semibold">7. Common Mistakes and Practice</h2>
+            <ul>
+              <li><strong>Blocking on async code.</strong> Calling <code>.Result</code> or <code>.Wait()</code> on a task can deadlock in some app types and wastes threads. Use <code>await</code> all the way up.</li>
+              <li><strong>Using <code>double</code> for money.</strong> Binary floating point cannot represent 0.1 exactly. Use <code>decimal</code> for currency.</li>
+              <li><strong>Ignoring nullable warnings.</strong> They point at real <code>NullReferenceException</code> risks. Fix them rather than silencing them with <code>!</code>.</li>
+              <li><strong>Enumerating a LINQ query repeatedly.</strong> Each enumeration re-runs the query. Call <code>ToList()</code> once if you need the results several times.</li>
+              <li><strong>Comparing strings with the wrong culture.</strong> For identifiers and keys use <code>string.Equals(a, b, StringComparison.OrdinalIgnoreCase)</code> instead of lowercasing both sides.</li>
+              <li><strong>Confusing .NET Framework with modern .NET.</strong> New projects should target a current LTS release of .NET, not .NET Framework 4.x.</li>
+            </ul>
+            <p><strong>Practice:</strong> Build a console app that reads a CSV of expenses (date, category, amount), parses each line into a <code>record Expense</code>, then uses LINQ to print the total per category sorted from highest to lowest. Use <code>decimal</code> for amounts, read the file with <code>File.ReadAllLinesAsync</code>, and handle a missing file gracefully.</p>
+          </section>
+
+          <section class="mb-5" id="takeaways">
+            <h2 class="h3 fw-semibold">Key Takeaways</h2>
+            <ul>
+              <li>C# is the language; .NET (formerly .NET Core) is the cross-platform runtime and libraries.</li>
+              <li>The <code>dotnet</code> CLI creates, builds, runs and tests projects; NuGet supplies packages.</li>
+              <li>Know the difference between value types (copied) and reference types (shared).</li>
+              <li>Program to interfaces; use records for immutable data with value equality.</li>
+              <li>LINQ is lazy and expressive; <code>async</code>/<code>await</code> keeps I/O non-blocking.</li>
+            </ul>
           </section>
 
           <hr class="my-4">
@@ -1850,9 +1970,14 @@ demo();</code></pre>
         <aside class="p-4 bg-body-tertiary rounded">
           <h4 class="fw-semibold">Table of Contents</h4>
           <ol class="list-unstyled mb-0">
-            <li><a href="#introduction">1. Introduction</a></li>
-            <li><a href="#core-concepts">2. Core Concepts</a></li>
-            <li><a href="#advanced">3. Advanced Techniques</a></li>
+            <li><a href="#introduction">1. What C# and .NET Are</a></li>
+            <li><a href="#setup">2. Setup and First Program</a></li>
+            <li><a href="#types">3. Types and Nullability</a></li>
+            <li><a href="#oop">4. Classes, Records, Interfaces</a></li>
+            <li><a href="#collections-linq">5. Collections and LINQ</a></li>
+            <li><a href="#async-errors">6. Async and Exceptions</a></li>
+            <li><a href="#mistakes">7. Common Mistakes and Practice</a></li>
+            <li><a href="#takeaways">Key Takeaways</a></li>
           </ol>
         </aside>
       </div>

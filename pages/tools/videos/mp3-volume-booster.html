@@ -1571,6 +1571,9 @@ nav[aria-label="Breadcrumb"] li:last-child {
   .ide-status { font-size:.8rem;color:#98c379; }
   .ide-error { color:#e06c75; }
   .drop-zone { border:2px dashed #4b4e52;border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:#1e1e1e;transition:border-color .2s; }
+  .vb-check { display:flex;align-items:center;gap:.5rem;font-size:.85rem; }
+  .vb-note { font-size:.8rem;color:#abb2bf; }
+  .ide-btn:disabled { opacity:.5;cursor:not-allowed; }
 </style>
 </head>
 <body>
@@ -1579,72 +1582,171 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🔧 Mp3 Volume Booster</div>
+        <div class="ide-title"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg> MP3 Volume Booster</div>
         <div class="ide-status" id="global-status">Ready</div>
       </div>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Audio File Input</div>
-      <div class="drop-zone" id="vol-drop">Drop MP3 / WAV / OGG File</div>
+      <div class="drop-zone" id="vol-drop" tabindex="0" role="button">Drop MP3 / WAV / OGG / M4A file or click to choose</div>
       <input type="file" id="vol-file" style="display: none;" accept="audio/*">
-      <label class="mt-2">Gain Boost (dB): <span id="vol-db-val">+6</span> dB</label>
+      <label class="mt-2" for="vol-db">Gain Boost (dB): <span id="vol-db-val">+6</span> dB</label>
       <input id="vol-db" type="range" class="ide-input" min="-20" max="20" value="6">
+      <label class="vb-check"><input type="checkbox" id="vol-limit" checked> Soft limiter (prevents clipping)</label>
+      <div class="ide-control-group">
+        <button type="button" class="ide-btn ide-btn-primary" id="vol-process" disabled>Apply &amp; Preview</button>
+        <button type="button" class="ide-btn" id="vol-download" disabled>Download WAV</button>
+      </div>
+      <div class="vb-note">Exports WAV (16-bit PCM, original sample rate and channels). Everything runs in your browser; the file is never uploaded.</div>
     </div>
     <div class="ide-panel">
-      <div class="ide-panel-title">Volume Processing</div>
+      <div class="ide-panel-title">Processed Preview</div>
       <audio id="vol-player" controls style="width:100%;margin-bottom:0.5rem;"></audio>
       <div id="vol-info" class="ide-status" style="font-size:0.85rem;color:#abb2bf;">Load a file to apply gain.</div>
-      <div class="mt-2 p-3 border rounded" style="background:#111;font-size:0.85rem;color:#abb2bf;">Note: This preview applies gain via Web Audio API's GainNode. True volume-modified export requires server-side processing or the WebCodecs API.</div>
+      <div id="vol-stats" class="vb-note"></div>
     </div></div>
     </div>
+    <section class="mt-4">
+      <h2 class="h5">How it works</h2>
+      <p>The file is decoded with the Web Audio API, every sample is multiplied by the chosen gain (dB converted to a linear factor), and peaks above about 80% of full scale are gently compressed by a soft limiter so loud passages bend instead of clipping. The result is written as an uncompressed 16-bit WAV you can play anywhere. WAV files are larger than MP3; convert back to MP3 with another tool if size matters.</p>
+    </section>
   </main>
   <div id="footer-component"><!-- FOOTER_START --><!-- FOOTER_END --></div>
   
   <script>
   (function(){
     "use strict";
+    var LIMIT_T = 0.8;
+    function dbToGain(db) { return Math.pow(10, db / 20); }
+    function softLimit(x) {
+      var a = Math.abs(x);
+      if (a <= LIMIT_T) return x;
+      var k = 1 - LIMIT_T;
+      var y = LIMIT_T + k * Math.tanh((a - LIMIT_T) / k);
+      return x < 0 ? -y : y;
+    }
+    function processChannels(channels, gain, useLimiter) {
+      var out = [], clipped = 0, peak = 0;
+      for (var c = 0; c < channels.length; c++) {
+        var src = channels[c], dst = new Float32Array(src.length);
+        for (var i = 0; i < src.length; i++) {
+          var v = src[i] * gain;
+          if (useLimiter) v = softLimit(v);
+          if (v > 1) { v = 1; clipped++; } else if (v < -1) { v = -1; clipped++; }
+          var a = Math.abs(v); if (a > peak) peak = a;
+          dst[i] = v;
+        }
+        out.push(dst);
+      }
+      return { channels: out, clipped: clipped, peak: peak };
+    }
+    function encodeWav(channels, sampleRate) {
+      var nCh = channels.length, len = nCh ? channels[0].length : 0;
+      var dataSize = len * nCh * 2;
+      var buf = new ArrayBuffer(44 + dataSize), v = new DataView(buf);
+      function str(o, s) { for (var i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); }
+      str(0, 'RIFF'); v.setUint32(4, 36 + dataSize, true); str(8, 'WAVE');
+      str(12, 'fmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, nCh, true);
+      v.setUint32(24, sampleRate, true); v.setUint32(28, sampleRate * nCh * 2, true);
+      v.setUint16(32, nCh * 2, true); v.setUint16(34, 16, true);
+      str(36, 'data'); v.setUint32(40, dataSize, true);
+      var o = 44;
+      for (var i = 0; i < len; i++) {
+        for (var c = 0; c < nCh; c++) {
+          var s = Math.max(-1, Math.min(1, channels[c][i]));
+          v.setInt16(o, s < 0 ? Math.round(s * 32768) : Math.round(s * 32767), true);
+          o += 2;
+        }
+      }
+      return buf;
+    }
+    if (typeof window === 'undefined' || typeof document === 'undefined') return;
+    window.__volBooster = { dbToGain: dbToGain, softLimit: softLimit, processChannels: processChannels, encodeWav: encodeWav };
+
     function setStatus(text, isError) {
-      const el = document.getElementById('global-status');
+      var el = document.getElementById('global-status');
       if (el) { el.textContent = text; el.className = isError ? 'ide-status ide-error' : 'ide-status'; }
     }
-    
-    let volCtx = null, volSource = null, volGain = null;
-    const volPlayer = document.getElementById('vol-player');
-    const volDb = document.getElementById('vol-db');
-    const volDbVal = document.getElementById('vol-db-val');
-    const volInfo = document.getElementById('vol-info');
+    var volPlayer = document.getElementById('vol-player');
+    var volDb = document.getElementById('vol-db');
+    var volDbVal = document.getElementById('vol-db-val');
+    var volInfo = document.getElementById('vol-info');
+    var volStats = document.getElementById('vol-stats');
+    var volLimit = document.getElementById('vol-limit');
+    var btnProc = document.getElementById('vol-process');
+    var btnDl = document.getElementById('vol-download');
+    var fileIn = document.getElementById('vol-file');
+    var drop = document.getElementById('vol-drop');
+    var decoded = null, fileName = 'audio', outUrl = null, outBlob = null;
 
+    function markStale() { if (decoded) { btnDl.disabled = true; setStatus('Settings changed. Click Apply & Preview.'); } }
     volDb.addEventListener('input', function() {
       volDbVal.textContent = (this.value >= 0 ? '+' : '') + this.value;
-      if (volGain) {
-        const linear = Math.pow(10, parseInt(this.value) / 20);
-        volGain.gain.value = linear;
-        setStatus('Gain set to ' + this.value + ' dB (×' + linear.toFixed(2) + ')');
-      }
+      markStale();
     });
+    volLimit.addEventListener('change', markStale);
 
-    document.getElementById('vol-drop').addEventListener('click', () => document.getElementById('vol-file').click());
-    document.getElementById('vol-file').addEventListener('change', async (e) => {
-      const f = e.target.files[0];
+    async function loadFile(f) {
       if (!f) return;
-      const url = URL.createObjectURL(f);
-      volPlayer.src = url;
-
-      // Web Audio API processing
+      fileName = f.name.replace(/\.[^.]+$/, '') || 'audio';
+      decoded = null; btnProc.disabled = true; btnDl.disabled = true;
+      setStatus('Decoding ' + f.name + '...');
       try {
-        volCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const source = volCtx.createMediaElementSource(volPlayer);
-        volGain = volCtx.createGain();
-        const linear = Math.pow(10, parseInt(volDb.value) / 20);
-        volGain.gain.value = linear;
-        source.connect(volGain).connect(volCtx.destination);
-        volInfo.textContent = 'Loaded: ' + f.name + ' — Gain active via Web Audio GainNode.';
-        setStatus('Loaded ' + f.name + ' — gain applied.');
-      } catch(err) {
-        volInfo.textContent = 'Error: ' + err.message;
-        setStatus('Audio error.', true);
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) throw new Error('Web Audio API not supported in this browser.');
+        var ctx = new AC();
+        var ab = await f.arrayBuffer();
+        decoded = await new Promise(function(res, rej) {
+          var p = ctx.decodeAudioData(ab, res, rej);
+          if (p && p.then) p.then(res, rej);
+        });
+        if (ctx.close) ctx.close();
+        volInfo.textContent = 'Loaded: ' + f.name + ' (' + decoded.numberOfChannels + ' ch, ' + decoded.sampleRate + ' Hz, ' + decoded.duration.toFixed(1) + ' s)';
+        btnProc.disabled = false;
+        process();
+      } catch (err) {
+        volInfo.textContent = 'Could not decode this file: ' + (err && err.message ? err.message : 'unsupported format');
+        setStatus('Decode error.', true);
       }
+    }
+    function process() {
+      if (!decoded) return;
+      setStatus('Processing...');
+      setTimeout(function() {
+        try {
+        var chans = [];
+        for (var c = 0; c < decoded.numberOfChannels; c++) chans.push(decoded.getChannelData(c));
+        var db = parseInt(volDb.value, 10);
+        var r = processChannels(chans, dbToGain(db), volLimit.checked);
+        outBlob = new Blob([encodeWav(r.channels, decoded.sampleRate)], { type: 'audio/wav' });
+        if (outUrl) URL.revokeObjectURL(outUrl);
+        outUrl = URL.createObjectURL(outBlob);
+        volPlayer.src = outUrl;
+        btnDl.disabled = false;
+        var peakDb = r.peak > 0 ? (20 * Math.log10(r.peak)).toFixed(1) : '-inf';
+        volStats.textContent = 'Gain ' + (db >= 0 ? '+' : '') + db + ' dB, output peak ' + peakDb + ' dBFS, ' +
+          (r.clipped ? r.clipped + ' samples hard-clipped (enable the limiter to avoid this)' : 'no clipping') +
+          '. WAV size ' + (outBlob.size / 1048576).toFixed(2) + ' MB.';
+        setStatus('Ready to download WAV.');
+        } catch (err) {
+          btnDl.disabled = true;
+          setStatus('Processing failed: ' + (err && err.message ? err.message : 'out of memory?'), true);
+        }
+      }, 20);
+    }
+    btnProc.addEventListener('click', process);
+    btnDl.addEventListener('click', function() {
+      if (!outUrl) return;
+      var a = document.createElement('a');
+      a.href = outUrl; a.download = fileName + '-boosted.wav';
+      document.body.appendChild(a); a.click(); a.remove();
     });
+    drop.addEventListener('click', function() { fileIn.click(); });
+    drop.addEventListener('keydown', function(e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileIn.click(); } });
+    drop.addEventListener('dragover', function(e) { e.preventDefault(); drop.style.borderColor = '#61afef'; });
+    drop.addEventListener('dragleave', function() { drop.style.borderColor = ''; });
+    drop.addEventListener('drop', function(e) { e.preventDefault(); drop.style.borderColor = ''; loadFile(e.dataTransfer.files[0]); });
+    fileIn.addEventListener('change', function(e) { loadFile(e.target.files[0]); e.target.value = ''; });
   })();
   </script>
 <script data-inline="js/app.js">

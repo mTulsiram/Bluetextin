@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Ci Cd Pipelines With Github Actions on BlueTEXT.in.">
+  <meta name="description" content="Learn CI/CD with GitHub Actions: write workflow YAML, run tests on pull requests, use matrix builds and caching, and gate deploys with secrets and environments.">
   <meta name="robots" content="index,follow">
-  <title>Ci Cd Pipelines With Github Actions | BlueTEXT</title>
+  <title>CI/CD Pipelines with GitHub Actions | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tutorials/backend/ci-cd-pipelines-with-github-actions">
     <style data-inline="css/main.css">
 /* =========================================================================
@@ -1794,7 +1794,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
       <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="/">Home</a></li>
         <li class="breadcrumb-item"><a href="/pages/tutorials/">Tutorials</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Ci Cd Pipelines With Github Actions</li>
+        <li class="breadcrumb-item active" aria-current="page">CI/CD Pipelines with GitHub Actions</li>
       </ol>
     </nav>
 
@@ -1802,43 +1802,196 @@ nav[aria-label="Breadcrumb"] li:last-child {
       <div class="col-lg-8">
         <article class="blog-post">
           <header class="mb-4">
-            <h1 class="fw-bold mb-1">Ci Cd Pipelines With Github Actions</h1>
-            <div class="text-muted fst-italic mb-2">Tutorial • 10 min read</div>
+            <h1 class="fw-bold mb-1">CI/CD Pipelines with GitHub Actions</h1>
+            <div class="text-muted fst-italic mb-2">Tutorial • 8 min read</div>
             <hr>
           </header>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">1. Introduction</h2>
-            <p>Welcome to this comprehensive guide on <strong>Ci Cd Pipelines With Github Actions</strong>. Understanding these concepts is essential for developers, students, and professionals looking to master modern technology stacks.</p>
-            <p>In this section, we will explore the core concepts, examine real-world use cases, and walk through structured examples that make learning fast, interactive, and easy to follow.</p>
+          <section class="mb-5" id="introduction">
+            <h2 class="h3 fw-semibold">1. What CI/CD actually means</h2>
+            <p><strong>Continuous Integration (CI)</strong> is the habit of merging small changes into a shared branch often, and having a machine automatically build and test every change. The goal is to find a broken build or failing test minutes after it was introduced, while the change is still fresh in the author's head, instead of days later during a painful "integration week".</p>
+            <p><strong>Continuous Delivery</strong> extends this: every change that passes CI produces an artifact (a package, a container image, a static bundle) that <em>could</em> be released with one click. <strong>Continuous Deployment</strong> goes one step further and releases it automatically. Together these practices are abbreviated CI/CD, and the automated sequence of steps that runs them is called a <em>pipeline</em>.</p>
+            <p>GitHub Actions is the automation system built into GitHub. Because it lives next to your code, pull requests and releases, it is one of the easiest ways to start with CI/CD. In this tutorial you will build a working pipeline for a small Node.js project: run tests on every pull request, cache dependencies, test against several Node versions, and deploy only from the main branch.</p>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">2. Core Concepts & Syntax</h2>
-            <p>Here are the key takeaways you need to know when working with Ci Cd Pipelines With Github Actions:</p>
+          <section class="mb-5" id="core-concepts">
+            <h2 class="h3 fw-semibold">2. Core concepts: workflows, events, jobs, steps</h2>
+            <p>GitHub Actions has a small vocabulary. Once you know these terms, every workflow file becomes readable:</p>
             <ul>
-              <li><strong>Efficiency:</strong> Always prioritize clean execution and resource optimization.</li>
-              <li><strong>Security:</strong> Follow best practices regarding data privacy and memory safety.</li>
-              <li><strong>Maintainability:</strong> Write clear, self-documenting structures that are easy to debug.</li>
+              <li><strong>Workflow</strong> &ndash; a YAML file in <code>.github/workflows/</code>. A repository can have many.</li>
+              <li><strong>Event (trigger)</strong> &ndash; what starts the workflow, declared under <code>on:</code>. Common ones are <code>push</code>, <code>pull_request</code>, <code>schedule</code> (cron syntax, in UTC) and <code>workflow_dispatch</code> (a manual "Run workflow" button).</li>
+              <li><strong>Job</strong> &ndash; a group of steps that runs on one fresh machine called a <em>runner</em>. Jobs run in parallel by default; <code>needs:</code> makes one job wait for another.</li>
+              <li><strong>Step</strong> &ndash; a single shell command (<code>run:</code>) or a reusable <em>action</em> (<code>uses:</code>). Steps in a job run in order and share the same filesystem.</li>
+              <li><strong>Runner</strong> &ndash; the virtual machine executing the job. GitHub-hosted labels include <code>ubuntu-latest</code>, <code>windows-latest</code> and <code>macos-latest</code>; you can also register self-hosted runners.</li>
             </ul>
-            
-            <div class="card bg-light border-start border-primary border-4 p-3 my-3">
-              <div class="card-body p-0">
-                <h3 class="h6 fw-bold">Code Example:</h3>
-                <pre class="bg-dark text-light p-3 rounded mb-0"><code>// Demonstration of Ci Cd Pipelines With Github Actions
-function demo() {
-  console.log("Exploring: Ci Cd Pipelines With Github Actions");
-  // Add your custom logic here
-}
-demo();</code></pre>
-              </div>
-            </div>
+            <p>An important consequence: every job starts on a clean machine. Files created in one job do not exist in the next unless you pass them explicitly as <em>artifacts</em>. Within a single job, however, everything persists from step to step.</p>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">3. Advanced Techniques</h2>
-            <p>Once you are comfortable with the basics of Ci Cd Pipelines With Github Actions, you can start utilizing advanced patterns such as concurrent processing, structural design patterns, and automated pipeline integration.</p>
-            <p>Be sure to benchmark your implementations to find bottlenecks and memory leaks early in the development lifecycle.</p>
+          <section class="mb-5" id="first-workflow">
+            <h2 class="h3 fw-semibold">3. Your first CI workflow</h2>
+            <p>Assume a Node.js project whose <code>package.json</code> defines <code>"test"</code> and <code>"lint"</code> scripts and has a committed <code>package-lock.json</code>. Create <code>.github/workflows/ci.yml</code>:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Test
+        run: npm test</code></pre>
+            <p>Walking through it line by line:</p>
+            <ol>
+              <li><code>on:</code> runs the workflow on pushes to <code>main</code> and on every pull request.</li>
+              <li><code>permissions: contents: read</code> limits the automatically issued <code>GITHUB_TOKEN</code> to reading the repository. Granting only what a workflow needs is a good default.</li>
+              <li><code>actions/checkout</code> clones your repository onto the runner. Without it the runner's working directory is empty &ndash; a very common beginner surprise.</li>
+              <li><code>actions/setup-node</code> installs the requested Node version, and <code>cache: npm</code> caches npm's download cache keyed on your lockfile, so later runs install faster.</li>
+              <li><code>npm ci</code> installs exactly what the lockfile says and fails if <code>package.json</code> and the lockfile disagree, which is what you want in CI. It is stricter than <code>npm install</code>.</li>
+            </ol>
+            <p>If any <code>run:</code> command exits with a non-zero status, the step fails, the remaining steps are skipped, and the pull request shows a red cross. With branch protection rules you can make this check required before merging. The <code>@v4</code> tags shown were the current major versions when this was written; check each action's repository for the latest major version.</p>
+          </section>
+
+          <section class="mb-5" id="matrix-caching">
+            <h2 class="h3 fw-semibold">4. Matrix builds and running jobs in order</h2>
+            <p>Libraries often need to support several runtime versions. A <strong>matrix</strong> runs the same job once per combination of values:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        node: [18, 20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm test</code></pre>
+            <p>Two operating systems times three Node versions gives 2 &times; 3 = 6 parallel jobs. <code>fail-fast: false</code> lets all six finish even if one fails, so you see the full picture instead of a cancelled run. The <code>${{ ... }}</code> syntax is an <em>expression</em>; it is evaluated by GitHub before the step runs.</p>
+            <p>To pass build output from one job to a later one, upload and download an artifact, and declare the dependency with <code>needs</code>:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish-check:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - run: ls -la dist/</code></pre>
+          </section>
+
+          <section class="mb-5" id="deployment">
+            <h2 class="h3 fw-semibold">5. Adding a deployment stage safely</h2>
+            <p>Delivery means turning a green build into a release. The pattern below deploys only after tests pass and only for pushes to <code>main</code>, never for pull requests:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>  deploy:
+    needs: test
+    if: github.event_name == 'push' &amp;&amp; github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: production-deploy
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Deploy
+        env:
+          DEPLOY_TOKEN: ${{ secrets.DEPLOY_TOKEN }}
+        run: ./scripts/deploy.sh</code></pre>
+            <ul>
+              <li><strong><code>if:</code></strong> keeps deploys off pull requests and feature branches.</li>
+              <li><strong><code>environment: production</code></strong> links the job to a GitHub <em>environment</em>, where you can store environment-specific secrets and add protection rules such as required reviewers, giving you a manual approval gate.</li>
+              <li><strong><code>concurrency</code></strong> ensures only one production deploy runs at a time; with <code>cancel-in-progress: false</code> a newer run waits rather than interrupting a deploy halfway.</li>
+              <li><strong>Secrets</strong> are stored in repository or environment settings and referenced as <code>${{ secrets.NAME }}</code>. GitHub masks their values in logs. Pass them through <code>env:</code> rather than pasting them inline into commands.</li>
+            </ul>
+            <p>For cloud providers, prefer OpenID Connect (OIDC) over long-lived keys where supported: add <code>permissions: id-token: write</code> to the job and use the provider's official login action, which exchanges a short-lived token issued by GitHub for temporary cloud credentials.</p>
+          </section>
+
+          <section class="mb-5" id="security">
+            <h2 class="h3 fw-semibold">6. Security and reliability habits</h2>
+            <ul>
+              <li><strong>Pin third-party actions.</strong> A tag like <code>@v4</code> can be moved by its owner. For actions outside trusted publishers, pin to a full commit SHA (<code>uses: owner/action@&lt;40-char-sha&gt;</code>) and update deliberately, for example with Dependabot.</li>
+              <li><strong>Avoid script injection.</strong> Never interpolate untrusted input such as a pull request title directly into <code>run:</code>. Assign it to an environment variable first and reference the variable in the shell:
+<pre class="bg-dark text-light p-3 rounded mt-2"><code>      - name: Print PR title safely
+        env:
+          TITLE: ${{ github.event.pull_request.title }}
+        run: echo "PR title is $TITLE"</code></pre></li>
+              <li><strong>Be careful with <code>pull_request_target</code>.</strong> It runs with access to secrets in the context of the base repository; checking out and executing code from a fork under it is a well-known way to leak secrets.</li>
+              <li><strong>Set timeouts.</strong> <code>timeout-minutes: 15</code> on a job stops a hung test from consuming runner time for hours (the default limit for GitHub-hosted jobs is much longer).</li>
+              <li><strong>Keep the pipeline fast.</strong> Cache dependencies, run lint and unit tests before slow end-to-end tests, and split independent work into parallel jobs. A pipeline people wait on for too long is a pipeline people learn to bypass.</li>
+            </ul>
+          </section>
+
+          <section class="mb-5" id="mistakes">
+            <h2 class="h3 fw-semibold">7. Common mistakes and practice</h2>
+            <h3 class="h5 fw-semibold">Common mistakes</h3>
+            <ul>
+              <li>Forgetting <code>actions/checkout</code>, then wondering why <code>npm ci</code> cannot find <code>package.json</code>.</li>
+              <li>Bad YAML indentation. YAML uses spaces, never tabs, and a step's keys must line up under its <code>-</code>.</li>
+              <li>Using <code>npm install</code> in CI, which may silently update the lockfile instead of failing on a mismatch.</li>
+              <li>Expecting files to survive between jobs without artifacts.</li>
+              <li>Putting the workflow file outside <code>.github/workflows/</code>, so it is never picked up.</li>
+              <li>Writing cron schedules in local time; <code>schedule</code> uses UTC.</li>
+            </ul>
+            <h3 class="h5 fw-semibold">Practice</h3>
+            <ol>
+              <li>Add the CI workflow from section 3 to a small project and open a pull request that deliberately breaks a test. Confirm the check fails, then fix it.</li>
+              <li>Convert the job into a matrix over two Node versions. How many jobs appear? (Answer: two.)</li>
+              <li>Add a <code>workflow_dispatch</code> trigger and run the workflow manually from the Actions tab.</li>
+              <li>Create a <code>staging</code> environment with a required reviewer and make a deploy job wait for approval.</li>
+            </ol>
+            <h3 class="h5 fw-semibold">Key takeaways</h3>
+            <ul>
+              <li>CI builds and tests every change; CD makes every passing change releasable or releases it automatically.</li>
+              <li>Workflows live in <code>.github/workflows/</code>; events trigger jobs, jobs run steps on fresh runners.</li>
+              <li>Use <code>npm ci</code>, caching and matrices for fast, reproducible test runs.</li>
+              <li>Gate deploys with <code>needs</code>, <code>if</code>, environments and <code>concurrency</code>.</li>
+              <li>Least-privilege permissions, pinned actions, secrets via <code>env</code>, and OIDC keep pipelines secure.</li>
+            </ul>
           </section>
 
           <hr class="my-4">
@@ -1850,9 +2003,13 @@ demo();</code></pre>
         <aside class="p-4 bg-body-tertiary rounded">
           <h4 class="fw-semibold">Table of Contents</h4>
           <ol class="list-unstyled mb-0">
-            <li><a href="#introduction">1. Introduction</a></li>
-            <li><a href="#core-concepts">2. Core Concepts</a></li>
-            <li><a href="#advanced">3. Advanced Techniques</a></li>
+            <li><a href="#introduction">1. What CI/CD means</a></li>
+            <li><a href="#core-concepts">2. Core concepts</a></li>
+            <li><a href="#first-workflow">3. Your first CI workflow</a></li>
+            <li><a href="#matrix-caching">4. Matrix builds and job order</a></li>
+            <li><a href="#deployment">5. Deploying safely</a></li>
+            <li><a href="#security">6. Security and reliability</a></li>
+            <li><a href="#mistakes">7. Mistakes, practice, takeaways</a></li>
           </ol>
         </aside>
       </div>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Backgammon Board on BlueTEXT.in.">
+  <meta name="description" content="Play free backgammon online against the computer with full rules: bar entry, hitting, bearing off, doubles, gammons and backgammons. No sign-up needed.">
   <meta name="robots" content="index,follow">
   <title>Backgammon Board | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/games/board/backgammon-board">
@@ -1797,96 +1797,392 @@ nav[aria-label="Breadcrumb"] li:last-child {
         <li class="breadcrumb-item active" aria-current="page">Backgammon Board</li>
       </ol>
     </nav>
+    <style>
+      .bg-wrap{max-width:640px;margin:0 auto}
+      #game-canvas{display:block;width:100%;height:auto;cursor:pointer;touch-action:manipulation}
+      .bg-status{min-height:1.5em;font-weight:600}
+      .bg-score{display:flex;justify-content:center;gap:1.25rem;flex-wrap:wrap;font-size:.95rem}
+      .bg-moves{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center;min-height:2rem}
+      .bg-moves button{font-size:.85rem;padding:.2rem .55rem}
+      .bg-howto{text-align:left;max-width:640px;margin:0 auto}
+      .bg-howto li{margin-bottom:.35rem}
+      .bg-ico{width:1em;height:1em;vertical-align:-.15em;margin-right:.3em}
+    </style>
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
         <h1 class="mb-2">Backgammon Board</h1>
-        <p class="text-muted mb-4">A lightweight client-side version of Backgammon Board. Click play to start.</p>
-        
-        <div class="card p-3 bg-dark border rounded-4 mb-4">
-          <canvas id="game-canvas" width="600" height="400" class="border rounded bg-black w-100" style="max-width: 600px; touch-action: none;"></canvas>
+        <p class="text-muted mb-4">Play full-rules backgammon against the computer. You are White and move toward your home in the bottom-right corner. Roll, then click a checker and a highlighted point (or use the move buttons) to race all 15 checkers home and bear them off first.</p>
+
+        <div class="bg-wrap">
+          <div class="bg-score mb-2" aria-live="polite">
+            <span>You: <strong id="bg-score-p">0</strong></span>
+            <span>Computer: <strong id="bg-score-a">0</strong></span>
+            <span>Your pips: <strong id="bg-pip-p">167</strong></span>
+            <span>Computer pips: <strong id="bg-pip-a">167</strong></span>
+          </div>
+          <div class="card p-2 bg-dark border rounded-4 mb-3">
+            <canvas id="game-canvas" width="600" height="440" class="border rounded bg-black w-100" role="img" aria-label="Backgammon board. Use the move buttons below for keyboard play."></canvas>
+          </div>
+          <p id="bg-status" class="bg-status mb-2" role="status" aria-live="polite">Press New Game to start.</p>
+          <div id="bg-moves" class="bg-moves mb-3" aria-label="Legal moves"></div>
+          <div class="d-flex justify-content-center gap-2 mb-4 flex-wrap">
+            <button id="game-start" class="btn btn-success" aria-label="Start a new game (N)">New Game</button>
+            <button id="bg-roll" class="btn btn-primary" aria-label="Roll dice (R)" disabled><svg class="bg-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="16" cy="16" r="1.6" fill="currentColor"/></svg>Roll</button>
+            <button id="bg-undo" class="btn btn-outline-secondary" aria-label="Undo move (U)" disabled>Undo</button>
+            <button id="game-reset" class="btn btn-outline-danger" aria-label="Reset game and score">Reset</button>
+          </div>
         </div>
 
-        <div class="d-flex justify-content-center gap-2 mb-4">
-          <button id="game-start" class="btn btn-success">Start Game</button>
-          <button id="game-reset" class="btn btn-outline-danger">Reset</button>
-        </div>
-        
-        <a href="../" class="btn btn-secondary btn-sm">← Back</a>
+        <section class="bg-howto card p-3 mb-4">
+          <h2 class="h5">How to play</h2>
+          <ul class="mb-0">
+            <li>You play White and move counter-clockwise from point 24 down to point 1; your home board is points 1-6 (bottom right). The computer plays Red in the opposite direction.</li>
+            <li>Roll two dice and move checkers by each number separately. Doubles are played four times. You must use both dice if possible; if only one can be used, you must use the larger when possible.</li>
+            <li>You cannot land on a point holding two or more opposing checkers. Landing on a single opposing checker (a blot) hits it onto the bar.</li>
+            <li>Checkers on the bar must re-enter in the opponent's home board before any other move.</li>
+            <li>Once all 15 of your checkers are in your home board, bear them off by clicking the checker, then the tray on the right. First to bear off all 15 wins: 1 point, 2 for a gammon, 3 for a backgammon.</li>
+            <li>Keyboard: R roll, U undo, N new game, and Tab through the move buttons.</li>
+          </ul>
+        </section>
+
+        <a href="../" class="btn btn-secondary btn-sm">Back</a>
       </div>
     </div>
     <script>
-      (function() {
-        const canvas = document.getElementById("game-canvas");
-        const ctx = canvas.getContext("2d");
-        let score = 0;
-        let isPlaying = false;
-        let target = { x: 300, y: 200, r: 30 };
-
-        function draw() {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          
-          if (!isPlaying) {
-            ctx.fillStyle = "#50fa7b";
-            ctx.font = "bold 24px sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillText("BACKGAMMON BOARD", canvas.width / 2, canvas.height / 2 - 20);
-            ctx.fillStyle = "#f8f8f2";
-            ctx.font = "14px sans-serif";
-            ctx.fillText("Click 'Start Game' to Play", canvas.width / 2, canvas.height / 2 + 20);
-            return;
-          }
-
-          // Draw Target
-          ctx.beginPath();
-          ctx.arc(target.x, target.y, target.r, 0, Math.PI * 2);
-          ctx.fillStyle = "#ff5555";
-          ctx.fill();
-          ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = 3;
-          ctx.stroke();
-
-          // Draw Score
-          ctx.fillStyle = "#f1fa8c";
-          ctx.font = "bold 16px sans-serif";
-          ctx.textAlign = "left";
-          ctx.fillText("Score: " + score, 20, 40);
+(function () {
+  "use strict";
+  // ---------- Pure rules ----------
+  // pts[i] > 0: human (side 0) checkers, < 0: computer (side 1). Index 0 = human point 1.
+  // Side 0 moves from high index to low, bears off below 0. Side 1 moves low to high.
+  const BAR = 24, OFF = -1;
+  function initialState() {
+    const pts = new Array(24).fill(0);
+    pts[23] = 2; pts[12] = 5; pts[7] = 3; pts[5] = 5;
+    pts[0] = -2; pts[11] = -5; pts[16] = -3; pts[18] = -5;
+    return { pts: pts, bar: [0, 0], off: [0, 0] };
+  }
+  function clone(s) { return { pts: s.pts.slice(), bar: s.bar.slice(), off: s.off.slice() }; }
+  function own(s, side, i) { return side === 0 ? s.pts[i] > 0 : s.pts[i] < 0; }
+  function blocked(s, side, i) { return side === 0 ? s.pts[i] <= -2 : s.pts[i] >= 2; }
+  function pipOf(side, i) { return side === 0 ? i + 1 : 24 - i; }
+  function allHome(s, side) {
+    if (s.bar[side]) return false;
+    for (let i = 0; i < 24; i++) if (own(s, side, i) && pipOf(side, i) > 6) return false;
+    return true;
+  }
+  function singleMoves(s, side, d) {
+    const res = [], dir = side === 0 ? -1 : 1;
+    if (s.bar[side] > 0) {
+      const t = side === 0 ? 24 - d : d - 1;
+      if (!blocked(s, side, t)) res.push({ from: BAR, to: t, die: d });
+      return res;
+    }
+    const home = allHome(s, side);
+    for (let i = 0; i < 24; i++) {
+      if (!own(s, side, i)) continue;
+      const t = i + dir * d;
+      if (t >= 0 && t < 24) { if (!blocked(s, side, t)) res.push({ from: i, to: t, die: d }); }
+      else if (home) {
+        const p = pipOf(side, i);
+        let ok = p === d;
+        if (!ok && p < d) {
+          ok = true;
+          for (let j = 0; j < 24; j++) if (own(s, side, j) && pipOf(side, j) > p) { ok = false; break; }
         }
-
-        function moveTarget() {
-          target.x = Math.random() * (canvas.width - 80) + 40;
-          target.y = Math.random() * (canvas.height - 80) + 40;
-          draw();
+        if (ok) res.push({ from: i, to: OFF, die: d });
+      }
+    }
+    return res;
+  }
+  function applyMove(s, side, m) {
+    const n = clone(s), sg = side === 0 ? 1 : -1;
+    if (m.from === BAR) n.bar[side]--; else n.pts[m.from] -= sg;
+    if (m.to === OFF) n.off[side]++;
+    else {
+      if (n.pts[m.to] === -sg) { n.pts[m.to] = 0; n.bar[1 - side]++; m.hit = true; }
+      n.pts[m.to] += sg;
+    }
+    return n;
+  }
+  function stateKey(s) { return s.pts.join(",") + "|" + s.bar.join(",") + "|" + s.off.join(","); }
+  // Returns legal full move sequences [{moves, state}] honoring max-dice and larger-die rules.
+  function legalSequences(s, side, dice) {
+    const lists = dice[0] === dice[1] ? [[dice[0], dice[0], dice[0], dice[0]]]
+      : [[dice[0], dice[1]], [dice[1], dice[0]]];
+    const out = [], seen = new Set();
+    function rec(st, rem, moves) {
+      let any = false;
+      if (rem.length) {
+        for (const m of singleMoves(st, side, rem[0])) {
+          any = true;
+          const mm = { from: m.from, to: m.to, die: m.die };
+          const ns = applyMove(st, side, mm);
+          rec(ns, rem.slice(1), moves.concat([mm]));
         }
+      }
+      if (!any) {
+        const k = stateKey(st) + "#" + moves.length + "#" + moves.map(function (m) { return m.from + ">" + m.to; }).join(";");
+        if (!seen.has(k)) { seen.add(k); out.push({ moves: moves, state: st }); }
+      }
+    }
+    for (const l of lists) rec(s, l, []);
+    let max = 0;
+    for (const q of out) max = Math.max(max, q.moves.length);
+    let res = out.filter(function (q) { return q.moves.length === max; });
+    if (max === 1 && dice[0] !== dice[1]) {
+      const big = Math.max(dice[0], dice[1]);
+      if (res.some(function (q) { return q.moves[0].die === big; })) res = res.filter(function (q) { return q.moves[0].die === big; });
+    }
+    return res;
+  }
+  function pipCount(s, side) {
+    let t = s.bar[side] * 25;
+    for (let i = 0; i < 24; i++) if (own(s, side, i)) t += Math.abs(s.pts[i]) * pipOf(side, i);
+    return t;
+  }
+  function winner(s) { return s.off[0] === 15 ? 0 : s.off[1] === 15 ? 1 : -1; }
+  function gameValue(s, w) {
+    const l = 1 - w;
+    if (s.off[l] > 0) return 1;
+    if (s.bar[l] > 0) return 3;
+    for (let i = 0; i < 24; i++) if (own(s, l, i) && pipOf(w, i) <= 6) return 3;
+    return 2;
+  }
+  function evaluate(s, side) {
+    const opp = 1 - side;
+    let sc = (pipCount(s, opp) - pipCount(s, side)) + s.off[side] * 2;
+    for (let i = 0; i < 24; i++) {
+      if (!own(s, side, i)) continue;
+      const c = Math.abs(s.pts[i]), p = pipOf(side, i);
+      if (c >= 2) sc += p <= 6 ? 4 : 2;
+      if (c === 1) {
+        // blot: penalise if an opposing checker sits behind it (within 12 pips) or opp on bar
+        let threat = s.bar[opp] > 0 && p > 18;
+        for (let j = 0; j < 24 && !threat; j++) {
+          if (!own(s, opp, j)) continue;
+          const dist = side === 0 ? j - i : i - j;
+          if (dist > 0 && dist <= 12) threat = true;
+        }
+        if (threat) sc -= 3 + (25 - p) / 6;
+      }
+    }
+    return sc;
+  }
+  function chooseAI(s, side, dice) {
+    const seqs = legalSequences(s, side, dice);
+    let best = null, bv = -Infinity;
+    for (const q of seqs) { const v = evaluate(q.state, side); if (v > bv) { bv = v; best = q; } }
+    return best ? best.moves : [];
+  }
+  function rollDie(rng) { return 1 + Math.floor((rng || Math.random)() * 6); }
+  const Rules = { BAR: BAR, OFF: OFF, initialState: initialState, singleMoves: singleMoves, applyMove: applyMove,
+    legalSequences: legalSequences, pipCount: pipCount, winner: winner, gameValue: gameValue, chooseAI: chooseAI,
+    allHome: allHome, evaluate: evaluate, rollDie: rollDie };
+  if (typeof globalThis !== "undefined") globalThis.BGRules = Rules;
+  if (typeof document === "undefined" || !document.getElementById("game-canvas")) return;
 
-        canvas.addEventListener("mousedown", (e) => {
-          if (!isPlaying) return;
-          const rect = canvas.getBoundingClientRect();
-          const scaleX = canvas.width / rect.width;
-          const scaleY = canvas.height / rect.height;
-          const mouseX = (e.clientX - rect.left) * scaleX;
-          const mouseY = (e.clientY - rect.top) * scaleY;
+  // ---------- UI ----------
+  const cv = document.getElementById("game-canvas"), ctx = cv.getContext("2d");
+  const $ = function (id) { return document.getElementById(id); };
+  const statusEl = $("bg-status"), movesEl = $("bg-moves"), rollBtn = $("bg-roll"), undoBtn = $("bg-undo");
+  const score = [0, 0];
+  let st = initialState(), phase = "idle", dice = [], seqs = [], played = [], history = [], sel = null, lastAI = [];
+  const W = 600, H = 440, PW = 40, BARX = 250, BARW = 50, TRAYX = 545;
+  function colX(c) { return c < 6 ? 10 + c * PW : BARX + BARW + (c - 6) * PW; }
+  function pointGeom(i) {
+    if (i >= 12) return { x: colX(i - 12), top: true };
+    return { x: colX(11 - i), top: false };
+  }
+  function setStatus(t) { statusEl.textContent = t; }
+  function label(side, i) { return i === BAR ? "bar" : i === OFF ? "off" : String(pipOf(side, i)); }
 
-          const dist = Math.hypot(mouseX - target.x, mouseY - target.y);
-          if (dist < target.r) {
-            score += 10;
-            moveTarget();
-          }
-        });
-
-        document.getElementById("game-start").addEventListener("click", () => {
-          isPlaying = true;
-          score = 0;
-          moveTarget();
-        });
-
-        document.getElementById("game-reset").addEventListener("click", () => {
-          isPlaying = false;
-          score = 0;
-          draw();
-        });
-
-        draw();
-      })();
+  function remainingMoves() {
+    const pre = seqs.filter(function (q) {
+      for (let k = 0; k < played.length; k++) {
+        const a = q.moves[k], b = played[k];
+        if (!a || a.from !== b.from || a.to !== b.to || a.die !== b.die) return false;
+      }
+      return q.moves.length > played.length;
+    });
+    const map = new Map();
+    pre.forEach(function (q) { const m = q.moves[played.length]; const k = m.from + ">" + m.to; if (!map.has(k)) map.set(k, m); });
+    return Array.from(map.values());
+  }
+  function diceLeft() {
+    const all = dice[0] === dice[1] ? [dice[0], dice[0], dice[0], dice[0]] : dice.slice();
+    played.forEach(function (m) { const k = all.indexOf(m.die); if (k >= 0) all.splice(k, 1); });
+    return all;
+  }
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#5b3a1e"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#e8d3a6"; ctx.fillRect(10, 10, 480 + BARW, H - 20);
+    ctx.fillStyle = "#5b3a1e"; ctx.fillRect(BARX, 10, BARW, H - 20);
+    ctx.fillStyle = "#3e2712"; ctx.fillRect(TRAYX, 10, 45, H - 20);
+    const legal = phase === "human" ? remainingMoves() : [];
+    const targets = sel === null ? [] : legal.filter(function (m) { return m.from === sel; }).map(function (m) { return m.to; });
+    for (let i = 0; i < 24; i++) {
+      const g = pointGeom(i);
+      ctx.beginPath();
+      if (g.top) { ctx.moveTo(g.x, 10); ctx.lineTo(g.x + PW, 10); ctx.lineTo(g.x + PW / 2, 190); }
+      else { ctx.moveTo(g.x, H - 10); ctx.lineTo(g.x + PW, H - 10); ctx.lineTo(g.x + PW / 2, H - 190); }
+      ctx.closePath();
+      ctx.fillStyle = targets.indexOf(i) >= 0 ? "#4caf50" : (i % 2 ? "#2f6f9f" : "#b5452f");
+      ctx.fill();
+      ctx.fillStyle = "#3a2a1a"; ctx.font = "10px sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(String(i + 1), g.x + PW / 2, g.top ? 8 : H - 1);
+      const n = Math.abs(st.pts[i]);
+      if (n) {
+        const side = st.pts[i] > 0 ? 0 : 1, show = Math.min(n, 5);
+        for (let k = 0; k < show; k++) {
+          const cy = g.top ? 10 + 18 + k * 34 : H - 10 - 18 - k * 34;
+          checker(g.x + PW / 2, cy, side, sel === i && k === show - 1);
+          if (k === show - 1 && n > 5) { ctx.fillStyle = side ? "#fff" : "#000"; ctx.font = "bold 14px sans-serif"; ctx.fillText(String(n), g.x + PW / 2, cy + 5); }
+        }
+      }
+    }
+    for (let side = 0; side < 2; side++) {
+      for (let k = 0; k < st.bar[side]; k++) {
+        const cy = side === 0 ? H / 2 + 40 + k * 10 : H / 2 - 40 - k * 10;
+        checker(BARX + BARW / 2, cy, side, sel === BAR && side === 0);
+      }
+      ctx.fillStyle = side ? "#c0392b" : "#f5f5f5";
+      for (let k = 0; k < st.off[side]; k++) {
+        const y = side === 0 ? H - 14 - k * 12 : 14 + k * 12 - 8;
+        ctx.fillRect(TRAYX + 6, y - 4, 33, 9);
+      }
+    }
+    if (targets.indexOf(OFF) >= 0) { ctx.strokeStyle = "#4caf50"; ctx.lineWidth = 4; ctx.strokeRect(TRAYX + 2, H / 2, 41, H / 2 - 12); }
+    const dl = phase === "human" ? diceLeft() : dice;
+    dice.forEach(function (d, k) { die(BARX + BARW + 80 + k * 50, H / 2 - 20, d, dl.indexOf(d) < 0 && phase === "human"); });
+  }
+  function checker(x, y, side, hi) {
+    ctx.beginPath(); ctx.arc(x, y, 16, 0, Math.PI * 2);
+    ctx.fillStyle = side ? "#c0392b" : "#f5f5f5"; ctx.fill();
+    ctx.lineWidth = hi ? 4 : 1.5; ctx.strokeStyle = hi ? "#ffd400" : "#222"; ctx.stroke();
+  }
+  function die(x, y, v, used) {
+    ctx.globalAlpha = used ? 0.35 : 1;
+    ctx.fillStyle = "#fff"; ctx.strokeStyle = "#222"; ctx.lineWidth = 2;
+    ctx.fillRect(x, y, 40, 40); ctx.strokeRect(x, y, 40, 40);
+    const p = { 1: [[20, 20]], 2: [[10, 10], [30, 30]], 3: [[10, 10], [20, 20], [30, 30]], 4: [[10, 10], [30, 10], [10, 30], [30, 30]],
+      5: [[10, 10], [30, 10], [20, 20], [10, 30], [30, 30]], 6: [[10, 10], [30, 10], [10, 20], [30, 20], [10, 30], [30, 30]] }[v] || [];
+    ctx.fillStyle = "#111";
+    p.forEach(function (q) { ctx.beginPath(); ctx.arc(x + q[0], y + q[1], 3.5, 0, Math.PI * 2); ctx.fill(); });
+    ctx.globalAlpha = 1;
+  }
+  function refresh() {
+    draw();
+    $("bg-score-p").textContent = score[0]; $("bg-score-a").textContent = score[1];
+    $("bg-pip-p").textContent = pipCount(st, 0); $("bg-pip-a").textContent = pipCount(st, 1);
+    rollBtn.disabled = phase !== "roll";
+    undoBtn.disabled = !(phase === "human" && played.length);
+    movesEl.textContent = "";
+    if (phase === "human") {
+      remainingMoves().forEach(function (m) {
+        const b = document.createElement("button");
+        b.type = "button"; b.className = "btn btn-outline-primary";
+        b.textContent = label(0, m.from) + " to " + label(0, m.to) + (m.to !== OFF && st.pts[m.to] === -1 ? " (hit)" : "");
+        b.setAttribute("aria-label", "Move from " + label(0, m.from) + " to " + label(0, m.to) + " using a " + m.die);
+        b.addEventListener("click", function () { doHumanMove(m); });
+        movesEl.appendChild(b);
+      });
+    }
+  }
+  function newGame() {
+    st = initialState(); played = []; history = []; sel = null; dice = [];
+    let a, b; do { a = rollDie(); b = rollDie(); } while (a === b);
+    dice = [a, b];
+    if (a > b) { setStatus("Opening roll: you " + a + ", computer " + b + ". You start with " + a + "-" + b + "."); startHuman(); }
+    else { setStatus("Opening roll: you " + a + ", computer " + b + ". Computer starts."); phase = "ai"; refresh(); setTimeout(aiTurn, 900); }
+  }
+  function startHuman() {
+    phase = "human"; played = []; history = [clone(st)]; sel = null;
+    seqs = legalSequences(st, 0, dice);
+    if (!seqs.length || !seqs[0].moves.length) {
+      setStatus("You rolled " + dice.join("-") + " but have no legal move. Computer's turn.");
+      phase = "ai"; refresh(); setTimeout(aiTurn, 1200); return;
+    }
+    if (st.bar[0]) sel = BAR;
+    refresh();
+  }
+  function doHumanMove(m) {
+    st = applyMove(st, 0, { from: m.from, to: m.to, die: m.die });
+    played.push({ from: m.from, to: m.to, die: m.die }); history.push(clone(st)); sel = st.bar[0] ? BAR : null;
+    if (checkWin()) return;
+    if (!remainingMoves().length) {
+      phase = "ai"; setStatus("Turn complete. Computer is thinking..."); refresh(); setTimeout(aiTurn, 700);
+    } else { setStatus("Dice left: " + diceLeft().join(", ") + "."); refresh(); }
+  }
+  function undo() {
+    if (phase !== "human" || !played.length) return;
+    played.pop(); history.pop(); st = clone(history[history.length - 1]); sel = st.bar[0] ? BAR : null;
+    setStatus("Move undone. Dice left: " + diceLeft().join(", ") + "."); refresh();
+  }
+  function aiTurn() {
+    if (phase !== "ai") return;
+    dice = [rollDie(), rollDie()];
+    if (lastAI === null) lastAI = [];
+    const mv = chooseAI(st, 1, dice);
+    mv.forEach(function (m) { st = applyMove(st, 1, m); });
+    const desc = mv.length ? mv.map(function (m) { return label(0, m.from === BAR ? BAR : m.from) + "/" + label(0, m.to) + (m.hit ? "*" : ""); }).join(" ") : "no legal move";
+    if (checkWin()) return;
+    phase = "roll";
+    setStatus("Computer rolled " + dice.join("-") + ": " + desc + ". Your turn - press Roll.");
+    refresh();
+  }
+  function rollHuman() {
+    if (phase !== "roll") return;
+    dice = [rollDie(), rollDie()];
+    setStatus("You rolled " + dice.join("-") + (dice[0] === dice[1] ? " (doubles: four moves)" : "") + ". Select a checker.");
+    startHuman();
+  }
+  function checkWin() {
+    const w = winner(st);
+    if (w < 0) return false;
+    const v = gameValue(st, w); score[w] += v;
+    phase = "over"; sel = null;
+    const kind = v === 3 ? "a backgammon" : v === 2 ? "a gammon" : "a single game";
+    setStatus((w === 0 ? "You win " : "Computer wins ") + kind + " (+" + v + "). Press New Game to play again.");
+    refresh(); return true;
+  }
+  function hitTest(x, y) {
+    if (x >= TRAYX) return OFF;
+    if (x >= BARX && x < BARX + BARW) return BAR;
+    let c = -1;
+    if (x >= 10 && x < BARX) c = Math.floor((x - 10) / PW);
+    else if (x >= BARX + BARW && x < BARX + BARW + 6 * PW) c = 6 + Math.floor((x - BARX - BARW) / PW);
+    if (c < 0 || c > 11) return null;
+    return y < H / 2 ? 12 + c : 11 - c;
+  }
+  cv.addEventListener("click", function (e) {
+    if (phase === "roll") { rollHuman(); return; }
+    if (phase !== "human") return;
+    const r = cv.getBoundingClientRect();
+    const t = hitTest((e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height);
+    if (t === null) return;
+    const legal = remainingMoves();
+    if (sel !== null) {
+      const m = legal.find(function (q) { return q.from === sel && q.to === t; });
+      if (m) { doHumanMove(m); return; }
+    }
+    if (legal.some(function (q) { return q.from === t; })) sel = t; else if (!st.bar[0]) sel = null;
+    refresh();
+  });
+  $("game-start").addEventListener("click", newGame);
+  rollBtn.addEventListener("click", rollHuman);
+  undoBtn.addEventListener("click", undo);
+  $("game-reset").addEventListener("click", function () {
+    score[0] = score[1] = 0; st = initialState(); phase = "idle"; dice = []; played = []; sel = null;
+    setStatus("Reset. Press New Game to start."); refresh();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    const k = e.key.toLowerCase();
+    if (k === "r") rollHuman(); else if (k === "u") undo(); else if (k === "n") newGame();
+  });
+  refresh();
+})();
     </script>
   </main>
 

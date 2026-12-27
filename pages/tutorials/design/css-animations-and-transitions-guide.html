@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Css Animations And Transitions Guide on BlueTEXT.in.">
+  <meta name="description" content="Learn CSS transitions and @keyframes animations: syntax, timing functions, fill modes, performance with transform and opacity, and reduced-motion accessibility.">
   <meta name="robots" content="index,follow">
-  <title>Css Animations And Transitions Guide | BlueTEXT</title>
+  <title>CSS Animations and Transitions Guide | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tutorials/design/css-animations-and-transitions-guide">
     <style data-inline="css/main.css">
 /* =========================================================================
@@ -1789,12 +1789,18 @@ nav[aria-label="Breadcrumb"] li:last-child {
 
 <!-- MODALS_END -->
 
+  <style>
+    .anim-demo-note{border-left:4px solid #0d6efd;background:#f1f6ff;padding:.75rem 1rem;border-radius:.25rem;margin:1rem 0}
+    .blog-post pre{white-space:pre;overflow-x:auto}
+    .blog-post table{width:100%;border-collapse:collapse;margin:1rem 0}
+    .blog-post th,.blog-post td{border:1px solid #dee2e6;padding:.4rem .6rem;text-align:left;vertical-align:top}
+  </style>
   <main class="container py-4" id="main-content">
     <nav aria-label="Breadcrumb" class="mb-4">
       <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="/">Home</a></li>
         <li class="breadcrumb-item"><a href="/pages/tutorials/">Tutorials</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Css Animations And Transitions Guide</li>
+        <li class="breadcrumb-item active" aria-current="page">CSS Animations and Transitions Guide</li>
       </ol>
     </nav>
 
@@ -1802,43 +1808,201 @@ nav[aria-label="Breadcrumb"] li:last-child {
       <div class="col-lg-8">
         <article class="blog-post">
           <header class="mb-4">
-            <h1 class="fw-bold mb-1">Css Animations And Transitions Guide</h1>
-            <div class="text-muted fst-italic mb-2">Tutorial • 10 min read</div>
+            <h1 class="fw-bold mb-1">CSS Animations and Transitions Guide</h1>
+            <div class="text-muted fst-italic mb-2">Tutorial • 8 min read</div>
             <hr>
           </header>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">1. Introduction</h2>
-            <p>Welcome to this comprehensive guide on <strong>Css Animations And Transitions Guide</strong>. Understanding these concepts is essential for developers, students, and professionals looking to master modern technology stacks.</p>
-            <p>In this section, we will explore the core concepts, examine real-world use cases, and walk through structured examples that make learning fast, interactive, and easy to follow.</p>
-          </section>
-
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">2. Core Concepts & Syntax</h2>
-            <p>Here are the key takeaways you need to know when working with Css Animations And Transitions Guide:</p>
+          <section class="mb-5" id="introduction">
+            <h2 class="h3 fw-semibold">1. Introduction: two tools for motion</h2>
+            <p>CSS gives you two built-in ways to animate an element without any JavaScript: <strong>transitions</strong> and <strong>keyframe animations</strong>. They overlap, but they answer different questions.</p>
             <ul>
-              <li><strong>Efficiency:</strong> Always prioritize clean execution and resource optimization.</li>
-              <li><strong>Security:</strong> Follow best practices regarding data privacy and memory safety.</li>
-              <li><strong>Maintainability:</strong> Write clear, self-documenting structures that are easy to debug.</li>
+              <li>A <strong>transition</strong> smooths the change between two states. Something else changes a property (a <code>:hover</code> rule, a class added by a script) and the browser animates from the old value to the new one instead of jumping.</li>
+              <li>An <strong>animation</strong> runs a sequence you define with <code>@keyframes</code>. It can start on its own when the page loads, pass through many intermediate steps, repeat, reverse, and pause.</li>
             </ul>
-            
-            <div class="card bg-light border-start border-primary border-4 p-3 my-3">
-              <div class="card-body p-0">
-                <h3 class="h6 fw-bold">Code Example:</h3>
-                <pre class="bg-dark text-light p-3 rounded mb-0"><code>// Demonstration of Css Animations And Transitions Guide
-function demo() {
-  console.log("Exploring: Css Animations And Transitions Guide");
-  // Add your custom logic here
-}
-demo();</code></pre>
-              </div>
-            </div>
+            <p>A useful rule of thumb: if the motion is a reaction to a state change, reach for a transition. If the motion is its own little script (a spinner, a pulse, an entrance sequence), reach for an animation. This guide covers the syntax of both, timing functions, performance, accessibility, and the mistakes that trip up most learners.</p>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">3. Advanced Techniques</h2>
-            <p>Once you are comfortable with the basics of Css Animations And Transitions Guide, you can start utilizing advanced patterns such as concurrent processing, structural design patterns, and automated pipeline integration.</p>
-            <p>Be sure to benchmark your implementations to find bottlenecks and memory leaks early in the development lifecycle.</p>
+          <section class="mb-5" id="transitions">
+            <h2 class="h3 fw-semibold">2. Transitions step by step</h2>
+            <p>A transition is declared on the element in its <em>resting</em> state, not only on the hover state. That way it plays both when the state is entered and when it is left.</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>.button {
+  background-color: #0d6efd;
+  transform: translateY(0);
+  transition-property: background-color, transform;
+  transition-duration: 200ms, 150ms;
+  transition-timing-function: ease-out;
+  transition-delay: 0s;
+}
+
+.button:hover,
+.button:focus-visible {
+  background-color: #0a58ca;
+  transform: translateY(-2px);
+}</code></pre>
+            <p>The four longhand properties are:</p>
+            <ul>
+              <li><code>transition-property</code>: which properties to animate. You can list several, or use <code>all</code> (convenient but risky, see Common mistakes).</li>
+              <li><code>transition-duration</code>: how long the change takes, in <code>s</code> or <code>ms</code>. The default is <code>0s</code>, which means no visible transition at all.</li>
+              <li><code>transition-timing-function</code>: the speed curve (covered in section 4).</li>
+              <li><code>transition-delay</code>: how long to wait before starting. Negative values start the transition part-way through.</li>
+            </ul>
+            <p>The shorthand puts these together. When a value list contains two times, the first is always the duration and the second the delay:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>/* property duration timing-function delay */
+.card {
+  transition: box-shadow 300ms ease, transform 300ms ease 50ms;
+}</code></pre>
+            <p>Lists are matched by position. In the first example, <code>background-color</code> gets 200ms and <code>transform</code> gets 150ms. If a list is shorter than the property list, it repeats from the start.</p>
+            <h3 class="h5 fw-semibold mt-4">What can be transitioned?</h3>
+            <p>Only properties with values the browser can interpolate between: lengths, colors, numbers, opacity, transforms, shadows and similar. Discrete properties such as <code>display</code> traditionally just flip at once. Modern browsers have added <code>transition-behavior: allow-discrete</code> together with the <code>@starting-style</code> rule to animate elements as they appear from or disappear to <code>display: none</code>, but support arrived recently, so check current compatibility tables and always design a sensible fallback where the element simply appears.</p>
+            <h3 class="h5 fw-semibold mt-4">Triggering a transition from JavaScript</h3>
+            <p>The usual pattern is to toggle a class and let CSS do the motion:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>const panel = document.querySelector('.panel');
+document.querySelector('#toggle').addEventListener('click', () =&gt; {
+  panel.classList.toggle('is-open');
+});
+
+panel.addEventListener('transitionend', (event) =&gt; {
+  if (event.propertyName === 'opacity') {
+    console.log('Panel finished fading');
+  }
+});</code></pre>
+            <p>Note that <code>transitionend</code> fires once <em>per property</em>, which is why the handler checks <code>propertyName</code>.</p>
+          </section>
+
+          <section class="mb-5" id="keyframes">
+            <h2 class="h3 fw-semibold">3. Keyframe animations</h2>
+            <p>An animation has two parts: a named <code>@keyframes</code> block that describes the steps, and an <code>animation</code> declaration that attaches it to an element.</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>@keyframes fade-slide-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.08); }
+}
+
+.toast {
+  animation: fade-slide-in 400ms ease-out both;
+}
+
+.badge-live {
+  animation: pulse 1.5s ease-in-out infinite;
+}</code></pre>
+            <p><code>from</code> is the same as <code>0%</code> and <code>to</code> the same as <code>100%</code>. Percentages are fractions of one cycle, so in the 1.5s pulse above, the 50% keyframe is reached at 0.75s.</p>
+            <p>The longhand properties behind the <code>animation</code> shorthand are:</p>
+            <table>
+              <thead><tr><th>Property</th><th>What it controls</th><th>Example values</th></tr></thead>
+              <tbody>
+                <tr><td><code>animation-name</code></td><td>Which <code>@keyframes</code> to run</td><td><code>pulse</code></td></tr>
+                <tr><td><code>animation-duration</code></td><td>Length of one cycle</td><td><code>400ms</code>, <code>2s</code></td></tr>
+                <tr><td><code>animation-timing-function</code></td><td>Speed curve, applied between each pair of keyframes</td><td><code>ease-in-out</code></td></tr>
+                <tr><td><code>animation-delay</code></td><td>Wait before the first cycle</td><td><code>200ms</code></td></tr>
+                <tr><td><code>animation-iteration-count</code></td><td>Number of cycles</td><td><code>3</code>, <code>infinite</code></td></tr>
+                <tr><td><code>animation-direction</code></td><td>Play order of cycles</td><td><code>normal</code>, <code>reverse</code>, <code>alternate</code></td></tr>
+                <tr><td><code>animation-fill-mode</code></td><td>Whether keyframe styles apply before/after the run</td><td><code>none</code>, <code>forwards</code>, <code>backwards</code>, <code>both</code></td></tr>
+                <tr><td><code>animation-play-state</code></td><td>Pause or resume</td><td><code>running</code>, <code>paused</code></td></tr>
+              </tbody>
+            </table>
+            <h3 class="h5 fw-semibold mt-4">Fill mode explained</h3>
+            <p>By default, an animation's styles only apply while it is running. When the toast above finishes, the element would snap back to its normal styles. That is fine here because the final keyframe matches the normal styles, but consider an element whose base style is <code>opacity: 0</code>. Without <code>forwards</code> it would fade in and then vanish. <code>backwards</code> applies the first keyframe during the delay period, which prevents a flash of the final state before a delayed entrance begins. <code>both</code> does both, which is why it is a common choice for entrance animations.</p>
+            <h3 class="h5 fw-semibold mt-4">Worked example: a staggered list</h3>
+            <pre class="bg-dark text-light p-3 rounded"><code>.list-item {
+  animation: fade-slide-in 300ms ease-out both;
+}
+.list-item:nth-child(2) { animation-delay: 80ms; }
+.list-item:nth-child(3) { animation-delay: 160ms; }
+.list-item:nth-child(4) { animation-delay: 240ms; }</code></pre>
+            <p>The fourth item starts at 240ms and lasts 300ms, so the whole sequence ends at 540ms. Keeping the total under roughly half a second stops the effect from feeling slow on repeat visits.</p>
+          </section>
+
+          <section class="mb-5" id="timing">
+            <h2 class="h3 fw-semibold">4. Timing functions and easing</h2>
+            <p>The timing function maps elapsed time to progress. The keywords are shortcuts for cubic Bézier curves:</p>
+            <ul>
+              <li><code>linear</code>: constant speed. Good for spinners and continuous rotation.</li>
+              <li><code>ease</code> (the default): <code>cubic-bezier(0.25, 0.1, 0.25, 1)</code>, quick start and gentle finish.</li>
+              <li><code>ease-in</code>: <code>cubic-bezier(0.42, 0, 1, 1)</code>, starts slow. Suits elements leaving the screen.</li>
+              <li><code>ease-out</code>: <code>cubic-bezier(0, 0, 0.58, 1)</code>, ends slow. Suits elements arriving, because the motion settles into place.</li>
+              <li><code>ease-in-out</code>: <code>cubic-bezier(0.42, 0, 0.58, 1)</code>, slow at both ends.</li>
+            </ul>
+            <p>You can write your own curve with <code>cubic-bezier(x1, y1, x2, y2)</code>. The x values must be between 0 and 1; the y values may go outside that range to create an overshoot, for example <code>cubic-bezier(0.34, 1.56, 0.64, 1)</code> gives a small bounce past the target.</p>
+            <p><code>steps(n)</code> divides the motion into n jumps instead of a smooth curve, which is handy for sprite-sheet animation or a typewriter effect. The newer <code>linear()</code> function lets you list many points to approximate springs and bounces; it is supported in current major browsers, but older ones ignore it, so provide a keyword fallback first.</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>.typewriter {
+  font-family: monospace; /* 1ch = one character only in monospace */
+  width: 20ch;
+  overflow: hidden;
+  white-space: nowrap;
+  animation: type 2s steps(20, end) both;
+}
+@keyframes type {
+  from { width: 0; }
+  to   { width: 20ch; }
+}</code></pre>
+            <p>Here 20 steps over 2s reveals one character width every 100ms (2000ms divided by 20).</p>
+          </section>
+
+          <section class="mb-5" id="performance">
+            <h2 class="h3 fw-semibold">5. Performance: animate the cheap properties</h2>
+            <p>Each frame the browser may need to recalculate layout, repaint pixels, and composite layers. Changing <code>width</code>, <code>height</code>, <code>top</code> or <code>margin</code> forces layout, which can cascade to other elements. Changing <code>background-color</code> or <code>box-shadow</code> forces a repaint. <code>transform</code> and <code>opacity</code> can usually be handled by the compositor alone, often on the GPU, which is why they stay smooth even on modest phones.</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>/* Avoid: moves the box by changing layout every frame */
+.drawer       { left: -300px; transition: left 300ms ease; }
+.drawer.open  { left: 0; }
+
+/* Prefer: same visual result using transform */
+.drawer       { transform: translateX(-300px); transition: transform 300ms ease; }
+.drawer.open  { transform: translateX(0); }</code></pre>
+            <p>At 60 frames per second the browser has about 16.7ms per frame (1000 divided by 60), and on 120Hz screens about 8.3ms, so cheap properties matter. <code>will-change: transform</code> hints that an element is about to animate, but it costs memory. Apply it sparingly, ideally just before an animation, and never to large numbers of elements.</p>
+          </section>
+
+          <section class="mb-5" id="accessibility">
+            <h2 class="h3 fw-semibold">6. Accessibility and reduced motion</h2>
+            <p>Large movements, parallax and zooming can cause dizziness or nausea for people with vestibular disorders. Operating systems offer a "reduce motion" setting, which CSS exposes through a media query. Respect it:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}</code></pre>
+            <p>A very short duration (rather than <code>animation: none</code>) keeps <code>animationend</code> and <code>transitionend</code> events firing, so scripts that wait for them do not hang. A gentler approach is to replace movement with a simple fade instead of removing everything. Also avoid content that flashes more than three times per second, and give users a way to pause any looping animation that lasts more than a few seconds.</p>
+            <p>In JavaScript, check the same preference with <code>window.matchMedia('(prefers-reduced-motion: reduce)').matches</code>.</p>
+          </section>
+
+          <section class="mb-5" id="mistakes">
+            <h2 class="h3 fw-semibold">7. Common mistakes and practice</h2>
+            <h3 class="h5 fw-semibold">Common mistakes</h3>
+            <ul>
+              <li><strong>Putting the transition only on <code>:hover</code>.</strong> The element animates in but snaps back on mouse-out. Declare it on the base rule.</li>
+              <li><strong>Using <code>transition: all</code>.</strong> Any future property change (even one from a media query) will animate unexpectedly, and expensive properties get animated by accident. List properties explicitly.</li>
+              <li><strong>Transitioning to or from <code>auto</code>.</strong> <code>height: auto</code> has historically not been interpolable. Use <code>max-height</code> tricks, a grid-rows technique (<code>grid-template-rows: 0fr</code> to <code>1fr</code>), or newer features like <code>interpolate-size</code> where supported.</li>
+              <li><strong>Forgetting units.</strong> <code>transition-duration: 300</code> is invalid and ignored; write <code>300ms</code>.</li>
+              <li><strong>Overriding transforms.</strong> A keyframe that sets <code>transform: scale(1.1)</code> replaces an existing <code>translate</code> on the same element. Combine them in one value, or use the separate <code>scale</code>, <code>translate</code> and <code>rotate</code> properties.</li>
+              <li><strong>Ignoring reduced motion</strong> and making animations too long. Most interface transitions feel right between about 150ms and 400ms.</li>
+            </ul>
+            <h3 class="h5 fw-semibold mt-4">Practice exercises</h3>
+            <ol>
+              <li>Build a button that lifts by 2px and darkens on hover and keyboard focus, using a transition on two explicit properties.</li>
+              <li>Create a loading spinner: a circle with a coloured top border rotating 360 degrees every 0.8s with <code>linear</code> timing and <code>infinite</code> iterations.</li>
+              <li>Make a card list that fades in with a 60ms stagger, then add a <code>prefers-reduced-motion</code> block that turns it into an instant appearance.</li>
+              <li>Rewrite a sidebar that animates <code>left</code> so it uses <code>transform</code> instead, and compare the two in your browser's performance panel.</li>
+            </ol>
+          </section>
+
+          <section class="mb-5" id="takeaways">
+            <h2 class="h3 fw-semibold">Key takeaways</h2>
+            <ul>
+              <li>Use transitions for state changes and <code>@keyframes</code> animations for self-running or multi-step motion.</li>
+              <li>Declare transitions on the base state and list properties explicitly.</li>
+              <li><code>animation-fill-mode: both</code> prevents flashes before and snaps after an entrance animation.</li>
+              <li>Prefer <code>ease-out</code> for entering elements and <code>ease-in</code> for leaving ones.</li>
+              <li>Animate <code>transform</code> and <code>opacity</code> for smooth, cheap motion.</li>
+              <li>Always honour <code>prefers-reduced-motion</code>.</li>
+            </ul>
           </section>
 
           <hr class="my-4">
@@ -1851,8 +2015,13 @@ demo();</code></pre>
           <h4 class="fw-semibold">Table of Contents</h4>
           <ol class="list-unstyled mb-0">
             <li><a href="#introduction">1. Introduction</a></li>
-            <li><a href="#core-concepts">2. Core Concepts</a></li>
-            <li><a href="#advanced">3. Advanced Techniques</a></li>
+            <li><a href="#transitions">2. Transitions</a></li>
+            <li><a href="#keyframes">3. Keyframe animations</a></li>
+            <li><a href="#timing">4. Timing functions</a></li>
+            <li><a href="#performance">5. Performance</a></li>
+            <li><a href="#accessibility">6. Accessibility</a></li>
+            <li><a href="#mistakes">7. Mistakes and practice</a></li>
+            <li><a href="#takeaways">Key takeaways</a></li>
           </ol>
         </aside>
       </div>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Word Search Grid on BlueTEXT.in.">
+  <meta name="description" content="Play Word Search Grid free in your browser: find hidden themed words across, down and diagonally in 10x10 to 14x14 grids, with hints and best times.">
   <meta name="robots" content="index,follow">
   <title>Word Search Grid | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/games/word/word-search-grid">
@@ -1790,6 +1790,22 @@ nav[aria-label="Breadcrumb"] li:last-child {
 <!-- MODALS_END -->
 
   <main class="container py-4" id="main-content">
+    <style>
+      .ws-wrap{max-width:560px;margin:0 auto}
+      .ws-grid{display:grid;gap:2px;user-select:none;-webkit-user-select:none;touch-action:none;background:#1e293b;padding:6px;border-radius:12px}
+      .ws-cell{aspect-ratio:1/1;display:flex;align-items:center;justify-content:center;font-weight:700;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:clamp(.8rem,3.4vw,1.2rem);background:#f8fafc;color:#0f172a;border:0;border-radius:4px;padding:0;cursor:pointer;line-height:1}
+      .ws-cell:focus-visible{outline:3px solid #f59e0b;outline-offset:-2px}
+      .ws-cell.sel{background:#93c5fd}
+      .ws-cell.anchor{background:#60a5fa;color:#fff}
+      .ws-cell.found{background:#86efac}
+      .ws-cell.found.sel{background:#93c5fd}
+      .ws-words{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+      .ws-words li{padding:3px 10px;border-radius:999px;border:1px solid #94a3b8;font-size:.9rem;font-weight:600}
+      .ws-words li.done{text-decoration:line-through;opacity:.55;background:#dcfce7;color:#14532d;border-color:#86efac}
+      .ws-bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+      .ws-howto{text-align:left}
+      #game-canvas{display:none}
+    </style>
     <nav aria-label="Breadcrumb" class="mb-4">
       <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="/">Home</a></li>
@@ -1800,93 +1816,253 @@ nav[aria-label="Breadcrumb"] li:last-child {
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
         <h1 class="mb-2">Word Search Grid</h1>
-        <p class="text-muted mb-4">A lightweight client-side version of Word Search Grid. Click play to start.</p>
-        
-        <div class="card p-3 bg-dark border rounded-4 mb-4">
-          <canvas id="game-canvas" width="600" height="400" class="border rounded bg-black w-100" style="max-width: 600px; touch-action: none;"></canvas>
+        <p class="text-muted mb-4">Pick a theme and find every hidden word in the letter grid. Words run across, down or diagonally, forwards or backwards. Drag from the first letter to the last, or click both ends.</p>
+
+        <div class="ws-bar mb-3">
+          <label for="ws-theme" class="fw-semibold">Theme</label>
+          <select id="ws-theme" class="form-select form-select-sm" style="width:auto"></select>
+          <label for="ws-size" class="fw-semibold">Grid</label>
+          <select id="ws-size" class="form-select form-select-sm" style="width:auto">
+            <option value="10">Easy 10x10 (forward only)</option>
+            <option value="12" selected>Normal 12x12</option>
+            <option value="14">Hard 14x14</option>
+          </select>
         </div>
 
-        <div class="d-flex justify-content-center gap-2 mb-4">
-          <button id="game-start" class="btn btn-success">Start Game</button>
-          <button id="game-reset" class="btn btn-outline-danger">Reset</button>
+        <div class="card p-3 border rounded-4 mb-3 ws-wrap">
+          <canvas id="game-canvas" width="1" height="1" aria-hidden="true"></canvas>
+          <div id="ws-grid" class="ws-grid" role="grid" aria-label="Letter grid"></div>
         </div>
-        
-        <a href="../" class="btn btn-secondary btn-sm">← Back</a>
+
+        <p id="ws-status" class="fw-semibold mb-2" role="status" aria-live="polite">Press New Puzzle to start.</p>
+        <p class="mb-3"><span id="ws-found">0</span> / <span id="ws-total">0</span> found &middot; Time <span id="ws-time">0:00</span> &middot; Best <span id="ws-best">-</span></p>
+        <ul id="ws-words" class="ws-words mb-4" aria-label="Words to find"></ul>
+
+        <div class="d-flex justify-content-center gap-2 mb-4">
+          <button id="game-start" class="btn btn-success">New Puzzle</button>
+          <button id="game-reset" class="btn btn-outline-danger">Restart Same Grid</button>
+          <button id="ws-hint" class="btn btn-outline-secondary">Hint</button>
+        </div>
+
+        <section class="ws-howto card p-3 border rounded-4 mb-4">
+          <h2 class="h5">How to play</h2>
+          <ul class="mb-0">
+            <li>Each puzzle hides words from the chosen theme in the grid (8 directions on Normal and Hard).</li>
+            <li>Mouse or touch: press on the first letter, drag to the last letter, release. You can also click the first letter, then click the last letter.</li>
+            <li>Keyboard: arrow keys move between letters, Enter or Space marks the start and then the end of a word, Escape cancels.</li>
+            <li>Hint flashes the first letter of a word you have not found (adds 15 seconds). Find all words to finish; your best time per grid size is saved in this browser.</li>
+          </ul>
+        </section>
+
+        <a href="../" class="btn btn-secondary btn-sm">&larr; Back</a>
       </div>
     </div>
     <script>
-      (function() {
-        const canvas = document.getElementById("game-canvas");
-        const ctx = canvas.getContext("2d");
-        let score = 0;
-        let isPlaying = false;
-        let target = { x: 300, y: 200, r: 30 };
+(function (root) {
+  "use strict";
+  var THEMES = {
+    "Animals": ["ELEPHANT","GIRAFFE","PENGUIN","DOLPHIN","KANGAROO","TIGER","OTTER","BEAVER","FALCON","HEDGEHOG","ZEBRA","LOBSTER","CAMEL","PANDA","WALRUS"],
+    "Fruits": ["APPLE","BANANA","MANGO","PAPAYA","GUAVA","CHERRY","LEMON","ORANGE","GRAPE","KIWI","PEACH","PLUM","APRICOT","COCONUT","LYCHEE"],
+    "Space": ["PLANET","COMET","GALAXY","NEBULA","ORBIT","ROCKET","SATURN","JUPITER","MERCURY","ASTEROID","ECLIPSE","METEOR","VENUS","NEPTUNE","GRAVITY"],
+    "Computers": ["KEYBOARD","MONITOR","BROWSER","SERVER","PIXEL","MEMORY","CURSOR","NETWORK","BINARY","ROUTER","LAPTOP","SCRIPT","DATABASE","COMPILER","FIREWALL"],
+    "Weather": ["THUNDER","RAINBOW","DRIZZLE","BREEZE","CYCLONE","MONSOON","FROST","HUMIDITY","CLOUD","SLEET","TORNADO","BLIZZARD","SUNSHINE","FOG","HAIL"],
+    "Kitchen": ["SPATULA","KETTLE","SKILLET","WHISK","LADLE","OVEN","TOASTER","BLENDER","GRATER","COLANDER","TEAPOT","APRON","FORK","SPOON","PLATTER"]
+  };
+  var DIRS8 = [[0,1],[1,0],[1,1],[-1,1],[0,-1],[-1,0],[-1,-1],[1,-1]];
+  var DIRS_EASY = [[0,1],[1,0],[1,1]];
+  var ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
-        function draw() {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          
-          if (!isPlaying) {
-            ctx.fillStyle = "#50fa7b";
-            ctx.font = "bold 24px sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillText("WORD SEARCH GRID", canvas.width / 2, canvas.height / 2 - 20);
-            ctx.fillStyle = "#f8f8f2";
-            ctx.font = "14px sans-serif";
-            ctx.fillText("Click 'Start Game' to Play", canvas.width / 2, canvas.height / 2 + 20);
-            return;
-          }
-
-          // Draw Target
-          ctx.beginPath();
-          ctx.arc(target.x, target.y, target.r, 0, Math.PI * 2);
-          ctx.fillStyle = "#ff5555";
-          ctx.fill();
-          ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = 3;
-          ctx.stroke();
-
-          // Draw Score
-          ctx.fillStyle = "#f1fa8c";
-          ctx.font = "bold 16px sans-serif";
-          ctx.textAlign = "left";
-          ctx.fillText("Score: " + score, 20, 40);
+  function shuffle(arr, rnd) {
+    rnd = rnd || Math.random;
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function inBounds(n, r, c) { return r >= 0 && c >= 0 && r < n && c < n; }
+  function canPlace(grid, n, word, r, c, d) {
+    for (var i = 0; i < word.length; i++) {
+      var rr = r + d[0] * i, cc = c + d[1] * i;
+      if (!inBounds(n, rr, cc)) return false;
+      var ch = grid[rr][cc];
+      if (ch && ch !== word[i]) return false;
+    }
+    return true;
+  }
+  // Returns {grid, placed:[{word,r,c,dr,dc}]}
+  function buildPuzzle(words, n, dirs, rnd) {
+    rnd = rnd || Math.random;
+    var grid = [], r, c, i;
+    for (r = 0; r < n; r++) { grid.push([]); for (c = 0; c < n; c++) grid[r].push(""); }
+    var placed = [];
+    var list = words.filter(function (w) { return w.length <= n; }).sort(function (a, b) { return b.length - a.length; });
+    list.forEach(function (word) {
+      for (var tries = 0; tries < 300; tries++) {
+        var d = dirs[Math.floor(rnd() * dirs.length)];
+        r = Math.floor(rnd() * n); c = Math.floor(rnd() * n);
+        if (canPlace(grid, n, word, r, c, d)) {
+          for (i = 0; i < word.length; i++) grid[r + d[0] * i][c + d[1] * i] = word[i];
+          placed.push({ word: word, r: r, c: c, dr: d[0], dc: d[1] });
+          return;
         }
+      }
+    });
+    for (r = 0; r < n; r++) for (c = 0; c < n; c++) if (!grid[r][c]) grid[r][c] = ALPHA[Math.floor(rnd() * 26)];
+    return { grid: grid, placed: placed };
+  }
+  // Straight line of cells from a to b (inclusive) or null if not straight
+  function lineCells(a, b) {
+    var dr = b.r - a.r, dc = b.c - a.c;
+    if (!(dr === 0 || dc === 0 || Math.abs(dr) === Math.abs(dc))) return null;
+    var len = Math.max(Math.abs(dr), Math.abs(dc));
+    var sr = Math.sign(dr), sc = Math.sign(dc), out = [];
+    for (var i = 0; i <= len; i++) out.push({ r: a.r + sr * i, c: a.c + sc * i });
+    return out;
+  }
+  function placementCells(p) {
+    var out = [];
+    for (var i = 0; i < p.word.length; i++) out.push({ r: p.r + p.dr * i, c: p.c + p.dc * i });
+    return out;
+  }
+  // Match selection against unfound placements (either direction). Returns placement or null.
+  function matchSelection(placed, foundSet, a, b) {
+    for (var k = 0; k < placed.length; k++) {
+      var p = placed[k];
+      if (foundSet[p.word]) continue;
+      var cs = placementCells(p), s = cs[0], e = cs[cs.length - 1];
+      if ((s.r === a.r && s.c === a.c && e.r === b.r && e.c === b.c) || (s.r === b.r && s.c === b.c && e.r === a.r && e.c === a.c)) return p;
+    }
+    return null;
+  }
+  function fmtTime(sec) { var m = Math.floor(sec / 60), s = sec % 60; return m + ":" + (s < 10 ? "0" : "") + s; }
 
-        function moveTarget() {
-          target.x = Math.random() * (canvas.width - 80) + 40;
-          target.y = Math.random() * (canvas.height - 80) + 40;
-          draw();
-        }
+  var core = { THEMES: THEMES, DIRS8: DIRS8, DIRS_EASY: DIRS_EASY, shuffle: shuffle, buildPuzzle: buildPuzzle, lineCells: lineCells, placementCells: placementCells, matchSelection: matchSelection, canPlace: canPlace, fmtTime: fmtTime };
+  root.WordSearchCore = core;
+  if (typeof document === "undefined") return;
 
-        canvas.addEventListener("mousedown", (e) => {
-          if (!isPlaying) return;
-          const rect = canvas.getBoundingClientRect();
-          const scaleX = canvas.width / rect.width;
-          const scaleY = canvas.height / rect.height;
-          const mouseX = (e.clientX - rect.left) * scaleX;
-          const mouseY = (e.clientY - rect.top) * scaleY;
+  var gridEl = document.getElementById("ws-grid"), wordsEl = document.getElementById("ws-words");
+  var statusEl = document.getElementById("ws-status"), themeSel = document.getElementById("ws-theme"), sizeSel = document.getElementById("ws-size");
+  var foundEl = document.getElementById("ws-found"), totalEl = document.getElementById("ws-total"), timeEl = document.getElementById("ws-time"), bestEl = document.getElementById("ws-best");
+  Object.keys(THEMES).forEach(function (t) { var o = document.createElement("option"); o.value = t; o.textContent = t; themeSel.appendChild(o); });
 
-          const dist = Math.hypot(mouseX - target.x, mouseY - target.y);
-          if (dist < target.r) {
-            score += 10;
-            moveTarget();
-          }
-        });
+  var state = null, cells = [], anchor = null, dragging = false, cursor = { r: 0, c: 0 }, timer = null;
 
-        document.getElementById("game-start").addEventListener("click", () => {
-          isPlaying = true;
-          score = 0;
-          moveTarget();
-        });
+  function bestKey() { return "ws-best-" + state.n; }
+  function loadBest() { try { var v = localStorage.getItem(bestKey()); bestEl.textContent = v ? fmtTime(+v) : "-"; } catch (e) { bestEl.textContent = "-"; } }
+  function setStatus(t) { statusEl.textContent = t; }
 
-        document.getElementById("game-reset").addEventListener("click", () => {
-          isPlaying = false;
-          score = 0;
-          draw();
-        });
+  function newPuzzle(keepGrid) {
+    var n = +sizeSel.value, dirs = n === 10 ? DIRS_EASY : DIRS8;
+    if (!keepGrid || !state) {
+      var count = n === 10 ? 8 : n === 12 ? 10 : 12;
+      var words = shuffle(THEMES[themeSel.value]).slice(0, count);
+      var p = buildPuzzle(words, n, dirs);
+      state = { n: n, grid: p.grid, placed: p.placed };
+    }
+    state.found = {}; state.foundCount = 0; state.seconds = 0; state.done = false;
+    anchor = null; dragging = false; cursor = { r: 0, c: 0 };
+    render(); loadBest();
+    clearInterval(timer);
+    timer = setInterval(function () { if (!state.done) { state.seconds++; timeEl.textContent = fmtTime(state.seconds); } }, 1000);
+    timeEl.textContent = "0:00";
+    setStatus("Find " + state.placed.length + " " + themeSel.value.toLowerCase() + " words.");
+  }
 
-        draw();
-      })();
+  function render() {
+    var n = state.n; gridEl.textContent = ""; cells = [];
+    gridEl.style.gridTemplateColumns = "repeat(" + n + ",1fr)";
+    for (var r = 0; r < n; r++) {
+      cells.push([]);
+      for (var c = 0; c < n; c++) {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "ws-cell"; b.textContent = state.grid[r][c];
+        b.setAttribute("role", "gridcell"); b.dataset.r = r; b.dataset.c = c;
+        b.setAttribute("aria-label", state.grid[r][c] + ", row " + (r + 1) + ", column " + (c + 1));
+        b.tabIndex = (r === 0 && c === 0) ? 0 : -1;
+        gridEl.appendChild(b); cells[r].push(b);
+      }
+    }
+    wordsEl.textContent = "";
+    state.placed.slice().sort(function (a, b) { return a.word < b.word ? -1 : 1; }).forEach(function (p) {
+      var li = document.createElement("li"); li.textContent = p.word; li.dataset.word = p.word; wordsEl.appendChild(li);
+    });
+    totalEl.textContent = state.placed.length; foundEl.textContent = "0";
+  }
+
+  function clearSel() { cells.forEach(function (row) { row.forEach(function (b) { b.classList.remove("sel", "anchor"); }); }); }
+  function showSel(a, b) {
+    clearSel(); if (!a) return;
+    cells[a.r][a.c].classList.add("anchor");
+    var line = b && lineCells(a, b);
+    if (line) line.forEach(function (p) { cells[p.r][p.c].classList.add("sel"); });
+  }
+  function finishSel(a, b) {
+    clearSel(); anchor = null;
+    if (!state || state.done || !a || !b || (a.r === b.r && a.c === b.c)) return;
+    var p = matchSelection(state.placed, state.found, a, b);
+    if (!p) { setStatus(lineCells(a, b) ? "Not a listed word. Keep looking." : "Words go in straight lines only."); return; }
+    state.found[p.word] = true; state.foundCount++;
+    placementCells(p).forEach(function (q) { cells[q.r][q.c].classList.add("found"); });
+    var li = wordsEl.querySelector('li[data-word="' + p.word + '"]'); if (li) li.classList.add("done");
+    foundEl.textContent = state.foundCount;
+    if (state.foundCount === state.placed.length) {
+      state.done = true; clearInterval(timer);
+      var msg = "All words found in " + fmtTime(state.seconds) + "!";
+      try { var old = +localStorage.getItem(bestKey()); if (!old || state.seconds < old) { localStorage.setItem(bestKey(), state.seconds); msg += " New best time."; } } catch (e) {}
+      loadBest(); setStatus(msg + " Press New Puzzle to play again.");
+    } else setStatus("Found " + p.word + ". " + (state.placed.length - state.foundCount) + " to go.");
+  }
+  function cellFromEvent(e) {
+    var el = document.elementFromPoint(e.clientX, e.clientY);
+    if (!el || !el.classList || !el.classList.contains("ws-cell")) return null;
+    return { r: +el.dataset.r, c: +el.dataset.c };
+  }
+  gridEl.addEventListener("pointerdown", function (e) {
+    var p = cellFromEvent(e); if (!p || !state || state.done) return;
+    e.preventDefault();
+    if (anchor && !(anchor.r === p.r && anchor.c === p.c)) { finishSel(anchor, p); return; }
+    anchor = p; dragging = true; showSel(anchor, p);
+  });
+  gridEl.addEventListener("pointermove", function (e) { if (!dragging || !anchor) return; var p = cellFromEvent(e); if (p) showSel(anchor, p); });
+  document.addEventListener("pointerup", function (e) {
+    if (!dragging) return; dragging = false;
+    var p = cellFromEvent(e);
+    if (p && anchor && !(p.r === anchor.r && p.c === anchor.c)) finishSel(anchor, p);
+    // else: tap on single cell keeps anchor for click-click selection
+  });
+  gridEl.addEventListener("keydown", function (e) {
+    if (!state) return;
+    var moves = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
+    if (moves[e.key]) {
+      e.preventDefault();
+      var nr = Math.min(state.n - 1, Math.max(0, cursor.r + moves[e.key][0])), nc = Math.min(state.n - 1, Math.max(0, cursor.c + moves[e.key][1]));
+      cells[cursor.r][cursor.c].tabIndex = -1; cursor = { r: nr, c: nc };
+      var b = cells[nr][nc]; b.tabIndex = 0; b.focus();
+      if (anchor) showSel(anchor, cursor);
+    } else if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      if (state.done) return;
+      if (!anchor) { anchor = { r: cursor.r, c: cursor.c }; showSel(anchor, anchor); setStatus("Start marked. Move to the last letter and press Enter."); }
+      else finishSel(anchor, cursor);
+    } else if (e.key === "Escape") { anchor = null; clearSel(); }
+  });
+  gridEl.addEventListener("focusin", function (e) {
+    var t = e.target; if (t.classList && t.classList.contains("ws-cell")) { cursor = { r: +t.dataset.r, c: +t.dataset.c }; }
+  });
+  document.getElementById("ws-hint").addEventListener("click", function () {
+    if (!state || state.done) return;
+    var left = state.placed.filter(function (p) { return !state.found[p.word]; });
+    if (!left.length) return;
+    var p = left[Math.floor(Math.random() * left.length)], b = cells[p.r][p.c];
+    state.seconds += 15; timeEl.textContent = fmtTime(state.seconds);
+    b.classList.add("anchor"); setTimeout(function () { b.classList.remove("anchor"); }, 1200);
+    setStatus("Hint: " + p.word + " starts at row " + (p.r + 1) + ", column " + (p.c + 1) + ".");
+  });
+  document.getElementById("game-start").addEventListener("click", function () { newPuzzle(false); });
+  document.getElementById("game-reset").addEventListener("click", function () { newPuzzle(true); });
+  themeSel.addEventListener("change", function () { newPuzzle(false); });
+  sizeSel.addEventListener("change", function () { newPuzzle(false); });
+  newPuzzle(false);
+})(typeof window !== "undefined" ? window : globalThis);
     </script>
   </main>
 

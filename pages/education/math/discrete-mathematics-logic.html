@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Discrete Mathematics Logic on BlueTEXT.in.">
+  <meta name="description" content="Learn discrete math logic: propositions, connectives, truth tables, De Morgan's laws, quantifiers and rules of inference, with worked examples and practice.">
   <meta name="robots" content="index,follow">
   <title>Discrete Mathematics Logic | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/education/math/discrete-mathematics-logic">
@@ -1803,42 +1803,156 @@ nav[aria-label="Breadcrumb"] li:last-child {
         <article class="blog-post">
           <header class="mb-4">
             <h1 class="fw-bold mb-1">Discrete Mathematics Logic</h1>
-            <div class="text-muted fst-italic mb-2">Study Guide • 10 min read</div>
+            <div class="text-muted fst-italic mb-2">Tutorial • 8 min read</div>
             <hr>
           </header>
 
-          <section class="mb-5">
+          <section class="mb-5" id="introduction">
             <h2 class="h3 fw-semibold">1. Introduction</h2>
-            <p>Welcome to this comprehensive guide on <strong>Discrete Mathematics Logic</strong>. Understanding these concepts is essential for developers, students, and professionals looking to master modern technology stacks.</p>
-            <p>In this section, we will explore the core concepts, examine real-world use cases, and walk through structured examples that make learning fast, interactive, and easy to follow.</p>
+            <p>Logic is the language of discrete mathematics. Every proof you write about integers, graphs, sets or algorithms is built from small statements joined by words like <em>and</em>, <em>or</em>, <em>not</em> and <em>if&hellip;then</em>. Formal logic gives those words exact meanings so that we can decide, mechanically, whether an argument is valid.</p>
+            <p>This guide covers propositional logic (statements and connectives), truth tables, logical equivalence, predicate logic with quantifiers, and rules of inference. Each idea comes with a worked example you can check by hand.</p>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">2. Core Concepts & Syntax</h2>
-            <p>Here are the key takeaways you need to know when working with Discrete Mathematics Logic:</p>
+          <section class="mb-5" id="propositions">
+            <h2 class="h3 fw-semibold">2. Propositions and Connectives</h2>
+            <p>A <strong>proposition</strong> is a declarative sentence that is either true (T) or false (F), but not both. &ldquo;7 is prime&rdquo; is a true proposition; &ldquo;4 is odd&rdquo; is a false one. &ldquo;Close the door&rdquo; and &ldquo;x + 1 = 5&rdquo; are not propositions: the first is a command, and the second has no truth value until x is fixed.</p>
+            <p>We name propositions with letters such as p, q and r and combine them with connectives:</p>
             <ul>
-              <li><strong>Efficiency:</strong> Always prioritize clean execution and resource optimization.</li>
-              <li><strong>Security:</strong> Follow best practices regarding data privacy and memory safety.</li>
-              <li><strong>Maintainability:</strong> Write clear, self-documenting structures that are easy to debug.</li>
+              <li><strong>Negation</strong> &not;p (&ldquo;not p&rdquo;): true exactly when p is false.</li>
+              <li><strong>Conjunction</strong> p &and; q (&ldquo;p and q&rdquo;): true only when both are true.</li>
+              <li><strong>Disjunction</strong> p &or; q (&ldquo;p or q&rdquo;): true when at least one is true. This is <em>inclusive</em> or.</li>
+              <li><strong>Exclusive or</strong> p &oplus; q: true when exactly one is true.</li>
+              <li><strong>Conditional</strong> p &rarr; q (&ldquo;if p then q&rdquo;): false only when p is true and q is false.</li>
+              <li><strong>Biconditional</strong> p &harr; q (&ldquo;p if and only if q&rdquo;): true when p and q have the same value.</li>
             </ul>
-            
-            <div class="card bg-light border-start border-primary border-4 p-3 my-3">
-              <div class="card-body p-0">
-                <h3 class="h6 fw-bold">Code Example:</h3>
-                <pre class="bg-dark text-light p-3 rounded mb-0"><code>// Demonstration of Discrete Mathematics Logic
-function demo() {
-  console.log("Exploring: Discrete Mathematics Logic");
-  // Add your custom logic here
-}
-demo();</code></pre>
-              </div>
-            </div>
+            <p>The conditional surprises most learners. A statement such as &ldquo;If it rains, the ground is wet&rdquo; makes a promise only about rainy days. When it does not rain, the promise cannot be broken, so p &rarr; q counts as true whenever p is false. This is called being <em>vacuously true</em>.</p>
+            <p>From a conditional p &rarr; q we form three related statements:</p>
+            <ul>
+              <li>Converse: q &rarr; p</li>
+              <li>Inverse: &not;p &rarr; &not;q</li>
+              <li>Contrapositive: &not;q &rarr; &not;p</li>
+            </ul>
+            <p>Only the contrapositive is always equivalent to the original. The converse and inverse are equivalent to each other, but not to p &rarr; q.</p>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">3. Advanced Techniques</h2>
-            <p>Once you are comfortable with the basics of Discrete Mathematics Logic, you can start utilizing advanced patterns such as concurrent processing, structural design patterns, and automated pipeline integration.</p>
-            <p>Be sure to benchmark your implementations to find bottlenecks and memory leaks early in the development lifecycle.</p>
+          <section class="mb-5" id="truth-tables">
+            <h2 class="h3 fw-semibold">3. Truth Tables</h2>
+            <p>A truth table lists every combination of truth values for the variables and shows the value of the compound statement in each row. With n variables there are 2<sup>n</sup> rows: 4 rows for two variables, 8 for three, 16 for four.</p>
+            <p><strong>Worked example.</strong> Show that p &rarr; q has the same truth values as its contrapositive &not;q &rarr; &not;p.</p>
+            <div class="table-responsive">
+              <table class="table table-bordered text-center">
+                <thead><tr><th>p</th><th>q</th><th>&not;q</th><th>&not;p</th><th>p &rarr; q</th><th>&not;q &rarr; &not;p</th></tr></thead>
+                <tbody>
+                  <tr><td>T</td><td>T</td><td>F</td><td>F</td><td>T</td><td>T</td></tr>
+                  <tr><td>T</td><td>F</td><td>T</td><td>F</td><td>F</td><td>F</td></tr>
+                  <tr><td>F</td><td>T</td><td>F</td><td>T</td><td>T</td><td>T</td></tr>
+                  <tr><td>F</td><td>F</td><td>T</td><td>T</td><td>T</td><td>T</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>The last two columns match in all four rows, so the statements are logically equivalent. You can let a computer build the same table. This JavaScript runs in Node or a browser console:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>const implies = (p, q) =&gt; !p || q;
+for (const p of [true, false]) {
+  for (const q of [true, false]) {
+    const lhs = implies(p, q);
+    const rhs = implies(!q, !p);
+    console.log(p, q, lhs, rhs, lhs === rhs);
+  }
+}</code></pre>
+            <p>Every line ends in <code>true</code>, confirming the equivalence. Note the definition of <code>implies</code>: p &rarr; q is the same as &not;p &or; q.</p>
+            <p>Three useful labels: a <strong>tautology</strong> is true in every row (for example p &or; &not;p); a <strong>contradiction</strong> is false in every row (p &and; &not;p); anything else is a <strong>contingency</strong>.</p>
+          </section>
+
+          <section class="mb-5" id="equivalences">
+            <h2 class="h3 fw-semibold">4. Logical Equivalences</h2>
+            <p>Truth tables grow fast, so for larger formulas we rewrite them with known equivalences (written &equiv;):</p>
+            <ul>
+              <li><strong>De Morgan&rsquo;s laws:</strong> &not;(p &and; q) &equiv; &not;p &or; &not;q and &not;(p &or; q) &equiv; &not;p &and; &not;q</li>
+              <li><strong>Double negation:</strong> &not;&not;p &equiv; p</li>
+              <li><strong>Conditional as disjunction:</strong> p &rarr; q &equiv; &not;p &or; q</li>
+              <li><strong>Distributive laws:</strong> p &and; (q &or; r) &equiv; (p &and; q) &or; (p &and; r), and p &or; (q &and; r) &equiv; (p &or; q) &and; (p &or; r)</li>
+              <li><strong>Absorption:</strong> p &or; (p &and; q) &equiv; p and p &and; (p &or; q) &equiv; p</li>
+              <li><strong>Commutative, associative, identity and domination laws</strong>, e.g. p &and; T &equiv; p and p &or; T &equiv; T</li>
+            </ul>
+            <p><strong>Worked example.</strong> Simplify &not;(p &rarr; q).</p>
+            <ol>
+              <li>&not;(p &rarr; q) &equiv; &not;(&not;p &or; q) &nbsp; (conditional as disjunction)</li>
+              <li>&equiv; &not;&not;p &and; &not;q &nbsp; (De Morgan)</li>
+              <li>&equiv; p &and; &not;q &nbsp; (double negation)</li>
+            </ol>
+            <p>So the only way to break an &ldquo;if p then q&rdquo; promise is for p to happen and q not to happen, which matches row 2 of the truth table above.</p>
+            <p><strong>Second example.</strong> Show that (p &and; q) &rarr; p is a tautology: (p &and; q) &rarr; p &equiv; &not;(p &and; q) &or; p &equiv; (&not;p &or; &not;q) &or; p &equiv; (&not;p &or; p) &or; &not;q &equiv; T &or; &not;q &equiv; T.</p>
+          </section>
+
+          <section class="mb-5" id="predicates">
+            <h2 class="h3 fw-semibold">5. Predicates and Quantifiers</h2>
+            <p>Propositional logic cannot express &ldquo;every integer has a larger integer.&rdquo; For that we use <strong>predicates</strong>: statements with variables, such as P(x): &ldquo;x &gt; 3&rdquo;. P(5) is true and P(2) is false. A predicate becomes a proposition once its variables are given values or are <em>quantified</em>.</p>
+            <ul>
+              <li><strong>Universal quantifier</strong> &forall;x P(x): P(x) is true for every x in the domain.</li>
+              <li><strong>Existential quantifier</strong> &exist;x P(x): P(x) is true for at least one x in the domain.</li>
+            </ul>
+            <p>The <strong>domain</strong> matters. Over the domain {1, 2, 3}, &forall;x (x &gt; 0) is true and &exist;x (x &gt; 2) is true (x = 3), while &forall;x (x &gt; 2) is false because x = 1 is a counterexample.</p>
+            <p><strong>Negating quantifiers</strong> follows De Morgan-style rules:</p>
+            <ul>
+              <li>&not;&forall;x P(x) &equiv; &exist;x &not;P(x)</li>
+              <li>&not;&exist;x P(x) &equiv; &forall;x &not;P(x)</li>
+            </ul>
+            <p><strong>Worked example.</strong> Negate &ldquo;Every student passed the exam&rdquo;: &forall;x Passed(x). The negation is &exist;x &not;Passed(x), &ldquo;Some student did not pass,&rdquo; not &ldquo;No student passed.&rdquo;</p>
+            <p><strong>Order of nested quantifiers matters.</strong> Over the integers, &forall;x &exist;y (y &gt; x) says every integer has a larger one, which is true (take y = x + 1). Swapping gives &exist;y &forall;x (y &gt; x), &ldquo;some integer is larger than all integers,&rdquo; which is false because y would have to be larger than itself.</p>
+          </section>
+
+          <section class="mb-5" id="inference">
+            <h2 class="h3 fw-semibold">6. Rules of Inference and Valid Arguments</h2>
+            <p>An argument is <strong>valid</strong> if the conclusion must be true whenever all premises are true. Equivalently, (premise<sub>1</sub> &and; &hellip; &and; premise<sub>n</sub>) &rarr; conclusion is a tautology. Validity is about form, not about whether the premises are actually true.</p>
+            <ul>
+              <li><strong>Modus ponens:</strong> from p &rarr; q and p, conclude q.</li>
+              <li><strong>Modus tollens:</strong> from p &rarr; q and &not;q, conclude &not;p.</li>
+              <li><strong>Hypothetical syllogism:</strong> from p &rarr; q and q &rarr; r, conclude p &rarr; r.</li>
+              <li><strong>Disjunctive syllogism:</strong> from p &or; q and &not;p, conclude q.</li>
+              <li><strong>Simplification and conjunction:</strong> from p &and; q conclude p; from p and q conclude p &and; q.</li>
+              <li><strong>Universal instantiation:</strong> from &forall;x P(x), conclude P(c) for any particular c in the domain.</li>
+            </ul>
+            <p><strong>Worked example.</strong> Premises: (1) If the server is down, the site fails to load. (2) If the site fails to load, users complain. (3) Users are not complaining. Let s = server down, f = site fails, u = users complain.</p>
+            <ol>
+              <li>s &rarr; f &nbsp; (premise)</li>
+              <li>f &rarr; u &nbsp; (premise)</li>
+              <li>s &rarr; u &nbsp; (hypothetical syllogism on 1, 2)</li>
+              <li>&not;u &nbsp; (premise)</li>
+              <li>&not;s &nbsp; (modus tollens on 3, 4)</li>
+            </ol>
+            <p>Conclusion: the server is not down. Two classic <em>invalid</em> forms look similar: <strong>affirming the consequent</strong> (from p &rarr; q and q, conclude p) and <strong>denying the antecedent</strong> (from p &rarr; q and &not;p, conclude &not;q). Row 3 of the truth table (p false, q true) is a counterexample to both.</p>
+            <p>These rules underpin the main proof methods: a <em>direct proof</em> assumes p and derives q; a <em>proof by contraposition</em> assumes &not;q and derives &not;p; a <em>proof by contradiction</em> assumes the negation of the claim and derives something false.</p>
+          </section>
+
+          <section class="mb-5" id="mistakes-practice">
+            <h2 class="h3 fw-semibold">7. Common Mistakes and Practice</h2>
+            <h3 class="h5 fw-semibold">Common mistakes</h3>
+            <ul>
+              <li>Treating the converse q &rarr; p as equivalent to p &rarr; q.</li>
+              <li>Negating p &and; q as &not;p &and; &not;q instead of &not;p &or; &not;q.</li>
+              <li>Negating &ldquo;all&rdquo; as &ldquo;none&rdquo; instead of &ldquo;not all&rdquo; (&ldquo;some &hellip; not&rdquo;).</li>
+              <li>Reading &ldquo;or&rdquo; as exclusive when the logical &or; is inclusive.</li>
+              <li>Swapping the order of nested quantifiers without checking the meaning.</li>
+            </ul>
+            <h3 class="h5 fw-semibold">Practice</h3>
+            <ol>
+              <li>How many rows does a truth table for p, q, r, s need? <em>Answer: 2<sup>4</sup> = 16.</em></li>
+              <li>Is (p &rarr; q) &and; (q &rarr; p) equivalent to p &harr; q? <em>Answer: yes; check all 4 rows.</em></li>
+              <li>Negate &forall;x &exist;y (x + y = 0). <em>Answer: &exist;x &forall;y (x + y &ne; 0).</em></li>
+              <li>Is (p &or; q) &and; &not;p &rarr; q a tautology? <em>Answer: yes, it is disjunctive syllogism.</em></li>
+              <li>Write the contrapositive of &ldquo;If n&sup2; is even, then n is even.&rdquo; <em>Answer: If n is odd, then n&sup2; is odd.</em></li>
+            </ol>
+          </section>
+
+          <section class="mb-5" id="key-takeaways">
+            <h2 class="h3 fw-semibold">Key Takeaways</h2>
+            <ul>
+              <li>A proposition is a statement with exactly one truth value.</li>
+              <li>p &rarr; q is false only when p is true and q is false, and it equals &not;p &or; q.</li>
+              <li>A conditional is equivalent to its contrapositive, not to its converse.</li>
+              <li>De Morgan&rsquo;s laws govern negation of &and;, &or;, &forall; and &exist;.</li>
+              <li>Valid arguments follow inference rules such as modus ponens and modus tollens; validity depends on form, not content.</li>
+            </ul>
           </section>
 
           <hr class="my-4">
@@ -1851,8 +1965,13 @@ demo();</code></pre>
           <h4 class="fw-semibold">Table of Contents</h4>
           <ol class="list-unstyled mb-0">
             <li><a href="#introduction">1. Introduction</a></li>
-            <li><a href="#core-concepts">2. Core Concepts</a></li>
-            <li><a href="#advanced">3. Advanced Techniques</a></li>
+            <li><a href="#propositions">2. Propositions and Connectives</a></li>
+            <li><a href="#truth-tables">3. Truth Tables</a></li>
+            <li><a href="#equivalences">4. Logical Equivalences</a></li>
+            <li><a href="#predicates">5. Predicates and Quantifiers</a></li>
+            <li><a href="#inference">6. Rules of Inference</a></li>
+            <li><a href="#mistakes-practice">7. Common Mistakes and Practice</a></li>
+            <li><a href="#key-takeaways">Key Takeaways</a></li>
           </ol>
         </aside>
       </div>

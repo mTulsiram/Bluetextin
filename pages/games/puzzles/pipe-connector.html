@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Pipe Connector on BlueTEXT.in.">
+  <meta name="description" content="Play Pipe Connector free online: rotate pipe tiles so every tile links to the water source with no open ends. Three board sizes, keyboard support.">
   <meta name="robots" content="index,follow">
   <title>Pipe Connector | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/games/puzzles/pipe-connector">
@@ -1800,92 +1800,163 @@ nav[aria-label="Breadcrumb"] li:last-child {
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
         <h1 class="mb-2">Pipe Connector</h1>
-        <p class="text-muted mb-4">A lightweight client-side version of Pipe Connector. Click play to start.</p>
-        
+        <p class="text-muted mb-4">Rotate pipe tiles so water from the glowing source reaches every tile. Click or tap a tile (or use arrow keys and Enter) to turn it clockwise; leave no open ends.</p>
+
+        <div class="pc-toolbar d-flex justify-content-center gap-2 mb-3 flex-wrap">
+          <label for="pc-size" class="visually-hidden">Board size</label>
+          <select id="pc-size" class="form-select form-select-sm" style="width:auto" aria-label="Board size">
+            <option value="5">Easy 5x5</option>
+            <option value="7" selected>Medium 7x7</option>
+            <option value="9">Hard 9x9</option>
+          </select>
+          <span class="badge bg-secondary align-self-center" id="pc-moves" aria-live="polite">Moves: 0</span>
+          <span class="badge bg-secondary align-self-center" id="pc-connected">Connected: 0/0</span>
+        </div>
+        <p id="pc-status" class="fw-semibold mb-3" role="status" aria-live="polite">Press New Puzzle to begin.</p>
+
         <div class="card p-3 bg-dark border rounded-4 mb-4">
-          <canvas id="game-canvas" width="600" height="400" class="border rounded bg-black w-100" style="max-width: 600px; touch-action: none;"></canvas>
+          <div id="pc-board" class="pc-board" role="group" aria-label="Pipe puzzle board"></div>
+          <canvas id="game-canvas" width="1" height="1" hidden aria-hidden="true"></canvas>
         </div>
 
         <div class="d-flex justify-content-center gap-2 mb-4">
-          <button id="game-start" class="btn btn-success">Start Game</button>
-          <button id="game-reset" class="btn btn-outline-danger">Reset</button>
+          <button id="game-start" class="btn btn-success">New Puzzle</button>
+          <button id="game-reset" class="btn btn-outline-danger">Restart This Puzzle</button>
         </div>
-        
-        <a href="../" class="btn btn-secondary btn-sm">← Back</a>
+
+        <section class="text-start mb-4" aria-labelledby="pc-howto">
+          <h2 id="pc-howto" class="h5">How to play</h2>
+          <ul>
+            <li>The board hides one connected network of pipes; every tile has been spun to a random angle.</li>
+            <li>Click, tap, or press Enter/Space on a tile to rotate it 90 degrees clockwise. Shift+click or R rotates it counter-clockwise.</li>
+            <li>Tiles linked to the source (the tile with the round core) turn blue.</li>
+            <li>You win when every tile is connected and no pipe points at a wall or at a tile that does not connect back. Fewer moves is better.</li>
+            <li>Use arrow keys to move between tiles. Restart puts the same puzzle back to its starting rotation.</li>
+          </ul>
+        </section>
+
+        <a href="../" class="btn btn-secondary btn-sm">&larr; Back</a>
       </div>
     </div>
+    <style>
+      .pc-board{display:grid;gap:2px;margin:0 auto;max-width:480px;width:100%;background:#111;padding:2px;border-radius:8px}
+      .pc-tile{aspect-ratio:1;border:0;padding:0;background:#1e1f29;border-radius:4px;cursor:pointer;display:block;width:100%}
+      .pc-tile:focus-visible{outline:3px solid #f1fa8c;outline-offset:-3px}
+      .pc-tile svg{width:100%;height:100%;display:block;transition:transform .12s}
+      .pc-tile .pipe{stroke:#6c7086;stroke-width:22;stroke-linecap:round;fill:none}
+      .pc-tile.on .pipe{stroke:#4aa8ff}
+      .pc-tile .core{fill:#6c7086}
+      .pc-tile.on .core{fill:#4aa8ff}
+      .pc-tile .src{fill:#50fa7b;stroke:#fff;stroke-width:4}
+      .pc-board.solved .pc-tile .pipe{stroke:#50fa7b}
+    </style>
     <script>
-      (function() {
-        const canvas = document.getElementById("game-canvas");
-        const ctx = canvas.getContext("2d");
-        let score = 0;
-        let isPlaying = false;
-        let target = { x: 300, y: 200, r: 30 };
+      (function () {
+        "use strict";
+        // Directions: N=1, E=2, S=4, W=8
+        var DIRS = [{b:1,dr:-1,dc:0,o:4},{b:2,dr:0,dc:1,o:8},{b:4,dr:1,dc:0,o:1},{b:8,dr:0,dc:-1,o:2}];
+        function rotCW(m) { return ((m << 1) | (m >> 3)) & 15; }
+        function rotCCW(m) { return ((m >> 1) | (m << 3)) & 15; }
+        function rng(seed) { var s = seed >>> 0 || 1; return function () { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
 
-        function draw() {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          
-          if (!isPlaying) {
-            ctx.fillStyle = "#50fa7b";
-            ctx.font = "bold 24px sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillText("PIPE CONNECTOR", canvas.width / 2, canvas.height / 2 - 20);
-            ctx.fillStyle = "#f8f8f2";
-            ctx.font = "14px sans-serif";
-            ctx.fillText("Click 'Start Game' to Play", canvas.width / 2, canvas.height / 2 + 20);
-            return;
+        // Random spanning tree (randomized Prim) -> solved masks
+        function generate(n, rand) {
+          var m = new Array(n * n).fill(0), inTree = new Array(n * n).fill(false);
+          var src = Math.floor(n / 2) * n + Math.floor(n / 2);
+          inTree[src] = true;
+          var frontier = [];
+          function addEdges(i) { var r = Math.floor(i / n), c = i % n; DIRS.forEach(function (d) { var rr = r + d.dr, cc = c + d.dc; if (rr >= 0 && rr < n && cc >= 0 && cc < n && !inTree[rr * n + cc]) frontier.push([i, rr * n + cc, d]); }); }
+          addEdges(src);
+          while (frontier.length) {
+            var k = Math.floor(rand() * frontier.length), e = frontier.splice(k, 1)[0];
+            if (inTree[e[1]]) continue;
+            // avoid 4-way crosses to keep puzzles readable
+            if (m[e[0]] === 15 - e[2].b) { continue; }
+            m[e[0]] |= e[2].b; m[e[1]] |= e[2].o; inTree[e[1]] = true; addEdges(e[1]);
           }
-
-          // Draw Target
-          ctx.beginPath();
-          ctx.arc(target.x, target.y, target.r, 0, Math.PI * 2);
-          ctx.fillStyle = "#ff5555";
-          ctx.fill();
-          ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = 3;
-          ctx.stroke();
-
-          // Draw Score
-          ctx.fillStyle = "#f1fa8c";
-          ctx.font = "bold 16px sans-serif";
-          ctx.textAlign = "left";
-          ctx.fillText("Score: " + score, 20, 40);
+          return { masks: m, src: src, n: n, complete: inTree.every(Boolean) };
         }
+        function scramble(masks, rand) { return masks.map(function (x) { var k = Math.floor(rand() * 4); for (var i = 0; i < k; i++) x = rotCW(x); return x; }); }
 
-        function moveTarget() {
-          target.x = Math.random() * (canvas.width - 80) + 40;
-          target.y = Math.random() * (canvas.height - 80) + 40;
-          draw();
+        // Which tiles are connected to source through matching pipes
+        function connected(masks, n, src) {
+          var seen = new Array(n * n).fill(false), stack = [src]; seen[src] = true;
+          while (stack.length) { var i = stack.pop(), r = Math.floor(i / n), c = i % n;
+            DIRS.forEach(function (d) { if (!(masks[i] & d.b)) return; var rr = r + d.dr, cc = c + d.dc; if (rr < 0 || rr >= n || cc < 0 || cc >= n) return; var j = rr * n + cc; if (!seen[j] && (masks[j] & d.o)) { seen[j] = true; stack.push(j); } }); }
+          return seen;
         }
+        function openEnds(masks, n) {
+          var cnt = 0;
+          for (var i = 0; i < n * n; i++) { var r = Math.floor(i / n), c = i % n;
+            DIRS.forEach(function (d) { if (!(masks[i] & d.b)) return; var rr = r + d.dr, cc = c + d.dc; if (rr < 0 || rr >= n || cc < 0 || cc >= n || !(masks[rr * n + cc] & d.o)) cnt++; }); }
+          return cnt;
+        }
+        function isSolved(masks, n, src) { return openEnds(masks, n) === 0 && connected(masks, n, src).every(Boolean); }
 
-        canvas.addEventListener("mousedown", (e) => {
-          if (!isPlaying) return;
-          const rect = canvas.getBoundingClientRect();
-          const scaleX = canvas.width / rect.width;
-          const scaleY = canvas.height / rect.height;
-          const mouseX = (e.clientX - rect.left) * scaleX;
-          const mouseY = (e.clientY - rect.top) * scaleY;
+        var api = { rotCW: rotCW, rotCCW: rotCCW, generate: generate, scramble: scramble, connected: connected, openEnds: openEnds, isSolved: isSolved, rng: rng };
+        if (typeof window !== "undefined") window.PipeConnector = api;
+        if (typeof document === "undefined" || !document.getElementById("pc-board")) return;
 
-          const dist = Math.hypot(mouseX - target.x, mouseY - target.y);
-          if (dist < target.r) {
-            score += 10;
-            moveTarget();
-          }
+        var board = document.getElementById("pc-board"), statusEl = document.getElementById("pc-status");
+        var movesEl = document.getElementById("pc-moves"), connEl = document.getElementById("pc-connected"), sizeSel = document.getElementById("pc-size");
+        var state = null, start = null, moves = 0, solved = false, focusIdx = 0, tiles = [];
+        var NS = "http://www.w3.org/2000/svg";
+        var ENDS = { 1: [50, 0], 2: [100, 50], 4: [50, 100], 8: [0, 50] };
+
+        function drawTile(btn, mask, isSrc) {
+          while (btn.firstChild) btn.removeChild(btn.firstChild);
+          var svg = document.createElementNS(NS, "svg"); svg.setAttribute("viewBox", "0 0 100 100"); svg.setAttribute("aria-hidden", "true");
+          [1, 2, 4, 8].forEach(function (b) { if (mask & b) { var l = document.createElementNS(NS, "line"); l.setAttribute("x1", 50); l.setAttribute("y1", 50); l.setAttribute("x2", ENDS[b][0]); l.setAttribute("y2", ENDS[b][1]); l.setAttribute("class", "pipe"); svg.appendChild(l); } });
+          var dot = document.createElementNS(NS, "circle"); dot.setAttribute("cx", 50); dot.setAttribute("cy", 50);
+          var deg = [1, 2, 4, 8].filter(function (b) { return mask & b; }).length;
+          if (isSrc) { dot.setAttribute("r", 20); dot.setAttribute("class", "src"); svg.appendChild(dot); }
+          else if (deg === 1) { dot.setAttribute("r", 16); dot.setAttribute("class", "core"); svg.appendChild(dot); }
+          else { dot.setAttribute("r", 11); dot.setAttribute("class", "pipe core"); svg.appendChild(dot); }
+          btn.appendChild(svg);
+        }
+        function label(i) { var n = state.n, mask = state.masks[i], names = []; if (mask & 1) names.push("up"); if (mask & 2) names.push("right"); if (mask & 4) names.push("down"); if (mask & 8) names.push("left");
+          return "Row " + (Math.floor(i / n) + 1) + ", column " + (i % n + 1) + (i === state.src ? ", source" : "") + ", opens " + names.join(" and "); }
+        function render() {
+          var con = connected(state.masks, state.n, state.src), c = 0;
+          tiles.forEach(function (t, i) { drawTile(t, state.masks[i], i === state.src); t.classList.toggle("on", con[i]); t.setAttribute("aria-label", label(i)); t.tabIndex = i === focusIdx ? 0 : -1; if (con[i]) c++; });
+          movesEl.textContent = "Moves: " + moves; connEl.textContent = "Connected: " + c + "/" + state.masks.length;
+          board.classList.toggle("solved", solved);
+        }
+        function build() {
+          board.textContent = ""; tiles = []; board.style.gridTemplateColumns = "repeat(" + state.n + ",1fr)";
+          for (var i = 0; i < state.n * state.n; i++) { var b = document.createElement("button"); b.type = "button"; b.className = "pc-tile"; b.dataset.idx = i; board.appendChild(b); tiles.push(b); }
+          render();
+        }
+        function newPuzzle() {
+          var n = parseInt(sizeSel.value, 10), rand = rng((Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0), g;
+          do { g = generate(n, rand); } while (!g.complete);
+          var sc; do { sc = scramble(g.masks, rand); } while (isSolved(sc, n, g.src));
+          start = { n: n, src: g.src, masks: sc.slice() };
+          state = { n: n, src: g.src, masks: sc.slice() }; moves = 0; solved = false; focusIdx = g.src;
+          statusEl.textContent = "Connect every tile to the source.";
+          build();
+        }
+        function restart() { if (!start) return newPuzzle(); state = { n: start.n, src: start.src, masks: start.masks.slice() }; moves = 0; solved = false; statusEl.textContent = "Puzzle restarted."; render(); }
+        function rotate(i, ccw) {
+          if (!state || solved) return;
+          state.masks[i] = ccw ? rotCCW(state.masks[i]) : rotCW(state.masks[i]); moves++; focusIdx = i;
+          if (isSolved(state.masks, state.n, state.src)) { solved = true; statusEl.textContent = "Solved in " + moves + " moves! Press New Puzzle to play again."; }
+          render();
+        }
+        board.addEventListener("click", function (e) { var t = e.target.closest(".pc-tile"); if (t) rotate(+t.dataset.idx, e.shiftKey); });
+        board.addEventListener("contextmenu", function (e) { var t = e.target.closest(".pc-tile"); if (t) { e.preventDefault(); rotate(+t.dataset.idx, true); } });
+        board.addEventListener("keydown", function (e) {
+          if (!state) return; var n = state.n, r = Math.floor(focusIdx / n), c = focusIdx % n, k = e.key;
+          if (k === "ArrowUp") r = Math.max(0, r - 1); else if (k === "ArrowDown") r = Math.min(n - 1, r + 1);
+          else if (k === "ArrowLeft") c = Math.max(0, c - 1); else if (k === "ArrowRight") c = Math.min(n - 1, c + 1);
+          else if (k === "r" || k === "R") { e.preventDefault(); rotate(focusIdx, true); tiles[focusIdx].focus(); return; }
+          else return;
+          e.preventDefault(); focusIdx = r * n + c; tiles.forEach(function (t, i) { t.tabIndex = i === focusIdx ? 0 : -1; }); tiles[focusIdx].focus();
         });
-
-        document.getElementById("game-start").addEventListener("click", () => {
-          isPlaying = true;
-          score = 0;
-          moveTarget();
-        });
-
-        document.getElementById("game-reset").addEventListener("click", () => {
-          isPlaying = false;
-          score = 0;
-          draw();
-        });
-
-        draw();
+        document.getElementById("game-start").addEventListener("click", newPuzzle);
+        document.getElementById("game-reset").addEventListener("click", restart);
+        sizeSel.addEventListener("change", newPuzzle);
+        newPuzzle();
       })();
     </script>
   </main>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Probability And Statistics Basics on BlueTEXT.in.">
+  <meta name="description" content="Learn probability and statistics basics: probability rules, Bayes' theorem, mean, median, spread, binomial and normal distributions, with worked examples.">
   <meta name="robots" content="index,follow">
   <title>Probability And Statistics Basics | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/education/math/probability-and-statistics-basics">
@@ -1803,42 +1803,128 @@ nav[aria-label="Breadcrumb"] li:last-child {
         <article class="blog-post">
           <header class="mb-4">
             <h1 class="fw-bold mb-1">Probability And Statistics Basics</h1>
-            <div class="text-muted fst-italic mb-2">Study Guide • 10 min read</div>
+            <div class="text-muted fst-italic mb-2">Tutorial • 8 min read</div>
             <hr>
           </header>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">1. Introduction</h2>
-            <p>Welcome to this comprehensive guide on <strong>Probability And Statistics Basics</strong>. Understanding these concepts is essential for developers, students, and professionals looking to master modern technology stacks.</p>
-            <p>In this section, we will explore the core concepts, examine real-world use cases, and walk through structured examples that make learning fast, interactive, and easy to follow.</p>
+          <p class="lead">Probability tells you how likely something is before it happens; statistics helps you make sense of data after it has been collected. The two fit together: probability gives the models, and statistics checks those models against real observations. This guide covers the core ideas with fully worked numeric examples, so you can follow every step and check the arithmetic yourself.</p>
+
+          <section class="mb-5" id="probability-basics">
+            <h2 class="h3 fw-semibold">1. What Probability Means</h2>
+            <p>A <strong>probability</strong> is a number between 0 and 1 (or 0% to 100%). A probability of 0 means the event cannot happen, and 1 means it is certain. The set of all possible outcomes of an experiment is called the <strong>sample space</strong>, and an <strong>event</strong> is any group of outcomes you care about.</p>
+            <p>When every outcome is equally likely, probability is a simple ratio:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>P(event) = (number of favourable outcomes) / (total number of outcomes)</code></pre>
+            <p><strong>Worked example: rolling two dice.</strong> Two fair six-sided dice have 6 &times; 6 = 36 equally likely outcomes. A sum of 7 comes from (1,6), (2,5), (3,4), (4,3), (5,2) and (6,1): six outcomes. So P(sum = 7) = 6/36 = 1/6 &asymp; 0.167. A sum of 2 needs (1,1) only, so P(sum = 2) = 1/36 &asymp; 0.028. This is why 7 is the most common sum in dice games.</p>
+            <p>Probability can also be estimated from experience. If a bus has been late on 12 of the last 60 days, the <em>relative frequency</em> of lateness is 12/60 = 0.20. The more observations you collect, the closer such estimates tend to get to the true probability; this is the <strong>law of large numbers</strong>.</p>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">2. Core Concepts & Syntax</h2>
-            <p>Here are the key takeaways you need to know when working with Probability And Statistics Basics:</p>
+          <section class="mb-5" id="rules">
+            <h2 class="h3 fw-semibold">2. The Core Rules of Probability</h2>
+            <p>Three rules handle most everyday problems.</p>
+            <h3 class="h5 fw-semibold">The complement rule</h3>
+            <p>The probability that an event does <em>not</em> happen is P(not A) = 1 &minus; P(A). This is often the fastest route to &ldquo;at least one&rdquo; questions.</p>
+            <p><strong>Example:</strong> what is the chance of rolling at least one six in four rolls of a die? The chance of no six in one roll is 5/6, so for four independent rolls it is (5/6)<sup>4</sup> = 625/1296 &asymp; 0.482. Therefore P(at least one six) = 1 &minus; 0.482 &asymp; 0.518, slightly better than even.</p>
+            <h3 class="h5 fw-semibold">The addition rule</h3>
+            <p>For &ldquo;A or B&rdquo;: P(A or B) = P(A) + P(B) &minus; P(A and B). The subtraction stops outcomes in both events from being counted twice.</p>
+            <p><strong>Example:</strong> drawing one card from a standard 52-card deck, what is P(heart or king)? There are 13 hearts and 4 kings, but the king of hearts is in both groups. P = 13/52 + 4/52 &minus; 1/52 = 16/52 = 4/13 &asymp; 0.308.</p>
+            <p>If two events cannot happen together (they are <em>mutually exclusive</em>), P(A and B) = 0 and you simply add.</p>
+            <h3 class="h5 fw-semibold">The multiplication rule</h3>
+            <p>For &ldquo;A and B&rdquo;: P(A and B) = P(A) &times; P(B | A), where P(B | A) is the probability of B given that A has happened. If A and B are <strong>independent</strong>, knowing A tells you nothing about B, so P(A and B) = P(A) &times; P(B).</p>
+            <p><strong>Example:</strong> drawing two cards without replacement, P(both aces) = 4/52 &times; 3/51 = 12/2652 = 1/221 &asymp; 0.0045. The second factor is 3/51 because one ace and one card are already gone; these draws are <em>not</em> independent.</p>
+          </section>
+
+          <section class="mb-5" id="conditional">
+            <h2 class="h3 fw-semibold">3. Conditional Probability and Bayes&rsquo; Theorem</h2>
+            <p>Conditional probability is defined as P(A | B) = P(A and B) / P(B). Bayes&rsquo; theorem lets you reverse the condition:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>P(A | B) = P(B | A) &times; P(A) / P(B)</code></pre>
+            <p><strong>Worked example: a medical test.</strong> Suppose a condition affects 1% of a population. A test detects it 90% of the time when it is present, and gives a false positive 5% of the time when it is absent. You test positive. How likely is it that you have the condition?</p>
             <ul>
-              <li><strong>Efficiency:</strong> Always prioritize clean execution and resource optimization.</li>
-              <li><strong>Security:</strong> Follow best practices regarding data privacy and memory safety.</li>
-              <li><strong>Maintainability:</strong> Write clear, self-documenting structures that are easy to debug.</li>
+              <li>P(condition and positive) = 0.01 &times; 0.90 = 0.009</li>
+              <li>P(no condition and positive) = 0.99 &times; 0.05 = 0.0495</li>
+              <li>P(positive) = 0.009 + 0.0495 = 0.0585</li>
+              <li>P(condition | positive) = 0.009 / 0.0585 &asymp; 0.154</li>
             </ul>
-            
-            <div class="card bg-light border-start border-primary border-4 p-3 my-3">
-              <div class="card-body p-0">
-                <h3 class="h6 fw-bold">Code Example:</h3>
-                <pre class="bg-dark text-light p-3 rounded mb-0"><code>// Demonstration of Probability And Statistics Basics
-function demo() {
-  console.log("Exploring: Probability And Statistics Basics");
-  // Add your custom logic here
-}
-demo();</code></pre>
-              </div>
-            </div>
+            <p>Only about 15% of positive results are true positives. Picture 1,000 people: 10 have the condition and 9 of them test positive, while about 50 of the 990 healthy people also test positive. When a condition is rare, false positives can outnumber true ones. Ignoring the starting rate (the <em>base rate</em>) is one of the most common reasoning errors.</p>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">3. Advanced Techniques</h2>
-            <p>Once you are comfortable with the basics of Probability And Statistics Basics, you can start utilizing advanced patterns such as concurrent processing, structural design patterns, and automated pipeline integration.</p>
-            <p>Be sure to benchmark your implementations to find bottlenecks and memory leaks early in the development lifecycle.</p>
+          <section class="mb-5" id="descriptive">
+            <h2 class="h3 fw-semibold">4. Describing Data: Centre and Spread</h2>
+            <p>Descriptive statistics summarise a data set with a few numbers. Take these eight quiz scores: <strong>2, 4, 4, 4, 5, 5, 7, 9</strong>.</p>
+            <h3 class="h5 fw-semibold">Measures of centre</h3>
+            <ul>
+              <li><strong>Mean</strong> (average): sum &divide; count = 40 &divide; 8 = 5.</li>
+              <li><strong>Median</strong> (middle value of the sorted list): with eight values, average the 4th and 5th: (4 + 5) &divide; 2 = 4.5.</li>
+              <li><strong>Mode</strong> (most frequent value): 4, which appears three times.</li>
+            </ul>
+            <p>The median resists outliers. If the 9 were replaced with 90, the mean would jump to 121 &divide; 8 &asymp; 15.1, but the median would stay at 4.5. That is why incomes and house prices are usually reported as medians.</p>
+            <h3 class="h5 fw-semibold">Measures of spread</h3>
+            <p>The <strong>range</strong> is max &minus; min = 9 &minus; 2 = 7. The <strong>variance</strong> is the average squared distance from the mean, and the <strong>standard deviation</strong> is its square root, measured in the original units.</p>
+            <p>Deviations from the mean 5 are &minus;3, &minus;1, &minus;1, &minus;1, 0, 0, 2, 4. Their squares are 9, 1, 1, 1, 0, 0, 4, 16, which sum to 32.</p>
+            <ul>
+              <li><strong>Population</strong> variance (divide by n): 32 &divide; 8 = 4, so &sigma; = 2.</li>
+              <li><strong>Sample</strong> variance (divide by n &minus; 1): 32 &divide; 7 &asymp; 4.571, so s &asymp; 2.138.</li>
+            </ul>
+            <p>Use n &minus; 1 when your data are a sample used to estimate a larger population; it corrects the tendency of a sample to understate the population&rsquo;s variability.</p>
+          </section>
+
+          <section class="mb-5" id="distributions">
+            <h2 class="h3 fw-semibold">5. Random Variables, Expected Value and Distributions</h2>
+            <p>A <strong>random variable</strong> assigns a number to each outcome. Its <strong>expected value</strong> is the long-run average: E[X] = &Sigma; x &middot; P(x).</p>
+            <p><strong>Example: is this game worth playing?</strong> You pay $2 to roll a die and win $10 if it shows a six. Your net result is +$8 with probability 1/6 and &minus;$2 with probability 5/6. E = 8 &times; 1/6 + (&minus;2) &times; 5/6 = 8/6 &minus; 10/6 = &minus;2/6 &asymp; &minus;$0.33. On average you lose about 33 cents per play.</p>
+            <h3 class="h5 fw-semibold">The binomial distribution</h3>
+            <p>When you repeat n independent trials, each with success probability p, the number of successes k follows a binomial distribution:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>P(X = k) = C(n, k) &times; p^k &times; (1 &minus; p)^(n &minus; k)</code></pre>
+            <p><strong>Example:</strong> exactly 3 heads in 10 fair coin flips. C(10, 3) = 120, and p<sup>3</sup>(1 &minus; p)<sup>7</sup> = 0.5<sup>10</sup> = 1/1024. So P = 120/1024 &asymp; 0.117. The mean of a binomial is n &times; p, here 10 &times; 0.5 = 5 heads.</p>
+            <h3 class="h5 fw-semibold">The normal distribution</h3>
+            <p>Many measurements, such as heights or measurement errors, cluster in a symmetric bell shape called the <strong>normal distribution</strong>. It follows the <strong>68&ndash;95&ndash;99.7 rule</strong>: about 68% of values lie within 1 standard deviation of the mean, about 95% within 2, and about 99.7% within 3.</p>
+            <p>A <strong>z-score</strong> tells you how many standard deviations a value is from the mean: z = (x &minus; &mu;) / &sigma;. If adult heights in a group are roughly normal with mean 170 cm and standard deviation 8 cm, a height of 186 cm has z = (186 &minus; 170) / 8 = 2. Since about 95% of values lie between z = &minus;2 and z = 2, roughly 2.5% of people are taller than 186 cm.</p>
+          </section>
+
+          <section class="mb-5" id="inference">
+            <h2 class="h3 fw-semibold">6. From Samples to Conclusions</h2>
+            <p>Statistics usually works with a <strong>sample</strong> because measuring a whole <strong>population</strong> is impractical. The sample should be random so it represents the population fairly; a survey of only your friends is a biased sample.</p>
+            <p>Sample means vary from sample to sample. The <strong>standard error</strong> of the mean, s / &radic;n, measures that variation. For a sample of 100 with s = 15, the standard error is 15 / 10 = 1.5. A rough 95% <strong>confidence interval</strong> is the mean &plusmn; about 2 standard errors. If the sample mean is 72, the interval is roughly 72 &plusmn; 3, or 69 to 75. Quadrupling the sample size halves the standard error, so precision improves slowly as samples grow.</p>
+            <p>Finally, remember that <strong>correlation is not causation</strong>. Two variables can move together because a third factor drives both, or simply by chance.</p>
+          </section>
+
+          <section class="mb-5" id="mistakes">
+            <h2 class="h3 fw-semibold">7. Common Mistakes and Practice</h2>
+            <h3 class="h5 fw-semibold">Common mistakes</h3>
+            <ul>
+              <li><strong>The gambler&rsquo;s fallacy:</strong> after five heads in a row, a fair coin is still 50/50 on the next flip. Independent events have no memory.</li>
+              <li><strong>Double counting in &ldquo;or&rdquo; questions:</strong> forgetting to subtract P(A and B).</li>
+              <li><strong>Multiplying dependent probabilities as if independent</strong>, for example drawing cards without replacement.</li>
+              <li><strong>Ignoring base rates</strong>, as in the medical test example.</li>
+              <li><strong>Using the mean for skewed data</strong> when the median describes the typical value better.</li>
+            </ul>
+            <h3 class="h5 fw-semibold">Practice problems</h3>
+            <ol>
+              <li>What is the probability of rolling a sum of 10 with two dice?</li>
+              <li>A bag holds 3 red and 2 blue marbles. You draw two without replacement. What is P(both red)?</li>
+              <li>Find the mean and median of 3, 7, 8, 12, 20.</li>
+              <li>Test scores are normal with mean 60 and standard deviation 10. What is the z-score of 75?</li>
+            </ol>
+            <details class="mb-3">
+              <summary>Show answers</summary>
+              <ol>
+                <li>(4,6), (5,5), (6,4): 3/36 = 1/12 &asymp; 0.083.</li>
+                <li>3/5 &times; 2/4 = 6/20 = 0.3.</li>
+                <li>Mean = 50 &divide; 5 = 10; median = 8.</li>
+                <li>z = (75 &minus; 60) / 10 = 1.5.</li>
+              </ol>
+            </details>
+          </section>
+
+          <section class="mb-5" id="takeaways">
+            <h2 class="h3 fw-semibold">Key Takeaways</h2>
+            <ul>
+              <li>Probabilities run from 0 to 1; use the complement for &ldquo;at least one&rdquo; questions.</li>
+              <li>Add for &ldquo;or&rdquo; (minus the overlap); multiply for &ldquo;and&rdquo; (using conditional probability when events are dependent).</li>
+              <li>Bayes&rsquo; theorem shows why base rates matter.</li>
+              <li>Mean, median and mode describe the centre; variance and standard deviation describe the spread.</li>
+              <li>Expected value is the long-run average outcome; the binomial and normal distributions model many real situations.</li>
+              <li>Larger random samples give more precise estimates, but correlation alone never proves causation.</li>
+            </ul>
           </section>
 
           <hr class="my-4">
@@ -1850,9 +1936,14 @@ demo();</code></pre>
         <aside class="p-4 bg-body-tertiary rounded">
           <h4 class="fw-semibold">Table of Contents</h4>
           <ol class="list-unstyled mb-0">
-            <li><a href="#introduction">1. Introduction</a></li>
-            <li><a href="#core-concepts">2. Core Concepts</a></li>
-            <li><a href="#advanced">3. Advanced Techniques</a></li>
+            <li><a href="#probability-basics">1. What Probability Means</a></li>
+            <li><a href="#rules">2. Core Rules</a></li>
+            <li><a href="#conditional">3. Conditional Probability &amp; Bayes</a></li>
+            <li><a href="#descriptive">4. Centre and Spread</a></li>
+            <li><a href="#distributions">5. Expected Value &amp; Distributions</a></li>
+            <li><a href="#inference">6. Samples to Conclusions</a></li>
+            <li><a href="#mistakes">7. Mistakes &amp; Practice</a></li>
+            <li><a href="#takeaways">Key Takeaways</a></li>
           </ol>
         </aside>
       </div>

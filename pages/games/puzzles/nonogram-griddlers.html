@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Nonogram Griddlers on BlueTEXT.in.">
+  <meta name="description" content="Play free Nonogram Griddlers puzzles online: use row and column number clues to fill the grid and reveal a hidden picture. Handmade and random puzzles.">
   <meta name="robots" content="index,follow">
   <title>Nonogram Griddlers | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/games/puzzles/nonogram-griddlers">
@@ -1797,96 +1797,246 @@ nav[aria-label="Breadcrumb"] li:last-child {
         <li class="breadcrumb-item active" aria-current="page">Nonogram Griddlers</li>
       </ol>
     </nav>
+    <style>
+      .ng-wrap{overflow-x:auto;display:flex;justify-content:center}
+      .ng-table{border-collapse:collapse;user-select:none;touch-action:none}
+      .ng-table td{width:30px;height:30px;padding:0;border:1px solid #64748b;text-align:center;vertical-align:middle}
+      .ng-table td.ng-clue{border:none;font-size:12px;font-weight:600;color:#334155;background:#f1f5f9}
+      .ng-table td.ng-col{vertical-align:bottom;line-height:1.15;padding-bottom:3px}
+      .ng-table td.ng-row{text-align:right;padding-right:6px;white-space:nowrap;width:auto}
+      .ng-table td.ng-done{color:#94a3b8}
+      .ng-cell{cursor:pointer;background:#fff}
+      .ng-cell.ng-fill{background:#1e3a8a}
+      .ng-cell.ng-x{background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'><path d='M2 2L8 8M8 2L2 8' stroke='%23dc2626' stroke-width='1.4'/></svg>") center/70% no-repeat}
+      .ng-cell.ng-cur{outline:3px solid #f59e0b;outline-offset:-3px}
+      .ng-table td.ng-b5{border-right:2px solid #0f172a}
+      .ng-table tr.ng-b5r td.ng-cell{border-bottom:2px solid #0f172a}
+      .ng-win .ng-cell.ng-fill{background:#15803d}
+      .ng-help{text-align:left}
+      @media (max-width:480px){.ng-table td{width:24px;height:24px}.ng-table td.ng-clue{font-size:10px}}
+    </style>
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
         <h1 class="mb-2">Nonogram Griddlers</h1>
-        <p class="text-muted mb-4">A lightweight client-side version of Nonogram Griddlers. Click play to start.</p>
-        
-        <div class="card p-3 bg-dark border rounded-4 mb-4">
-          <canvas id="game-canvas" width="600" height="400" class="border rounded bg-black w-100" style="max-width: 600px; touch-action: none;"></canvas>
+        <p class="text-muted mb-4">Use the number clues to fill in the hidden picture. Each number is a run of filled squares in that row or column, in order, with at least one gap between runs. Left-click (or Fill mode) to fill, right-click (or Mark mode) to mark a square empty.</p>
+
+        <div class="d-flex flex-wrap justify-content-center align-items-center gap-2 mb-3">
+          <label for="ng-puzzle" class="small">Puzzle</label>
+          <select id="ng-puzzle" class="form-select form-select-sm" style="width:auto" aria-label="Choose puzzle"></select>
+          <div class="btn-group" role="group" aria-label="Click mode">
+            <button id="ng-mode-fill" type="button" class="btn btn-sm btn-primary" aria-pressed="true">Fill</button>
+            <button id="ng-mode-x" type="button" class="btn btn-sm btn-outline-primary" aria-pressed="false">Mark empty</button>
+          </div>
+        </div>
+        <p id="ng-status" class="fw-semibold mb-2" role="status" aria-live="polite"></p>
+
+        <div class="card p-3 border rounded-4 mb-3">
+          <canvas id="game-canvas" width="1" height="1" hidden aria-hidden="true"></canvas>
+          <div class="ng-wrap"><table id="ng-board" class="ng-table" aria-label="Nonogram grid"></table></div>
         </div>
 
-        <div class="d-flex justify-content-center gap-2 mb-4">
-          <button id="game-start" class="btn btn-success">Start Game</button>
-          <button id="game-reset" class="btn btn-outline-danger">Reset</button>
+        <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+          <button id="game-start" type="button" class="btn btn-success">New Random Puzzle</button>
+          <button id="ng-check" type="button" class="btn btn-outline-primary">Check Mistakes</button>
+          <button id="game-reset" type="button" class="btn btn-outline-danger">Clear Grid</button>
         </div>
-        
-        <a href="../" class="btn btn-secondary btn-sm">← Back</a>
+
+        <section class="ng-help card p-3 mb-4">
+          <h2 class="h5">How to play</h2>
+          <ul class="mb-0">
+            <li>Row clues sit to the left of each row; column clues sit above each column.</li>
+            <li>A clue such as <strong>3 1</strong> means a run of 3 filled squares, then at least one empty square, then a run of 1.</li>
+            <li>Click or tap a square to fill it; right-click (or switch to Mark empty) to place an X. Click again to clear. Drag to paint several squares.</li>
+            <li>Keyboard: arrow keys move, Space or Enter fills, X marks empty, Delete clears.</li>
+            <li>Clues turn grey when their line matches. You win when every row and column matches its clues.</li>
+          </ul>
+        </section>
+
+        <a href="../" class="btn btn-secondary btn-sm">&larr; Back</a>
       </div>
     </div>
     <script>
-      (function() {
-        const canvas = document.getElementById("game-canvas");
-        const ctx = canvas.getContext("2d");
-        let score = 0;
-        let isPlaying = false;
-        let target = { x: 300, y: 200, r: 30 };
+    (function () {
+      "use strict";
+      // Original pixel pictures ('#' = filled).
+      var PUZZLES = [
+        { name: "Heart (5x5)", rows: [".#.#.","#####","#####",".###.","..#.."] },
+        { name: "House (5x5)", rows: ["..#..",".###.","#####",".#.#.",".###."] },
+        { name: "Arrow (5x5)", rows: ["..#..",".###.","#.#.#","..#..","..#.."] },
+        { name: "Cup (10x10)", rows: ["..........","#########.","#.......##","#.......#.#","#.......##","#########.",".#######..","..#####...","..........","#########."].map(function(r){return r.slice(0,10);}) },
+        { name: "Tree (10x10)", rows: ["....##....","...####...","..######..","...####...",".########.","..######..","##########","....##....","....##....","...####..."] },
+        { name: "Cat (10x10)", rows: ["#.......#.","##.....##.","#########.","#.##.##.#.","#########.","###.#.###.",".#######..","..#####..#","..#####.#.","..##.##.#."] },
+        { name: "Boat (10x10)", rows: ["....#.....","....##....","....###...","....####..","....#####.","....#.....","##########",".########.","..######..","~~~~~~~~~~".replace(/~/g,".")] },
+        { name: "Key (10x10)", rows: [".###......","#...#.....","#...#.....","#...######",".###...#.#",".......#.#","..........","..........","..........",".........."] }
+      ];
 
-        function draw() {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          
-          if (!isPlaying) {
-            ctx.fillStyle = "#50fa7b";
-            ctx.font = "bold 24px sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillText("NONOGRAM GRIDDLERS", canvas.width / 2, canvas.height / 2 - 20);
-            ctx.fillStyle = "#f8f8f2";
-            ctx.font = "14px sans-serif";
-            ctx.fillText("Click 'Start Game' to Play", canvas.width / 2, canvas.height / 2 + 20);
-            return;
-          }
-
-          // Draw Target
-          ctx.beginPath();
-          ctx.arc(target.x, target.y, target.r, 0, Math.PI * 2);
-          ctx.fillStyle = "#ff5555";
-          ctx.fill();
-          ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = 3;
-          ctx.stroke();
-
-          // Draw Score
-          ctx.fillStyle = "#f1fa8c";
-          ctx.font = "bold 16px sans-serif";
-          ctx.textAlign = "left";
-          ctx.fillText("Score: " + score, 20, 40);
+      function lineClue(line) {
+        var out = [], run = 0;
+        for (var i = 0; i < line.length; i++) {
+          if (line[i]) run++; else if (run) { out.push(run); run = 0; }
         }
+        if (run) out.push(run);
+        return out.length ? out : [0];
+      }
+      function parse(rows) { return rows.map(function (r) { return r.split("").map(function (c) { return c === "#"; }); }); }
+      function column(grid, c) { return grid.map(function (r) { return r[c]; }); }
+      function clues(grid) {
+        var n = grid[0].length, cols = [];
+        for (var c = 0; c < n; c++) cols.push(lineClue(column(grid, c)));
+        return { rows: grid.map(lineClue), cols: cols };
+      }
+      function same(a, b) { return a.length === b.length && a.every(function (v, i) { return v === b[i]; }); }
+      // A player grid (values 1=fill) solves the puzzle if every line matches its clue.
+      function isSolved(state, cl) {
+        var filled = state.map(function (r) { return r.map(function (v) { return v === 1; }); });
+        var mine = clues(filled);
+        return mine.rows.every(function (r, i) { return same(r, cl.rows[i]); }) &&
+               mine.cols.every(function (r, i) { return same(r, cl.cols[i]); });
+      }
+      function randomGrid(n, rnd) {
+        rnd = rnd || Math.random;
+        var g;
+        do {
+          g = [];
+          for (var r = 0; r < n; r++) { var row = []; for (var c = 0; c < n; c++) row.push(rnd() < 0.55); g.push(row); }
+        } while (g.every(function (r) { return r.every(function (v) { return !v; }); }));
+        return g;
+      }
+      var api = { lineClue: lineClue, clues: clues, isSolved: isSolved, parse: parse, randomGrid: randomGrid, PUZZLES: PUZZLES };
+      if (typeof module !== "undefined" && module.exports) module.exports = api;
+      if (typeof document === "undefined") return;
 
-        function moveTarget() {
-          target.x = Math.random() * (canvas.width - 80) + 40;
-          target.y = Math.random() * (canvas.height - 80) + 40;
-          draw();
+      var board = document.getElementById("ng-board");
+      var statusEl = document.getElementById("ng-status");
+      var select = document.getElementById("ng-puzzle");
+      var mode = 1, solution, cl, state, n, cur = { r: 0, c: 0 }, won = false, paint = null, cells = [];
+
+      PUZZLES.forEach(function (p, i) { var o = document.createElement("option"); o.value = String(i); o.textContent = p.name; select.appendChild(o); });
+      var rnd = document.createElement("option"); rnd.value = "random"; rnd.textContent = "Random (10x10)"; select.appendChild(rnd);
+
+      function setStatus(t) { statusEl.textContent = t; }
+      function load(grid) {
+        solution = grid; n = grid.length; cl = clues(grid); won = false;
+        state = grid.map(function (r) { return r.map(function () { return 0; }); });
+        cur = { r: 0, c: 0 }; build(); setStatus("Fill the grid using the clues.");
+      }
+      function build() {
+        board.textContent = ""; board.classList.remove("ng-win"); cells = [];
+        var maxC = Math.max.apply(null, cl.cols.map(function (a) { return a.length; }));
+        var head = document.createElement("tr");
+        var corner = document.createElement("td"); corner.className = "ng-clue"; head.appendChild(corner);
+        for (var c = 0; c < n; c++) {
+          var td = document.createElement("td"); td.className = "ng-clue ng-col"; td.id = "ng-col-" + c;
+          cl.cols[c].forEach(function (v, i) { if (i) td.appendChild(document.createElement("br")); td.appendChild(document.createTextNode(String(v))); });
+          if (c % 5 === 4 && c < n - 1) td.classList.add("ng-b5");
+          head.appendChild(td);
         }
-
-        canvas.addEventListener("mousedown", (e) => {
-          if (!isPlaying) return;
-          const rect = canvas.getBoundingClientRect();
-          const scaleX = canvas.width / rect.width;
-          const scaleY = canvas.height / rect.height;
-          const mouseX = (e.clientX - rect.left) * scaleX;
-          const mouseY = (e.clientY - rect.top) * scaleY;
-
-          const dist = Math.hypot(mouseX - target.x, mouseY - target.y);
-          if (dist < target.r) {
-            score += 10;
-            moveTarget();
+        board.appendChild(head);
+        for (var r = 0; r < n; r++) {
+          var tr = document.createElement("tr"); if (r % 5 === 4 && r < n - 1) tr.className = "ng-b5r";
+          var rc = document.createElement("td"); rc.className = "ng-clue ng-row"; rc.id = "ng-row-" + r; rc.textContent = cl.rows[r].join(" ");
+          tr.appendChild(rc); cells.push([]);
+          for (var c2 = 0; c2 < n; c2++) {
+            var cell = document.createElement("td"); cell.className = "ng-cell";
+            if (c2 % 5 === 4 && c2 < n - 1) cell.classList.add("ng-b5");
+            cell.dataset.r = r; cell.dataset.c = c2; cell.tabIndex = (r === 0 && c2 === 0) ? 0 : -1;
+            cell.setAttribute("role", "button");
+            tr.appendChild(cell); cells[r].push(cell);
           }
-        });
+          board.appendChild(tr);
+        }
+        for (var i = 0; i < n; i++) for (var j = 0; j < n; j++) render(i, j);
+        updateClues();
+        void maxC;
+      }
+      function render(r, c) {
+        var el = cells[r][c], v = state[r][c];
+        el.classList.toggle("ng-fill", v === 1); el.classList.toggle("ng-x", v === 2);
+        el.classList.toggle("ng-cur", cur.r === r && cur.c === c);
+        el.setAttribute("aria-label", "Row " + (r + 1) + " column " + (c + 1) + ": " + (v === 1 ? "filled" : v === 2 ? "marked empty" : "blank"));
+      }
+      function updateClues() {
+        var f = state.map(function (r) { return r.map(function (v) { return v === 1; }); });
+        var m = clues(f);
+        for (var i = 0; i < n; i++) {
+          document.getElementById("ng-row-" + i).classList.toggle("ng-done", same(m.rows[i], cl.rows[i]));
+          document.getElementById("ng-col-" + i).classList.toggle("ng-done", same(m.cols[i], cl.cols[i]));
+        }
+      }
+      function setCell(r, c, v) {
+        if (won) return;
+        state[r][c] = v; render(r, c); updateClues();
+        if (isSolved(state, cl)) {
+          won = true; board.classList.add("ng-win");
+          for (var i = 0; i < n; i++) for (var j = 0; j < n; j++) if (state[i][j] === 2) { state[i][j] = 0; render(i, j); }
+          setStatus("Solved! Every row and column matches. Pick another puzzle to keep going.");
+        }
+      }
+      function moveCur(r, c) {
+        var old = cur; cur = { r: r, c: c };
+        cells[old.r][old.c].tabIndex = -1; render(old.r, old.c);
+        cells[r][c].tabIndex = 0; render(r, c); cells[r][c].focus();
+      }
+      function cellFrom(e) { var t = e.target.closest ? e.target.closest(".ng-cell") : null; return t && board.contains(t) ? t : null; }
 
-        document.getElementById("game-start").addEventListener("click", () => {
-          isPlaying = true;
-          score = 0;
-          moveTarget();
-        });
+      board.addEventListener("contextmenu", function (e) { if (cellFrom(e)) e.preventDefault(); });
+      board.addEventListener("pointerdown", function (e) {
+        var t = cellFrom(e); if (!t || won) return;
+        e.preventDefault();
+        var r = +t.dataset.r, c = +t.dataset.c, want = (e.button === 2) ? 2 : mode;
+        var v = state[r][c] === want ? 0 : want;
+        paint = v; moveCur(r, c); setCell(r, c, v);
+        if (board.setPointerCapture) { try { board.setPointerCapture(e.pointerId); } catch (err) {} }
+      });
+      board.addEventListener("pointermove", function (e) {
+        if (paint === null) return;
+        var el = document.elementFromPoint(e.clientX, e.clientY);
+        var t = el && el.closest ? el.closest(".ng-cell") : null;
+        if (!t || !board.contains(t)) return;
+        var r = +t.dataset.r, c = +t.dataset.c;
+        if (state[r][c] !== paint) setCell(r, c, paint);
+      });
+      window.addEventListener("pointerup", function () { paint = null; });
+      board.addEventListener("keydown", function (e) {
+        var r = cur.r, c = cur.c, k = e.key;
+        if (k === "ArrowUp") r = Math.max(0, r - 1);
+        else if (k === "ArrowDown") r = Math.min(n - 1, r + 1);
+        else if (k === "ArrowLeft") c = Math.max(0, c - 1);
+        else if (k === "ArrowRight") c = Math.min(n - 1, c + 1);
+        else if (k === " " || k === "Enter") { e.preventDefault(); setCell(r, c, state[r][c] === 1 ? 0 : 1); return; }
+        else if (k === "x" || k === "X") { setCell(r, c, state[r][c] === 2 ? 0 : 2); return; }
+        else if (k === "Delete" || k === "Backspace") { e.preventDefault(); setCell(r, c, 0); return; }
+        else return;
+        e.preventDefault(); moveCur(r, c);
+      });
 
-        document.getElementById("game-reset").addEventListener("click", () => {
-          isPlaying = false;
-          score = 0;
-          draw();
-        });
-
-        draw();
-      })();
+      function setMode(m) {
+        mode = m;
+        var f = document.getElementById("ng-mode-fill"), x = document.getElementById("ng-mode-x");
+        f.className = "btn btn-sm " + (m === 1 ? "btn-primary" : "btn-outline-primary"); f.setAttribute("aria-pressed", String(m === 1));
+        x.className = "btn btn-sm " + (m === 2 ? "btn-primary" : "btn-outline-primary"); x.setAttribute("aria-pressed", String(m === 2));
+      }
+      document.getElementById("ng-mode-fill").addEventListener("click", function () { setMode(1); });
+      document.getElementById("ng-mode-x").addEventListener("click", function () { setMode(2); });
+      function loadSelected() { var v = select.value; load(v === "random" ? randomGrid(10) : parse(PUZZLES[+v].rows)); }
+      select.addEventListener("change", loadSelected);
+      document.getElementById("game-start").addEventListener("click", function () { select.value = "random"; loadSelected(); });
+      document.getElementById("game-reset").addEventListener("click", function () {
+        won = false; board.classList.remove("ng-win");
+        state = state.map(function (r) { return r.map(function () { return 0; }); });
+        for (var i = 0; i < n; i++) for (var j = 0; j < n; j++) render(i, j);
+        updateClues(); setStatus("Grid cleared.");
+      });
+      document.getElementById("ng-check").addEventListener("click", function () {
+        if (won) return;
+        var wrong = 0;
+        for (var i = 0; i < n; i++) for (var j = 0; j < n; j++) {
+          if ((state[i][j] === 1 && !solution[i][j]) || (state[i][j] === 2 && solution[i][j])) wrong++;
+        }
+        setStatus(wrong ? wrong + " square" + (wrong > 1 ? "s" : "") + " disagree with the intended picture." : "No mistakes so far.");
+      });
+      select.value = "0"; loadSelected();
+    })();
     </script>
   </main>
 

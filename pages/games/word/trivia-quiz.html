@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Trivia Quiz on BlueTEXT.in.">
+  <meta name="description" content="Free trivia quiz: answer 10 random multiple-choice questions on science, geography, history, nature, maths and language. Build streaks to score more.">
   <meta name="robots" content="index,follow">
   <title>Trivia Quiz | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/games/word/trivia-quiz">
@@ -1797,95 +1797,233 @@ nav[aria-label="Breadcrumb"] li:last-child {
         <li class="breadcrumb-item active" aria-current="page">Trivia Quiz</li>
       </ol>
     </nav>
+    <style>
+      .tq-card{max-width:640px;margin:0 auto;text-align:left}
+      .tq-stats{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem;font-weight:600;margin-bottom:.75rem}
+      .tq-cat{font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;opacity:.75}
+      .tq-q{font-size:1.25rem;font-weight:600;margin:.4rem 0 1rem}
+      .tq-opts{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+      @media (max-width:560px){.tq-opts{grid-template-columns:1fr}}
+      .tq-opt{display:flex;align-items:center;gap:.6rem;width:100%;text-align:left;padding:.75rem 1rem;border-radius:.6rem;border:2px solid #6c7a96;background:transparent;color:inherit;font-size:1rem;cursor:pointer;min-height:3rem}
+      .tq-opt:hover:not(:disabled),.tq-opt:focus-visible{border-color:#4f8cff;outline:none;background:rgba(79,140,255,.12)}
+      .tq-opt:disabled{cursor:default}
+      .tq-key{display:inline-flex;align-items:center;justify-content:center;width:1.6rem;height:1.6rem;border-radius:50%;background:rgba(127,127,127,.25);font-size:.85rem;flex:none}
+      .tq-opt.correct{border-color:#2fb36b;background:rgba(47,179,107,.18)}
+      .tq-opt.wrong{border-color:#e0464b;background:rgba(224,70,75,.18)}
+      .tq-feedback{min-height:1.6rem;margin-top:.9rem;font-weight:600;display:flex;align-items:center;gap:.4rem}
+      .tq-feedback svg{flex:none}
+      .tq-bar{height:6px;background:rgba(127,127,127,.25);border-radius:3px;overflow:hidden;margin-bottom:.75rem}
+      .tq-bar>div{height:100%;background:#4f8cff;width:0;transition:width .3s}
+      .tq-hidden{display:none !important}
+      .tq-help{max-width:640px;margin:0 auto;text-align:left}
+    </style>
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
         <h1 class="mb-2">Trivia Quiz</h1>
-        <p class="text-muted mb-4">A lightweight client-side version of Trivia Quiz. Click play to start.</p>
-        
-        <div class="card p-3 bg-dark border rounded-4 mb-4">
-          <canvas id="game-canvas" width="600" height="400" class="border rounded bg-black w-100" style="max-width: 600px; touch-action: none;"></canvas>
+        <p class="text-muted mb-4">Answer 10 multiple-choice general knowledge questions drawn at random from a bank of 50. Click an answer or press keys 1-4; correct answers earn 100 points plus a streak bonus.</p>
+
+        <div class="card p-3 border rounded-4 mb-4 tq-card" id="tq-panel">
+          <canvas id="game-canvas" width="600" height="400" class="tq-hidden" aria-hidden="true"></canvas>
+          <div id="tq-intro">
+            <p class="tq-q">Ready to test your general knowledge?</p>
+            <p class="mb-0">Science, geography, history, nature, maths and language. Press <strong>Start Game</strong> or Enter to begin.</p>
+          </div>
+          <div id="tq-play" class="tq-hidden">
+            <div class="tq-bar" aria-hidden="true"><div id="tq-progress"></div></div>
+            <div class="tq-stats" aria-live="polite">
+              <span id="tq-count">Question 1 of 10</span>
+              <span id="tq-score">Score: 0</span>
+              <span id="tq-streak">Streak: 0</span>
+            </div>
+            <div class="tq-cat" id="tq-category"></div>
+            <div class="tq-q" id="tq-question"></div>
+            <div class="tq-opts" id="tq-options" role="group" aria-label="Answer choices"></div>
+            <div class="tq-feedback" id="tq-feedback" role="status" aria-live="polite"></div>
+            <div class="text-center mt-2"><button id="tq-next" class="btn btn-primary tq-hidden">Next question</button></div>
+          </div>
+          <div id="tq-end" class="tq-hidden text-center">
+            <p class="tq-q" id="tq-final"></p>
+            <p id="tq-best" class="mb-0"></p>
+          </div>
         </div>
 
         <div class="d-flex justify-content-center gap-2 mb-4">
           <button id="game-start" class="btn btn-success">Start Game</button>
           <button id="game-reset" class="btn btn-outline-danger">Reset</button>
         </div>
-        
+
+        <section class="tq-help mb-4" aria-labelledby="tq-howto">
+          <h2 class="h5" id="tq-howto">How to play</h2>
+          <ul>
+            <li>Each round has 10 questions picked at random, with answer choices shuffled.</li>
+            <li>Click or tap an answer, or press 1, 2, 3 or 4. Press Enter (or Next) to continue.</li>
+            <li>A correct answer scores 100 points plus 20 for each consecutive correct answer before it (streak bonus). A wrong answer resets the streak.</li>
+            <li>Your best score is saved in this browser only. Press Reset to return to the start screen.</li>
+          </ul>
+        </section>
+
         <a href="../" class="btn btn-secondary btn-sm">← Back</a>
       </div>
     </div>
     <script>
       (function() {
-        const canvas = document.getElementById("game-canvas");
-        const ctx = canvas.getContext("2d");
-        let score = 0;
-        let isPlaying = false;
-        let target = { x: 300, y: 200, r: 30 };
+        "use strict";
+        // [category, question, correct answer, wrong1, wrong2, wrong3]
+        var BANK = [
+          ["Science","What is the chemical symbol for gold?","Au","Ag","Gd","Go"],
+          ["Science","Which planet is known as the Red Planet?","Mars","Venus","Jupiter","Mercury"],
+          ["Science","What gas do plants absorb from the air for photosynthesis?","Carbon dioxide","Oxygen","Nitrogen","Helium"],
+          ["Science","At sea level, water boils at what temperature in Celsius?","100 degrees","90 degrees","110 degrees","212 degrees"],
+          ["Science","What is the largest planet in our solar system?","Jupiter","Saturn","Neptune","Earth"],
+          ["Science","How many bones are in a typical adult human body?","206","186","226","256"],
+          ["Science","Which part of the cell contains most of its genetic material?","Nucleus","Ribosome","Cell membrane","Vacuole"],
+          ["Science","What is the hardest naturally occurring mineral?","Diamond","Quartz","Topaz","Granite"],
+          ["Science","Which element has the atomic number 1?","Hydrogen","Helium","Carbon","Lithium"],
+          ["Science","Which planet is closest to the Sun?","Mercury","Venus","Mars","Earth"],
+          ["Science","What is the chemical formula for table salt?","NaCl","KCl","NaOH","CaCO3"],
+          ["Science","Which organ pumps blood around the human body?","Heart","Liver","Lungs","Kidneys"],
+          ["Geography","What is the capital city of Australia?","Canberra","Sydney","Melbourne","Perth"],
+          ["Geography","Which is the largest ocean on Earth?","Pacific Ocean","Atlantic Ocean","Indian Ocean","Arctic Ocean"],
+          ["Geography","Mount Everest sits on the border between Nepal and which country?","China","India","Bhutan","Pakistan"],
+          ["Geography","What is the capital of Canada?","Ottawa","Toronto","Vancouver","Montreal"],
+          ["Geography","Which continent is the Sahara Desert on?","Africa","Asia","Australia","South America"],
+          ["Geography","Which is the smallest country in the world by area?","Vatican City","Monaco","San Marino","Liechtenstein"],
+          ["Geography","What is the capital of Japan?","Tokyo","Osaka","Kyoto","Hiroshima"],
+          ["Geography","Which river flows through Cairo?","Nile","Congo","Niger","Zambezi"],
+          ["Geography","How many continents are there by the most common count?","7","5","6","8"],
+          ["Geography","What is the capital of India?","New Delhi","Mumbai","Kolkata","Bengaluru"],
+          ["Geography","Which country has the largest land area?","Russia","Canada","China","United States"],
+          ["Geography","The Andes mountain range is on which continent?","South America","Africa","Europe","Asia"],
+          ["History","In which year did humans first land on the Moon?","1969","1965","1972","1959"],
+          ["History","Which ancient civilization built the pyramids of Giza?","Egyptians","Romans","Greeks","Persians"],
+          ["History","In which year did World War II end?","1945","1939","1944","1950"],
+          ["History","In which year did India gain independence?","1947","1950","1942","1857"],
+          ["History","The Berlin Wall fell in which year?","1989","1991","1985","1961"],
+          ["History","Which city was the capital of the Roman Empire before Constantinople?","Rome","Athens","Alexandria","Carthage"],
+          ["History","Who was the first person to travel into space?","Yuri Gagarin","Neil Armstrong","John Glenn","Alan Shepard"],
+          ["Nature","What is the largest mammal on Earth?","Blue whale","African elephant","Giraffe","Sperm whale"],
+          ["Nature","How many legs does a spider have?","8","6","10","12"],
+          ["Nature","What is the fastest land animal?","Cheetah","Lion","Pronghorn","Greyhound"],
+          ["Nature","What do bees collect from flowers to make honey?","Nectar","Pollen","Sap","Dew"],
+          ["Nature","Which bird is known for being unable to fly and living in Antarctica?","Emperor penguin","Ostrich","Kiwi","Albatross"],
+          ["Nature","A group of lions is commonly called a what?","Pride","Pack","Herd","Flock"],
+          ["Nature","What is a baby kangaroo called?","Joey","Kit","Cub","Calf"],
+          ["Maths","What is 12 multiplied by 12?","144","124","132","154"],
+          ["Maths","What is the square root of 81?","9","8","7","81"],
+          ["Maths","How many sides does a hexagon have?","6","5","7","8"],
+          ["Maths","What is the value of pi to two decimal places?","3.14","3.41","3.12","3.16"],
+          ["Maths","How many degrees are in the interior angles of a triangle combined?","180","90","270","360"],
+          ["Maths","What is 15% of 200?","30","15","20","35"],
+          ["Maths","Which of these is a prime number?","13","15","21","27"],
+          ["Language","What is the opposite of 'ancient'?","Modern","Old","Antique","Historic"],
+          ["Language","Which word is a synonym of 'rapid'?","Quick","Slow","Steady","Heavy"],
+          ["Language","How many letters are in the English alphabet?","26","24","25","28"],
+          ["Language","What is the plural of 'mouse' (the animal)?","Mice","Mouses","Meese","Mousen"],
+          ["Language","Which punctuation mark ends a question?","Question mark","Full stop","Comma","Semicolon"]
+        ];
+        var ROUND = 10, BASE = 100, BONUS = 20;
 
-        function draw() {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          
-          if (!isPlaying) {
-            ctx.fillStyle = "#50fa7b";
-            ctx.font = "bold 24px sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillText("TRIVIA QUIZ", canvas.width / 2, canvas.height / 2 - 20);
-            ctx.fillStyle = "#f8f8f2";
-            ctx.font = "14px sans-serif";
-            ctx.fillText("Click 'Start Game' to Play", canvas.width / 2, canvas.height / 2 + 20);
-            return;
-          }
-
-          // Draw Target
-          ctx.beginPath();
-          ctx.arc(target.x, target.y, target.r, 0, Math.PI * 2);
-          ctx.fillStyle = "#ff5555";
-          ctx.fill();
-          ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = 3;
-          ctx.stroke();
-
-          // Draw Score
-          ctx.fillStyle = "#f1fa8c";
-          ctx.font = "bold 16px sans-serif";
-          ctx.textAlign = "left";
-          ctx.fillText("Score: " + score, 20, 40);
+        function shuffle(arr, rnd) {
+          var a = arr.slice(); rnd = rnd || Math.random;
+          for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+          return a;
         }
-
-        function moveTarget() {
-          target.x = Math.random() * (canvas.width - 80) + 40;
-          target.y = Math.random() * (canvas.height - 80) + 40;
-          draw();
+        function buildRound(bank, n, rnd) {
+          return shuffle(bank, rnd).slice(0, n).map(function(q) {
+            return { category: q[0], question: q[1], answer: q[2], options: shuffle(q.slice(2, 6), rnd) };
+          });
         }
+        function scoreAnswer(state, choice) {
+          var q = state.questions[state.index];
+          var correct = choice === q.answer;
+          if (correct) { state.score += BASE + BONUS * state.streak; state.streak += 1; state.correct += 1; }
+          else { state.streak = 0; }
+          return correct;
+        }
+        function newState(rnd) { return { questions: buildRound(BANK, ROUND, rnd), index: 0, score: 0, streak: 0, correct: 0, answered: false, phase: "play" }; }
+        window.TriviaQuizLogic = { BANK: BANK, shuffle: shuffle, buildRound: buildRound, scoreAnswer: scoreAnswer, newState: newState };
 
-        canvas.addEventListener("mousedown", (e) => {
-          if (!isPlaying) return;
-          const rect = canvas.getBoundingClientRect();
-          const scaleX = canvas.width / rect.width;
-          const scaleY = canvas.height / rect.height;
-          const mouseX = (e.clientX - rect.left) * scaleX;
-          const mouseY = (e.clientY - rect.top) * scaleY;
+        var $ = function(id) { return document.getElementById(id); };
+        if (!$("tq-panel")) return;
+        var ICON_OK = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="#2fb36b" stroke-width="3" d="M4 12l5 5L20 6"/></svg>';
+        var ICON_NO = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="#e0464b" stroke-width="3" d="M5 5l14 14M19 5L5 19"/></svg>';
+        var state = null;
+        var best = 0;
+        try { best = parseInt(localStorage.getItem("bt-trivia-best") || "0", 10) || 0; } catch (e) {}
 
-          const dist = Math.hypot(mouseX - target.x, mouseY - target.y);
-          if (dist < target.r) {
-            score += 10;
-            moveTarget();
+        function show(id, on) { $(id).classList.toggle("tq-hidden", !on); }
+        function render() {
+          var q = state.questions[state.index];
+          show("tq-intro", false); show("tq-end", false); show("tq-play", true); show("tq-next", false);
+          $("tq-count").textContent = "Question " + (state.index + 1) + " of " + ROUND;
+          $("tq-score").textContent = "Score: " + state.score;
+          $("tq-streak").textContent = "Streak: " + state.streak;
+          $("tq-progress").style.width = (state.index / ROUND * 100) + "%";
+          $("tq-category").textContent = q.category;
+          $("tq-question").textContent = q.question;
+          $("tq-feedback").textContent = "";
+          var box = $("tq-options"); box.textContent = "";
+          q.options.forEach(function(opt, i) {
+            var b = document.createElement("button");
+            b.type = "button"; b.className = "tq-opt"; b.dataset.value = opt;
+            b.setAttribute("aria-label", "Answer " + (i + 1) + ": " + opt);
+            var k = document.createElement("span"); k.className = "tq-key"; k.textContent = String(i + 1);
+            var t = document.createElement("span"); t.textContent = opt;
+            b.appendChild(k); b.appendChild(t);
+            b.addEventListener("click", function() { choose(opt); });
+            box.appendChild(b);
+          });
+          var first = box.querySelector("button"); if (first) first.focus();
+        }
+        function choose(opt) {
+          if (!state || state.phase !== "play" || state.answered) return;
+          state.answered = true;
+          var q = state.questions[state.index];
+          var ok = scoreAnswer(state, opt);
+          Array.prototype.forEach.call($("tq-options").children, function(b) {
+            b.disabled = true;
+            if (b.dataset.value === q.answer) b.classList.add("correct");
+            else if (b.dataset.value === opt) b.classList.add("wrong");
+          });
+          var fb = $("tq-feedback");
+          fb.innerHTML = ok ? ICON_OK : ICON_NO;
+          var s = document.createElement("span");
+          s.textContent = ok ? "Correct!" : "Not quite. The answer is " + q.answer + ".";
+          fb.appendChild(s);
+          $("tq-score").textContent = "Score: " + state.score;
+          $("tq-streak").textContent = "Streak: " + state.streak;
+          $("tq-next").textContent = state.index + 1 >= ROUND ? "See results" : "Next question";
+          show("tq-next", true); $("tq-next").focus();
+        }
+        function next() {
+          if (!state || !state.answered) return;
+          state.index += 1; state.answered = false;
+          if (state.index >= ROUND) finish(); else render();
+        }
+        function finish() {
+          state.phase = "end";
+          if (state.score > best) { best = state.score; try { localStorage.setItem("bt-trivia-best", String(best)); } catch (e) {} }
+          show("tq-play", false); show("tq-end", true);
+          $("tq-final").textContent = "You got " + state.correct + " of " + ROUND + " right for " + state.score + " points.";
+          $("tq-best").textContent = "Best score in this browser: " + best + ". Press Start Game or Enter to play again.";
+        }
+        function start() { state = newState(); render(); }
+        function reset() { state = null; show("tq-play", false); show("tq-end", false); show("tq-intro", true); }
+
+        $("game-start").addEventListener("click", start);
+        $("game-reset").addEventListener("click", reset);
+        $("tq-next").addEventListener("click", next);
+        document.addEventListener("keydown", function(e) {
+          if (e.ctrlKey || e.metaKey || e.altKey) return;
+          var tag = (e.target && e.target.tagName) || "";
+          if (tag === "INPUT" || tag === "TEXTAREA") return;
+          if (state && state.phase === "play" && !state.answered && /^[1-4]$/.test(e.key)) {
+            var q = state.questions[state.index]; choose(q.options[+e.key - 1]); e.preventDefault();
+          } else if (e.key === "Enter" && tag !== "BUTTON") {
+            if (!state || state.phase === "end") start(); else next();
+            e.preventDefault();
           }
         });
-
-        document.getElementById("game-start").addEventListener("click", () => {
-          isPlaying = true;
-          score = 0;
-          moveTarget();
-        });
-
-        document.getElementById("game-reset").addEventListener("click", () => {
-          isPlaying = false;
-          score = 0;
-          draw();
-        });
-
-        draw();
       })();
     </script>
   </main>

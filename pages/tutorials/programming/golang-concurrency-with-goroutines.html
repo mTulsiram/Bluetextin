@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Golang Concurrency With Goroutines on BlueTEXT.in.">
+  <meta name="description" content="Learn Go concurrency with runnable examples: goroutines, WaitGroup, channels, select timeouts, mutexes, worker pools, and context cancellation.">
   <meta name="robots" content="index,follow">
   <title>Golang Concurrency With Goroutines | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tutorials/programming/golang-concurrency-with-goroutines">
@@ -1803,42 +1803,256 @@ nav[aria-label="Breadcrumb"] li:last-child {
         <article class="blog-post">
           <header class="mb-4">
             <h1 class="fw-bold mb-1">Golang Concurrency With Goroutines</h1>
-            <div class="text-muted fst-italic mb-2">Tutorial • 10 min read</div>
+            <div class="text-muted fst-italic mb-2">Tutorial • 9 min read</div>
             <hr>
           </header>
 
-          <section class="mb-5">
+          <section class="mb-5" id="introduction">
             <h2 class="h3 fw-semibold">1. Introduction</h2>
-            <p>Welcome to this comprehensive guide on <strong>Golang Concurrency With Goroutines</strong>. Understanding these concepts is essential for developers, students, and professionals looking to master modern technology stacks.</p>
-            <p>In this section, we will explore the core concepts, examine real-world use cases, and walk through structured examples that make learning fast, interactive, and easy to follow.</p>
+            <p>Go was designed with concurrency built into the language rather than bolted on as a library. Two features do most of the work: <strong>goroutines</strong>, which are cheap functions that run concurrently, and <strong>channels</strong>, which let goroutines pass values to each other safely. Together they let you write programs that fetch many URLs at once, process a queue with a pool of workers, or serve thousands of network connections without hand-managing operating system threads.</p>
+            <p>This tutorial walks through goroutines, the <code>sync.WaitGroup</code>, channels, <code>select</code>, mutexes, and the <code>context</code> package, then shows a complete worker-pool example. Every snippet is a full program you can paste into a file and run with <code>go run main.go</code>.</p>
+            <p>A useful distinction to keep in mind: <em>concurrency</em> is about structuring a program as independently executing tasks, while <em>parallelism</em> is about actually running them at the same instant on multiple CPU cores. Go gives you concurrency; the runtime turns it into parallelism when cores are available.</p>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">2. Core Concepts & Syntax</h2>
-            <p>Here are the key takeaways you need to know when working with Golang Concurrency With Goroutines:</p>
-            <ul>
-              <li><strong>Efficiency:</strong> Always prioritize clean execution and resource optimization.</li>
-              <li><strong>Security:</strong> Follow best practices regarding data privacy and memory safety.</li>
-              <li><strong>Maintainability:</strong> Write clear, self-documenting structures that are easy to debug.</li>
-            </ul>
-            
-            <div class="card bg-light border-start border-primary border-4 p-3 my-3">
-              <div class="card-body p-0">
-                <h3 class="h6 fw-bold">Code Example:</h3>
-                <pre class="bg-dark text-light p-3 rounded mb-0"><code>// Demonstration of Golang Concurrency With Goroutines
-function demo() {
-  console.log("Exploring: Golang Concurrency With Goroutines");
-  // Add your custom logic here
+          <section class="mb-5" id="goroutines">
+            <h2 class="h3 fw-semibold">2. Goroutines and WaitGroup</h2>
+            <p>A goroutine is started by putting the keyword <code>go</code> in front of a function call. The call returns immediately and the function runs concurrently with the caller. Goroutines are scheduled by the Go runtime onto a smaller number of OS threads, and each one starts with a small stack (a few kilobytes) that grows as needed, so creating thousands of them is normal.</p>
+            <p>The catch: when <code>main</code> returns, the program exits, even if other goroutines are still running. You need a way to wait. The standard tool is <code>sync.WaitGroup</code>:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>package main
+
+import (
+	"fmt"
+	"sync"
+	"time"
+)
+
+func worker(id int, wg *sync.WaitGroup) {
+	defer wg.Done() // signal completion, even if we return early
+	time.Sleep(100 * time.Millisecond)
+	fmt.Printf("worker %d finished\n", id)
 }
-demo();</code></pre>
-              </div>
-            </div>
+
+func main() {
+	var wg sync.WaitGroup
+	for i := 1; i &lt;= 3; i++ {
+		wg.Add(1) // call Add BEFORE starting the goroutine
+		go worker(i, &amp;wg)
+	}
+	wg.Wait() // blocks until the counter reaches zero
+	fmt.Println("all workers done")
+}</code></pre>
+            <p>The three "worker finished" lines can appear in any order, because the scheduler decides which goroutine runs when. "all workers done" always prints last. Note that the WaitGroup is passed by pointer; copying a <code>WaitGroup</code> creates a separate counter and leads to deadlocks or panics.</p>
+            <p>Since Go 1.22, each iteration of a <code>for</code> loop gets a fresh copy of the loop variable, so capturing <code>i</code> inside a closure like <code>go func() { fmt.Println(i) }()</code> is safe. In older Go versions all goroutines shared one variable, which was a classic bug; you may still see <code>i := i</code> in older code for that reason.</p>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">3. Advanced Techniques</h2>
-            <p>Once you are comfortable with the basics of Golang Concurrency With Goroutines, you can start utilizing advanced patterns such as concurrent processing, structural design patterns, and automated pipeline integration.</p>
-            <p>Be sure to benchmark your implementations to find bottlenecks and memory leaks early in the development lifecycle.</p>
+          <section class="mb-5" id="channels">
+            <h2 class="h3 fw-semibold">3. Channels: Communicating Between Goroutines</h2>
+            <p>Go's guiding proverb is "don't communicate by sharing memory; share memory by communicating." A channel is a typed pipe: one goroutine sends a value with <code>ch &lt;- v</code>, another receives it with <code>v := &lt;-ch</code>.</p>
+            <ul>
+              <li><strong>Unbuffered</strong> channels (<code>make(chan int)</code>) make the sender wait until a receiver is ready. Each send is a synchronization point.</li>
+              <li><strong>Buffered</strong> channels (<code>make(chan int, 10)</code>) let the sender continue until the buffer is full; receivers block only when it is empty.</li>
+              <li>A sender can <code>close(ch)</code> to say "no more values." Receivers can loop with <code>for v := range ch</code>, which ends when the channel is closed and drained.</li>
+            </ul>
+            <p>Here is a small pipeline: one goroutine generates numbers, another squares them, and <code>main</code> prints the results.</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>package main
+
+import "fmt"
+
+func generate(nums ...int) &lt;-chan int {
+	out := make(chan int)
+	go func() {
+		defer close(out)
+		for _, n := range nums {
+			out &lt;- n
+		}
+	}()
+	return out
+}
+
+func square(in &lt;-chan int) &lt;-chan int {
+	out := make(chan int)
+	go func() {
+		defer close(out)
+		for n := range in {
+			out &lt;- n * n
+		}
+	}()
+	return out
+}
+
+func main() {
+	for v := range square(generate(2, 3, 4)) {
+		fmt.Println(v) // prints 4, 9, 16 in order
+	}
+}</code></pre>
+            <p>The output is <code>4</code>, <code>9</code>, <code>16</code> in that order, because each stage handles values one at a time. The return types <code>&lt;-chan int</code> are <em>receive-only</em> channels: the compiler stops callers from sending on them or closing them. Only the goroutine that owns a channel (the sender) should close it.</p>
+          </section>
+
+          <section class="mb-5" id="select">
+            <h2 class="h3 fw-semibold">4. Select and Timeouts</h2>
+            <p>The <code>select</code> statement waits on several channel operations at once and runs whichever case becomes ready first. If several are ready, one is chosen at random. This is how you add timeouts or combine multiple sources.</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>package main
+
+import (
+	"fmt"
+	"time"
+)
+
+func main() {
+	result := make(chan string, 1)
+
+	go func() {
+		time.Sleep(2 * time.Second) // simulate a slow call
+		result &lt;- "data"
+	}()
+
+	select {
+	case r := &lt;-result:
+		fmt.Println("got:", r)
+	case &lt;-time.After(500 * time.Millisecond):
+		fmt.Println("timed out")
+	}
+}</code></pre>
+            <p>This prints <code>timed out</code>, because the 500 ms timer fires before the 2-second work finishes. The result channel has a buffer of 1 on purpose: when the slow goroutine finally sends, nobody is listening, and with an unbuffered channel it would block forever. Here <code>main</code> exits right away anyway, but in a long-running server that blocked goroutine would be a <em>goroutine leak</em>. A <code>select</code> with a <code>default</code> case never blocks, which is useful for "try to send, otherwise skip."</p>
+          </section>
+
+          <section class="mb-5" id="mutex">
+            <h2 class="h3 fw-semibold">5. Shared State with Mutexes</h2>
+            <p>Channels are not always the simplest tool. When several goroutines just need to update a shared counter or map, a <code>sync.Mutex</code> is clearer. Without it, concurrent writes are a <strong>data race</strong>: results become unpredictable, and concurrent writes to a built-in map can crash the program.</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>package main
+
+import (
+	"fmt"
+	"sync"
+)
+
+type Counter struct {
+	mu sync.Mutex
+	n  map[string]int
+}
+
+func (c *Counter) Inc(key string) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	c.n[key]++
+}
+
+func main() {
+	c := Counter{n: make(map[string]int)}
+	var wg sync.WaitGroup
+	for i := 0; i &lt; 1000; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			c.Inc("hits")
+		}()
+	}
+	wg.Wait()
+	fmt.Println(c.n["hits"]) // always 1000
+}</code></pre>
+            <p>Remove the <code>Lock</code>/<code>Unlock</code> calls and run the program with <code>go run -race main.go</code>: the race detector will report the conflicting accesses. Make a habit of running tests with <code>go test -race</code>. For read-heavy data, <code>sync.RWMutex</code> allows many concurrent readers; for a single integer, <code>sync/atomic</code> types such as <code>atomic.Int64</code> avoid locking altogether.</p>
+          </section>
+
+          <section class="mb-5" id="worker-pool">
+            <h2 class="h3 fw-semibold">6. Worker Pools and Cancellation with Context</h2>
+            <p>Starting one goroutine per task is fine for dozens of tasks, but for thousands of network requests you usually want to cap concurrency. A <strong>worker pool</strong> starts a fixed number of goroutines that pull jobs from a shared channel. Combining it with <code>context.Context</code> lets you stop all workers when a deadline passes or the user cancels.</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>package main
+
+import (
+	"context"
+	"fmt"
+	"sync"
+	"time"
+)
+
+func worker(ctx context.Context, id int, jobs &lt;-chan int, results chan&lt;- string, wg *sync.WaitGroup) {
+	defer wg.Done()
+	for {
+		select {
+		case &lt;-ctx.Done():
+			return // cancelled or deadline exceeded
+		case j, ok := &lt;-jobs:
+			if !ok {
+				return // no more jobs
+			}
+			time.Sleep(50 * time.Millisecond) // simulate work
+			select {
+			case results &lt;- fmt.Sprintf("worker %d: job %d -&gt; %d", id, j, j*2):
+			case &lt;-ctx.Done():
+				return
+			}
+		}
+	}
+}
+
+func main() {
+	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+	defer cancel()
+
+	jobs := make(chan int)
+	results := make(chan string)
+	var wg sync.WaitGroup
+
+	const numWorkers = 3
+	for w := 1; w &lt;= numWorkers; w++ {
+		wg.Add(1)
+		go worker(ctx, w, jobs, results, &amp;wg)
+	}
+
+	// Producer: send jobs, then close the channel.
+	go func() {
+		defer close(jobs)
+		for j := 1; j &lt;= 9; j++ {
+			select {
+			case jobs &lt;- j:
+			case &lt;-ctx.Done():
+				return
+			}
+		}
+	}()
+
+	// Close results once every worker has exited.
+	go func() {
+		wg.Wait()
+		close(results)
+	}()
+
+	for r := range results {
+		fmt.Println(r)
+	}
+}</code></pre>
+            <p>Walk through the shutdown logic, because this is where concurrent programs usually go wrong. The producer closes <code>jobs</code> after the ninth job. Each worker sees <code>ok == false</code> and returns. When all three have returned, <code>wg.Wait()</code> unblocks and a helper goroutine closes <code>results</code>, which ends the <code>range</code> loop in <code>main</code>. With 9 jobs of about 50 ms spread over 3 workers, the run takes roughly 9 &divide; 3 &times; 50 ms = 150 ms, well inside the 2-second timeout. If the timeout did fire, every blocking operation also watches <code>ctx.Done()</code>, so no goroutine is left stuck.</p>
+            <p>For the common "run a group of tasks, stop on the first error" case, the <code>golang.org/x/sync/errgroup</code> module packages this pattern, including a <code>SetLimit</code> method for capping concurrency.</p>
+          </section>
+
+          <section class="mb-5" id="common-mistakes">
+            <h2 class="h3 fw-semibold">7. Common Mistakes and Practice</h2>
+            <ul>
+              <li><strong>Forgetting to wait.</strong> If <code>main</code> returns, running goroutines are killed. Use a <code>WaitGroup</code>, a channel, or <code>errgroup</code>.</li>
+              <li><strong>Calling <code>wg.Add</code> inside the goroutine.</strong> <code>Wait</code> may run before <code>Add</code>, returning too early. Call <code>Add</code> before <code>go</code>.</li>
+              <li><strong>Closing a channel from the receiver, or twice.</strong> Sending on a closed channel panics, and so does closing it again. The sender owns the close.</li>
+              <li><strong>Goroutine leaks.</strong> A goroutine blocked forever on a send or receive is never garbage-collected. Give every blocking operation an exit path, usually <code>ctx.Done()</code>.</li>
+              <li><strong>Deadlock.</strong> Sending on an unbuffered channel with no receiver in the same goroutine blocks forever; if every goroutine is blocked, the runtime aborts with "all goroutines are asleep - deadlock!"</li>
+              <li><strong>Unprotected maps.</strong> Built-in maps are not safe for concurrent writes. Guard them with a mutex or use <code>sync.Map</code> for specific read-mostly cases.</li>
+            </ul>
+            <h3 class="h5 fw-semibold mt-4">Practice exercises</h3>
+            <ol>
+              <li>Modify the pipeline in section 3 to add a third stage that filters out odd numbers.</li>
+              <li>Change the worker pool to use a 100 ms timeout and 1 second of work per job. Confirm that the program exits cleanly. Note that it may still print a few results: after a worker's sleep ends, both the send and <code>ctx.Done()</code> can be ready, and <code>select</code> picks one at random. How would you add a <code>ctx.Err()</code> check to prevent that?</li>
+              <li>Write a concurrent "word counter" that reads several strings in separate goroutines and merges counts into a mutex-protected map. Run it with <code>-race</code>.</li>
+            </ol>
+          </section>
+
+          <section class="mb-5" id="key-takeaways">
+            <h2 class="h3 fw-semibold">Key takeaways</h2>
+            <ul>
+              <li><code>go f()</code> starts a lightweight goroutine; the runtime multiplexes many goroutines onto few OS threads.</li>
+              <li>Wait for goroutines explicitly with <code>sync.WaitGroup</code> or channels.</li>
+              <li>Channels transfer values and synchronize; the sender closes, receivers <code>range</code>.</li>
+              <li><code>select</code> combines channel operations, timeouts, and cancellation.</li>
+              <li>Use <code>sync.Mutex</code> for simple shared state, and always test with the race detector.</li>
+              <li>Bound concurrency with worker pools and propagate cancellation with <code>context</code>.</li>
+            </ul>
           </section>
 
           <hr class="my-4">
@@ -1851,8 +2065,13 @@ demo();</code></pre>
           <h4 class="fw-semibold">Table of Contents</h4>
           <ol class="list-unstyled mb-0">
             <li><a href="#introduction">1. Introduction</a></li>
-            <li><a href="#core-concepts">2. Core Concepts</a></li>
-            <li><a href="#advanced">3. Advanced Techniques</a></li>
+            <li><a href="#goroutines">2. Goroutines and WaitGroup</a></li>
+            <li><a href="#channels">3. Channels</a></li>
+            <li><a href="#select">4. Select and Timeouts</a></li>
+            <li><a href="#mutex">5. Shared State with Mutexes</a></li>
+            <li><a href="#worker-pool">6. Worker Pools and Context</a></li>
+            <li><a href="#common-mistakes">7. Common Mistakes and Practice</a></li>
+            <li><a href="#key-takeaways">Key Takeaways</a></li>
           </ol>
         </aside>
       </div>

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Anagram Scramble on BlueTEXT.in.">
+  <meta name="description" content="Free Anagram Scramble word game: unscramble 10 random words per round using clues, hints and streak bonuses. Play with mouse, touch or keyboard.">
   <meta name="robots" content="index,follow">
   <title>Anagram Scramble | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/games/word/anagram-scramble">
@@ -1800,93 +1800,234 @@ nav[aria-label="Breadcrumb"] li:last-child {
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
         <h1 class="mb-2">Anagram Scramble</h1>
-        <p class="text-muted mb-4">A lightweight client-side version of Anagram Scramble. Click play to start.</p>
-        
-        <div class="card p-3 bg-dark border rounded-4 mb-4">
-          <canvas id="game-canvas" width="600" height="400" class="border rounded bg-black w-100" style="max-width: 600px; touch-action: none;"></canvas>
+        <p class="text-muted mb-4">Unscramble the letters to find the hidden word. Click the tiles or type on your keyboard, then press Enter to check. Each round has 10 words; hints cost points.</p>
+
+        <style>
+          .as-board{background:var(--bs-body-bg,#fff);color:inherit}
+          .as-stats{display:flex;justify-content:space-around;flex-wrap:wrap;gap:.5rem;font-weight:600;margin-bottom:.75rem}
+          .as-clue{font-style:italic;min-height:1.5em;margin-bottom:.75rem}
+          .as-tiles{display:flex;flex-wrap:wrap;justify-content:center;gap:.4rem;min-height:3.2rem;margin-bottom:.75rem}
+          .as-tile{width:2.8rem;height:2.8rem;font-size:1.4rem;font-weight:700;text-transform:uppercase;border-radius:.5rem;border:2px solid #0d6efd;background:#e7f1ff;color:#0a3d91;cursor:pointer;padding:0}
+          .as-tile:disabled{opacity:.25;cursor:default}
+          .as-slot{width:2.8rem;height:2.8rem;font-size:1.4rem;font-weight:700;text-transform:uppercase;border-radius:.5rem;border:2px dashed #6c757d;display:inline-flex;align-items:center;justify-content:center;background:transparent;color:inherit;cursor:pointer;padding:0}
+          .as-slot.filled{border-style:solid;border-color:#198754}
+          .as-slot.hint{border-color:#fd7e14;color:#b35900}
+          .as-status{min-height:1.5em;font-weight:600}
+          .as-status.ok{color:#198754}.as-status.bad{color:#dc3545}
+          .as-icon{width:1em;height:1em;vertical-align:-.125em;fill:none;stroke:currentColor;stroke-width:2}
+          @media (max-width:480px){.as-tile,.as-slot{width:2.2rem;height:2.2rem;font-size:1.1rem}}
+        </style>
+
+        <div class="card p-3 border rounded-4 mb-3 as-board">
+          <canvas id="game-canvas" width="600" height="400" hidden aria-hidden="true"></canvas>
+          <div class="as-stats" aria-live="polite">
+            <span>Word <span id="as-index">0</span>/10</span>
+            <span>Score <span id="as-score">0</span></span>
+            <span>Streak <span id="as-streak">0</span></span>
+            <span>Best <span id="as-best">0</span></span>
+          </div>
+          <div class="as-clue" id="as-clue">Press Start Game to begin.</div>
+          <div class="as-tiles" id="as-answer" role="group" aria-label="Your answer (click a letter to remove it)"></div>
+          <div class="as-tiles" id="as-pool" role="group" aria-label="Scrambled letters"></div>
+          <div class="as-status" id="as-status" role="status" aria-live="polite"></div>
+          <div class="d-flex justify-content-center flex-wrap gap-2 mt-2">
+            <button id="as-submit" class="btn btn-primary btn-sm" disabled>Check (Enter)</button>
+            <button id="as-shuffle" class="btn btn-outline-secondary btn-sm" disabled><svg class="as-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg> Shuffle</button>
+            <button id="as-clear" class="btn btn-outline-secondary btn-sm" disabled>Clear (Esc)</button>
+            <button id="as-hint" class="btn btn-outline-warning btn-sm" disabled>Hint (-3)</button>
+            <button id="as-skip" class="btn btn-outline-danger btn-sm" disabled>Skip</button>
+          </div>
         </div>
 
         <div class="d-flex justify-content-center gap-2 mb-4">
           <button id="game-start" class="btn btn-success">Start Game</button>
           <button id="game-reset" class="btn btn-outline-danger">Reset</button>
         </div>
-        
-        <a href="../" class="btn btn-secondary btn-sm">← Back</a>
+
+        <section class="text-start mb-4">
+          <h2 class="h5">How to play</h2>
+          <ul>
+            <li>Each round serves 10 scrambled words picked at random, each with a short clue.</li>
+            <li>Click or tap letter tiles (or type them) to build your answer. Click a placed letter or press Backspace to remove it.</li>
+            <li>Press Enter or Check. A correct word scores 10 points plus 2 per letter beyond four, plus a streak bonus of 2 per consecutive solve (max +10).</li>
+            <li>Hint reveals the next correct letter and costs 3 points from that word's value. Skipping a word scores nothing and resets your streak.</li>
+            <li>Your best round score is kept in this browser only.</li>
+          </ul>
+        </section>
+
+        <a href="../" class="btn btn-secondary btn-sm">&larr; Back</a>
       </div>
     </div>
     <script>
-      (function() {
-        const canvas = document.getElementById("game-canvas");
-        const ctx = canvas.getContext("2d");
-        let score = 0;
-        let isPlaying = false;
-        let target = { x: 300, y: 200, r: 30 };
+    (function () {
+      "use strict";
+      var WORDS = [
+        ["planet","A world that orbits a star"],["garden","Place where flowers and vegetables grow"],["bridge","Structure that spans a river"],
+        ["candle","Wax stick with a wick"],["winter","The coldest season"],["pencil","Writing tool with graphite"],
+        ["rocket","Vehicle launched into space"],["castle","Fortified home of a medieval lord"],["jungle","Dense tropical forest"],
+        ["mirror","Glass that shows your reflection"],["violin","Four-string instrument played with a bow"],["harbor","Sheltered place where ships dock"],
+        ["orange","Citrus fruit and a colour"],["silver","Precious metal with symbol Ag"],["thunder","Sound that follows lightning"],
+        ["blanket","Warm cover for a bed"],["kitchen","Room where meals are cooked"],["dolphin","Smart marine mammal that clicks"],
+        ["volcano","Mountain that can erupt lava"],["library","Building full of books to borrow"],["compass","Tool whose needle points north"],
+        ["picture","Image or photograph"],["mountain","Very high landform"],["elephant","Largest living land animal"],
+        ["keyboard","Rows of keys for typing"],["calendar","Chart of days and months"],["triangle","Shape with three sides"],
+        ["umbrella","Keeps the rain off you"],["absolute","Complete and total"],["question","Sentence asking for an answer"],
+        ["lantern","Portable lamp with a case"],["cactus","Spiny desert plant"],["glacier","Slow-moving river of ice"],
+        ["pyramid","Ancient Egyptian tomb shape"],["oxygen","Gas we need to breathe"],["anchor","Heavy weight that holds a ship"],
+        ["feather","A bird is covered in these"],["journey","A long trip"],["puzzle","Problem to be solved for fun"],
+        ["meadow","Grassy field"],["octopus","Sea creature with eight arms"],["whisper","Speak very softly"],
+        ["balloon","Inflatable party decoration"],["tomato","Red fruit used in sauces"],["saddle","Seat for riding a horse"],
+        ["engine","Machine that produces motion"],["magnet","Attracts iron"],["shadow","Dark shape cast by blocking light"]
+      ];
+      var ROUND = 10;
 
-        function draw() {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          
-          if (!isPlaying) {
-            ctx.fillStyle = "#50fa7b";
-            ctx.font = "bold 24px sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillText("ANAGRAM SCRAMBLE", canvas.width / 2, canvas.height / 2 - 20);
-            ctx.fillStyle = "#f8f8f2";
-            ctx.font = "14px sans-serif";
-            ctx.fillText("Click 'Start Game' to Play", canvas.width / 2, canvas.height / 2 + 20);
-            return;
-          }
+      function rngShuffle(arr, rng) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rng() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+        return a;
+      }
+      function scramble(word, rng) {
+        var letters = word.split("");
+        if (new Set(letters).size < 2) return letters;
+        var s;
+        do { s = rngShuffle(letters, rng); } while (s.join("") === word);
+        return s;
+      }
+      function sortedKey(w) { return w.toLowerCase().split("").sort().join(""); }
+      function isCorrect(guess, target) {
+        guess = guess.toLowerCase();
+        if (guess === target) return true;
+        if (sortedKey(guess) !== sortedKey(target)) return false;
+        for (var i = 0; i < WORDS.length; i++) if (WORDS[i][0] === guess) return true;
+        return false;
+      }
+      function wordScore(word, hints, streak) {
+        var base = 10 + 2 * Math.max(0, word.length - 4) - 3 * hints;
+        return Math.max(1, base) + Math.min(10, 2 * streak);
+      }
+      function pickRound(rng) { return rngShuffle(WORDS, rng).slice(0, ROUND); }
 
-          // Draw Target
-          ctx.beginPath();
-          ctx.arc(target.x, target.y, target.r, 0, Math.PI * 2);
-          ctx.fillStyle = "#ff5555";
-          ctx.fill();
-          ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = 3;
-          ctx.stroke();
+      var api = { WORDS: WORDS, scramble: scramble, isCorrect: isCorrect, wordScore: wordScore, pickRound: pickRound, rngShuffle: rngShuffle };
+      if (typeof module !== "undefined" && module.exports) { module.exports = api; }
+      if (typeof document === "undefined") return;
 
-          // Draw Score
-          ctx.fillStyle = "#f1fa8c";
-          ctx.font = "bold 16px sans-serif";
-          ctx.textAlign = "left";
-          ctx.fillText("Score: " + score, 20, 40);
+      var $ = function (id) { return document.getElementById(id); };
+      var els = { idx: $("as-index"), score: $("as-score"), streak: $("as-streak"), best: $("as-best"), clue: $("as-clue"),
+        answer: $("as-answer"), pool: $("as-pool"), status: $("as-status"), submit: $("as-submit"), shuffle: $("as-shuffle"),
+        clear: $("as-clear"), hint: $("as-hint"), skip: $("as-skip") };
+      var best = 0; try { best = parseInt(localStorage.getItem("bt-anagram-best"), 10) || 0; } catch (e) {}
+      var st = null;
+
+      function setStatus(msg, cls) { els.status.textContent = msg; els.status.className = "as-status" + (cls ? " " + cls : ""); }
+      function setControls(on) { [els.submit, els.shuffle, els.clear, els.hint, els.skip].forEach(function (b) { b.disabled = !on; }); }
+
+      function start() {
+        st = { list: pickRound(Math.random), i: -1, score: 0, streak: 0, solved: 0 };
+        setControls(true); setStatus(""); next();
+      }
+      function next() {
+        st.i++;
+        if (st.i >= ROUND) return finish();
+        var w = st.list[st.i][0];
+        st.word = w; st.hints = 0; st.locked = 0;
+        st.pool = scramble(w, Math.random).map(function (ch, k) { return { ch: ch, id: k, used: false }; });
+        st.answer = [];
+        render();
+      }
+      function finish() {
+        setControls(false);
+        if (st.score > best) { best = st.score; try { localStorage.setItem("bt-anagram-best", String(best)); } catch (e) {} }
+        els.clue.textContent = "Round over! You solved " + st.solved + " of " + ROUND + " words.";
+        els.pool.textContent = ""; els.answer.textContent = "";
+        setStatus("Final score: " + st.score + ". Press Start Game to play again.", "ok");
+        st.i = ROUND - 1; renderStats(); st.done = true;
+      }
+      function renderStats() {
+        els.idx.textContent = st ? Math.min(st.i + 1, ROUND) : 0;
+        els.score.textContent = st ? st.score : 0; els.streak.textContent = st ? st.streak : 0; els.best.textContent = best;
+      }
+      function render() {
+        renderStats();
+        els.clue.textContent = "Clue: " + st.list[st.i][1] + " (" + st.word.length + " letters)";
+        els.answer.textContent = "";
+        for (var s = 0; s < st.word.length; s++) {
+          var b = document.createElement("button"); b.type = "button"; b.className = "as-slot";
+          var t = st.answer[s];
+          if (t) { b.textContent = t.ch; b.classList.add("filled"); if (s < st.locked) b.classList.add("hint"); b.setAttribute("aria-label", "Remove letter " + t.ch); }
+          else { b.setAttribute("aria-label", "Empty slot " + (s + 1)); b.disabled = !t; }
+          (function (pos) { b.addEventListener("click", function () { removeAt(pos); }); })(s);
+          els.answer.appendChild(b);
         }
-
-        function moveTarget() {
-          target.x = Math.random() * (canvas.width - 80) + 40;
-          target.y = Math.random() * (canvas.height - 80) + 40;
-          draw();
+        els.pool.textContent = "";
+        st.pool.forEach(function (t) {
+          var b = document.createElement("button"); b.type = "button"; b.className = "as-tile"; b.textContent = t.ch;
+          b.disabled = t.used; b.setAttribute("aria-label", "Letter " + t.ch);
+          b.addEventListener("click", function () { place(t); });
+          els.pool.appendChild(b);
+        });
+      }
+      function place(t) {
+        if (!st || st.done || t.used || st.answer.length >= st.word.length) return;
+        t.used = true; st.answer.push(t); setStatus(""); render();
+        if (st.answer.length === st.word.length) check();
+      }
+      function removeAt(pos) {
+        if (!st || st.done || pos < st.locked || pos >= st.answer.length) return;
+        var removed = st.answer.splice(pos, 1)[0]; removed.used = false; render();
+      }
+      function typeLetter(ch) {
+        for (var i = 0; i < st.pool.length; i++) if (!st.pool[i].used && st.pool[i].ch === ch) return place(st.pool[i]);
+      }
+      function clearAnswer() {
+        while (st.answer.length > st.locked) st.answer.pop().used = false;
+        render();
+      }
+      function check() {
+        if (st.answer.length !== st.word.length) { setStatus("Fill all " + st.word.length + " letters first.", "bad"); return; }
+        var guess = st.answer.map(function (t) { return t.ch; }).join("");
+        if (isCorrect(guess, st.word)) {
+          var pts = wordScore(st.word, st.hints, st.streak);
+          st.score += pts; st.streak++; st.solved++;
+          setStatus("Correct! \u201c" + guess.toUpperCase() + "\u201d +" + pts, "ok"); next();
+        } else {
+          st.streak = 0; renderStats(); setStatus("Not quite, try again.", "bad");
         }
+      }
+      function hint() {
+        if (st.locked >= st.word.length - 1) { setStatus("No more hints for this word.", "bad"); return; }
+        clearAnswer();
+        var need = st.word[st.locked];
+        for (var i = 0; i < st.pool.length; i++) if (!st.pool[i].used && st.pool[i].ch === need) { st.pool[i].used = true; st.answer.push(st.pool[i]); break; }
+        st.locked++; st.hints++; setStatus("Hint used: -3 points on this word.", ""); render();
+      }
+      function skip() { setStatus("Skipped. The word was \u201c" + st.word.toUpperCase() + "\u201d.", "bad"); st.streak = 0; next(); }
+      function shuffleUnused() {
+        var free = st.pool.filter(function (t) { return !t.used; }); var sh = rngShuffle(free, Math.random); var k = 0;
+        st.pool = st.pool.map(function (t) { return t.used ? t : sh[k++]; }); render();
+      }
+      function reset() {
+        st = null; setControls(false); els.pool.textContent = ""; els.answer.textContent = "";
+        els.clue.textContent = "Press Start Game to begin."; setStatus(""); renderStats();
+      }
 
-        canvas.addEventListener("mousedown", (e) => {
-          if (!isPlaying) return;
-          const rect = canvas.getBoundingClientRect();
-          const scaleX = canvas.width / rect.width;
-          const scaleY = canvas.height / rect.height;
-          const mouseX = (e.clientX - rect.left) * scaleX;
-          const mouseY = (e.clientY - rect.top) * scaleY;
-
-          const dist = Math.hypot(mouseX - target.x, mouseY - target.y);
-          if (dist < target.r) {
-            score += 10;
-            moveTarget();
-          }
-        });
-
-        document.getElementById("game-start").addEventListener("click", () => {
-          isPlaying = true;
-          score = 0;
-          moveTarget();
-        });
-
-        document.getElementById("game-reset").addEventListener("click", () => {
-          isPlaying = false;
-          score = 0;
-          draw();
-        });
-
-        draw();
-      })();
+      $("game-start").addEventListener("click", start);
+      $("game-reset").addEventListener("click", reset);
+      els.submit.addEventListener("click", function () { check(); });
+      els.shuffle.addEventListener("click", shuffleUnused);
+      els.clear.addEventListener("click", clearAnswer);
+      els.hint.addEventListener("click", hint);
+      els.skip.addEventListener("click", skip);
+      document.addEventListener("keydown", function (e) {
+        if (!st || st.done || e.ctrlKey || e.metaKey || e.altKey) return;
+        var tag = (e.target && e.target.tagName) || "";
+        if (tag === "INPUT" || tag === "TEXTAREA") return;
+        if (/^[a-zA-Z]$/.test(e.key)) { typeLetter(e.key.toLowerCase()); e.preventDefault(); }
+        else if (e.key === "Backspace") { removeAt(st.answer.length - 1); e.preventDefault(); }
+        else if (e.key === "Enter") { check(); e.preventDefault(); }
+        else if (e.key === "Escape") { clearAnswer(); }
+      });
+      renderStats();
+    })();
     </script>
   </main>
 

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Linux Command Line Cheat Sheet on BlueTEXT.in.">
+  <meta name="description" content="Practical Linux command line cheat sheet: navigation, files, grep and pipes, redirection, permissions, processes, and shortcuts, with worked examples.">
   <meta name="robots" content="index,follow">
   <title>Linux Command Line Cheat Sheet | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tutorials/backend/linux-command-line-cheat-sheet">
@@ -1803,42 +1803,147 @@ nav[aria-label="Breadcrumb"] li:last-child {
         <article class="blog-post">
           <header class="mb-4">
             <h1 class="fw-bold mb-1">Linux Command Line Cheat Sheet</h1>
-            <div class="text-muted fst-italic mb-2">Tutorial • 10 min read</div>
+            <div class="text-muted fst-italic mb-2">Tutorial • 8 min read</div>
             <hr>
           </header>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">1. Introduction</h2>
-            <p>Welcome to this comprehensive guide on <strong>Linux Command Line Cheat Sheet</strong>. Understanding these concepts is essential for developers, students, and professionals looking to master modern technology stacks.</p>
-            <p>In this section, we will explore the core concepts, examine real-world use cases, and walk through structured examples that make learning fast, interactive, and easy to follow.</p>
+          <section class="mb-5" id="introduction">
+            <h2 class="h3 fw-semibold">Introduction: why learn the shell?</h2>
+            <p>Almost every server you will deploy to, every container you will debug, and every CI pipeline you will write ends up running commands in a Linux shell. A graphical file manager cannot follow you into an SSH session, but <code>ls</code>, <code>grep</code> and <code>tail</code> can. This cheat sheet collects the commands backend developers reach for every day, and explains <em>how</em> they work so you can combine them instead of memorising them.</p>
+            <p>The examples assume <strong>Bash</strong>, the default shell on most Linux distributions, and GNU coreutils. Most of it also works in Zsh and on macOS, though a few flags differ (noted where relevant). Lines starting with <code>$</code> show what you type; do not type the <code>$</code> itself.</p>
+            <p>Two habits will help immediately: run <code>man command</code> (or <code>command --help</code>) whenever you meet something new, and press <kbd>Tab</kbd> to auto-complete file names and commands.</p>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">2. Core Concepts & Syntax</h2>
-            <p>Here are the key takeaways you need to know when working with Linux Command Line Cheat Sheet:</p>
+          <section class="mb-5" id="navigation">
+            <h2 class="h3 fw-semibold">Navigating the file system</h2>
+            <p>Linux has a single directory tree that starts at <code>/</code>. Your home directory is usually <code>/home/yourname</code>, abbreviated <code>~</code>. A path starting with <code>/</code> is <em>absolute</em>; anything else is <em>relative</em> to your current working directory. <code>.</code> means "this directory" and <code>..</code> means "the parent".</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>$ pwd                 # print working directory
+/home/dev
+$ ls -lah             # long listing, include hidden files, human-readable sizes
+$ cd /var/log         # absolute path
+$ cd ..               # up one level, now in /var
+$ cd -                # jump back to the previous directory
+$ cd                  # no argument: go home
+$ tree -L 2           # directory tree two levels deep (install the tree package if missing)</code></pre>
+            <p>In the output of <code>ls -l</code>, the first column such as <code>-rw-r--r--</code> encodes the file type and permissions, followed by link count, owner, group, size, modification time and name. Files whose names start with a dot (like <code>.bashrc</code>) are hidden unless you pass <code>-a</code>.</p>
+          </section>
+
+          <section class="mb-5" id="files">
+            <h2 class="h3 fw-semibold">Working with files and directories</h2>
+            <pre class="bg-dark text-light p-3 rounded"><code>$ mkdir -p project/src/utils     # -p creates missing parents, no error if it exists
+$ touch notes.txt                # create an empty file or update its timestamp
+$ cp notes.txt backup.txt        # copy a file
+$ cp -r project project-copy     # copy a directory recursively
+$ mv backup.txt archive/         # move (or rename) a file
+$ rm notes.txt                   # delete a file: there is no recycle bin
+$ rm -ri old-dir                 # delete a directory, asking before each file
+$ cat config.yml                 # print a whole file
+$ less /var/log/syslog           # page through a large file (q to quit, /text to search)
+$ head -n 20 app.log             # first 20 lines
+$ tail -f app.log                # follow a log as new lines are written (Ctrl+C to stop)</code></pre>
+            <p><strong>Wildcards</strong> are expanded by the shell before the command runs: <code>*.log</code> matches every name ending in <code>.log</code>, <code>?</code> matches one character, and <code>[0-9]</code> matches one digit. Before running a destructive command with a wildcard, preview the match with <code>ls *.log</code> or <code>echo rm *.log</code>.</p>
+            <p>To find files, use <code>find</code>, which walks the tree and filters by name, type, size or age:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>$ find . -name "*.py"                    # all Python files below here
+$ find /var/log -type f -mtime -1        # regular files modified in the last 24 hours
+$ find . -type f -size +100M             # files larger than 100 MiB
+$ du -sh *                               # disk usage of each item in this directory
+$ df -h                                  # free space on each mounted file system</code></pre>
+          </section>
+
+          <section class="mb-5" id="text-processing">
+            <h2 class="h3 fw-semibold">Searching and processing text</h2>
+            <p>Logs, configs and CSV exports are all plain text, so a handful of filters covers a lot of debugging work. Each reads from a file or from standard input and writes to standard output.</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>$ grep "ERROR" app.log                # lines containing ERROR
+$ grep -i "timeout" app.log           # case-insensitive
+$ grep -rn "DATABASE_URL" src/        # recursive, show line numbers
+$ grep -v "DEBUG" app.log             # invert: lines NOT containing DEBUG
+$ grep -c "ERROR" app.log             # count matching lines
+$ wc -l access.log                    # count lines
+$ sort names.txt | uniq -c            # count duplicates (uniq needs sorted input)
+$ cut -d, -f1,3 users.csv             # columns 1 and 3 of a comma-separated file
+$ sed 's/http:/https:/g' links.txt    # replace text in the output (file unchanged)
+$ awk '{print $1}' access.log         # print the first whitespace-separated field</code></pre>
+            <p><strong>Worked example.</strong> Suppose a web server writes an access log where the client IP is the first field. To list the five IP addresses that made the most requests:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>$ awk '{print $1}' access.log | sort | uniq -c | sort -rn | head -n 5</code></pre>
+            <p>Read it left to right: extract the IPs, sort them so identical ones are adjacent, collapse duplicates with a count, sort numerically in reverse (largest count first), and keep the top five. Each tool does one small job; the pipeline does the analysis.</p>
+            <p>Note that <code>sed -i</code> edits a file in place. GNU sed accepts <code>sed -i 's/a/b/' file</code>, while macOS (BSD) sed requires a backup suffix argument such as <code>sed -i '' 's/a/b/' file</code>.</p>
+          </section>
+
+          <section class="mb-5" id="pipes-redirection">
+            <h2 class="h3 fw-semibold">Pipes, redirection and chaining</h2>
+            <p>Every process has three standard streams: input (0), output (1) and error (2). The shell lets you reconnect them:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>$ ls &gt; files.txt              # write stdout to a file (overwrites)
+$ echo "done" &gt;&gt; build.log     # append to a file
+$ sort &lt; names.txt              # read stdin from a file
+$ make 2&gt; errors.txt            # send only stderr to a file
+$ make &gt; build.log 2&gt;&amp;1        # send stdout and stderr to the same file
+$ make 2&gt;/dev/null              # discard error messages
+$ ps aux | grep nginx           # pipe: stdout of one becomes stdin of the next
+$ ls | tee list.txt             # show output AND save it to a file</code></pre>
+            <p>The order in <code>&gt; build.log 2&gt;&amp;1</code> matters: first stdout is pointed at the file, then stderr is pointed wherever stdout currently goes. Writing <code>2&gt;&amp;1 &gt; build.log</code> would leave errors on the terminal.</p>
+            <p>Commands can be chained by their <strong>exit status</strong> (0 means success, anything else means failure; check the last one with <code>echo $?</code>):</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>$ npm ci &amp;&amp; npm test             # run tests only if install succeeded
+$ ping -c 1 db.local || echo "database host unreachable"
+$ cd build; ls                   # run both regardless of success
+$ echo "Today is $(date +%F)"    # command substitution: insert a command's output</code></pre>
+          </section>
+
+          <section class="mb-5" id="permissions-processes">
+            <h2 class="h3 fw-semibold">Permissions, processes and system info</h2>
+            <p>Each file has read (r), write (w) and execute (x) permissions for three classes: the owner (u), the group (g) and others (o). In numeric form r=4, w=2, x=1, added together per class. So <code>rwxr-xr-x</code> is 7 (4+2+1), 5 (4+1), 5 (4+1), written <code>755</code>, and <code>rw-r--r--</code> is <code>644</code>.</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>$ chmod +x deploy.sh             # make a script executable
+$ chmod 600 ~/.ssh/id_ed25519     # private key: owner read/write only
+$ chmod 755 public/               # owner full, everyone else read and enter
+$ sudo chown -R www-data:www-data /srv/site   # change owner and group recursively
+$ whoami; id                      # who am I, which groups am I in</code></pre>
+            <p>For processes and the running system:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>$ ps aux                          # every process with CPU and memory use
+$ top                             # live view (htop is a friendlier alternative)
+$ pgrep -a node                   # find processes by name
+$ kill 4321                       # ask PID 4321 to stop (SIGTERM)
+$ kill -9 4321                    # force kill (SIGKILL): last resort, no cleanup
+$ ./server &amp;                      # run in the background; list with jobs, return with fg
+$ nohup ./worker &gt; worker.log 2&gt;&amp;1 &amp;   # keep running after you log out
+$ free -h                         # memory usage
+$ uptime                          # load averages
+$ ss -tlnp                        # listening TCP ports (may need sudo to see PIDs)
+$ systemctl status nginx          # service status on systemd distributions
+$ journalctl -u nginx -f          # follow a service's logs</code></pre>
+            <p>Networking basics: <code>curl -I https://example.com</code> fetches only response headers, <code>ssh user@host</code> opens a remote shell, and <code>scp file.txt user@host:/tmp/</code> copies a file over SSH. Archives use <code>tar -czf backup.tar.gz dir/</code> to create and <code>tar -xzf backup.tar.gz</code> to extract.</p>
+          </section>
+
+          <section class="mb-5" id="productivity">
+            <h2 class="h3 fw-semibold">Productivity shortcuts</h2>
             <ul>
-              <li><strong>Efficiency:</strong> Always prioritize clean execution and resource optimization.</li>
-              <li><strong>Security:</strong> Follow best practices regarding data privacy and memory safety.</li>
-              <li><strong>Maintainability:</strong> Write clear, self-documenting structures that are easy to debug.</li>
+              <li><kbd>Ctrl</kbd>+<kbd>R</kbd> searches your command history; keep pressing it for older matches.</li>
+              <li><code>!!</code> repeats the last command, so <code>sudo !!</code> reruns it with sudo.</li>
+              <li><kbd>Ctrl</kbd>+<kbd>A</kbd> / <kbd>Ctrl</kbd>+<kbd>E</kbd> jump to the start / end of the line; <kbd>Ctrl</kbd>+<kbd>C</kbd> cancels; <kbd>Ctrl</kbd>+<kbd>L</kbd> clears the screen.</li>
+              <li><code>alias ll='ls -lah'</code> creates a shortcut; put it in <code>~/.bashrc</code> to keep it.</li>
+              <li><code>history | tail -n 20</code> shows your recent commands.</li>
             </ul>
-            
-            <div class="card bg-light border-start border-primary border-4 p-3 my-3">
-              <div class="card-body p-0">
-                <h3 class="h6 fw-bold">Code Example:</h3>
-                <pre class="bg-dark text-light p-3 rounded mb-0"><code>// Demonstration of Linux Command Line Cheat Sheet
-function demo() {
-  console.log("Exploring: Linux Command Line Cheat Sheet");
-  // Add your custom logic here
-}
-demo();</code></pre>
-              </div>
-            </div>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">3. Advanced Techniques</h2>
-            <p>Once you are comfortable with the basics of Linux Command Line Cheat Sheet, you can start utilizing advanced patterns such as concurrent processing, structural design patterns, and automated pipeline integration.</p>
-            <p>Be sure to benchmark your implementations to find bottlenecks and memory leaks early in the development lifecycle.</p>
+          <section class="mb-5" id="common-mistakes">
+            <h2 class="h3 fw-semibold">Common mistakes and practice</h2>
+            <ul>
+              <li><strong>Unquoted variables and spaces.</strong> <code>rm $file</code> breaks if the name contains spaces; write <code>rm "$file"</code>.</li>
+              <li><strong>Overwriting with <code>&gt;</code>.</strong> <code>sort data.txt &gt; data.txt</code> empties the file before sort reads it. Write to a new file, then rename it.</li>
+              <li><strong>Reaching for <code>chmod 777</code>.</strong> It lets every user modify the file. Grant the minimum, usually 644 for files and 755 for directories.</li>
+              <li><strong>Using <code>kill -9</code> first.</strong> SIGKILL gives the program no chance to flush data or remove lock files; try plain <code>kill</code> first.</li>
+              <li><strong>Running everything as root.</strong> Use <code>sudo</code> for the single command that needs it.</li>
+            </ul>
+            <p><strong>Practice:</strong> (1) Create <code>~/lab/a/b/c</code> in one command. (2) Count how many lines in <code>/etc/passwd</code> end in <code>/bin/bash</code> (hint: <code>grep -c 'bash$'</code>). (3) List the three largest items in your home directory with <code>du -sh ~/* | sort -rh | head -n 3</code> and explain each stage of the pipeline.</p>
+          </section>
+
+          <section class="mb-5" id="key-takeaways">
+            <h2 class="h3 fw-semibold">Key takeaways</h2>
+            <ul>
+              <li>Know where you are (<code>pwd</code>), what is here (<code>ls -lah</code>) and how to move (<code>cd</code>).</li>
+              <li>Small tools combined with pipes (<code>grep</code>, <code>sort</code>, <code>uniq</code>, <code>awk</code>) answer real questions about logs and data.</li>
+              <li>Redirection controls where output and errors go; exit codes drive <code>&amp;&amp;</code> and <code>||</code>.</li>
+              <li>Permissions are three classes times three bits; use the least access that works.</li>
+              <li>When in doubt, read <code>man</code> and preview destructive commands first.</li>
+            </ul>
           </section>
 
           <hr class="my-4">
@@ -1851,8 +1956,14 @@ demo();</code></pre>
           <h4 class="fw-semibold">Table of Contents</h4>
           <ol class="list-unstyled mb-0">
             <li><a href="#introduction">1. Introduction</a></li>
-            <li><a href="#core-concepts">2. Core Concepts</a></li>
-            <li><a href="#advanced">3. Advanced Techniques</a></li>
+            <li><a href="#navigation">2. Navigating the File System</a></li>
+            <li><a href="#files">3. Files and Directories</a></li>
+            <li><a href="#text-processing">4. Searching and Processing Text</a></li>
+            <li><a href="#pipes-redirection">5. Pipes and Redirection</a></li>
+            <li><a href="#permissions-processes">6. Permissions and Processes</a></li>
+            <li><a href="#productivity">7. Productivity Shortcuts</a></li>
+            <li><a href="#common-mistakes">8. Common Mistakes and Practice</a></li>
+            <li><a href="#key-takeaways">9. Key Takeaways</a></li>
           </ol>
         </aside>
       </div>

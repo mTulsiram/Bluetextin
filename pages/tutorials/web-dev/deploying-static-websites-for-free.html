@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Deploying Static Websites For Free on BlueTEXT.in.">
+  <meta name="description" content="Learn to deploy a static website for free on GitHub Pages, Netlify or Cloudflare Pages, add a custom domain with HTTPS, and fix common deployment mistakes.">
   <meta name="robots" content="index,follow">
   <title>Deploying Static Websites For Free | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tutorials/web-dev/deploying-static-websites-for-free">
@@ -1803,42 +1803,168 @@ nav[aria-label="Breadcrumb"] li:last-child {
         <article class="blog-post">
           <header class="mb-4">
             <h1 class="fw-bold mb-1">Deploying Static Websites For Free</h1>
-            <div class="text-muted fst-italic mb-2">Tutorial • 10 min read</div>
+            <div class="text-muted fst-italic mb-2">Tutorial • 7 min read</div>
             <hr>
           </header>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">1. Introduction</h2>
-            <p>Welcome to this comprehensive guide on <strong>Deploying Static Websites For Free</strong>. Understanding these concepts is essential for developers, students, and professionals looking to master modern technology stacks.</p>
-            <p>In this section, we will explore the core concepts, examine real-world use cases, and walk through structured examples that make learning fast, interactive, and easy to follow.</p>
+          <section class="mb-5" id="introduction">
+            <h2 class="h3 fw-semibold">1. What a static site is, and why hosting it can be free</h2>
+            <p>A <strong>static website</strong> is a folder of files (HTML, CSS, JavaScript, images, fonts) that a server sends to the browser exactly as they are stored. There is no server-side code running per request, no database query, and no session state on the server. Any interactivity happens in the browser through JavaScript.</p>
+            <p>Because serving a fixed file is cheap, several platforms offer free tiers for static hosting. They copy your files to a content delivery network (CDN), give you HTTPS automatically, and redeploy whenever you push to a Git repository. In this tutorial you will prepare a site, deploy it to three popular hosts (GitHub Pages, Netlify and Cloudflare Pages), connect a custom domain, and avoid the mistakes that most often break a first deployment.</p>
+            <p>Free-tier limits (bandwidth, build minutes, number of sites) change over time, so always read each provider's current pricing page before relying on it for a project that matters.</p>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">2. Core Concepts & Syntax</h2>
-            <p>Here are the key takeaways you need to know when working with Deploying Static Websites For Free:</p>
+          <section class="mb-5" id="prepare">
+            <h2 class="h3 fw-semibold">2. Prepare your project</h2>
+            <p>Every host needs to know one thing: <em>which folder contains the finished site?</em> That folder is often called the <strong>publish directory</strong> or <strong>output directory</strong>.</p>
             <ul>
-              <li><strong>Efficiency:</strong> Always prioritize clean execution and resource optimization.</li>
-              <li><strong>Security:</strong> Follow best practices regarding data privacy and memory safety.</li>
-              <li><strong>Maintainability:</strong> Write clear, self-documenting structures that are easy to debug.</li>
+              <li><strong>Plain HTML sites:</strong> the publish directory is usually the repository root, and <code>index.html</code> must sit at its top level.</li>
+              <li><strong>Sites built with a tool</strong> (Vite, Astro, Hugo, Eleventy, and similar): you run a <strong>build command</strong> that produces the output folder, such as <code>dist</code>, <code>public</code> or <code>_site</code>.</li>
             </ul>
-            
-            <div class="card bg-light border-start border-primary border-4 p-3 my-3">
-              <div class="card-body p-0">
-                <h3 class="h6 fw-bold">Code Example:</h3>
-                <pre class="bg-dark text-light p-3 rounded mb-0"><code>// Demonstration of Deploying Static Websites For Free
-function demo() {
-  console.log("Exploring: Deploying Static Websites For Free");
-  // Add your custom logic here
-}
-demo();</code></pre>
-              </div>
-            </div>
+            <p>A minimal project looks like this:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>my-site/
+├── index.html
+├── about.html
+├── 404.html
+├── css/
+│   └── style.css
+└── js/
+    └── app.js</code></pre>
+            <p>Before deploying, test locally. If you have Node.js installed, this serves the current folder on a local port:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>npx serve .</code></pre>
+            <p>Open each page, click every link, and watch the browser console for 404 errors. Paths that work when you double-click a file (<code>file://</code>) can break on a real server, so testing over HTTP matters.</p>
+            <p>Finally, put the project in Git and push it to a hosted repository, because all three platforms below deploy from Git:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>git init
+git add .
+git commit -m "Initial site"
+git branch -M main
+git remote add origin https://github.com/YOUR-USER/my-site.git
+git push -u origin main</code></pre>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">3. Advanced Techniques</h2>
-            <p>Once you are comfortable with the basics of Deploying Static Websites For Free, you can start utilizing advanced patterns such as concurrent processing, structural design patterns, and automated pipeline integration.</p>
-            <p>Be sure to benchmark your implementations to find bottlenecks and memory leaks early in the development lifecycle.</p>
+          <section class="mb-5" id="github-pages">
+            <h2 class="h3 fw-semibold">3. GitHub Pages</h2>
+            <p>GitHub Pages hosts sites straight from a repository. It is free for public repositories; using it with private repositories requires a paid GitHub plan.</p>
+            <h3 class="h5 fw-semibold">Option A: deploy from a branch (no build step)</h3>
+            <ol>
+              <li>Open the repository on GitHub and go to <strong>Settings &rarr; Pages</strong>.</li>
+              <li>Under <strong>Build and deployment</strong>, choose <strong>Deploy from a branch</strong>.</li>
+              <li>Select the <code>main</code> branch and the <code>/ (root)</code> folder (or <code>/docs</code>), then save.</li>
+            </ol>
+            <p>After a minute or two the site appears at <code>https://YOUR-USER.github.io/my-site/</code>. Note the <code>/my-site/</code> part: a project site lives in a sub-path, which matters for links (see Common mistakes).</p>
+            <h3 class="h5 fw-semibold">Option B: deploy a build output with GitHub Actions</h3>
+            <p>If your site needs a build command, set the Pages source to <strong>GitHub Actions</strong> and add a workflow file at <code>.github/workflows/pages.yml</code>:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./dist
+      - id: deployment
+        uses: actions/deploy-pages@v4</code></pre>
+            <p>The <code>permissions</code> block lets the workflow publish to Pages, and <code>path</code> must point at your build output. The action major versions shown are examples; check each action's page for its current release and a Node.js version that is still supported.</p>
+          </section>
+
+          <section class="mb-5" id="netlify-cloudflare">
+            <h2 class="h3 fw-semibold">4. Netlify and Cloudflare Pages</h2>
+            <p>Both platforms follow the same pattern: sign in, connect your Git provider, pick the repository, and fill in two fields.</p>
+            <div class="table-responsive">
+              <table class="table table-bordered">
+                <thead><tr><th>Project type</th><th>Build command</th><th>Publish / output directory</th></tr></thead>
+                <tbody>
+                  <tr><td>Plain HTML</td><td>(leave empty)</td><td><code>.</code> or <code>/</code></td></tr>
+                  <tr><td>Vite</td><td><code>npm run build</code></td><td><code>dist</code></td></tr>
+                  <tr><td>Hugo</td><td><code>hugo</code></td><td><code>public</code></td></tr>
+                  <tr><td>Eleventy</td><td><code>npx @11ty/eleventy</code></td><td><code>_site</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>Each push to the production branch triggers a new deployment, and pull requests can get their own <strong>preview URL</strong>, which is useful for reviewing changes before they go live. Each deploy is an atomic snapshot, so you can roll back to an earlier one from the dashboard.</p>
+            <h3 class="h5 fw-semibold">Configuration as code</h3>
+            <p>Instead of clicking through settings, Netlify reads a <code>netlify.toml</code> file in the repository root:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>[build]
+  command = "npm run build"
+  publish = "dist"
+
+[[redirects]]
+  from = "/old-page"
+  to = "/new-page"
+  status = 301</code></pre>
+            <p>Netlify and Cloudflare Pages both understand a plain-text <code>_redirects</code> file and a <code>_headers</code> file placed in the publish directory. For example, a <code>_headers</code> file that adds security headers and long caching for assets:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable</code></pre>
+            <p>Only use the long <code>immutable</code> cache for files whose names change when their content changes (build tools add a hash such as <code>app.3f9a1c.js</code>). Otherwise visitors may keep an old version for a year.</p>
+          </section>
+
+          <section class="mb-5" id="custom-domain">
+            <h2 class="h3 fw-semibold">5. Custom domains and HTTPS</h2>
+            <p>The free subdomain (<code>*.github.io</code>, <code>*.netlify.app</code>, <code>*.pages.dev</code>) works fine, but a custom domain looks more professional. You still pay your registrar for the domain itself; the hosting stays free.</p>
+            <ol>
+              <li>Add the domain in the host's dashboard (GitHub: <strong>Settings &rarr; Pages &rarr; Custom domain</strong>).</li>
+              <li>At your DNS provider, create the records the host tells you to. A typical setup is a <code>CNAME</code> record for <code>www</code> pointing at your free subdomain, plus <code>A</code>/<code>AAAA</code> records (or an ALIAS/flattened record) for the bare apex domain, using the exact values from the host's documentation.</li>
+              <li>Wait for DNS to propagate. This often takes minutes but can take longer.</li>
+              <li>Enable HTTPS. All three hosts issue free TLS certificates automatically once DNS is correct; on GitHub Pages, tick <strong>Enforce HTTPS</strong>.</li>
+            </ol>
+            <p>Pick one canonical form, either <code>www.example.com</code> or <code>example.com</code>, and redirect the other to it. Search engines then see one version of each page instead of two duplicates.</p>
+            <p>You can check your records from a terminal:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>dig www.example.com CNAME +short
+dig example.com A +short</code></pre>
+          </section>
+
+          <section class="mb-5" id="mistakes">
+            <h2 class="h3 fw-semibold">6. Common mistakes</h2>
+            <ul>
+              <li><strong>Wrong publish directory.</strong> Deploying the repository root when the built files are in <code>dist</code> gives you a listing error or a 404. Check what the build actually produces.</li>
+              <li><strong>Absolute paths on a project sub-path.</strong> On <code>user.github.io/my-site/</code>, a link to <code>/css/style.css</code> resolves to <code>user.github.io/css/style.css</code>, which does not exist. Use relative paths (<code>css/style.css</code>) or configure your build tool's base path (for Vite, <code>base: '/my-site/'</code>).</li>
+              <li><strong>Case-sensitive file names.</strong> Windows and macOS usually ignore case; Linux-based hosts do not. <code>Logo.PNG</code> and <code>logo.png</code> are different files once deployed.</li>
+              <li><strong>Single-page app routes returning 404.</strong> If client-side routing handles <code>/dashboard</code>, the server has no such file. On Netlify or Cloudflare Pages add a rewrite such as <code>/*  /index.html  200</code> to <code>_redirects</code>; on GitHub Pages, use hash routing or a <code>404.html</code> fallback.</li>
+              <li><strong>Committing secrets.</strong> Anything in a static site is public, including API keys inside JavaScript. Never ship private keys; use keys that are meant to be public and restricted by domain.</li>
+              <li><strong>Forgetting a 404 page.</strong> Add a <code>404.html</code> at the root; all three hosts serve it for missing paths.</li>
+            </ul>
+          </section>
+
+          <section class="mb-5" id="takeaways">
+            <h2 class="h3 fw-semibold">7. Key takeaways and practice</h2>
+            <ul>
+              <li>A static site is just files, which is why CDN-backed hosting can be offered for free.</li>
+              <li>Every host needs a build command (optional) and a publish directory (required).</li>
+              <li>Git-based deploys give you automatic redeploys, preview URLs and easy rollbacks.</li>
+              <li>Custom domains need DNS records at your provider; HTTPS certificates are issued for free.</li>
+              <li>Most first-deploy failures come from wrong paths, wrong output folders or file-name case.</li>
+            </ul>
+            <h3 class="h5 fw-semibold">Practice</h3>
+            <ol>
+              <li>Create a three-page site with a shared stylesheet and a <code>404.html</code>, and deploy it to GitHub Pages from a branch.</li>
+              <li>Deploy the same repository to Netlify or Cloudflare Pages and compare the URLs and deploy times.</li>
+              <li>Add a <code>_redirects</code> rule that sends <code>/home</code> to <code>/</code> with a 301 status, then verify it in the browser's Network tab.</li>
+              <li>Open a pull request with a visible change and find its preview URL before merging.</li>
+            </ol>
           </section>
 
           <hr class="my-4">
@@ -1850,9 +1976,13 @@ demo();</code></pre>
         <aside class="p-4 bg-body-tertiary rounded">
           <h4 class="fw-semibold">Table of Contents</h4>
           <ol class="list-unstyled mb-0">
-            <li><a href="#introduction">1. Introduction</a></li>
-            <li><a href="#core-concepts">2. Core Concepts</a></li>
-            <li><a href="#advanced">3. Advanced Techniques</a></li>
+            <li><a href="#introduction">1. What a static site is</a></li>
+            <li><a href="#prepare">2. Prepare your project</a></li>
+            <li><a href="#github-pages">3. GitHub Pages</a></li>
+            <li><a href="#netlify-cloudflare">4. Netlify and Cloudflare Pages</a></li>
+            <li><a href="#custom-domain">5. Custom domains and HTTPS</a></li>
+            <li><a href="#mistakes">6. Common mistakes</a></li>
+            <li><a href="#takeaways">7. Key takeaways and practice</a></li>
           </ol>
         </aside>
       </div>

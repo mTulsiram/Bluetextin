@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Color Theory And Palette Selection on BlueTEXT.in.">
+  <meta name="description" content="Learn color theory for design: hue, saturation, lightness, harmony schemes, building role-based palettes, and checking WCAG contrast with worked examples.">
   <meta name="robots" content="index,follow">
   <title>Color Theory And Palette Selection | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tutorials/design/color-theory-and-palette-selection">
@@ -1803,42 +1803,138 @@ nav[aria-label="Breadcrumb"] li:last-child {
         <article class="blog-post">
           <header class="mb-4">
             <h1 class="fw-bold mb-1">Color Theory And Palette Selection</h1>
-            <div class="text-muted fst-italic mb-2">Tutorial • 10 min read</div>
+            <div class="text-muted fst-italic mb-2">Tutorial • 8 min read</div>
             <hr>
           </header>
 
-          <section class="mb-5">
+          <section class="mb-5" id="introduction">
             <h2 class="h3 fw-semibold">1. Introduction</h2>
-            <p>Welcome to this comprehensive guide on <strong>Color Theory And Palette Selection</strong>. Understanding these concepts is essential for developers, students, and professionals looking to master modern technology stacks.</p>
-            <p>In this section, we will explore the core concepts, examine real-world use cases, and walk through structured examples that make learning fast, interactive, and easy to follow.</p>
+            <p>Color is one of the first things people notice about an interface, a poster, or a slide deck, and it is also one of the easiest things to get wrong. A palette that looks pleasant in a mood board can fall apart once it has to carry text, buttons, warnings, charts, and a dark mode. Color theory gives you a vocabulary for describing colors and the relationships between them; palette selection is the practical skill of turning that vocabulary into a small, reliable set of colors that does a job.</p>
+            <p>This tutorial covers how color is described (hue, saturation, lightness), the classic harmony schemes on the color wheel, how to build a working palette with roles and tints, how to check contrast with the WCAG formula, and the mistakes that most often make palettes fail in real products.</p>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">2. Core Concepts & Syntax</h2>
-            <p>Here are the key takeaways you need to know when working with Color Theory And Palette Selection:</p>
+          <section class="mb-5" id="color-models">
+            <h2 class="h3 fw-semibold">2. How Color Is Described</h2>
+            <p>Screens mix light, so digital color is <strong>additive</strong>: red, green, and blue light combine toward white. Print uses ink, which is <strong>subtractive</strong>: cyan, magenta, yellow, and black (CMYK) absorb light and combine toward dark. The traditional painter's wheel uses red, yellow, and blue (RYB) as primaries. These wheels place complements in slightly different spots, which is why "the complement of blue" can be orange in one tool and yellow in another. For screen work, think in RGB-based models.</p>
+            <p>A hex code like <code>#1d4ed8</code> is just three RGB numbers in base 16 (1d = 29, 4e = 78, d8 = 216). It is precise but hard to reason about. Designers usually switch to a model with three intuitive dimensions:</p>
             <ul>
-              <li><strong>Efficiency:</strong> Always prioritize clean execution and resource optimization.</li>
-              <li><strong>Security:</strong> Follow best practices regarding data privacy and memory safety.</li>
-              <li><strong>Maintainability:</strong> Write clear, self-documenting structures that are easy to debug.</li>
+              <li><strong>Hue</strong>: the position on the wheel, measured in degrees from 0 to 360 (0 red, 120 green, 240 blue).</li>
+              <li><strong>Saturation</strong> (or chroma): how intense or grey the color is.</li>
+              <li><strong>Lightness</strong> (or value): how close the color is to black or white.</li>
             </ul>
-            
-            <div class="card bg-light border-start border-primary border-4 p-3 my-3">
-              <div class="card-body p-0">
-                <h3 class="h6 fw-bold">Code Example:</h3>
-                <pre class="bg-dark text-light p-3 rounded mb-0"><code>// Demonstration of Color Theory And Palette Selection
-function demo() {
-  console.log("Exploring: Color Theory And Palette Selection");
-  // Add your custom logic here
-}
-demo();</code></pre>
-              </div>
-            </div>
+            <p>HSL (<code>hsl(224 76% 48%)</code> in CSS) is the familiar version, but its "lightness" is not perceptually even: pure yellow at 50% lightness looks far brighter than pure blue at 50%. Perceptual models such as <strong>OKLCH</strong>, supported in modern browsers via <code>oklch()</code>, are designed so that equal lightness values look roughly equally light. That makes them much better for generating tint scales and for keeping different hues visually balanced.</p>
+            <p>Temperature is another useful property. Reds, oranges, and yellows read as <em>warm</em> and tend to advance toward the viewer; blues, greens, and violets read as <em>cool</em> and tend to recede. A warm accent on a cool background draws the eye almost automatically.</p>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">3. Advanced Techniques</h2>
-            <p>Once you are comfortable with the basics of Color Theory And Palette Selection, you can start utilizing advanced patterns such as concurrent processing, structural design patterns, and automated pipeline integration.</p>
-            <p>Be sure to benchmark your implementations to find bottlenecks and memory leaks early in the development lifecycle.</p>
+          <section class="mb-5" id="harmony">
+            <h2 class="h3 fw-semibold">3. Color Harmony Schemes</h2>
+            <p>Harmony schemes are geometric rules on the hue wheel. They do not guarantee a good palette, but they are reliable starting points. Using a base hue of 220 degrees (a medium blue), here is how each scheme works out:</p>
+            <ul>
+              <li><strong>Monochromatic</strong>: one hue, many lightness and saturation steps (all at 220). Calm and cohesive, easy to keep accessible, but needs a separate color for alerts.</li>
+              <li><strong>Analogous</strong>: neighbours within about 30 degrees, e.g. 190, 220, 250 (teal, blue, indigo). Harmonious and natural; low built-in contrast.</li>
+              <li><strong>Complementary</strong>: the opposite hue, 220 + 180 = 400, which wraps to 400 &minus; 360 = 40 (an orange). Maximum hue contrast; great for a single call-to-action, tiring if both colors are used in equal amounts.</li>
+              <li><strong>Split-complementary</strong>: the two hues 30 degrees either side of the complement: 40 &minus; 30 = 10 and 40 + 30 = 70. Lively, but softer than a direct complement.</li>
+              <li><strong>Triadic</strong>: three hues 120 degrees apart: 220, 340, and 460 &minus; 360 = 100. Vibrant and playful; usually one hue should dominate.</li>
+            </ul>
+            <p>The general formula is simply <code>(base + offset) mod 360</code>. A small helper makes it easy to experiment:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>function harmony(base) {
+  const h = (d) =&gt; ((base + d) % 360 + 360) % 360;
+  return {
+    complementary: [base, h(180)],
+    analogous: [h(-30), base, h(30)],
+    splitComplementary: [base, h(150), h(210)],
+    triadic: [base, h(120), h(240)],
+  };
+}
+console.log(harmony(220));
+// complementary: [220, 40], analogous: [190, 220, 250],
+// splitComplementary: [220, 10, 70], triadic: [220, 340, 100]</code></pre>
+            <p>A widely used proportion guideline is the <strong>60-30-10 rule</strong>: roughly 60% of the surface in a dominant (often neutral) color, 30% in a secondary color, and 10% in an accent. It is an interior-design heuristic, not a law, but it explains why a single orange button on a mostly blue-and-white page feels intentional.</p>
+          </section>
+
+          <section class="mb-5" id="building-palette">
+            <h2 class="h3 fw-semibold">4. Building a Practical Palette</h2>
+            <p>A real product palette is organised by <strong>role</strong>, not by how pretty each swatch is. A typical set of roles:</p>
+            <ul>
+              <li><strong>Neutrals</strong>: backgrounds, surfaces, borders, and body text. Usually 8&ndash;10 greys, often slightly tinted toward the brand hue so they do not look dead.</li>
+              <li><strong>Primary</strong>: the brand color, used for primary buttons, links, and focus states.</li>
+              <li><strong>Accent</strong> (optional): a contrasting hue for highlights and calls to action.</li>
+              <li><strong>Semantic</strong>: success (green), warning (amber), danger (red), info (blue). People bring strong expectations to these, so do not repurpose them.</li>
+            </ul>
+            <p>Each role then needs a <strong>scale</strong> of tints and shades, commonly numbered 50 to 900. The lightest steps are used for tinted backgrounds, middle steps for borders and icons, and dark steps for text on light surfaces. Generating the scale in OKLCH by stepping lightness while keeping hue fixed (and easing chroma down at the extremes) gives far more even results than mixing with white and black in RGB.</p>
+            <p><strong>Worked example.</strong> Suppose you are designing a note-taking app. You pick a blue primary at hue 220 because it suggests calm and focus. A complementary orange at hue 40 becomes the accent, reserved for the "New note" button and unread badges. Neutrals are greys tinted very slightly toward 220. For semantics you add a green, an amber, and a red. In CSS, the roles become custom properties so the whole system can be swapped later:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>:root {
+  --color-bg: #ffffff;
+  --color-surface: #f1f5f9;
+  --color-text: #0f172a;
+  --color-text-muted: #475569;
+  --color-primary: #1d4ed8;
+  --color-accent: #ea580c;
+  --color-success: #15803d;
+  --color-danger: #b91c1c;
+}
+.button-primary {
+  background: var(--color-primary);
+  color: #ffffff;
+}</code></pre>
+            <p>For dark mode you redefine the same variables rather than inverting colors: backgrounds become dark neutrals (a very dark grey usually works better than pure black), text becomes a light grey, and saturated colors are typically lightened and desaturated slightly so they do not glow against the dark surface.</p>
+          </section>
+
+          <section class="mb-5" id="contrast">
+            <h2 class="h3 fw-semibold">5. Contrast and Accessibility</h2>
+            <p>A palette is only usable if text and controls can be read. The Web Content Accessibility Guidelines (WCAG 2.x) define a contrast ratio between two colors:</p>
+            <p><code>ratio = (L1 + 0.05) / (L2 + 0.05)</code>, where L1 is the relative luminance of the lighter color and L2 of the darker one. Ratios range from 1:1 (identical) to 21:1 (black on white).</p>
+            <p>Level AA requires at least <strong>4.5:1</strong> for normal text and <strong>3:1</strong> for large text (about 18pt, or 14pt bold) and for meaningful UI graphics such as input borders and icons. Level AAA raises text to 7:1 (4.5:1 for large text). Relative luminance is computed by linearising each sRGB channel and weighting it by how sensitive the eye is to it:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>function channel(c) {
+  const s = c / 255;
+  return s &lt;= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+}
+function luminance(hex) {
+  const n = parseInt(hex.replace('#', ''), 16);
+  const r = (n &gt;&gt; 16) &amp; 255, g = (n &gt;&gt; 8) &amp; 255, b = n &amp; 255;
+  return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
+}
+function contrast(a, b) {
+  const L1 = luminance(a), L2 = luminance(b);
+  const [hi, lo] = L1 &gt; L2 ? [L1, L2] : [L2, L1];
+  return (hi + 0.05) / (lo + 0.05);
+}
+console.log(contrast('#767676', '#ffffff').toFixed(2)); // 4.54
+console.log(contrast('#777777', '#ffffff').toFixed(2)); // 4.48
+console.log(contrast('#1d4ed8', '#ffffff').toFixed(2)); // 6.70
+console.log(contrast('#facc15', '#ffffff').toFixed(2)); // 1.53
+console.log(contrast('#facc15', '#111827').toFixed(2)); // 11.58</code></pre>
+            <p>The results are instructive. <code>#767676</code> is the lightest plain grey that passes AA on white; one step lighter, <code>#777777</code>, fails at 4.48:1. The blue primary passes comfortably with white text. Bright yellow is almost invisible on white (1.53:1) but excellent on a near-black background (11.58:1), which is why warning banners usually pair yellow with dark text.</p>
+            <p>Contrast is not the only accessibility concern. Roughly 1 in 12 men and 1 in 200 women have some form of color vision deficiency, most commonly red&ndash;green. Never use color as the only signal: pair red/green status with icons, labels, or patterns, and check palettes with a color-blindness simulator.</p>
+          </section>
+
+          <section class="mb-5" id="mistakes">
+            <h2 class="h3 fw-semibold">6. Common Mistakes and Practice</h2>
+            <ul>
+              <li><strong>Too many hues.</strong> Every new hue dilutes the others. Most interfaces need one primary, at most one accent, neutrals, and semantic colors.</li>
+              <li><strong>Saturated colors at full strength everywhere.</strong> Large areas of intense color are tiring; save saturation for small, important elements.</li>
+              <li><strong>Pure grey neutrals next to a strong brand color.</strong> They can look cold or muddy; a slight tint toward the brand hue ties things together.</li>
+              <li><strong>Checking contrast by eye.</strong> Monitors and lighting vary; measure with the formula or a contrast checker.</li>
+              <li><strong>Inverting colors for dark mode.</strong> This produces harsh, oversaturated results. Redefine each role deliberately.</li>
+              <li><strong>Ignoring context.</strong> Color meanings vary between cultures and industries; red can signal danger, luck, or a falling stock depending on the audience.</li>
+            </ul>
+            <p><strong>Practice exercises:</strong></p>
+            <ol>
+              <li>Pick a base hue for a fictional brand and use the <code>harmony()</code> helper to list its complementary, analogous, and triadic hues. Choose one scheme and justify it in one sentence.</li>
+              <li>Build a 9-step scale for your primary color in OKLCH and test which steps pass 4.5:1 against white and against your darkest neutral.</li>
+              <li>Take an existing website, convert a screenshot to greyscale, and check whether the primary actions still stand out. If they do not, the design relies on hue alone.</li>
+            </ol>
+          </section>
+
+          <section class="mb-5" id="key-takeaways">
+            <h2 class="h3 fw-semibold">7. Key Takeaways</h2>
+            <ul>
+              <li>Describe colors by hue, saturation, and lightness; prefer perceptual models like OKLCH for building scales.</li>
+              <li>Harmony schemes (monochromatic, analogous, complementary, split-complementary, triadic) are starting points computed as <code>(base + offset) mod 360</code>.</li>
+              <li>Organise palettes by role: neutrals, primary, accent, and semantic colors, each with a tint scale.</li>
+              <li>Meet WCAG contrast: 4.5:1 for body text, 3:1 for large text and UI graphics.</li>
+              <li>Never rely on color alone to convey meaning, and design dark mode deliberately.</li>
+            </ul>
           </section>
 
           <hr class="my-4">
@@ -1851,8 +1947,12 @@ demo();</code></pre>
           <h4 class="fw-semibold">Table of Contents</h4>
           <ol class="list-unstyled mb-0">
             <li><a href="#introduction">1. Introduction</a></li>
-            <li><a href="#core-concepts">2. Core Concepts</a></li>
-            <li><a href="#advanced">3. Advanced Techniques</a></li>
+            <li><a href="#color-models">2. How Color Is Described</a></li>
+            <li><a href="#harmony">3. Color Harmony Schemes</a></li>
+            <li><a href="#building-palette">4. Building a Practical Palette</a></li>
+            <li><a href="#contrast">5. Contrast and Accessibility</a></li>
+            <li><a href="#mistakes">6. Common Mistakes and Practice</a></li>
+            <li><a href="#key-takeaways">7. Key Takeaways</a></li>
           </ol>
         </aside>
       </div>

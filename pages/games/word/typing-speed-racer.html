@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Typing Speed Racer on BlueTEXT.in.">
+  <meta name="description" content="Race a computer car by typing word passages. Pick rival speed, track live WPM and accuracy, and beat your best score in this free browser typing game.">
   <meta name="robots" content="index,follow">
   <title>Typing Speed Racer | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/games/word/typing-speed-racer">
@@ -1790,6 +1790,18 @@ nav[aria-label="Breadcrumb"] li:last-child {
 <!-- MODALS_END -->
 
   <main class="container py-4" id="main-content">
+    <style>
+      .tsr-stats{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem 1.25rem;font-weight:600;margin-bottom:.75rem}
+      .tsr-text{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.1rem;line-height:1.7;text-align:left;padding:.75rem 1rem;border-radius:.75rem;background:rgba(127,127,127,.08);border:1px solid rgba(127,127,127,.25);word-break:break-word;min-height:5rem}
+      .tsr-text .ok{color:#1a9b4b}
+      .tsr-text .bad{color:#fff;background:#d33;border-radius:2px}
+      .tsr-text .cur{border-bottom:2px solid #3b82f6}
+      .tsr-text .todo{opacity:.65}
+      #tsr-input{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:1.05rem}
+      #tsr-input.err{border-color:#d33;box-shadow:0 0 0 .15rem rgba(221,51,51,.25)}
+      .tsr-row{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;align-items:center}
+      .tsr-howto{text-align:left}
+    </style>
     <nav aria-label="Breadcrumb" class="mb-4">
       <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="/">Home</a></li>
@@ -1800,92 +1812,216 @@ nav[aria-label="Breadcrumb"] li:last-child {
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
         <h1 class="mb-2">Typing Speed Racer</h1>
-        <p class="text-muted mb-4">A lightweight client-side version of Typing Speed Racer. Click play to start.</p>
-        
-        <div class="card p-3 bg-dark border rounded-4 mb-4">
-          <canvas id="game-canvas" width="600" height="400" class="border rounded bg-black w-100" style="max-width: 600px; touch-action: none;"></canvas>
+        <p class="text-muted mb-4">Race a computer car by typing a random word passage. Every correct word moves your car forward; finish before the rival to win. Pick the rival's speed, then press Start.</p>
+
+        <div class="card p-3 border rounded-4 mb-3">
+          <canvas id="game-canvas" width="600" height="160" class="border rounded w-100" style="max-width:600px;margin:0 auto;display:block" role="img" aria-label="Race track showing your car and the rival car"></canvas>
         </div>
 
-        <div class="d-flex justify-content-center gap-2 mb-4">
+        <div class="tsr-stats" aria-live="polite">
+          <span>WPM: <span id="tsr-wpm">0</span></span>
+          <span>Accuracy: <span id="tsr-acc">100</span>%</span>
+          <span>Time: <span id="tsr-time">0.0</span>s</span>
+          <span>Best: <span id="tsr-best">-</span> WPM</span>
+        </div>
+        <p id="tsr-status" class="fw-semibold" role="status" aria-live="polite">Press Start to begin.</p>
+
+        <div id="tsr-text" class="tsr-text mb-3" aria-label="Passage to type"></div>
+        <label for="tsr-input" class="visually-hidden">Type the current word, then press space</label>
+        <input id="tsr-input" class="form-control mb-3" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Type the highlighted word, then press space" disabled>
+
+        <div class="tsr-row mb-4">
+          <label for="tsr-level" class="form-label mb-0">Rival speed</label>
+          <select id="tsr-level" class="form-select" style="width:auto">
+            <option value="20">Easy (20 WPM)</option>
+            <option value="35" selected>Normal (35 WPM)</option>
+            <option value="50">Fast (50 WPM)</option>
+            <option value="70">Pro (70 WPM)</option>
+          </select>
+          <label for="tsr-length" class="form-label mb-0">Words</label>
+          <select id="tsr-length" class="form-select" style="width:auto">
+            <option value="15">15</option>
+            <option value="25" selected>25</option>
+            <option value="40">40</option>
+          </select>
           <button id="game-start" class="btn btn-success">Start Game</button>
           <button id="game-reset" class="btn btn-outline-danger">Reset</button>
         </div>
-        
-        <a href="../" class="btn btn-secondary btn-sm">← Back</a>
+
+        <section class="tsr-howto card p-3 rounded-4 mb-4" aria-labelledby="tsr-howto-h">
+          <h2 id="tsr-howto-h" class="h5">How to play</h2>
+          <ul class="mb-0">
+            <li>Choose the rival's speed and passage length, then press <strong>Start Game</strong> (or Enter in the box).</li>
+            <li>A 3-second countdown runs, then the rival starts driving at its set words per minute.</li>
+            <li>Type the underlined word exactly and press <strong>space</strong> (or Enter). Correct words move your car; the box turns red while you have a typo.</li>
+            <li>WPM counts 5 typed characters as one word. Accuracy counts every key you pressed against mistakes.</li>
+            <li>Reach the finish line first to win. Press Reset to stop the race at any time.</li>
+          </ul>
+        </section>
+
+        <a href="../" class="btn btn-secondary btn-sm">&larr; Back</a>
       </div>
     </div>
     <script>
       (function() {
-        const canvas = document.getElementById("game-canvas");
-        const ctx = canvas.getContext("2d");
-        let score = 0;
-        let isPlaying = false;
-        let target = { x: 300, y: 200, r: 30 };
+        "use strict";
+        var WORDS = ["river","garden","pencil","window","rocket","harbor","silver","planet","bridge","candle","forest","lemon","engine","marble","yellow","castle","winter","summer","basket","coffee","ladder","thunder","orange","pocket","signal","valley","button","shadow","jacket","meadow","copper","island","folder","mirror","rabbit","tunnel","anchor","bottle","circle","dragon","feather","guitar","hammer","jungle","kettle","lantern","magnet","needle","oyster","parrot","quiet","ribbon","saddle","tomato","umbrella","velvet","walnut","zebra","the","and","fast","road","race","track","speed","quick","brown","jump","over","lazy","green","light","start","finish","wheel","turn","gear","drive","sky","blue","cloud","stone","water","paper","music","table","chair","sun","moon","star"];
 
-        function draw() {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          
-          if (!isPlaying) {
-            ctx.fillStyle = "#50fa7b";
-            ctx.font = "bold 24px sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillText("TYPING SPEED RACER", canvas.width / 2, canvas.height / 2 - 20);
-            ctx.fillStyle = "#f8f8f2";
-            ctx.font = "14px sans-serif";
-            ctx.fillText("Click 'Start Game' to Play", canvas.width / 2, canvas.height / 2 + 20);
-            return;
-          }
-
-          // Draw Target
-          ctx.beginPath();
-          ctx.arc(target.x, target.y, target.r, 0, Math.PI * 2);
-          ctx.fillStyle = "#ff5555";
-          ctx.fill();
-          ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = 3;
-          ctx.stroke();
-
-          // Draw Score
-          ctx.fillStyle = "#f1fa8c";
-          ctx.font = "bold 16px sans-serif";
-          ctx.textAlign = "left";
-          ctx.fillText("Score: " + score, 20, 40);
+        function shuffle(arr, rnd) {
+          rnd = rnd || Math.random;
+          var a = arr.slice();
+          for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+          return a;
         }
-
-        function moveTarget() {
-          target.x = Math.random() * (canvas.width - 80) + 40;
-          target.y = Math.random() * (canvas.height - 80) + 40;
-          draw();
+        function makePassage(n, rnd) {
+          var out = [], pool = [];
+          while (out.length < n) { if (!pool.length) pool = shuffle(WORDS, rnd); out.push(pool.pop()); }
+          return out;
         }
+        function passageChars(words) { return words.join(" ").length; }
+        // chars of fully completed words incl. the following space
+        function charsDone(words, idx) { var c = 0; for (var i = 0; i < idx; i++) c += words[i].length + 1; return c; }
+        function wpm(chars, ms) { return ms <= 0 ? 0 : Math.round((chars / 5) / (ms / 60000)); }
+        function accuracy(keys, errors) { return keys <= 0 ? 100 : Math.max(0, Math.round(100 * (keys - errors) / keys)); }
+        function isPrefix(typed, word) { return word.indexOf(typed) === 0; }
+        function rivalProgress(rivalWpm, ms, total) { return Math.min(1, (rivalWpm * 5 * ms / 60000) / total); }
+        function winner(playerP, rivalP) { if (playerP >= 1 && rivalP >= 1) return "draw"; if (playerP >= 1) return "player"; if (rivalP >= 1) return "rival"; return null; }
+        var api = { shuffle: shuffle, makePassage: makePassage, passageChars: passageChars, charsDone: charsDone, wpm: wpm, accuracy: accuracy, isPrefix: isPrefix, rivalProgress: rivalProgress, winner: winner, WORDS: WORDS };
+        if (typeof window !== "undefined") window.TypingRacer = api;
+        if (typeof document === "undefined" || !document.getElementById("game-canvas")) return;
 
-        canvas.addEventListener("mousedown", (e) => {
-          if (!isPlaying) return;
-          const rect = canvas.getBoundingClientRect();
-          const scaleX = canvas.width / rect.width;
-          const scaleY = canvas.height / rect.height;
-          const mouseX = (e.clientX - rect.left) * scaleX;
-          const mouseY = (e.clientY - rect.top) * scaleY;
+        var canvas = document.getElementById("game-canvas"), ctx = canvas.getContext("2d");
+        var $ = function(id) { return document.getElementById(id); };
+        var textEl = $("tsr-text"), input = $("tsr-input"), statusEl = $("tsr-status");
+        var st = null, raf = 0, best = 0;
+        try { best = parseInt(localStorage.getItem("tsr-best") || "0", 10) || 0; } catch (e) {}
+        if (best) $("tsr-best").textContent = best;
 
-          const dist = Math.hypot(mouseX - target.x, mouseY - target.y);
-          if (dist < target.r) {
-            score += 10;
-            moveTarget();
+        function newState() {
+          var words = makePassage(parseInt($("tsr-length").value, 10));
+          return { words: words, total: passageChars(words), idx: 0, keys: 0, errors: 0, phase: "count", countEnd: performance.now() + 3000, start: 0, end: 0, rivalWpm: parseInt($("tsr-level").value, 10), result: null };
+        }
+        function renderText() {
+          textEl.textContent = "";
+          if (!st) { textEl.textContent = "Your passage will appear here."; return; }
+          var typed = input.value;
+          st.words.forEach(function(w, i) {
+            var span = document.createElement("span");
+            if (i < st.idx) { span.className = "ok"; span.textContent = w; }
+            else if (i === st.idx) {
+              span.className = "cur";
+              for (var k = 0; k < w.length; k++) {
+                var c = document.createElement("span");
+                c.textContent = w[k];
+                if (k < typed.length) c.className = typed[k] === w[k] ? "ok" : "bad";
+                else c.className = "todo";
+                span.appendChild(c);
+              }
+              if (typed.length > w.length) { var x = document.createElement("span"); x.className = "bad"; x.textContent = typed.slice(w.length); span.appendChild(x); }
+            } else { span.className = "todo"; span.textContent = w; }
+            textEl.appendChild(span);
+            if (i < st.words.length - 1) textEl.appendChild(document.createTextNode(" "));
+          });
+        }
+        function playerP() { return st ? charsDone(st.words, st.idx) / (st.total + 1) : 0; }
+        function elapsed(now) { return st && st.start ? ((st.end || now) - st.start) : 0; }
+        function drawCar(x, y, body, label) {
+          ctx.fillStyle = body;
+          ctx.beginPath(); ctx.moveTo(x - 30, y + 8); ctx.lineTo(x - 30, y - 4); ctx.lineTo(x - 14, y - 6); ctx.lineTo(x - 6, y - 16); ctx.lineTo(x + 14, y - 16); ctx.lineTo(x + 22, y - 6); ctx.lineTo(x + 30, y - 2); ctx.lineTo(x + 30, y + 8); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = "#cde8ff"; ctx.fillRect(x - 3, y - 13, 14, 7);
+          ctx.fillStyle = "#111"; ctx.beginPath(); ctx.arc(x - 17, y + 9, 6, 0, 7); ctx.arc(x + 18, y + 9, 6, 0, 7); ctx.fill();
+          ctx.fillStyle = "#fff"; ctx.font = "bold 12px sans-serif"; ctx.textAlign = "left"; ctx.fillText(label, 8, y - 22);
+        }
+        function draw(now) {
+          var W = canvas.width, H = canvas.height, left = 50, right = W - 50;
+          ctx.fillStyle = "#2b2f36"; ctx.fillRect(0, 0, W, H);
+          ctx.strokeStyle = "#f5d142"; ctx.setLineDash([16, 12]); ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); ctx.stroke(); ctx.setLineDash([]);
+          for (var r = 0; r < 8; r++) { ctx.fillStyle = r % 2 ? "#fff" : "#000"; ctx.fillRect(right + 30, r * H / 8, 10, H / 8); ctx.fillStyle = r % 2 ? "#000" : "#fff"; ctx.fillRect(right + 40, r * H / 8, 10, H / 8); }
+          var pp = playerP(), rp = 0;
+          if (st && st.start) rp = rivalProgress(st.rivalWpm, elapsed(now), st.total);
+          drawCar(left + (right - left) * pp, H / 4 + 10, "#2f7cf6", "YOU");
+          drawCar(left + (right - left) * rp, 3 * H / 4 + 10, "#e0453a", "RIVAL " + (st ? st.rivalWpm : $("tsr-level").value) + " WPM");
+          if (st && st.phase === "count") {
+            var s = Math.ceil((st.countEnd - now) / 1000);
+            ctx.fillStyle = "rgba(0,0,0,.55)"; ctx.fillRect(0, 0, W, H);
+            ctx.fillStyle = "#fff"; ctx.font = "bold 56px sans-serif"; ctx.textAlign = "center"; ctx.fillText(String(Math.max(1, s)), W / 2, H / 2 + 20);
           }
+          return rp;
+        }
+        function updateStats(now) {
+          var ms = elapsed(now);
+          var chars = st ? charsDone(st.words, st.idx) : 0;
+          $("tsr-wpm").textContent = wpm(chars, ms);
+          $("tsr-acc").textContent = st ? accuracy(st.keys, st.errors) : 100;
+          $("tsr-time").textContent = (ms / 1000).toFixed(1);
+        }
+        function finish(result, now) {
+          st.phase = "done"; st.end = now; st.result = result;
+          input.disabled = true;
+          var ms = st.end - st.start, w = wpm(charsDone(st.words, st.idx), ms);
+          var msg = result === "player" ? "You win! " : result === "draw" ? "Photo finish - it's a draw! " : "The rival crossed first. ";
+          if (result !== "rival" && w > best) { best = w; $("tsr-best").textContent = best; try { localStorage.setItem("tsr-best", String(best)); } catch (e) {} msg += "New best! "; }
+          statusEl.textContent = msg + w + " WPM at " + accuracy(st.keys, st.errors) + "% accuracy. Press Start to race again.";
+          $("game-start").textContent = "Race Again";
+        }
+        function loop(now) {
+          raf = 0;
+          if (!st) { draw(now); return; }
+          if (st.phase === "count" && now >= st.countEnd) {
+            st.phase = "race"; st.start = now; input.disabled = false; input.focus();
+            statusEl.textContent = "Go! Type the underlined word and press space.";
+          }
+          var rp = draw(now);
+          if (st.phase === "race") {
+            var res = winner(st.idx >= st.words.length ? 1 : 0, rp);
+            if (res) finish(res, now);
+          }
+          updateStats(now);
+          if (st.phase !== "done") raf = requestAnimationFrame(loop);
+        }
+        function start() {
+          if (raf) cancelAnimationFrame(raf);
+          st = newState(); input.value = ""; input.classList.remove("err"); input.disabled = true;
+          statusEl.textContent = "Get ready...";
+          renderText(); raf = requestAnimationFrame(loop);
+        }
+        function reset() {
+          if (raf) cancelAnimationFrame(raf); raf = 0;
+          st = null; input.value = ""; input.disabled = true; input.classList.remove("err");
+          statusEl.textContent = "Press Start to begin.";
+          $("game-start").textContent = "Start Game";
+          renderText(); updateStats(0); draw(performance.now());
+        }
+        function submitWord() {
+          var w = st.words[st.idx];
+          if (input.value === w) {
+            st.idx++; input.value = ""; input.classList.remove("err");
+            if (st.idx >= st.words.length) { var now = performance.now(); draw(now); finish(winner(1, rivalProgress(st.rivalWpm, now - st.start, st.total)), now); updateStats(now); }
+          } else { st.errors++; input.classList.add("err"); }
+          renderText();
+        }
+        input.addEventListener("keydown", function(e) {
+          if (!st || st.phase !== "race") return;
+          if (e.key === " " || e.key === "Enter") { e.preventDefault(); st.keys++; submitWord(); }
         });
-
-        document.getElementById("game-start").addEventListener("click", () => {
-          isPlaying = true;
-          score = 0;
-          moveTarget();
+        input.addEventListener("input", function() {
+          if (!st || st.phase !== "race") return;
+          var v = input.value;
+          if (/\s$/.test(v)) { input.value = v.replace(/\s+/g, ""); st.keys++; submitWord(); return; } // mobile keyboards
+          st.keys++;
+          var ok = isPrefix(v, st.words[st.idx]);
+          if (!ok && !input.classList.contains("err")) st.errors++;
+          input.classList.toggle("err", !ok);
+          renderText();
         });
-
-        document.getElementById("game-reset").addEventListener("click", () => {
-          isPlaying = false;
-          score = 0;
-          draw();
+        $("game-start").addEventListener("click", start);
+        $("game-reset").addEventListener("click", reset);
+        $("tsr-level").addEventListener("change", function() { if (!st) draw(performance.now()); });
+        document.addEventListener("keydown", function(e) {
+          if (e.key === "Enter" && !e.defaultPrevented && (!st || st.phase === "done") && (document.activeElement === document.body || document.activeElement === input)) { e.preventDefault(); start(); }
         });
-
-        draw();
+        reset();
       })();
     </script>
   </main>

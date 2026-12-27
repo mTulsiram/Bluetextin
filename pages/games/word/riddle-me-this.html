@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Riddle Me This on BlueTEXT.in.">
+  <meta name="description" content="Play Riddle Me This free in your browser: solve 10 random riddles from 48 originals, with three guesses, optional hints, scoring and a saved best score.">
   <meta name="robots" content="index,follow">
   <title>Riddle Me This | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/games/word/riddle-me-this">
@@ -1797,96 +1797,235 @@ nav[aria-label="Breadcrumb"] li:last-child {
         <li class="breadcrumb-item active" aria-current="page">Riddle Me This</li>
       </ol>
     </nav>
+    <style>
+      .rmt-card{max-width:640px;margin:0 auto;text-align:left}
+      .rmt-riddle{font-size:1.2rem;line-height:1.5;min-height:4.5em}
+      .rmt-stats{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;justify-content:center;font-weight:600}
+      .rmt-feedback{min-height:1.6em;font-weight:600}
+      .rmt-ok{color:#16a34a}.rmt-bad{color:#dc2626}.rmt-info{color:#2563eb}
+      .rmt-hint{font-style:italic;opacity:.85;min-height:1.4em}
+      .rmt-form{display:flex;gap:.5rem;flex-wrap:wrap}
+      .rmt-form input{flex:1 1 200px;min-width:0;padding:.5rem .75rem;border-radius:.5rem;border:1px solid #94a3b8;font-size:1rem}
+      .rmt-actions{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:center}
+      .rmt-actions svg{width:1em;height:1em;vertical-align:-.15em;margin-right:.25rem}
+      #game-canvas{display:none}
+      .rmt-howto{max-width:640px;margin:0 auto;text-align:left}
+    </style>
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
         <h1 class="mb-2">Riddle Me This</h1>
-        <p class="text-muted mb-4">A lightweight client-side version of Riddle Me This. Click play to start.</p>
-        
-        <div class="card p-3 bg-dark border rounded-4 mb-4">
-          <canvas id="game-canvas" width="600" height="400" class="border rounded bg-black w-100" style="max-width: 600px; touch-action: none;"></canvas>
+        <p class="text-muted mb-4">Solve 10 riddles drawn at random from 48 originals. Type your answer, take a hint for fewer points, or skip. You get three guesses per riddle.</p>
+
+        <div class="card p-3 border rounded-4 mb-3 rmt-card">
+          <canvas id="game-canvas" width="600" height="400" aria-hidden="true"></canvas>
+          <div class="rmt-stats mb-2" aria-live="polite">
+            <span>Riddle <span id="rmt-num">0</span>/<span id="rmt-total">10</span></span>
+            <span>Score <span id="rmt-score">0</span></span>
+            <span>Guesses left <span id="rmt-guesses">3</span></span>
+            <span>Best <span id="rmt-best">0</span></span>
+          </div>
+          <p id="rmt-riddle" class="rmt-riddle mb-2">Press Start Game to get your first riddle.</p>
+          <p id="rmt-hint" class="rmt-hint mb-2"></p>
+          <form id="rmt-form" class="rmt-form mb-2" autocomplete="off">
+            <label for="rmt-input" class="visually-hidden">Your answer</label>
+            <input id="rmt-input" type="text" placeholder="Your answer" aria-label="Your answer" maxlength="40" disabled>
+            <button id="rmt-submit" type="submit" class="btn btn-primary" disabled>Answer</button>
+          </form>
+          <p id="rmt-feedback" class="rmt-feedback mb-2" role="status" aria-live="polite"></p>
+          <div class="rmt-actions">
+            <button id="rmt-hint-btn" type="button" class="btn btn-outline-secondary btn-sm" disabled aria-label="Show hint (costs points)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>Hint</button>
+            <button id="rmt-skip" type="button" class="btn btn-outline-secondary btn-sm" disabled aria-label="Skip riddle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 4l10 8-10 8V4zM19 5v14"/></svg>Skip</button>
+            <button id="rmt-next" type="button" class="btn btn-outline-primary btn-sm" disabled aria-label="Next riddle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>Next</button>
+          </div>
         </div>
 
         <div class="d-flex justify-content-center gap-2 mb-4">
           <button id="game-start" class="btn btn-success">Start Game</button>
           <button id="game-reset" class="btn btn-outline-danger">Reset</button>
         </div>
-        
-        <a href="../" class="btn btn-secondary btn-sm">← Back</a>
+
+        <section class="rmt-howto card p-3 border rounded-4 mb-4" aria-labelledby="rmt-howto-title">
+          <h2 id="rmt-howto-title" class="h5">How to play</h2>
+          <ul class="mb-0">
+            <li>Press <strong>Start Game</strong>. Each round has 10 riddles picked at random.</li>
+            <li>Type an answer and press Enter. Case, spaces and "a"/"an"/"the" are ignored.</li>
+            <li>A correct answer scores 10 points, minus 3 for each wrong guess and 4 if you used the hint (minimum 1).</li>
+            <li>Three wrong guesses or a skip reveals the answer and scores 0. Press <strong>Next</strong> (or Enter) to continue.</li>
+            <li>Your best score is saved in this browser. <strong>Reset</strong> clears the current round.</li>
+          </ul>
+        </section>
+
+        <a href="../" class="btn btn-secondary btn-sm">Back</a>
       </div>
     </div>
+
     <script>
-      (function() {
-        const canvas = document.getElementById("game-canvas");
-        const ctx = canvas.getContext("2d");
-        let score = 0;
-        let isPlaying = false;
-        let target = { x: 300, y: 200, r: 30 };
+    (function () {
+      "use strict";
+      var RIDDLES = [
+        ["I have keys but open no locks, and space but hold no room. What am I?", ["keyboard"], "You may be using one right now."],
+        ["The more of me you take, the more you leave behind. What am I?", ["footsteps", "steps", "footprints"], "Think about walking."],
+        ["I have a neck but no head, and I often wear a cap. What am I?", ["bottle"], "You drink from it."],
+        ["I go up and down the stairs without ever moving. What am I?", ["staircase", "stairs", "carpet", "banister", "railing"], "You climb on me."],
+        ["The more I dry, the wetter I get. What am I?", ["towel"], "Found in the bathroom."],
+        ["I have hands that point but cannot wave. What am I?", ["clock", "watch"], "Tick tock."],
+        ["I am full of holes yet I still hold water. What am I?", ["sponge"], "Used for washing dishes."],
+        ["What has one eye but cannot see?", ["needle"], "Used with thread."],
+        ["What gets broken the moment you say its name?", ["silence"], "Shh."],
+        ["I have cities but no houses, rivers but no water, and forests but no trees. What am I?", ["map"], "Useful for travel."],
+        ["What can you catch but never throw?", ["cold", "a cold"], "Achoo."],
+        ["What runs all day yet never walks, and has a mouth but never talks?", ["river"], "It flows to the sea."],
+        ["I come down but never go up. What am I?", ["rain"], "Bring an umbrella."],
+        ["What has teeth but cannot bite?", ["comb", "zipper", "saw", "gear"], "Used on hair."],
+        ["What has a thumb and four fingers but is not alive?", ["glove", "mitten"], "Worn in winter."],
+        ["The more there is of me, the less you can see. What am I?", ["darkness", "dark", "fog"], "Turn on a light."],
+        ["What belongs to you, but other people use it more than you do?", ["name", "your name"], "People call you by it."],
+        ["I am tall when I am young and short when I am old. What am I?", ["candle"], "I have a wick."],
+        ["What has many leaves but no stem, and a spine but no bones?", ["book"], "You read it."],
+        ["What month of the year has 28 days?", ["all", "all of them", "every month", "all months"], "February is not the only one."],
+        ["What can travel around the world while staying in a corner?", ["stamp", "postage stamp"], "Found on an envelope."],
+        ["What has a head and a tail but no body?", ["coin"], "Flip it."],
+        ["What goes up but never comes down?", ["age", "your age"], "It changes on your birthday."],
+        ["I shave every day, but my beard stays the same. Who am I?", ["barber"], "A job in a shop."],
+        ["What has four wheels and flies?", ["garbage truck", "rubbish truck", "trash truck", "dump truck"], "The flies are insects."],
+        ["What is so fragile that saying its name breaks it?", ["silence"], "Quiet please."],
+        ["What can fill a room but takes up no space?", ["light"], "Flip a switch."],
+        ["If you drop me I am sure to crack, but smile at me and I will smile back. What am I?", ["mirror"], "You see yourself in it."],
+        ["What has words but never speaks?", ["book", "sign", "newspaper"], "Found in a library."],
+        ["What kind of band never plays music?", ["rubber band", "elastic band", "elastic"], "It stretches."],
+        ["What has legs but cannot walk?", ["table", "chair", "desk"], "You eat at one."],
+        ["What gets wetter the more it dries, and hangs on a rail?", ["towel"], "Bath time."],
+        ["What starts with T, ends with T, and has T in it?", ["teapot"], "Brew something."],
+        ["Forward I am heavy, backward I am not. What am I?", ["ton"], "Spell it backward."],
+        ["What has a bottom at the top?", ["leg", "legs"], "Part of your body."],
+        ["I can be cracked, made, told and played. What am I?", ["joke"], "It makes you laugh."],
+        ["What can you hold in your right hand but never in your left hand?", ["left hand", "your left hand", "left elbow", "your left elbow"], "Part of your body."],
+        ["What is always in front of you but cannot be seen?", ["future", "the future"], "Tomorrow and beyond."],
+        ["What has a ring but no finger?", ["phone", "telephone", "bell"], "Hello?"],
+        ["What can you keep after giving it to someone?", ["word", "your word", "promise"], "Keep it, don't break it."],
+        ["What room has no doors, no walls and no windows?", ["mushroom"], "It grows in damp places."],
+        ["I fly without wings and cry without eyes. What am I?", ["cloud"], "Floats in the sky."],
+        ["What invention lets you look right through a wall?", ["window"], "It is made of glass."],
+        ["What has one head, one foot and four legs?", ["bed"], "You sleep in it."],
+        ["What is black when you buy it, red when you use it, and grey when you throw it away?", ["charcoal", "coal"], "Used on a grill."],
+        ["What has to be broken before you can use it?", ["egg"], "Breakfast."],
+        ["I am an odd number. Take away one letter and I become even. What number am I?", ["seven", "7"], "Remove the S."],
+        ["What has thirteen hearts but no other organs?", ["deck of cards", "deck", "cards", "pack of cards"], "Used to play games."]
+      ];
 
-        function draw() {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          
-          if (!isPlaying) {
-            ctx.fillStyle = "#50fa7b";
-            ctx.font = "bold 24px sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillText("RIDDLE ME THIS", canvas.width / 2, canvas.height / 2 - 20);
-            ctx.fillStyle = "#f8f8f2";
-            ctx.font = "14px sans-serif";
-            ctx.fillText("Click 'Start Game' to Play", canvas.width / 2, canvas.height / 2 + 20);
-            return;
-          }
-
-          // Draw Target
-          ctx.beginPath();
-          ctx.arc(target.x, target.y, target.r, 0, Math.PI * 2);
-          ctx.fillStyle = "#ff5555";
-          ctx.fill();
-          ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = 3;
-          ctx.stroke();
-
-          // Draw Score
-          ctx.fillStyle = "#f1fa8c";
-          ctx.font = "bold 16px sans-serif";
-          ctx.textAlign = "left";
-          ctx.fillText("Score: " + score, 20, 40);
+      function normalize(s) {
+        return String(s).toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\b(a|an|the)\b/g, " ").replace(/\s+/g, " ").trim();
+      }
+      function isCorrect(guess, answers) {
+        var g = normalize(guess);
+        if (!g) return false;
+        for (var i = 0; i < answers.length; i++) {
+          var a = normalize(answers[i]);
+          if (g === a || g === a + "s" || g + "s" === a) return true;
         }
-
-        function moveTarget() {
-          target.x = Math.random() * (canvas.width - 80) + 40;
-          target.y = Math.random() * (canvas.height - 80) + 40;
-          draw();
+        return false;
+      }
+      function scoreFor(wrong, hinted) {
+        return Math.max(1, 10 - 3 * wrong - (hinted ? 4 : 0));
+      }
+      function shuffle(arr, rnd) {
+        rnd = rnd || Math.random;
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(rnd() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
         }
+        return a;
+      }
+      var ROUND = 10, MAX_GUESSES = 3;
+      if (typeof window !== "undefined") window.RiddleRules = { RIDDLES: RIDDLES, normalize: normalize, isCorrect: isCorrect, scoreFor: scoreFor, shuffle: shuffle };
+      if (typeof document === "undefined" || !document.getElementById("rmt-riddle")) return;
 
-        canvas.addEventListener("mousedown", (e) => {
-          if (!isPlaying) return;
-          const rect = canvas.getBoundingClientRect();
-          const scaleX = canvas.width / rect.width;
-          const scaleY = canvas.height / rect.height;
-          const mouseX = (e.clientX - rect.left) * scaleX;
-          const mouseY = (e.clientY - rect.top) * scaleY;
+      function $(id) { return document.getElementById(id); }
+      var el = {
+        num: $("rmt-num"), total: $("rmt-total"), score: $("rmt-score"), guesses: $("rmt-guesses"), best: $("rmt-best"),
+        riddle: $("rmt-riddle"), hint: $("rmt-hint"), form: $("rmt-form"), input: $("rmt-input"), submit: $("rmt-submit"),
+        feedback: $("rmt-feedback"), hintBtn: $("rmt-hint-btn"), skip: $("rmt-skip"), next: $("rmt-next")
+      };
+      var best = 0;
+      try { best = parseInt(localStorage.getItem("rmt-best"), 10) || 0; } catch (e) {}
+      var st = null;
 
-          const dist = Math.hypot(mouseX - target.x, mouseY - target.y);
-          if (dist < target.r) {
-            score += 10;
-            moveTarget();
-          }
-        });
-
-        document.getElementById("game-start").addEventListener("click", () => {
-          isPlaying = true;
-          score = 0;
-          moveTarget();
-        });
-
-        document.getElementById("game-reset").addEventListener("click", () => {
-          isPlaying = false;
-          score = 0;
-          draw();
-        });
-
-        draw();
-      })();
+      function setFeedback(text, cls) { el.feedback.textContent = text; el.feedback.className = "rmt-feedback mb-2 " + (cls || ""); }
+      function setPlaying(on) {
+        el.input.disabled = !on; el.submit.disabled = !on; el.hintBtn.disabled = !on || (st && st.hinted); el.skip.disabled = !on;
+      }
+      function render() {
+        el.total.textContent = ROUND;
+        el.num.textContent = st ? Math.min(st.idx + 1, ROUND) : 0;
+        el.score.textContent = st ? st.score : 0;
+        el.guesses.textContent = st ? MAX_GUESSES - st.wrong : MAX_GUESSES;
+        el.best.textContent = best;
+      }
+      function showRiddle() {
+        var r = st.list[st.idx];
+        st.wrong = 0; st.hinted = false; st.done = false;
+        el.riddle.textContent = r[0]; el.hint.textContent = ""; el.input.value = "";
+        setFeedback("", ""); setPlaying(true); el.next.disabled = true; render(); el.input.focus();
+      }
+      function finishRiddle(text, cls) {
+        st.done = true; setPlaying(false); el.next.disabled = false;
+        setFeedback(text, cls); render(); el.next.focus();
+      }
+      function endRound() {
+        st.over = true;
+        if (st.score > best) { best = st.score; try { localStorage.setItem("rmt-best", String(best)); } catch (e) {} }
+        el.riddle.textContent = "Round over! You scored " + st.score + " of " + (ROUND * 10) + " points, solving " + st.solved + " of " + ROUND + " riddles.";
+        el.hint.textContent = ""; setFeedback("Press Start Game to play another round.", "rmt-info");
+        setPlaying(false); el.next.disabled = true; render(); $("game-start").focus();
+      }
+      function start() {
+        st = { list: shuffle(RIDDLES).slice(0, ROUND), idx: 0, score: 0, solved: 0, wrong: 0, hinted: false, done: false, over: false };
+        $("game-start").textContent = "New Round";
+        showRiddle();
+      }
+      function reset() {
+        st = null; el.riddle.textContent = "Press Start Game to get your first riddle."; el.hint.textContent = "";
+        el.input.value = ""; setFeedback("", ""); setPlaying(false); el.next.disabled = true;
+        $("game-start").textContent = "Start Game"; render();
+      }
+      function next() {
+        if (!st || !st.done || st.over) return;
+        st.idx++;
+        if (st.idx >= ROUND) endRound(); else showRiddle();
+      }
+      el.form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (!st || st.done || st.over) return;
+        var guess = el.input.value;
+        if (!normalize(guess)) { setFeedback("Type an answer first.", "rmt-info"); return; }
+        var r = st.list[st.idx];
+        if (isCorrect(guess, r[1])) {
+          var pts = scoreFor(st.wrong, st.hinted);
+          st.score += pts; st.solved++;
+          finishRiddle("Correct! The answer is \"" + r[1][0] + "\". +" + pts + " points.", "rmt-ok");
+        } else {
+          st.wrong++;
+          if (st.wrong >= MAX_GUESSES) finishRiddle("Out of guesses. The answer was \"" + r[1][0] + "\".", "rmt-bad");
+          else { setFeedback("Not quite. Try again.", "rmt-bad"); el.input.select(); render(); }
+        }
+      });
+      el.hintBtn.addEventListener("click", function () {
+        if (!st || st.done || st.hinted) return;
+        st.hinted = true; el.hint.textContent = "Hint: " + st.list[st.idx][2]; el.hintBtn.disabled = true; el.input.focus();
+      });
+      el.skip.addEventListener("click", function () {
+        if (!st || st.done) return;
+        finishRiddle("Skipped. The answer was \"" + st.list[st.idx][1][0] + "\".", "rmt-info");
+      });
+      el.next.addEventListener("click", next);
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" && st && st.done && !st.over && document.activeElement !== el.next) { e.preventDefault(); next(); }
+      });
+      $("game-start").addEventListener("click", start);
+      $("game-reset").addEventListener("click", reset);
+      render();
+    })();
     </script>
   </main>
 

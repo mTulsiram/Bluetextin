@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Wav To Mp3 Converter — free client-side tool on BlueTEXT.in.">
+  <meta name="description" content="WAV Inspector &amp; Re-encoder: read WAV headers and levels, resample, mix to mono or normalize, and export 16-bit WAV in your browser. Does not create MP3.">
   <meta name="robots" content="index,follow">
-  <title>Wav To Mp3 Converter | BlueTEXT</title>
+  <title>WAV Inspector &amp; Re-encoder | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/videos/wav-to-mp3-converter">
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1555,49 +1555,72 @@ nav[aria-label="Breadcrumb"] li:last-child {
 </style>
   <style>
   .ide-container { display:flex;flex-direction:column;gap:1.5rem;background:#1e1e1e;color:#d4d4d4;border-radius:12px;padding:1.5rem;font-family:'Fira Code',monospace,Consolas,Courier;border:1px solid #333;box-shadow:0 10px 30px rgba(0,0,0,.3); }
-  .ide-header { display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #333;padding-bottom:.8rem;margin-bottom:1rem; }
-  .ide-title { font-size:1.25rem;color:#61afef;font-weight:bold;display:flex;align-items:center;gap:.5rem; }
+  .ide-header { display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #333;padding-bottom:.8rem;margin-bottom:1rem;flex-wrap:wrap;gap:.5rem; }
+  .ide-title { font-size:1.25rem;color:#61afef;font-weight:bold;display:flex;align-items:center;gap:.5rem;margin:0; }
   .ide-body { display:grid;grid-template-columns:1fr 1fr;gap:1.5rem; }
   @media(max-width:992px){ .ide-body{ grid-template-columns:1fr; } }
   .ide-panel { display:flex;flex-direction:column;gap:1rem;background:#252526;border-radius:8px;padding:1.2rem;border:1px solid #3c3c3c; }
   .ide-panel-title { font-size:.95rem;text-transform:uppercase;letter-spacing:.05em;color:#abb2bf;border-bottom:1px solid #3c3c3c;padding-bottom:.5rem;margin-bottom:.5rem;display:flex;justify-content:space-between;align-items:center; }
-  .ide-input { width:100%;background:#1e1e1e;color:#9cdcfe;border:1px solid #3c3c3c;border-radius:6px;padding:.8rem;font-family:inherit;font-size:.9rem;resize:vertical; }
+  .ide-input { width:100%;background:#1e1e1e;color:#9cdcfe;border:1px solid #3c3c3c;border-radius:6px;padding:.5rem;font-family:inherit;font-size:.9rem; }
   .ide-input:focus { outline:none;border-color:#61afef; }
-  .ide-control-group { display:flex;flex-wrap:wrap;gap:.6rem; }
-  .ide-btn { background:#3a3d41;color:#fff;border:1px solid #4b4e52;border-radius:6px;padding:.5rem 1rem;cursor:pointer;font-family:inherit;font-size:.85rem;transition:background .2s; }
-  .ide-btn:hover { background:#4b4e52; }
+  .ide-control-group { display:flex;flex-wrap:wrap;gap:.6rem;align-items:center; }
+  .ide-btn { background:#3a3d41;color:#fff;border:1px solid #4b4e52;border-radius:6px;padding:.5rem 1rem;cursor:pointer;font-family:inherit;font-size:.85rem;transition:background .2s;text-decoration:none;display:inline-flex;align-items:center;gap:.4rem; }
+  .ide-btn:hover { background:#4b4e52;color:#fff; }
+  .ide-btn[disabled] { opacity:.5;cursor:not-allowed; }
   .ide-btn-primary { background:#007acc;border-color:#0062a3; }
   .ide-btn-primary:hover { background:#0062a3; }
   .ide-status { font-size:.8rem;color:#98c379; }
   .ide-error { color:#e06c75; }
   .drop-zone { border:2px dashed #4b4e52;border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:#1e1e1e;transition:border-color .2s; }
+  .drop-zone.drag, .drop-zone:hover { border-color:#61afef; }
+  .wi-label { font-size:.8rem;color:#abb2bf;display:block;margin-bottom:.25rem; }
+  .wi-grid { display:grid;grid-template-columns:1fr 1fr;gap:.8rem; }
+  .wi-table { width:100%;font-size:.85rem;border-collapse:collapse; }
+  .wi-table td { padding:.25rem .4rem;border-bottom:1px solid #333; }
+  .wi-table td:first-child { color:#61afef;width:45%; }
+  .wi-progress { width:100%;height:8px;background:#111;border-radius:4px;overflow:hidden; }
+  .wi-progress > div { height:100%;width:0;background:#007acc;transition:width .1s; }
+  .wi-note { font-size:.8rem;color:#abb2bf;line-height:1.5; }
+  .wi-check { display:flex;align-items:center;gap:.4rem;font-size:.85rem; }
 </style>
 </head>
 <body>
   <div id="header-component"><!-- HEADER_START --><!-- HEADER_END --></div>
   <!-- MODALS_START --><!-- MODALS_END -->
   <main class="container py-4" id="main-content">
+    <nav aria-label="breadcrumb" class="mb-3"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="/">Home</a></li><li class="breadcrumb-item"><a href="/pages/tools/">Tools</a></li><li class="breadcrumb-item active" aria-current="page">WAV Inspector &amp; Re-encoder</li></ol></nav>
     <div class="ide-container">
       <div class="ide-header">
-        <div class="ide-title">🔧 Wav To Mp3 Converter</div>
+        <h1 class="ide-title"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12h2M6 8v8M10 4v16M14 7v10M18 10v4M22 12h-2"/></svg> WAV Inspector &amp; Re-encoder</h1>
         <div class="ide-status" id="global-status">Ready</div>
       </div>
+      <p class="wi-note" style="margin:0">Read the header and levels of any WAV file, then re-encode it as a 16-bit PCM WAV: change the sample rate, mix down to mono, or normalize the volume. Everything runs in your browser and your file is never uploaded. <strong>This tool does not create MP3 files.</strong> It outputs WAV only.</p>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Audio File Input</div>
-      <div class="drop-zone" id="wav-drop">Drop WAV / OGG / FLAC File</div>
-      <input type="file" id="wav-file" style="display: none;" accept="audio/*">
+      <div class="drop-zone" id="wav-drop" tabindex="0" role="button">Drop a WAV file here or click to choose</div>
+      <input type="file" id="wav-file" style="display: none;" accept=".wav,audio/wav,audio/x-wav,audio/wave">
+      <div class="wi-grid">
+        <div><label class="wi-label" for="wi-rate">Output sample rate</label>
+          <select id="wi-rate" class="ide-input"><option value="0">Keep original</option><option value="48000">48000 Hz</option><option value="44100">44100 Hz</option><option value="32000">32000 Hz</option><option value="22050">22050 Hz</option><option value="16000">16000 Hz</option><option value="8000">8000 Hz</option></select></div>
+        <div><label class="wi-label" for="wi-chan">Output channels</label>
+          <select id="wi-chan" class="ide-input"><option value="0">Keep original</option><option value="1">Mono (mix down)</option><option value="2">Stereo</option></select></div>
+      </div>
+      <label class="wi-check"><input type="checkbox" id="wi-norm"> Normalize peak to -1 dBFS</label>
+      <div class="ide-control-group">
+        <button class="ide-btn ide-btn-primary" id="wi-encode" disabled>Re-encode to WAV</button>
+        <a class="ide-btn" id="wi-download" style="display:none" download="output.wav"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg> Download WAV</a>
+      </div>
+      <div class="wi-progress" aria-hidden="true"><div id="wi-bar"></div></div>
     </div>
     <div class="ide-panel">
-      <div class="ide-panel-title">Audio Player & Info</div>
+      <div class="ide-panel-title">Audio Player &amp; Info</div>
       <audio id="wav-player" controls style="width:100%;margin-bottom:0.5rem;"></audio>
       <div id="wav-info" style="padding:1rem;background:#111;border-radius:6px;font-size:0.85rem;color:#abb2bf;min-height:100px;">
-        Load an audio file to preview it here.
-        <br><br>
-        <strong style="color:#d19a66">⚠️ True WAV→MP3 encoding</strong> requires the <a href="https://github.com/nicktindall/lamejs" target="_blank" style="color:#61afef">lamejs</a> library or a server-side FFmpeg process.
-        <br>Integrate lamejs for pure client-side MP3 encoding.
+        Load a WAV file to see its format, duration and levels here.
       </div>
     </div></div>
+      <p class="wi-note" style="margin:0">Supported input: uncompressed PCM WAV (8, 16, 24 or 32-bit integer) and 32/64-bit float WAV, including WAVE_FORMAT_EXTENSIBLE. Compressed WAV variants (ADPCM, mu-law) are reported but not converted. Resampling uses linear interpolation, which is fine for speech and previews but not mastering quality.</p>
     </div>
   </main>
   <div id="footer-component"><!-- FOOTER_START --><!-- FOOTER_END --></div>
@@ -1605,24 +1628,156 @@ nav[aria-label="Breadcrumb"] li:last-child {
   <script>
   (function(){
     "use strict";
+    var $ = function (id) { return document.getElementById(id); };
+    var state = { wav: null, file: null, outUrl: null, inUrl: null };
     function setStatus(text, isError) {
-      const el = document.getElementById('global-status');
+      var el = $('global-status');
       if (el) { el.textContent = text; el.className = isError ? 'ide-status ide-error' : 'ide-status'; }
     }
-    
-    document.getElementById('wav-drop').addEventListener('click', () => document.getElementById('wav-file').click());
-    document.getElementById('wav-file').addEventListener('change', e => {
-      const f = e.target.files[0];
+    function fourcc(dv, o) { return String.fromCharCode(dv.getUint8(o), dv.getUint8(o + 1), dv.getUint8(o + 2), dv.getUint8(o + 3)); }
+
+    function parseWav(buf) {
+      var dv = new DataView(buf);
+      if (buf.byteLength < 12 || fourcc(dv, 0) !== 'RIFF' || fourcc(dv, 8) !== 'WAVE') throw new Error('Not a RIFF/WAVE file');
+      var o = 12, fmt = null, data = null, chunks = [];
+      while (o + 8 <= buf.byteLength) {
+        var id = fourcc(dv, o), size = dv.getUint32(o + 4, true);
+        chunks.push(id.trim() + ' (' + size + ' B)');
+        if (id === 'fmt ') {
+          fmt = { tag: dv.getUint16(o + 8, true), channels: dv.getUint16(o + 10, true), rate: dv.getUint32(o + 12, true),
+            byteRate: dv.getUint32(o + 16, true), blockAlign: dv.getUint16(o + 20, true), bits: dv.getUint16(o + 22, true) };
+          if (fmt.tag === 0xFFFE && size >= 40) fmt.tag = dv.getUint16(o + 32, true);
+        } else if (id === 'data') {
+          data = { offset: o + 8, size: Math.min(size, buf.byteLength - o - 8) };
+        }
+        o += 8 + size + (size & 1);
+      }
+      if (!fmt) throw new Error('Missing fmt chunk');
+      if (!data) throw new Error('Missing data chunk');
+      return { dv: dv, fmt: fmt, data: data, chunks: chunks };
+    }
+
+    function decode(w) {
+      var f = w.fmt, dv = w.dv, ch = f.channels, bps = (f.blockAlign && ch) ? Math.floor(f.blockAlign / ch) : ((f.bits + 7) >> 3);
+      if (!f.rate) throw new Error('Invalid sample rate 0');
+      if (!(f.tag === 1 || f.tag === 3)) throw new Error('Unsupported encoding (format tag ' + f.tag + ')');
+      if (!ch || !bps) throw new Error('Invalid channel/bit depth');
+      var frames = Math.floor(w.data.size / (bps * ch)), out = [];
+      for (var c = 0; c < ch; c++) out.push(new Float32Array(frames));
+      var p = w.data.offset;
+      for (var i = 0; i < frames; i++) {
+        for (c = 0; c < ch; c++, p += bps) {
+          var v;
+          if (f.tag === 3) v = bps === 8 ? dv.getFloat64(p, true) : dv.getFloat32(p, true);
+          else if (bps === 1) v = (dv.getUint8(p) - 128) / 128;
+          else if (bps === 2) v = dv.getInt16(p, true) / 32768;
+          else if (bps === 3) { var x = dv.getUint8(p) | (dv.getUint8(p + 1) << 8) | (dv.getInt8(p + 2) << 16); v = x / 8388608; }
+          else if (bps === 4) v = dv.getInt32(p, true) / 2147483648;
+          else throw new Error('Unsupported bit depth ' + f.bits);
+          out[c][i] = v;
+        }
+      }
+      return out;
+    }
+
+    function fmtName(tag) { return ({ 1: 'PCM (integer)', 3: 'IEEE float', 2: 'MS ADPCM', 6: 'A-law', 7: 'mu-law', 17: 'IMA ADPCM', 85: 'MPEG Layer 3' })[tag] || ('Unknown (' + tag + ')'); }
+    function db(x) { return x > 0 ? (20 * Math.log10(x)).toFixed(1) + ' dBFS' : '-inf dBFS'; }
+    function fmtTime(s) { var m = Math.floor(s / 60); return m + ':' + (s - m * 60).toFixed(2).padStart(5, '0'); }
+
+    function renderInfo(rows) {
+      var info = $('wav-info'); info.textContent = '';
+      var t = document.createElement('table'); t.className = 'wi-table';
+      rows.forEach(function (r) {
+        var tr = t.insertRow(); tr.insertCell().textContent = r[0]; tr.insertCell().textContent = r[1];
+      });
+      info.appendChild(t);
+    }
+
+    function loadFile(f) {
       if (!f) return;
-      const url = URL.createObjectURL(f);
-      document.getElementById('wav-player').src = url;
-      document.getElementById('wav-info').innerHTML =
-        '<strong style="color:#61afef">File:</strong> ' + f.name + '<br>' +
-        '<strong style="color:#61afef">Size:</strong> ' + (f.size/1024/1024).toFixed(2) + ' MB<br>' +
-        '<strong style="color:#61afef">Type:</strong> ' + f.type + '<br><br>' +
-        '<span style="color:#d19a66">⚠️ Full MP3 encoding requires lamejs library integration.</span>';
-      setStatus('Loaded: ' + f.name);
-    });
+      state.file = f; state.wav = null; $('wi-encode').disabled = true; $('wi-download').style.display = 'none';
+      if (state.inUrl) URL.revokeObjectURL(state.inUrl);
+      state.inUrl = URL.createObjectURL(f); $('wav-player').src = state.inUrl;
+      setStatus('Reading ' + f.name + '...');
+      f.arrayBuffer().then(function (buf) {
+        var w = parseWav(buf), F = w.fmt;
+        var frames = Math.floor(w.data.size / Math.max(1, F.blockAlign || (F.channels * F.bits / 8)));
+        var rows = [['File', f.name], ['Size', (f.size / 1048576).toFixed(2) + ' MB'], ['Encoding', fmtName(F.tag)],
+          ['Sample rate', F.rate + ' Hz'], ['Channels', String(F.channels)], ['Bit depth', F.bits + '-bit'],
+          ['Byte rate', Math.round(F.byteRate * 8 / 1000) + ' kbps'], ['Duration', fmtTime(frames / F.rate)],
+          ['Chunks', w.chunks.join(', ')]];
+        try {
+          var pcm = decode(w);
+          pcm.forEach(function (d, c) {
+            var pk = 0, sq = 0;
+            for (var i = 0; i < d.length; i++) { var a = Math.abs(d[i]); if (a > pk) pk = a; sq += d[i] * d[i]; }
+            rows.push(['Ch ' + (c + 1) + ' peak / RMS', db(pk) + ' / ' + db(Math.sqrt(sq / Math.max(1, d.length)))]);
+          });
+          state.wav = { pcm: pcm, rate: F.rate, name: f.name };
+          $('wi-encode').disabled = false;
+          setStatus('Loaded: ' + f.name);
+        } catch (e) { rows.push(['Note', e.message]); setStatus(e.message, true); }
+        renderInfo(rows);
+      }).catch(function (e) { $('wav-info').textContent = 'Error: ' + e.message; setStatus(e.message, true); });
+    }
+
+    function encode() {
+      var w = state.wav; if (!w) return;
+      var outRate = parseInt($('wi-rate').value, 10) || w.rate;
+      var outCh = parseInt($('wi-chan').value, 10) || w.pcm.length;
+      var norm = $('wi-norm').checked, src = w.pcm, inLen = src[0].length;
+      var outLen = Math.floor(inLen * outRate / w.rate), ratio = w.rate / outRate;
+      var gain = 1;
+      if (norm) {
+        var pk = 0; src.forEach(function (d) { for (var i = 0; i < d.length; i++) { var a = Math.abs(d[i]); if (a > pk) pk = a; } });
+        if (pk > 0) gain = Math.pow(10, -1 / 20) / pk;
+      }
+      var buf = new ArrayBuffer(44 + outLen * outCh * 2), dv = new DataView(buf);
+      function ws(o, s) { for (var k = 0; k < 4; k++) dv.setUint8(o + k, s.charCodeAt(k)); }
+      ws(0, 'RIFF'); dv.setUint32(4, 36 + outLen * outCh * 2, true); ws(8, 'WAVE'); ws(12, 'fmt ');
+      dv.setUint32(16, 16, true); dv.setUint16(20, 1, true); dv.setUint16(22, outCh, true); dv.setUint32(24, outRate, true);
+      dv.setUint32(28, outRate * outCh * 2, true); dv.setUint16(32, outCh * 2, true); dv.setUint16(34, 16, true);
+      ws(36, 'data'); dv.setUint32(40, outLen * outCh * 2, true);
+      function sample(c, pos) {
+        var i0 = Math.floor(pos), fr = pos - i0, i1 = Math.min(i0 + 1, inLen - 1), d = src[c];
+        return d[i0] + (d[i1] - d[i0]) * fr;
+      }
+      var i = 0, p = 44, CHUNK = 65536, nIn = src.length;
+      $('wi-encode').disabled = true; $('wi-download').style.display = 'none';
+      function step() {
+        var end = Math.min(outLen, i + CHUNK);
+        for (; i < end; i++) {
+          var pos = Math.min(i * ratio, inLen - 1), mono = 0, vals = [];
+          for (var c = 0; c < nIn; c++) { vals.push(sample(c, pos)); mono += vals[c]; }
+          mono /= nIn;
+          for (c = 0; c < outCh; c++) {
+            var v = (outCh === 1 ? mono : (nIn === 1 ? vals[0] : vals[Math.min(c, nIn - 1)])) * gain;
+            v = Math.max(-1, Math.min(1, v));
+            dv.setInt16(p, v < 0 ? Math.round(v * 32768) : Math.round(v * 32767), true); p += 2;
+          }
+        }
+        var pct = outLen ? Math.round(i / outLen * 100) : 100;
+        $('wi-bar').style.width = pct + '%'; setStatus('Encoding... ' + pct + '%');
+        if (i < outLen) { setTimeout(step, 0); return; }
+        if (state.outUrl) URL.revokeObjectURL(state.outUrl);
+        state.outUrl = URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+        var a = $('wi-download'); a.href = state.outUrl;
+        a.download = w.name.replace(/\.[^.]+$/, '') + '-' + outRate + 'Hz-' + (outCh === 1 ? 'mono' : 'stereo') + '.wav';
+        a.style.display = 'inline-flex'; $('wi-encode').disabled = false;
+        setStatus('Done: ' + (buf.byteLength / 1048576).toFixed(2) + ' MB WAV');
+      }
+      step();
+    }
+
+    var drop = $('wav-drop');
+    drop.addEventListener('click', function () { $('wav-file').click(); });
+    drop.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('wav-file').click(); } });
+    drop.addEventListener('dragover', function (e) { e.preventDefault(); drop.classList.add('drag'); });
+    drop.addEventListener('dragleave', function () { drop.classList.remove('drag'); });
+    drop.addEventListener('drop', function (e) { e.preventDefault(); drop.classList.remove('drag'); loadFile(e.dataTransfer.files[0]); });
+    $('wav-file').addEventListener('change', function (e) { loadFile(e.target.files[0]); });
+    $('wi-encode').addEventListener('click', encode);
+    if (typeof module !== 'undefined') module.exports = { parseWav: parseWav, decode: decode };
   })();
   </script>
 <script data-inline="js/app.js">

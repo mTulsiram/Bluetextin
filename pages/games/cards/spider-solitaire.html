@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Spider Solitaire on BlueTEXT.in.">
+  <meta name="description" content="Play free Spider Solitaire in your browser: 1, 2 or 4 suits, build King-to-Ace runs, deal from the stock, undo, hints, scoring and keyboard controls.">
   <meta name="robots" content="index,follow">
   <title>Spider Solitaire | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/games/cards/spider-solitaire">
@@ -1797,96 +1797,203 @@ nav[aria-label="Breadcrumb"] li:last-child {
         <li class="breadcrumb-item active" aria-current="page">Spider Solitaire</li>
       </ol>
     </nav>
+    <style>
+      .sp-wrap{max-width:1000px;margin:0 auto}
+      .sp-bar{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;align-items:center;margin-bottom:.75rem}
+      .sp-bar select{padding:.3rem .5rem;border-radius:.4rem}
+      .sp-status{font-weight:600;margin:.5rem 0;min-height:1.5em}
+      .sp-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.5rem;gap:.5rem}
+      .sp-stock{width:var(--cw);height:calc(var(--cw)*1.4);border-radius:6px;border:2px solid #9ab;background:repeating-linear-gradient(45deg,#1d4f91 0 6px,#2a64b0 6px 12px);color:#fff;font-weight:700;cursor:pointer}
+      .sp-stock:disabled{opacity:.35;cursor:default}
+      .sp-done{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+      .sp-done span{width:calc(var(--cw)*.5);height:calc(var(--cw)*.7);border-radius:4px;background:#fff;border:1px solid #888;display:flex;align-items:center;justify-content:center;font-size:.7rem;color:#000}
+      .sp-table{--cw:clamp(30px,8.6vw,72px);display:grid;grid-template-columns:repeat(10,1fr);gap:4px;background:#14532d;padding:8px;border-radius:10px;min-height:420px;user-select:none;-webkit-user-select:none}
+      .sp-col{position:relative;min-height:calc(var(--cw)*1.4);border-radius:6px;outline:1px dashed rgba(255,255,255,.25);cursor:pointer}
+      .sp-col.sp-focus{outline:3px solid #facc15}
+      .sp-card{position:absolute;left:0;right:0;height:calc(var(--cw)*1.4);border-radius:6px;background:#fff;border:1px solid #555;box-shadow:0 1px 2px rgba(0,0,0,.4);font-size:calc(var(--cw)*.26);line-height:1;padding:2px 3px;text-align:left;color:#111;display:flex;align-items:flex-start;gap:1px}
+      .sp-card.red{color:#c00}
+      .sp-card.down{background:repeating-linear-gradient(45deg,#1d4f91 0 6px,#2a64b0 6px 12px);border-color:#9ab}
+      .sp-card.sel{box-shadow:0 0 0 3px #facc15;z-index:5}
+      .sp-card svg{width:.9em;height:.9em;fill:currentColor;flex:none}
+      .sp-help{text-align:left}
+      .sp-hidden{display:none!important}
+    </style>
     <div class="row justify-content-center">
-      <div class="col-lg-8 text-center">
+      <div class="col-12 text-center">
         <h1 class="mb-2">Spider Solitaire</h1>
-        <p class="text-muted mb-4">A lightweight client-side version of Spider Solitaire. Click play to start.</p>
-        
-        <div class="card p-3 bg-dark border rounded-4 mb-4">
-          <canvas id="game-canvas" width="600" height="400" class="border rounded bg-black w-100" style="max-width: 600px; touch-action: none;"></canvas>
+        <p class="text-muted mb-4">Build descending runs from King to Ace in the same suit across ten columns. Complete all eight runs to win. Choose 1, 2 or 4 suits for difficulty.</p>
+
+        <canvas id="game-canvas" width="1" height="1" class="sp-hidden" aria-hidden="true"></canvas>
+        <div class="sp-wrap">
+          <div class="sp-bar">
+            <label for="sp-suits">Suits</label>
+            <select id="sp-suits" aria-label="Number of suits">
+              <option value="1">1 suit (easy)</option>
+              <option value="2">2 suits (medium)</option>
+              <option value="4">4 suits (hard)</option>
+            </select>
+            <button id="game-start" class="btn btn-success">New Game</button>
+            <button id="game-reset" class="btn btn-outline-danger">Restart Deal</button>
+            <button id="sp-undo" class="btn btn-outline-secondary" aria-label="Undo last move">Undo</button>
+            <button id="sp-hint" class="btn btn-outline-secondary" aria-label="Show a hint">Hint</button>
+          </div>
+          <div class="sp-status" id="sp-status" role="status" aria-live="polite">Press New Game to deal.</div>
+          <div class="sp-table" id="sp-table-wrap">
+            <div class="sp-top" style="grid-column:1/-1">
+              <button id="sp-stock" class="sp-stock" aria-label="Deal a new row from the stock">5</button>
+              <div class="sp-done" id="sp-done" aria-label="Completed runs"></div>
+            </div>
+          </div>
         </div>
 
-        <div class="d-flex justify-content-center gap-2 mb-4">
-          <button id="game-start" class="btn btn-success">Start Game</button>
-          <button id="game-reset" class="btn btn-outline-danger">Reset</button>
-        </div>
-        
-        <a href="../" class="btn btn-secondary btn-sm">← Back</a>
+        <section class="sp-help card p-3 my-4">
+          <h2 class="h5">How to play</h2>
+          <ul class="mb-0">
+            <li>104 cards (two decks) are dealt into 10 columns; the remaining 50 stay in the stock, dealt 10 at a time.</li>
+            <li>You may place any card, or a run of cards of the same suit in descending order, onto a card one rank higher (any suit). Any card or valid run may go into an empty column.</li>
+            <li>A complete same-suit run from King down to Ace is removed automatically. Remove all eight to win.</li>
+            <li>You cannot deal from the stock while any column is empty.</li>
+            <li>Scoring: start at 500, lose 1 per move or deal, gain 100 per completed run.</li>
+            <li>Mouse/touch: tap a card to pick up the run from it, then tap a target column. Keyboard: Left/Right to choose a column, Enter/Space to pick up the longest movable run or drop, D to deal, U to undo, H for a hint, Esc to cancel.</li>
+          </ul>
+        </section>
+        <a href="../" class="btn btn-secondary btn-sm">Back</a>
       </div>
     </div>
     <script>
-      (function() {
-        const canvas = document.getElementById("game-canvas");
-        const ctx = canvas.getContext("2d");
-        let score = 0;
-        let isPlaying = false;
-        let target = { x: 300, y: 200, r: 30 };
+    (function(){
+      "use strict";
+      var RANKS=["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+      var SUITS=["S","H","C","D"];
+      var PATHS={
+        S:"M12 2C8 7 3 10 3 14a4 4 0 0 0 7 2.5L9 22h6l-1-5.5A4 4 0 0 0 21 14c0-4-5-7-9-12z",
+        H:"M12 21 3.5 12.5A5 5 0 0 1 12 6a5 5 0 0 1 8.5 6.5z",
+        C:"M12 2a4 4 0 0 0-3.5 6A4 4 0 1 0 10 15l-1 7h6l-1-7a4 4 0 1 0 1.5-7A4 4 0 0 0 12 2z",
+        D:"M12 2 20 12 12 22 4 12z"
+      };
+      // ---- Pure rules ----
+      function makeDeck(nSuits){
+        var suits=SUITS.slice(0,nSuits),d=[],copies=8/nSuits;
+        for(var c=0;c<copies;c++)for(var s=0;s<suits.length;s++)for(var r=1;r<=13;r++)d.push({r:r,s:suits[s],up:false});
+        return d;
+      }
+      function shuffle(a,rand){rand=rand||Math.random;for(var i=a.length-1;i>0;i--){var j=Math.floor(rand()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+      function deal(deck){
+        var cols=[];for(var i=0;i<10;i++)cols.push([]);
+        var k=0;for(i=0;i<54;i++){cols[i%10].push(deck[k++]);}
+        cols.forEach(function(c){c[c.length-1].up=true;});
+        return {cols:cols,stock:deck.slice(54),done:[],score:500,moves:0};
+      }
+      function isRun(col,from){
+        if(from<0||from>=col.length||!col[from].up)return false;
+        for(var i=from;i<col.length-1;i++){if(!col[i+1].up||col[i+1].s!==col[i].s||col[i+1].r!==col[i].r-1)return false;}
+        return true;
+      }
+      function canMove(st,src,from,dst){
+        if(src===dst)return false;
+        var c=st.cols[src];if(!isRun(c,from))return false;
+        var t=st.cols[dst];if(!t.length)return true;
+        var top=t[t.length-1];return top.up&&top.r===c[from].r+1;
+      }
+      function clone(st){return JSON.parse(JSON.stringify(st));}
+      function flipTop(c){if(c.length&&!c[c.length-1].up)c[c.length-1].up=true;}
+      function removeRuns(st,i){
+        var c=st.cols[i];
+        if(c.length>=13){var f=c.length-13;if(c[f].r===13&&isRun(c,f)){st.done.push(c[f].s);c.splice(f,13);st.score+=100;flipTop(c);return true;}}
+        return false;
+      }
+      function doMove(st,src,from,dst){
+        if(!canMove(st,src,from,dst))return null;
+        var n=clone(st);var moved=n.cols[src].splice(from);n.cols[dst]=n.cols[dst].concat(moved);
+        flipTop(n.cols[src]);n.score--;n.moves++;removeRuns(n,dst);return n;
+      }
+      function canDeal(st){return st.stock.length>=10&&st.cols.every(function(c){return c.length>0;});}
+      function doDeal(st){
+        if(!canDeal(st))return null;var n=clone(st);
+        for(var i=0;i<10;i++){var cd=n.stock.shift();cd.up=true;n.cols[i].push(cd);}
+        n.score--;n.moves++;for(i=0;i<10;i++)removeRuns(n,i);return n;
+      }
+      function runStart(col){if(!col.length)return -1;var i=col.length-1;while(i>0&&isRun(col,i-1))i--;return i;}
+      function legalMoves(st){
+        var out=[];
+        for(var s=0;s<10;s++){var c=st.cols[s];if(!c.length)continue;var rs=runStart(c);
+          for(var f=rs;f<c.length;f++)for(var d=0;d<10;d++)if(canMove(st,s,f,d))out.push({src:s,from:f,dst:d});}
+        return out;
+      }
+      function isWon(st){return st.done.length===8;}
+      function isStuck(st){return !isWon(st)&&!canDeal(st)&&legalMoves(st).length===0;}
+      var Rules={makeDeck:makeDeck,shuffle:shuffle,deal:deal,isRun:isRun,canMove:canMove,doMove:doMove,canDeal:canDeal,doDeal:doDeal,legalMoves:legalMoves,isWon:isWon,isStuck:isStuck,removeRuns:removeRuns};
+      if(typeof window!=="undefined")window.SpiderRules=Rules;
+      if(typeof document==="undefined"||!document.getElementById("sp-table-wrap"))return;
 
-        function draw() {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          
-          if (!isPlaying) {
-            ctx.fillStyle = "#50fa7b";
-            ctx.font = "bold 24px sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillText("SPIDER SOLITAIRE", canvas.width / 2, canvas.height / 2 - 20);
-            ctx.fillStyle = "#f8f8f2";
-            ctx.font = "14px sans-serif";
-            ctx.fillText("Click 'Start Game' to Play", canvas.width / 2, canvas.height / 2 + 20);
-            return;
-          }
-
-          // Draw Target
-          ctx.beginPath();
-          ctx.arc(target.x, target.y, target.r, 0, Math.PI * 2);
-          ctx.fillStyle = "#ff5555";
-          ctx.fill();
-          ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = 3;
-          ctx.stroke();
-
-          // Draw Score
-          ctx.fillStyle = "#f1fa8c";
-          ctx.font = "bold 16px sans-serif";
-          ctx.textAlign = "left";
-          ctx.fillText("Score: " + score, 20, 40);
-        }
-
-        function moveTarget() {
-          target.x = Math.random() * (canvas.width - 80) + 40;
-          target.y = Math.random() * (canvas.height - 80) + 40;
-          draw();
-        }
-
-        canvas.addEventListener("mousedown", (e) => {
-          if (!isPlaying) return;
-          const rect = canvas.getBoundingClientRect();
-          const scaleX = canvas.width / rect.width;
-          const scaleY = canvas.height / rect.height;
-          const mouseX = (e.clientX - rect.left) * scaleX;
-          const mouseY = (e.clientY - rect.top) * scaleY;
-
-          const dist = Math.hypot(mouseX - target.x, mouseY - target.y);
-          if (dist < target.r) {
-            score += 10;
-            moveTarget();
-          }
+      // ---- UI ----
+      var table=document.getElementById("sp-table-wrap"),statusEl=document.getElementById("sp-status"),stockBtn=document.getElementById("sp-stock"),doneEl=document.getElementById("sp-done"),suitSel=document.getElementById("sp-suits");
+      var st=null,initial=null,hist=[],sel=null,focus=0,colEls=[];
+      for(var i=0;i<10;i++){var ce=document.createElement("div");ce.className="sp-col";ce.dataset.col=i;ce.setAttribute("role","button");ce.setAttribute("aria-label","Column "+(i+1));table.appendChild(ce);colEls.push(ce);}
+      function svg(s){var ns="http://www.w3.org/2000/svg",e=document.createElementNS(ns,"svg");e.setAttribute("viewBox","0 0 24 24");e.setAttribute("aria-hidden","true");var p=document.createElementNS(ns,"path");p.setAttribute("d",PATHS[s]);e.appendChild(p);return e;}
+      var SNAME={S:"spades",H:"hearts",C:"clubs",D:"diamonds"};
+      function render(msg){
+        var cw=colEls[0].getBoundingClientRect().width||60;
+        colEls.forEach(function(el,ci){
+          el.textContent="";el.classList.toggle("sp-focus",ci===focus);
+          var c=st?st.cols[ci]:[],y=0;
+          c.forEach(function(cd,k){
+            var d=document.createElement("div");d.className="sp-card"+(cd.up?"":" down")+(cd.up&&(cd.s==="H"||cd.s==="D")?" red":"");
+            if(sel&&sel.col===ci&&k>=sel.from)d.classList.add("sel");
+            d.style.top=y+"px";d.dataset.idx=k;
+            if(cd.up){var t=document.createElement("span");t.textContent=RANKS[cd.r-1];d.appendChild(t);d.appendChild(svg(cd.s));d.setAttribute("aria-label",RANKS[cd.r-1]+" of "+SNAME[cd.s]);}
+            else d.setAttribute("aria-label","Face-down card");
+            el.appendChild(d);y+=cd.up?cw*0.36:cw*0.16;
+          });
+          el.style.height=(y+cw*1.4)+"px";
         });
-
-        document.getElementById("game-start").addEventListener("click", () => {
-          isPlaying = true;
-          score = 0;
-          moveTarget();
-        });
-
-        document.getElementById("game-reset").addEventListener("click", () => {
-          isPlaying = false;
-          score = 0;
-          draw();
-        });
-
-        draw();
-      })();
+        stockBtn.textContent=st?String(st.stock.length/10):"0";
+        stockBtn.disabled=!st||!canDeal(st);
+        doneEl.textContent="";if(st)st.done.forEach(function(s){var b=document.createElement("span");b.appendChild(svg(s));if(s==="H"||s==="D")b.style.color="#c00";doneEl.appendChild(b);});
+        if(!st){return;}
+        var base="Score: "+st.score+"  |  Moves: "+st.moves+"  |  Runs: "+st.done.length+"/8";
+        if(isWon(st))msg="You won! Final score "+st.score+".";
+        else if(isStuck(st))msg="No moves left. Undo, restart, or start a new game.";
+        statusEl.textContent=base+(msg?"  -  "+msg:"");
+      }
+      function push(n){hist.push(st);st=n;sel=null;}
+      function newGame(){initial=deal(shuffle(makeDeck(+suitSel.value)));st=clone(initial);hist=[];sel=null;render("Good luck!");}
+      function tryDrop(dst){
+        if(!sel)return;var n=doMove(st,sel.col,sel.from,dst);
+        if(n){push(n);render();}else{sel=null;render("Illegal move.");}
+      }
+      table.addEventListener("click",function(e){
+        if(!st)return;var colEl=e.target.closest(".sp-col");if(!colEl)return;
+        var ci=+colEl.dataset.col;focus=ci;var cardEl=e.target.closest(".sp-card");
+        if(sel){if(sel.col===ci){sel=null;render();return;}tryDrop(ci);return;}
+        if(!cardEl)return;var idx=+cardEl.dataset.idx;
+        if(isRun(st.cols[ci],idx)){sel={col:ci,from:idx};render();}
+        else render("That card cannot be moved: only same-suit descending runs move together.");
+      });
+      stockBtn.addEventListener("click",function(){if(!st)return;var n=doDeal(st);if(n){push(n);render();}else render("Fill every column before dealing.");});
+      document.getElementById("game-start").addEventListener("click",newGame);
+      document.getElementById("game-reset").addEventListener("click",function(){if(!initial)return newGame();st=clone(initial);hist=[];sel=null;render("Deal restarted.");});
+      function undo(){if(hist.length){st=hist.pop();st.score--;sel=null;render("Undone (-1).");}}
+      document.getElementById("sp-undo").addEventListener("click",undo);
+      function hint(){if(!st)return;var m=legalMoves(st).filter(function(m){return st.cols[m.dst].length;});var all=m.length?m:legalMoves(st);
+        if(all.length){var h=all[0];sel={col:h.src,from:h.from};render("Hint: move to column "+(h.dst+1)+".");}else render(canDeal(st)?"Hint: deal from the stock.":"No moves available.");}
+      document.getElementById("sp-hint").addEventListener("click",hint);
+      document.addEventListener("keydown",function(e){
+        if(!st||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+        var k=e.key;
+        if(k==="ArrowLeft"){focus=(focus+9)%10;render();e.preventDefault();}
+        else if(k==="ArrowRight"){focus=(focus+1)%10;render();e.preventDefault();}
+        else if((k==="Enter"||k===" ")&&e.target.tagName!=="BUTTON"){e.preventDefault();
+          if(sel){if(sel.col===focus){sel=null;render();}else tryDrop(focus);}
+          else{var rs=runStart(st.cols[focus]);if(rs>=0){sel={col:focus,from:rs};render();}}}
+        else if(k==="Escape"){sel=null;render();}
+        else if(k==="d"||k==="D")stockBtn.click();
+        else if(k==="u"||k==="U")undo();
+        else if(k==="h"||k==="H")hint();
+      });
+      window.addEventListener("resize",function(){if(st)render();});
+      newGame();
+    })();
     </script>
   </main>
 

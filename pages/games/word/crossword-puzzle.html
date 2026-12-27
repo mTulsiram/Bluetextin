@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Crossword Puzzle on BlueTEXT.in.">
+  <meta name="description" content="Play a free crossword puzzle in your browser. Each game builds a new grid from 60 original clues. Type answers, check letters, reveal words, and solve it all.">
   <meta name="robots" content="index,follow">
   <title>Crossword Puzzle | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/games/word/crossword-puzzle">
@@ -1800,93 +1800,268 @@ nav[aria-label="Breadcrumb"] li:last-child {
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
         <h1 class="mb-2">Crossword Puzzle</h1>
-        <p class="text-muted mb-4">A lightweight client-side version of Crossword Puzzle. Click play to start.</p>
-        
-        <div class="card p-3 bg-dark border rounded-4 mb-4">
-          <canvas id="game-canvas" width="600" height="400" class="border rounded bg-black w-100" style="max-width: 600px; touch-action: none;"></canvas>
+        <p class="text-muted mb-4">Fill the grid using the Across and Down clues. Click a square or a clue, type letters, and press Check when you are done. Every New Puzzle builds a fresh crossword from a built-in bank of clues.</p>
+
+        <style>
+          .cw-wrap{display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;align-items:flex-start;text-align:left}
+          .cw-grid{display:grid;gap:2px;background:#1f2937;padding:2px;border-radius:6px;touch-action:manipulation;max-width:100%}
+          .cw-cell{position:relative;width:var(--cw,34px);height:var(--cw,34px);background:#fff;color:#111;font:700 calc(var(--cw,34px)*.55)/var(--cw,34px) system-ui,sans-serif;text-align:center;text-transform:uppercase;cursor:pointer;user-select:none}
+          .cw-cell.blk{background:#1f2937;cursor:default}
+          .cw-cell .num{position:absolute;top:1px;left:2px;font-size:9px;font-weight:600;line-height:1;color:#374151}
+          .cw-cell.word{background:#dbeafe}
+          .cw-cell.cur{background:#fde68a}
+          .cw-cell.bad{color:#dc2626}
+          .cw-cell.good{color:#15803d}
+          .cw-cell.rev{color:#2563eb}
+          .cw-clues{min-width:220px;max-width:340px;flex:1}
+          .cw-clues h2{font-size:1rem;margin:.5rem 0 .25rem}
+          .cw-clues ol{list-style:none;padding:0;margin:0;font-size:.9rem}
+          .cw-clues li{padding:2px 6px;border-radius:4px;cursor:pointer}
+          .cw-clues li.act{background:#dbeafe;color:#111}
+          .cw-clues li.done{text-decoration:line-through;opacity:.65}
+          #cw-input{position:absolute;opacity:0;width:1px;height:1px;left:0;top:0;border:0;padding:0;font-size:16px}
+          .cw-card{position:relative}
+          #game-canvas{display:none}
+        </style>
+
+        <div class="card cw-card p-3 border rounded-4 mb-3">
+          <canvas id="game-canvas" width="1" height="1" aria-hidden="true"></canvas>
+          <p id="cw-status" class="mb-2 fw-semibold" role="status" aria-live="polite">Click a square to begin.</p>
+          <div class="cw-wrap">
+            <div id="cw-grid" class="cw-grid" role="grid" aria-label="Crossword grid"></div>
+            <div class="cw-clues">
+              <h2>Across</h2><ol id="cw-across"></ol>
+              <h2>Down</h2><ol id="cw-down"></ol>
+            </div>
+          </div>
+          <input id="cw-input" type="text" autocomplete="off" autocapitalize="characters" aria-label="Letter input for the selected square">
         </div>
 
-        <div class="d-flex justify-content-center gap-2 mb-4">
-          <button id="game-start" class="btn btn-success">Start Game</button>
-          <button id="game-reset" class="btn btn-outline-danger">Reset</button>
+        <div class="d-flex justify-content-center flex-wrap gap-2 mb-4">
+          <button id="game-start" class="btn btn-success" aria-label="Start a new puzzle">New Puzzle</button>
+          <button id="cw-check" class="btn btn-primary" aria-label="Check answers">Check</button>
+          <button id="cw-reveal-word" class="btn btn-outline-secondary" aria-label="Reveal the selected word">Reveal Word</button>
+          <button id="game-reset" class="btn btn-outline-danger" aria-label="Clear all letters">Clear</button>
         </div>
-        
-        <a href="../" class="btn btn-secondary btn-sm">← Back</a>
+
+        <section class="text-start mb-4">
+          <h2 class="h5">How to play</h2>
+          <ul>
+            <li>Click or tap a square, or click a clue, to select a word. Click the same square again to switch between Across and Down.</li>
+            <li>Type letters to fill squares. Backspace erases, arrow keys move, Tab jumps to the next clue.</li>
+            <li>Press Check to mark wrong letters in red. Reveal Word fills in the selected answer (revealed words do not count toward your score).</li>
+            <li>Your score is the number of words you solved yourself. Solve every word to win.</li>
+          </ul>
+        </section>
+
+        <a href="../" class="btn btn-secondary btn-sm">&larr; Back</a>
       </div>
     </div>
+
     <script>
-      (function() {
-        const canvas = document.getElementById("game-canvas");
-        const ctx = canvas.getContext("2d");
-        let score = 0;
-        let isPlaying = false;
-        let target = { x: 300, y: 200, r: 30 };
+    (function () {
+      "use strict";
+      var BANK = [
+        ["PLANET","Mars or Venus, for example"],["OXYGEN","Gas with chemical symbol O"],["PIANO","Instrument with 88 keys"],
+        ["EAGLE","Large bird of prey"],["DESERT","Dry region such as the Sahara"],["RIVER","The Nile or the Amazon"],
+        ["ISLAND","Land surrounded by water"],["VOLCANO","Mountain that can erupt"],["ORBIT","Path of a moon around a planet"],
+        ["THUNDER","Sound that follows lightning"],["GLACIER","Slow-moving river of ice"],["CACTUS","Spiny desert plant"],
+        ["ANCHOR","Heavy object that holds a ship in place"],["LIBRARY","Building where books are lent"],["CASTLE","Fortified medieval home"],
+        ["PENCIL","Writing tool with graphite"],["TRIANGLE","Shape with three sides"],["SQUARE","Rectangle with four equal sides"],
+        ["HONEY","Sweet food made by bees"],["LEMON","Sour yellow citrus fruit"],["BREAD","Baked loaf made from dough"],
+        ["CARROT","Orange root vegetable"],["TIGER","Striped big cat"],["DOLPHIN","Intelligent marine mammal"],
+        ["PENGUIN","Flightless bird of the Antarctic"],["OCTOPUS","Sea creature with eight arms"],["ZEBRA","Striped African horse relative"],
+        ["CAMEL","Humped animal of the desert"],["WINTER","Coldest season"],["AUTUMN","Season when leaves fall"],
+        ["CLOCK","Device that tells time"],["MIRROR","Surface that reflects your image"],["BRIDGE","Structure crossing a river"],
+        ["GARDEN","Plot where flowers are grown"],["KETTLE","Pot used to boil water"],["SAILOR","Person who works on a ship"],
+        ["MAGNET","Object that attracts iron"],["ATLAS","Book of maps"],["COMET","Icy body with a glowing tail"],
+        ["RAINBOW","Arc of colors after rain"],["SNOW","Frozen flakes falling in winter"],["TULIP","Spring flower linked to the Netherlands"],
+        ["ELBOW","Joint in the middle of the arm"],["HEART","Organ that pumps blood"],["NOSE","Organ used for smelling"],
+        ["TEN","Number of fingers on two hands"],["ONE","Loneliest number, smallest positive integer"],["ARM","Limb with a hand at the end"],
+        ["OCEAN","Pacific or Atlantic"],["ALPHABET","The letters A to Z"],["SEVEN","Number of days in a week"],
+        ["EARTH","Third planet from the Sun"],["MOON","Natural satellite of Earth"],["NEST","Home built by a bird"],
+        ["ROBOT","Programmable machine"],["CANDLE","Wax stick with a wick"],["TOMATO","Red fruit used in ketchup"],
+        ["NORTH","Direction a compass needle points"],["ECHO","Sound reflected back to you"],["IRON","Metal with symbol Fe"]
+      ];
 
-        function draw() {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          
-          if (!isPlaying) {
-            ctx.fillStyle = "#50fa7b";
-            ctx.font = "bold 24px sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillText("CROSSWORD PUZZLE", canvas.width / 2, canvas.height / 2 - 20);
-            ctx.fillStyle = "#f8f8f2";
-            ctx.font = "14px sans-serif";
-            ctx.fillText("Click 'Start Game' to Play", canvas.width / 2, canvas.height / 2 + 20);
-            return;
-          }
+      function shuffle(a, rnd) { rnd = rnd || Math.random; for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
 
-          // Draw Target
-          ctx.beginPath();
-          ctx.arc(target.x, target.y, target.r, 0, Math.PI * 2);
-          ctx.fillStyle = "#ff5555";
-          ctx.fill();
-          ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = 3;
-          ctx.stroke();
-
-          // Draw Score
-          ctx.fillStyle = "#f1fa8c";
-          ctx.font = "bold 16px sans-serif";
-          ctx.textAlign = "left";
-          ctx.fillText("Score: " + score, 20, 40);
+      // Can word w be placed at (r,c) in dir? Returns crossing count or -1.
+      function canPlace(cells, w, r, c, dir) {
+        var dr = dir === "D" ? 1 : 0, dc = dir === "A" ? 1 : 0, cross = 0;
+        var key = function (y, x) { return y + "," + x; };
+        if (cells[key(r - dr, c - dc)] || cells[key(r + dr * w.length, c + dc * w.length)]) return -1;
+        for (var i = 0; i < w.length; i++) {
+          var y = r + dr * i, x = c + dc * i, ex = cells[key(y, x)];
+          if (ex) { if (ex.ch !== w[i] || ex[dir]) return -1; cross++; }
+          else if (cells[key(y + dc, x + dr)] || cells[key(y - dc, x - dr)]) return -1;
         }
-
-        function moveTarget() {
-          target.x = Math.random() * (canvas.width - 80) + 40;
-          target.y = Math.random() * (canvas.height - 80) + 40;
-          draw();
+        return cross;
+      }
+      function put(cells, w, r, c, dir) {
+        var dr = dir === "D" ? 1 : 0, dc = dir === "A" ? 1 : 0;
+        for (var i = 0; i < w.length; i++) { var k = (r + dr * i) + "," + (c + dc * i); var e = cells[k] || (cells[k] = { ch: w[i] }); e[dir] = true; }
+      }
+      // Build a connected crossword from candidate [word,clue] entries.
+      function generate(entries, maxWords, maxSize) {
+        var cells = {}, placed = [], list = entries.slice().sort(function (a, b) { return b[0].length - a[0].length; });
+        put(cells, list[0][0], 0, 0, "A"); placed.push({ w: list[0][0], clue: list[0][1], r: 0, c: 0, dir: "A" });
+        var bounds = function () { var b = { r0: 0, r1: 0, c0: 0, c1: 0 }, f = true; Object.keys(cells).forEach(function (k) { var p = k.split(",").map(Number); if (f) { b = { r0: p[0], r1: p[0], c0: p[1], c1: p[1] }; f = false; } b.r0 = Math.min(b.r0, p[0]); b.r1 = Math.max(b.r1, p[0]); b.c0 = Math.min(b.c0, p[1]); b.c1 = Math.max(b.c1, p[1]); }); return b; };
+        for (var n = 1; n < list.length && placed.length < maxWords; n++) {
+          var w = list[n][0], best = null;
+          Object.keys(cells).forEach(function (k) {
+            var p = k.split(",").map(Number), e = cells[k];
+            for (var i = 0; i < w.length; i++) {
+              if (w[i] !== e.ch) continue;
+              ["A", "D"].forEach(function (dir) {
+                var r = dir === "D" ? p[0] - i : p[0], c = dir === "A" ? p[1] - i : p[1];
+                var x = canPlace(cells, w, r, c, dir);
+                if (x < 1) return;
+                var b = bounds(), h = Math.max(b.r1, r + (dir === "D" ? w.length - 1 : 0)) - Math.min(b.r0, r) + 1, wd = Math.max(b.c1, c + (dir === "A" ? w.length - 1 : 0)) - Math.min(b.c0, c) + 1;
+                if (h > maxSize || wd > maxSize) return;
+                var score = x * 10 - (h + wd);
+                if (!best || score > best.score) best = { r: r, c: c, dir: dir, score: score };
+              });
+            }
+          });
+          if (best) { put(cells, w, best.r, best.c, best.dir); placed.push({ w: w, clue: list[n][1], r: best.r, c: best.c, dir: best.dir }); }
         }
+        var b = bounds();
+        placed.forEach(function (p) { p.r -= b.r0; p.c -= b.c0; });
+        return layout(placed, b.r1 - b.r0 + 1, b.c1 - b.c0 + 1);
+      }
+      // Grid of solution letters (null = block) plus clue numbering.
+      function layout(placed, rows, cols) {
+        var sol = [], r, c;
+        for (r = 0; r < rows; r++) { sol.push([]); for (c = 0; c < cols; c++) sol[r].push(null); }
+        placed.forEach(function (p) { for (var i = 0; i < p.w.length; i++) sol[p.r + (p.dir === "D" ? i : 0)][p.c + (p.dir === "A" ? i : 0)] = p.w[i]; });
+        var nums = {}, n = 0;
+        placed.slice().sort(function (a, b) { return a.r - b.r || a.c - b.c; }).forEach(function (p) { var k = p.r + "," + p.c; if (!nums[k]) nums[k] = ++n; p.num = nums[k]; });
+        placed.sort(function (a, b) { return a.num - b.num; });
+        return { rows: rows, cols: cols, sol: sol, words: placed, nums: nums };
+      }
+      function wordCells(wd) { var out = []; for (var i = 0; i < wd.w.length; i++) out.push([wd.r + (wd.dir === "D" ? i : 0), wd.c + (wd.dir === "A" ? i : 0)]); return out; }
+      function isSolved(wd, fill) { return wordCells(wd).every(function (p, i) { return fill[p[0]][p[1]] === wd.w[i]; }); }
+      function allSolved(pz, fill) { return pz.words.every(function (w) { return isSolved(w, fill); }); }
 
-        canvas.addEventListener("mousedown", (e) => {
-          if (!isPlaying) return;
-          const rect = canvas.getBoundingClientRect();
-          const scaleX = canvas.width / rect.width;
-          const scaleY = canvas.height / rect.height;
-          const mouseX = (e.clientX - rect.left) * scaleX;
-          const mouseY = (e.clientY - rect.top) * scaleY;
+      var api = { BANK: BANK, shuffle: shuffle, canPlace: canPlace, generate: generate, wordCells: wordCells, isSolved: isSolved, allSolved: allSolved };
+      if (typeof module !== "undefined" && module.exports) module.exports = api;
+      if (typeof document === "undefined" || !document.getElementById("cw-grid")) return;
 
-          const dist = Math.hypot(mouseX - target.x, mouseY - target.y);
-          if (dist < target.r) {
-            score += 10;
-            moveTarget();
+      var gridEl = document.getElementById("cw-grid"), statusEl = document.getElementById("cw-status"), inp = document.getElementById("cw-input");
+      var pz, fill, revealed, cur = null, dir = "A", cellEls, won = false;
+
+      function newPuzzle() {
+        var tries = 0;
+        do { pz = generate(shuffle(BANK.slice()).slice(0, 22), 12, 13); tries++; } while (pz.words.length < 8 && tries < 30);
+        fill = pz.sol.map(function (row) { return row.map(function (ch) { return ch ? "" : null; }); });
+        revealed = {}; won = false; cur = null;
+        build(); selectWord(pz.words[0], true);
+        setStatus("New puzzle: " + pz.words.length + " words. Good luck!");
+      }
+      function setStatus(t) { statusEl.textContent = t; }
+      function build() {
+        var size = Math.max(22, Math.min(36, Math.floor((Math.min(window.innerWidth, 560) - 40) / pz.cols)));
+        gridEl.style.setProperty("--cw", size + "px");
+        gridEl.style.gridTemplateColumns = "repeat(" + pz.cols + "," + size + "px)";
+        gridEl.textContent = ""; cellEls = [];
+        for (var r = 0; r < pz.rows; r++) { cellEls.push([]); for (var c = 0; c < pz.cols; c++) {
+          var d = document.createElement("div"); d.className = "cw-cell" + (pz.sol[r][c] ? "" : " blk");
+          if (pz.sol[r][c]) {
+            d.setAttribute("role", "gridcell"); d.dataset.r = r; d.dataset.c = c;
+            var n = pz.nums[r + "," + c]; if (n) { var s = document.createElement("span"); s.className = "num"; s.textContent = n; d.appendChild(s); }
+            var l = document.createElement("span"); l.className = "let"; d.appendChild(l);
+            d.addEventListener("click", onCellClick);
           }
+          gridEl.appendChild(d); cellEls[r].push(d);
+        } }
+        ["A", "D"].forEach(function (D) {
+          var ol = document.getElementById(D === "A" ? "cw-across" : "cw-down"); ol.textContent = "";
+          pz.words.filter(function (w) { return w.dir === D; }).forEach(function (w) {
+            var li = document.createElement("li"); li.textContent = w.num + ". " + w.clue + " (" + w.w.length + ")"; li.tabIndex = 0;
+            w.li = li; li.addEventListener("click", function () { selectWord(w); });
+            li.addEventListener("keydown", function (e) { if (e.key === "Enter") selectWord(w); });
+            ol.appendChild(li);
+          });
         });
+      }
+      function wordAt(r, c, D) { return pz.words.filter(function (w) { return w.dir === D && wordCells(w).some(function (p) { return p[0] === r && p[1] === c; }); })[0]; }
+      function curWord() { return cur && (wordAt(cur[0], cur[1], dir) || wordAt(cur[0], cur[1], dir === "A" ? "D" : "A")); }
+      function selectWord(w, noFocus) { dir = w.dir; var cs = wordCells(w); cur = cs.filter(function (p) { return !fill[p[0]][p[1]]; })[0] || cs[0]; render(); if (!noFocus) inp.focus({ preventScroll: true }); }
+      function onCellClick(e) {
+        var r = +e.currentTarget.dataset.r, c = +e.currentTarget.dataset.c;
+        if (cur && cur[0] === r && cur[1] === c) { var o = dir === "A" ? "D" : "A"; if (wordAt(r, c, o)) dir = o; }
+        else { cur = [r, c]; if (!wordAt(r, c, dir)) dir = dir === "A" ? "D" : "A"; }
+        render(); inp.focus({ preventScroll: true });
+      }
+      function render() {
+        var w = curWord(); if (w) dir = w.dir;
+        var inW = {}; if (w) wordCells(w).forEach(function (p) { inW[p[0] + "," + p[1]] = 1; });
+        for (var r = 0; r < pz.rows; r++) for (var c = 0; c < pz.cols; c++) {
+          if (!pz.sol[r][c]) continue; var el = cellEls[r][c];
+          el.querySelector(".let").textContent = fill[r][c];
+          el.classList.toggle("word", !!inW[r + "," + c]);
+          el.classList.toggle("cur", !!cur && cur[0] === r && cur[1] === c);
+          el.classList.toggle("rev", !!revealed[r + "," + c]);
+          el.setAttribute("aria-label", "Row " + (r + 1) + " column " + (c + 1) + (fill[r][c] ? ", " + fill[r][c] : ", empty"));
+        }
+        pz.words.forEach(function (x) { x.li.classList.toggle("act", x === w); x.li.classList.toggle("done", isSolved(x, fill)); });
+      }
+      function step(dr, dc) {
+        var r = cur[0] + dr, c = cur[1] + dc;
+        while (r >= 0 && c >= 0 && r < pz.rows && c < pz.cols) { if (pz.sol[r][c]) { cur = [r, c]; return true; } r += dr; c += dc; }
+        return false;
+      }
+      function score() { return pz.words.filter(function (w) { return isSolved(w, fill) && !wordCells(w).some(function (p) { return revealed[p[0] + "," + p[1]]; }); }).length; }
+      function checkWin() {
+        if (!won && allSolved(pz, fill)) { won = true; setStatus("Solved! You got " + score() + " of " + pz.words.length + " words on your own. Press New Puzzle to play again."); }
+      }
+      function typeLetter(ch) {
+        if (!cur || won) return;
+        fill[cur[0]][cur[1]] = ch; cellEls[cur[0]][cur[1]].classList.remove("bad", "good");
+        var w = curWord(), cs = wordCells(w), i = cs.findIndex(function (p) { return p[0] === cur[0] && p[1] === cur[1]; });
+        if (i < cs.length - 1) cur = cs[i + 1];
+        render(); checkWin();
+      }
+      function nextWord(back) { var w = curWord(), i = pz.words.indexOf(w); selectWord(pz.words[(i + (back ? -1 : 1) + pz.words.length) % pz.words.length]); }
+      inp.addEventListener("keydown", function (e) {
+        if (!cur) return;
+        var k = e.key;
+        if (/^[a-zA-Z]$/.test(k)) { e.preventDefault(); typeLetter(k.toUpperCase()); }
+        else if (k === "Backspace") { e.preventDefault(); if (won) return;
+          if (!fill[cur[0]][cur[1]]) { var w = curWord(), cs = wordCells(w), i = cs.findIndex(function (p) { return p[0] === cur[0] && p[1] === cur[1]; }); if (i > 0) cur = cs[i - 1]; }
+          fill[cur[0]][cur[1]] = ""; render(); }
+        else if (k === "ArrowRight") { e.preventDefault(); dir = "A"; step(0, 1); render(); }
+        else if (k === "ArrowLeft") { e.preventDefault(); dir = "A"; step(0, -1); render(); }
+        else if (k === "ArrowDown") { e.preventDefault(); dir = "D"; step(1, 0); render(); }
+        else if (k === "ArrowUp") { e.preventDefault(); dir = "D"; step(-1, 0); render(); }
+        else if (k === "Tab") { e.preventDefault(); nextWord(e.shiftKey); }
+      });
+      // Mobile keyboards: read value from input events.
+      inp.addEventListener("input", function () { var v = inp.value.replace(/[^a-zA-Z]/g, ""); inp.value = ""; if (v) typeLetter(v.slice(-1).toUpperCase()); });
 
-        document.getElementById("game-start").addEventListener("click", () => {
-          isPlaying = true;
-          score = 0;
-          moveTarget();
-        });
-
-        document.getElementById("game-reset").addEventListener("click", () => {
-          isPlaying = false;
-          score = 0;
-          draw();
-        });
-
-        draw();
-      })();
+      document.getElementById("cw-check").addEventListener("click", function () {
+        var wrong = 0, empty = 0;
+        for (var r = 0; r < pz.rows; r++) for (var c = 0; c < pz.cols; c++) {
+          if (!pz.sol[r][c]) continue; var el = cellEls[r][c]; el.classList.remove("bad", "good");
+          if (!fill[r][c]) empty++; else if (fill[r][c] !== pz.sol[r][c]) { wrong++; el.classList.add("bad"); } else el.classList.add("good");
+        }
+        if (allSolved(pz, fill)) checkWin();
+        else setStatus(wrong + " wrong letter" + (wrong === 1 ? "" : "s") + ", " + empty + " empty. Words solved: " + pz.words.filter(function (w) { return isSolved(w, fill); }).length + "/" + pz.words.length + ".");
+      });
+      document.getElementById("cw-reveal-word").addEventListener("click", function () {
+        var w = curWord(); if (!w || won) return;
+        wordCells(w).forEach(function (p, i) { if (fill[p[0]][p[1]] !== w.w[i]) revealed[p[0] + "," + p[1]] = 1; fill[p[0]][p[1]] = w.w[i]; });
+        render(); setStatus("Revealed " + w.num + (w.dir === "A" ? " Across" : " Down") + "."); checkWin();
+      });
+      document.getElementById("game-start").addEventListener("click", newPuzzle);
+      document.getElementById("game-reset").addEventListener("click", function () {
+        fill = pz.sol.map(function (row) { return row.map(function (ch) { return ch ? "" : null; }); });
+        revealed = {}; won = false; cellEls.forEach(function (row) { row.forEach(function (el) { el.classList.remove("bad", "good"); }); });
+        render(); setStatus("Grid cleared.");
+      });
+      newPuzzle();
+    })();
     </script>
   </main>
 

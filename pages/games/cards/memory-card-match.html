@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Memory Card Match on BlueTEXT.in.">
+  <meta name="description" content="Play Memory Card Match free in your browser: flip cards to find matching symbol pairs on 12, 16 or 24 card boards, track moves, time and best score.">
   <meta name="robots" content="index,follow">
   <title>Memory Card Match | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/games/cards/memory-card-match">
@@ -1797,95 +1797,216 @@ nav[aria-label="Breadcrumb"] li:last-child {
         <li class="breadcrumb-item active" aria-current="page">Memory Card Match</li>
       </ol>
     </nav>
+    <style>
+      .mm-board{display:grid;gap:8px;margin:0 auto;max-width:600px}
+      .mm-card{aspect-ratio:3/4;border:2px solid #3b82f6;border-radius:10px;background:#1e3a8a;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;transition:transform .15s,background .15s}
+      .mm-card:focus-visible{outline:3px solid #facc15;outline-offset:2px}
+      .mm-card.up{background:#f8fafc;border-color:#94a3b8}
+      .mm-card.done{background:#dcfce7;border-color:#22c55e;cursor:default}
+      .mm-card svg{width:70%;height:70%}
+      .mm-back{width:40%;height:40%;opacity:.5}
+      .mm-stats{display:flex;justify-content:center;gap:1.5rem;flex-wrap:wrap;font-weight:600}
+      .mm-howto{text-align:left}
+    </style>
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
         <h1 class="mb-2">Memory Card Match</h1>
-        <p class="text-muted mb-4">A lightweight client-side version of Memory Card Match. Click play to start.</p>
-        
-        <div class="card p-3 bg-dark border rounded-4 mb-4">
-          <canvas id="game-canvas" width="600" height="400" class="border rounded bg-black w-100" style="max-width: 600px; touch-action: none;"></canvas>
+        <p class="text-muted mb-4">Flip two cards at a time to find matching pairs of symbols. Clear the whole board in as few moves and as little time as you can. Choose 6, 8 or 12 pairs.</p>
+
+        <div class="d-flex justify-content-center gap-2 mb-3 flex-wrap">
+          <label for="mm-size" class="align-self-center">Board size</label>
+          <select id="mm-size" class="form-select" style="width:auto" aria-label="Board size">
+            <option value="6">Easy (12 cards)</option>
+            <option value="8" selected>Medium (16 cards)</option>
+            <option value="12">Hard (24 cards)</option>
+          </select>
+        </div>
+        <div class="mm-stats mb-3" aria-live="polite">
+          <span>Moves: <span id="mm-moves">0</span></span>
+          <span>Pairs: <span id="mm-pairs">0</span>/<span id="mm-total">8</span></span>
+          <span>Time: <span id="mm-time">0</span>s</span>
+          <span>Best: <span id="mm-best">-</span></span>
+        </div>
+        <p id="mm-status" class="mb-3" role="status">Press Start Game, then click or tap cards (arrow keys + Enter also work).</p>
+
+        <div class="card p-3 border rounded-4 mb-4">
+          <canvas id="game-canvas" width="1" height="1" hidden aria-hidden="true"></canvas>
+          <div id="mm-board" class="mm-board" role="grid" aria-label="Memory cards"></div>
         </div>
 
         <div class="d-flex justify-content-center gap-2 mb-4">
           <button id="game-start" class="btn btn-success">Start Game</button>
           <button id="game-reset" class="btn btn-outline-danger">Reset</button>
         </div>
-        
+
+        <section class="mm-howto card p-3 mb-4">
+          <h2 class="h5">How to play</h2>
+          <ul class="mb-0">
+            <li>All cards start face down in a shuffled grid. Every symbol appears on exactly two cards.</li>
+            <li>Turn over two cards per move. If they show the same symbol, they stay face up as a matched pair.</li>
+            <li>If they differ, they flip back after a moment, so try to remember where each symbol was.</li>
+            <li>The game ends when all pairs are found. Your best (fewest) move count per board size is saved in this browser.</li>
+            <li>Keyboard: Tab or arrow keys to move between cards, Enter or Space to flip.</li>
+          </ul>
+        </section>
+
         <a href="../" class="btn btn-secondary btn-sm">← Back</a>
       </div>
     </div>
+
     <script>
-      (function() {
-        const canvas = document.getElementById("game-canvas");
-        const ctx = canvas.getContext("2d");
-        let score = 0;
-        let isPlaying = false;
-        let target = { x: 300, y: 200, r: 30 };
+      (function () {
+        "use strict";
+        // Original simple symbol art (inline SVG paths, viewBox 0 0 40 40)
+        var SYMBOLS = [
+          { name: "circle", color: "#ef4444", svg: '<circle cx="20" cy="20" r="14"/>' },
+          { name: "square", color: "#3b82f6", svg: '<rect x="7" y="7" width="26" height="26" rx="3"/>' },
+          { name: "triangle", color: "#22c55e", svg: '<polygon points="20,5 36,34 4,34"/>' },
+          { name: "diamond", color: "#a855f7", svg: '<polygon points="20,3 37,20 20,37 3,20"/>' },
+          { name: "star", color: "#eab308", svg: '<polygon points="20,3 24.7,14.5 37,15 27.5,23 30.5,35.5 20,28.5 9.5,35.5 12.5,23 3,15 15.3,14.5"/>' },
+          { name: "heart", color: "#ec4899", svg: '<path d="M20 35 C5 24 3 15 9 9 C14 5 19 8 20 12 C21 8 26 5 31 9 C37 15 35 24 20 35Z"/>' },
+          { name: "hexagon", color: "#14b8a6", svg: '<polygon points="11,5 29,5 38,20 29,35 11,35 2,20"/>' },
+          { name: "moon", color: "#f97316", svg: '<path d="M26 4 A16 16 0 1 0 36 28 A13 13 0 1 1 26 4Z"/>' },
+          { name: "cross", color: "#dc2626", svg: '<polygon points="15,4 25,4 25,15 36,15 36,25 25,25 25,36 15,36 15,25 4,25 4,15 15,15"/>' },
+          { name: "drop", color: "#0ea5e9", svg: '<path d="M20 3 C27 14 32 20 32 26 A12 12 0 0 1 8 26 C8 20 13 14 20 3Z"/>' },
+          { name: "bolt", color: "#ca8a04", svg: '<polygon points="23,2 7,23 18,23 15,38 33,15 22,15"/>' },
+          { name: "ring", color: "#6366f1", svg: '<circle cx="20" cy="20" r="13" fill="none" stroke-width="6" stroke="currentColor"/>' }
+        ];
 
-        function draw() {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          
-          if (!isPlaying) {
-            ctx.fillStyle = "#50fa7b";
-            ctx.font = "bold 24px sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillText("MEMORY CARD MATCH", canvas.width / 2, canvas.height / 2 - 20);
-            ctx.fillStyle = "#f8f8f2";
-            ctx.font = "14px sans-serif";
-            ctx.fillText("Click 'Start Game' to Play", canvas.width / 2, canvas.height / 2 + 20);
-            return;
+        // ---- Pure rules ----
+        function shuffle(arr, rng) {
+          var a = arr.slice();
+          for (var i = a.length - 1; i > 0; i--) {
+            var j = Math.floor(rng() * (i + 1));
+            var t = a[i]; a[i] = a[j]; a[j] = t;
           }
-
-          // Draw Target
-          ctx.beginPath();
-          ctx.arc(target.x, target.y, target.r, 0, Math.PI * 2);
-          ctx.fillStyle = "#ff5555";
-          ctx.fill();
-          ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = 3;
-          ctx.stroke();
-
-          // Draw Score
-          ctx.fillStyle = "#f1fa8c";
-          ctx.font = "bold 16px sans-serif";
-          ctx.textAlign = "left";
-          ctx.fillText("Score: " + score, 20, 40);
+          return a;
         }
-
-        function moveTarget() {
-          target.x = Math.random() * (canvas.width - 80) + 40;
-          target.y = Math.random() * (canvas.height - 80) + 40;
-          draw();
+        function makeDeck(pairs, rng) {
+          var ids = [];
+          for (var p = 0; p < pairs; p++) ids.push(p, p);
+          return shuffle(ids, rng || Math.random).map(function (s) { return { sym: s, up: false, done: false }; });
         }
-
-        canvas.addEventListener("mousedown", (e) => {
-          if (!isPlaying) return;
-          const rect = canvas.getBoundingClientRect();
-          const scaleX = canvas.width / rect.width;
-          const scaleY = canvas.height / rect.height;
-          const mouseX = (e.clientX - rect.left) * scaleX;
-          const mouseY = (e.clientY - rect.top) * scaleY;
-
-          const dist = Math.hypot(mouseX - target.x, mouseY - target.y);
-          if (dist < target.r) {
-            score += 10;
-            moveTarget();
+        function newState(pairs, rng) {
+          return { deck: makeDeck(pairs, rng), open: [], moves: 0, matched: 0, pairs: pairs, locked: false };
+        }
+        // Returns "ignored" | "first" | "match" | "miss"
+        function flip(state, i) {
+          var c = state.deck[i];
+          if (!c || state.locked || c.up || c.done || state.open.length >= 2) return "ignored";
+          c.up = true; state.open.push(i);
+          if (state.open.length === 1) return "first";
+          state.moves++;
+          var a = state.deck[state.open[0]], b = state.deck[state.open[1]];
+          if (a.sym === b.sym) {
+            a.done = b.done = true; state.matched++; state.open = [];
+            return "match";
           }
-        });
+          state.locked = true;
+          return "miss";
+        }
+        function hideMiss(state) {
+          state.open.forEach(function (k) { state.deck[k].up = false; });
+          state.open = []; state.locked = false;
+        }
+        function isWon(state) { return state.matched === state.pairs; }
+        function columnsFor(n) { return n <= 12 ? 4 : n <= 16 ? 4 : 6; }
 
-        document.getElementById("game-start").addEventListener("click", () => {
-          isPlaying = true;
-          score = 0;
-          moveTarget();
-        });
+        window.MemoryMatchRules = { shuffle: shuffle, makeDeck: makeDeck, newState: newState, flip: flip, hideMiss: hideMiss, isWon: isWon };
 
-        document.getElementById("game-reset").addEventListener("click", () => {
-          isPlaying = false;
-          score = 0;
-          draw();
-        });
+        if (typeof document === "undefined" || !document.getElementById("mm-board")) return;
 
-        draw();
+        // ---- UI ----
+        var board = document.getElementById("mm-board");
+        var sizeSel = document.getElementById("mm-size");
+        var el = function (id) { return document.getElementById(id); };
+        var state = null, timer = null, seconds = 0, started = false, buttons = [];
+        var BACK = '<svg class="mm-back" viewBox="0 0 40 40" aria-hidden="true"><polygon fill="#93c5fd" points="20,4 36,20 20,36 4,20"/></svg>';
+
+        function bestKey() { return "mm-best-" + state.pairs; }
+        function loadBest() {
+          try { var v = localStorage.getItem(bestKey()); el("mm-best").textContent = v ? v + " moves" : "-"; } catch (e) { el("mm-best").textContent = "-"; }
+        }
+        function stats() {
+          el("mm-moves").textContent = state.moves;
+          el("mm-pairs").textContent = state.matched;
+          el("mm-total").textContent = state.pairs;
+          el("mm-time").textContent = seconds;
+        }
+        function renderCard(i) {
+          var c = state.deck[i], b = buttons[i], s = SYMBOLS[c.sym];
+          b.className = "mm-card" + (c.done ? " done" : c.up ? " up" : "");
+          if (c.up || c.done) {
+            b.innerHTML = '<svg viewBox="0 0 40 40" aria-hidden="true" style="color:' + s.color + '" fill="' + s.color + '">' + s.svg + '</svg>';
+            b.setAttribute("aria-label", "Card " + (i + 1) + ": " + s.name + (c.done ? ", matched" : ""));
+          } else {
+            b.innerHTML = BACK;
+            b.setAttribute("aria-label", "Card " + (i + 1) + ": face down");
+          }
+        }
+        function build() {
+          clearInterval(timer); timer = null; seconds = 0; started = false;
+          state = newState(parseInt(sizeSel.value, 10), Math.random);
+          board.style.gridTemplateColumns = "repeat(" + columnsFor(state.deck.length) + ", 1fr)";
+          board.textContent = ""; buttons = [];
+          state.deck.forEach(function (_, i) {
+            var b = document.createElement("button");
+            b.type = "button"; b.dataset.index = i;
+            b.addEventListener("click", function () { onFlip(i); });
+            b.addEventListener("keydown", onKey);
+            board.appendChild(b); buttons.push(b); renderCard(i);
+          });
+          stats(); loadBest();
+        }
+        function startTimer() {
+          if (timer) return;
+          started = true;
+          timer = setInterval(function () { seconds++; el("mm-time").textContent = seconds; }, 1000);
+        }
+        function status(t) { el("mm-status").textContent = t; }
+        function onFlip(i) {
+          startTimer();
+          var r = flip(state, i);
+          if (r === "ignored") return;
+          renderCard(i); stats();
+          if (r === "first") status("Pick a second card.");
+          else if (r === "match") {
+            status("Match! " + SYMBOLS[state.deck[i].sym].name + " pair found.");
+            if (isWon(state)) win();
+          } else {
+            status("No match. Remember those positions.");
+            var missState = state;
+            setTimeout(function () {
+              if (state !== missState) return;
+              var o = state.open.slice(); hideMiss(state); o.forEach(renderCard);
+            }, 800);
+          }
+        }
+        function win() {
+          clearInterval(timer); timer = null;
+          var msg = "You cleared the board in " + state.moves + " moves and " + seconds + " seconds!";
+          try {
+            var prev = parseInt(localStorage.getItem(bestKey()), 10);
+            if (!prev || state.moves < prev) { localStorage.setItem(bestKey(), state.moves); msg += " New best!"; }
+          } catch (e) {}
+          loadBest(); status(msg + " Press Start Game to play again.");
+        }
+        function onKey(e) {
+          var i = parseInt(e.currentTarget.dataset.index, 10), cols = columnsFor(state.deck.length), n = buttons.length, t = -1;
+          if (e.key === "ArrowRight") t = (i + 1) % n;
+          else if (e.key === "ArrowLeft") t = (i - 1 + n) % n;
+          else if (e.key === "ArrowDown") t = i + cols < n ? i + cols : i;
+          else if (e.key === "ArrowUp") t = i - cols >= 0 ? i - cols : i;
+          if (t >= 0) { e.preventDefault(); buttons[t].focus(); }
+        }
+        el("game-start").addEventListener("click", function () {
+          build(); status("Game on! Flip two cards."); buttons[0].focus();
+        });
+        el("game-reset").addEventListener("click", function () {
+          build(); status("Board reset. Press Start Game or flip a card to begin.");
+        });
+        sizeSel.addEventListener("change", function () { build(); status("New board size selected. Flip a card to begin."); });
+        build();
       })();
     </script>
   </main>

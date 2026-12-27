@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Sudoku Board on BlueTEXT.in.">
+  <meta name="description" content="Play free Sudoku online: unique-solution 9x9 puzzles in easy, medium and hard, with notes, hints, undo, mistake checking and full keyboard support.">
   <meta name="robots" content="index,follow">
   <title>Sudoku Board | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/games/puzzles/sudoku-board">
@@ -1797,96 +1797,318 @@ nav[aria-label="Breadcrumb"] li:last-child {
         <li class="breadcrumb-item active" aria-current="page">Sudoku Board</li>
       </ol>
     </nav>
+    <style>
+      .sdk-wrap{max-width:480px;margin:0 auto}
+      .sdk-bar{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;align-items:center;margin-bottom:.75rem}
+      .sdk-bar select{padding:.35rem .5rem;border-radius:.4rem}
+      .sdk-grid{display:grid;grid-template-columns:repeat(9,1fr);border:3px solid #1e293b;border-radius:6px;overflow:hidden;background:#1e293b;gap:1px;aspect-ratio:1/1;user-select:none}
+      .sdk-cell{background:#fff;color:#1e40af;display:flex;align-items:center;justify-content:center;font-size:clamp(1rem,5vw,1.6rem);font-weight:600;cursor:pointer;position:relative;border:0;padding:0;min-width:0}
+      .sdk-cell.given{color:#0f172a;font-weight:800;background:#f1f5f9}
+      .sdk-cell.c3{box-shadow:inset -2px 0 0 #1e293b}
+      .sdk-cell.r3{border-bottom:2px solid #1e293b}
+      .sdk-cell.peer{background:#e0ecff}
+      .sdk-cell.same{background:#bfdbfe}
+      .sdk-cell.sel{background:#93c5fd}
+      .sdk-cell.bad{color:#dc2626;background:#fee2e2}
+      .sdk-cell:focus{outline:none}
+      .sdk-notes{position:absolute;inset:2px;display:grid;grid-template-columns:repeat(3,1fr);font-size:clamp(.45rem,2vw,.65rem);color:#64748b;font-weight:500;line-height:1}
+      .sdk-notes span{display:flex;align-items:center;justify-content:center}
+      .sdk-pad{display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem;margin-top:.75rem}
+      .sdk-pad button{padding:.55rem 0;font-size:1.1rem;font-weight:600}
+      .sdk-pad button svg{width:1.1rem;height:1.1rem;vertical-align:-3px}
+      .sdk-status{min-height:1.5rem;font-weight:600;margin:.5rem 0}
+      .sdk-on{outline:2px solid #22c55e}
+      .sdk-howto{text-align:left;max-width:640px;margin:1.5rem auto}
+    </style>
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
         <h1 class="mb-2">Sudoku Board</h1>
-        <p class="text-muted mb-4">A lightweight client-side version of Sudoku Board. Click play to start.</p>
-        
-        <div class="card p-3 bg-dark border rounded-4 mb-4">
-          <canvas id="game-canvas" width="600" height="400" class="border rounded bg-black w-100" style="max-width: 600px; touch-action: none;"></canvas>
+        <p class="text-muted mb-4">Fill the 9x9 grid so every row, column and 3x3 box contains the digits 1 to 9 exactly once. Pick a difficulty, tap a cell, then type or tap a number. Each puzzle has a single unique solution.</p>
+
+        <div class="sdk-wrap">
+          <div class="sdk-bar">
+            <label for="sdk-level" class="small">Difficulty</label>
+            <select id="sdk-level" aria-label="Difficulty">
+              <option value="easy">Easy</option>
+              <option value="medium" selected>Medium</option>
+              <option value="hard">Hard</option>
+            </select>
+            <button id="game-start" class="btn btn-success btn-sm">New Puzzle</button>
+            <button id="game-reset" class="btn btn-outline-danger btn-sm">Restart</button>
+          </div>
+          <div class="sdk-bar small">
+            <span>Time: <strong id="sdk-time">0:00</strong></span>
+            <span>Mistakes: <strong id="sdk-mistakes">0</strong></span>
+            <span>Filled: <strong id="sdk-filled">0</strong>/81</span>
+          </div>
+          <canvas id="game-canvas" width="1" height="1" hidden aria-hidden="true"></canvas>
+          <div id="sdk-grid" class="sdk-grid" role="grid" aria-label="Sudoku grid"></div>
+          <div id="sdk-status" class="sdk-status" role="status" aria-live="polite"></div>
+          <div class="sdk-pad" id="sdk-pad" aria-label="Number pad"></div>
+          <div class="sdk-bar mt-2">
+            <button id="sdk-notes" class="btn btn-outline-secondary btn-sm" aria-pressed="false">Notes: Off</button>
+            <button id="sdk-undo" class="btn btn-outline-secondary btn-sm">Undo</button>
+            <button id="sdk-hint" class="btn btn-outline-primary btn-sm">Hint</button>
+            <button id="sdk-check" class="btn btn-outline-primary btn-sm">Check</button>
+          </div>
         </div>
 
-        <div class="d-flex justify-content-center gap-2 mb-4">
-          <button id="game-start" class="btn btn-success">Start Game</button>
-          <button id="game-reset" class="btn btn-outline-danger">Reset</button>
-        </div>
-        
-        <a href="../" class="btn btn-secondary btn-sm">← Back</a>
+        <section class="sdk-howto">
+          <h2 class="h5">How to play</h2>
+          <ul>
+            <li>Every row, column and bold 3x3 box must contain each digit 1-9 exactly once.</li>
+            <li>Select a cell with a click/tap or the arrow keys, then press 1-9 or use the number pad. Backspace, Delete or 0 clears it.</li>
+            <li>Press N (or the Notes button) to toggle pencil marks for candidates. Placing a digit removes it from notes in the same row, column and box.</li>
+            <li>Conflicting digits turn red. A wrong entry (not matching the solution) counts as a mistake. Hint fills the selected cell (or a random empty one); Check marks wrong cells.</li>
+            <li>Ctrl+Z or Undo reverts your last move. Fill the whole grid correctly to win.</li>
+          </ul>
+        </section>
+
+        <a href="../" class="btn btn-secondary btn-sm">&larr; Back</a>
       </div>
     </div>
+
     <script>
-      (function() {
-        const canvas = document.getElementById("game-canvas");
-        const ctx = canvas.getContext("2d");
-        let score = 0;
-        let isPlaying = false;
-        let target = { x: 300, y: 200, r: 30 };
-
-        function draw() {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          
-          if (!isPlaying) {
-            ctx.fillStyle = "#50fa7b";
-            ctx.font = "bold 24px sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillText("SUDOKU BOARD", canvas.width / 2, canvas.height / 2 - 20);
-            ctx.fillStyle = "#f8f8f2";
-            ctx.font = "14px sans-serif";
-            ctx.fillText("Click 'Start Game' to Play", canvas.width / 2, canvas.height / 2 + 20);
-            return;
-          }
-
-          // Draw Target
-          ctx.beginPath();
-          ctx.arc(target.x, target.y, target.r, 0, Math.PI * 2);
-          ctx.fillStyle = "#ff5555";
-          ctx.fill();
-          ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = 3;
-          ctx.stroke();
-
-          // Draw Score
-          ctx.fillStyle = "#f1fa8c";
-          ctx.font = "bold 16px sans-serif";
-          ctx.textAlign = "left";
-          ctx.fillText("Score: " + score, 20, 40);
+    var SudokuCore = (function () {
+      function rowOf(i) { return Math.floor(i / 9); }
+      function colOf(i) { return i % 9; }
+      function boxOf(i) { return Math.floor(rowOf(i) / 3) * 3 + Math.floor(colOf(i) / 3); }
+      var PEERS = [];
+      for (var i = 0; i < 81; i++) {
+        var p = [];
+        for (var j = 0; j < 81; j++) {
+          if (j !== i && (rowOf(j) === rowOf(i) || colOf(j) === colOf(i) || boxOf(j) === boxOf(i))) p.push(j);
         }
-
-        function moveTarget() {
-          target.x = Math.random() * (canvas.width - 80) + 40;
-          target.y = Math.random() * (canvas.height - 80) + 40;
-          draw();
-        }
-
-        canvas.addEventListener("mousedown", (e) => {
-          if (!isPlaying) return;
-          const rect = canvas.getBoundingClientRect();
-          const scaleX = canvas.width / rect.width;
-          const scaleY = canvas.height / rect.height;
-          const mouseX = (e.clientX - rect.left) * scaleX;
-          const mouseY = (e.clientY - rect.top) * scaleY;
-
-          const dist = Math.hypot(mouseX - target.x, mouseY - target.y);
-          if (dist < target.r) {
-            score += 10;
-            moveTarget();
+        PEERS.push(p);
+      }
+      function canPlace(g, i, v) {
+        var ps = PEERS[i];
+        for (var k = 0; k < ps.length; k++) if (g[ps[k]] === v) return false;
+        return true;
+      }
+      function shuffle(a, rnd) {
+        rnd = rnd || Math.random;
+        for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+        return a;
+      }
+      // Count solutions up to limit (backtracking, MRV).
+      function countSolutions(grid, limit, rnd, out) {
+        var g = grid.slice(), count = 0;
+        function rec() {
+          var best = -1, bestOpts = null;
+          for (var i = 0; i < 81; i++) {
+            if (g[i]) continue;
+            var opts = [];
+            for (var v = 1; v <= 9; v++) if (canPlace(g, i, v)) opts.push(v);
+            if (!opts.length) return false;
+            if (!bestOpts || opts.length < bestOpts.length) { best = i; bestOpts = opts; if (opts.length === 1) break; }
           }
-        });
+          if (best === -1) { count++; if (out && !out.length) Array.prototype.push.apply(out, g); return count >= limit; }
+          if (rnd) shuffle(bestOpts, rnd);
+          for (var k = 0; k < bestOpts.length; k++) {
+            g[best] = bestOpts[k];
+            if (rec()) return true;
+          }
+          g[best] = 0;
+          return false;
+        }
+        rec();
+        return count;
+      }
+      function solve(grid) { var out = []; return countSolutions(grid, 1, null, out) ? out : null; }
+      function fullGrid(rnd) { var out = []; countSolutions(new Array(81).fill(0), 1, rnd || Math.random, out); return out; }
+      var CLUES = { easy: 40, medium: 32, hard: 26 };
+      function generate(level, rnd) {
+        rnd = rnd || Math.random;
+        var sol = fullGrid(rnd), puz = sol.slice(), target = CLUES[level] || 32, filled = 81;
+        var order = shuffle(Array.from({ length: 81 }, function (_, i) { return i; }), rnd);
+        for (var k = 0; k < order.length && filled > target; k++) {
+          var i = order[k], keep = puz[i];
+          puz[i] = 0;
+          if (countSolutions(puz, 2) !== 1) puz[i] = keep; else filled--;
+        }
+        return { puzzle: puz, solution: sol };
+      }
+      function conflicts(g) {
+        var bad = new Set();
+        for (var i = 0; i < 81; i++) {
+          if (!g[i]) continue;
+          var ps = PEERS[i];
+          for (var k = 0; k < ps.length; k++) if (g[ps[k]] === g[i]) { bad.add(i); break; }
+        }
+        return bad;
+      }
+      function isSolved(g) {
+        for (var i = 0; i < 81; i++) if (!g[i]) return false;
+        return conflicts(g).size === 0;
+      }
+      return { PEERS: PEERS, rowOf: rowOf, colOf: colOf, boxOf: boxOf, canPlace: canPlace, shuffle: shuffle,
+        countSolutions: countSolutions, solve: solve, fullGrid: fullGrid, generate: generate, conflicts: conflicts, isSolved: isSolved };
+    })();
+    if (typeof module !== "undefined" && module.exports) module.exports = SudokuCore;
+    </script>
+    <script>
+    (function () {
+      if (typeof document === "undefined") return;
+      var C = SudokuCore;
+      var gridEl = document.getElementById("sdk-grid"), padEl = document.getElementById("sdk-pad");
+      var statusEl = document.getElementById("sdk-status"), timeEl = document.getElementById("sdk-time");
+      var mistakesEl = document.getElementById("sdk-mistakes"), filledEl = document.getElementById("sdk-filled");
+      var notesBtn = document.getElementById("sdk-notes"), levelEl = document.getElementById("sdk-level");
+      var S = null, sel = -1, notesMode = false, timer = null, cells = [];
 
-        document.getElementById("game-start").addEventListener("click", () => {
-          isPlaying = true;
-          score = 0;
-          moveTarget();
-        });
+      for (var i = 0; i < 81; i++) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "sdk-cell" + ((i % 9 === 2 || i % 9 === 5) ? " c3" : "") + ((C.rowOf(i) === 2 || C.rowOf(i) === 5) ? " r3" : "");
+        b.dataset.idx = i;
+        b.setAttribute("role", "gridcell");
+        b.tabIndex = -1;
+        b.addEventListener("click", function () { select(+this.dataset.idx); });
+        gridEl.appendChild(b);
+        cells.push(b);
+      }
+      var eraseSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 20H9L4 15l10-10 7 7-6 6"/><path d="M8 11l6 6"/></svg>';
+      for (var d = 1; d <= 10; d++) {
+        var pb = document.createElement("button");
+        pb.type = "button";
+        pb.className = "btn btn-outline-primary";
+        if (d === 10) { pb.innerHTML = eraseSvg; pb.setAttribute("aria-label", "Erase"); pb.dataset.v = 0; }
+        else { pb.textContent = d; pb.setAttribute("aria-label", "Enter " + d); pb.dataset.v = d; }
+        pb.addEventListener("click", function () { input(+this.dataset.v); });
+        padEl.appendChild(pb);
+      }
 
-        document.getElementById("game-reset").addEventListener("click", () => {
-          isPlaying = false;
-          score = 0;
-          draw();
-        });
+      function fmt(s) { return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
+      function tick() { if (S && !S.won) { S.secs++; timeEl.textContent = fmt(S.secs); } }
 
-        draw();
-      })();
+      function newGame() {
+        statusEl.textContent = "Generating puzzle...";
+        setTimeout(function () {
+          var g = C.generate(levelEl.value);
+          S = { puzzle: g.puzzle, solution: g.solution, grid: g.puzzle.slice(), notes: Array.from({ length: 81 }, function () { return new Set(); }), mistakes: 0, secs: 0, won: false, history: [], checked: new Set() };
+          sel = S.puzzle.indexOf(0);
+          statusEl.textContent = "New " + levelEl.value + " puzzle. Good luck!";
+          clearInterval(timer); timer = setInterval(tick, 1000);
+          timeEl.textContent = "0:00";
+          render(); cells[sel].focus({ preventScroll: true });
+        }, 20);
+      }
+      function restart() {
+        if (!S) return;
+        S.grid = S.puzzle.slice(); S.notes.forEach(function (n) { n.clear(); });
+        S.mistakes = 0; S.secs = 0; S.won = false; S.history = []; S.checked.clear();
+        timeEl.textContent = "0:00"; statusEl.textContent = "Puzzle restarted.";
+        clearInterval(timer); timer = setInterval(tick, 1000);
+        render();
+      }
+      function select(i) { sel = i; render(); cells[i].focus({ preventScroll: true }); }
+      function snapshot(i) { S.history.push({ i: i, v: S.grid[i], notes: S.notes.map(function (n) { return new Set(n); }) }); }
+
+      function input(v) {
+        if (!S || S.won || sel < 0 || S.puzzle[sel]) return;
+        S.checked.delete(sel);
+        if (notesMode && v) {
+          if (S.grid[sel]) return;
+          snapshot(sel);
+          var n = S.notes[sel]; n.has(v) ? n.delete(v) : n.add(v);
+        } else {
+          if (S.grid[sel] === v) return;
+          snapshot(sel);
+          S.grid[sel] = v; S.notes[sel].clear();
+          if (v) {
+            C.PEERS[sel].forEach(function (p) { S.notes[p].delete(v); });
+            if (v !== S.solution[sel]) { S.mistakes++; statusEl.textContent = "That " + v + " does not fit here."; }
+            else statusEl.textContent = "";
+          }
+        }
+        finishMove();
+      }
+      function finishMove() {
+        if (C.isSolved(S.grid)) {
+          S.won = true; clearInterval(timer);
+          statusEl.textContent = "Solved in " + fmt(S.secs) + " with " + S.mistakes + " mistake" + (S.mistakes === 1 ? "" : "s") + "! Press New Puzzle to play again.";
+        }
+        render();
+      }
+      function undo() {
+        if (!S || S.won || !S.history.length) return;
+        var h = S.history.pop(); S.grid[h.i] = h.v; S.notes = h.notes; sel = h.i; render();
+      }
+      function hint() {
+        if (!S || S.won) return;
+        var t = sel >= 0 && S.grid[sel] !== S.solution[sel] ? sel : -1;
+        if (t < 0) {
+          var empties = []; for (var i = 0; i < 81; i++) if (S.grid[i] !== S.solution[i]) empties.push(i);
+          if (!empties.length) return;
+          t = empties[Math.floor(Math.random() * empties.length)];
+        }
+        snapshot(t); S.grid[t] = S.solution[t]; S.notes[t].clear(); sel = t;
+        C.PEERS[t].forEach(function (p) { S.notes[p].delete(S.solution[t]); });
+        statusEl.textContent = "Hint: row " + (C.rowOf(t) + 1) + ", column " + (C.colOf(t) + 1) + " is " + S.solution[t] + ".";
+        finishMove();
+      }
+      function check() {
+        if (!S || S.won) return;
+        var wrong = 0; S.checked.clear();
+        for (var i = 0; i < 81; i++) if (S.grid[i] && S.grid[i] !== S.solution[i]) { S.checked.add(i); wrong++; }
+        statusEl.textContent = wrong ? wrong + " cell" + (wrong === 1 ? " is" : "s are") + " wrong (marked red)." : "Everything so far is correct.";
+        render();
+      }
+      function render() {
+        if (!S) return;
+        var bad = C.conflicts(S.grid), sv = sel >= 0 ? S.grid[sel] : 0, filled = 0;
+        var peers = sel >= 0 ? new Set(C.PEERS[sel]) : new Set();
+        for (var i = 0; i < 81; i++) {
+          var c = cells[i], v = S.grid[i];
+          if (v) filled++;
+          c.classList.toggle("given", !!S.puzzle[i]);
+          c.classList.toggle("sel", i === sel);
+          c.classList.toggle("peer", peers.has(i));
+          c.classList.toggle("same", !!sv && v === sv && i !== sel);
+          c.classList.toggle("bad", bad.has(i) || S.checked.has(i));
+          c.tabIndex = i === sel ? 0 : -1;
+          c.textContent = "";
+          if (v) c.textContent = v;
+          else if (S.notes[i].size) {
+            var nd = document.createElement("span"); nd.className = "sdk-notes";
+            for (var k = 1; k <= 9; k++) { var s = document.createElement("span"); s.textContent = S.notes[i].has(k) ? k : ""; nd.appendChild(s); }
+            c.appendChild(nd);
+          }
+          c.setAttribute("aria-label", "Row " + (C.rowOf(i) + 1) + " column " + (C.colOf(i) + 1) + ": " + (v ? v : "empty") + (S.puzzle[i] ? " (given)" : ""));
+        }
+        filledEl.textContent = filled; mistakesEl.textContent = S.mistakes;
+      }
+      function toggleNotes() {
+        notesMode = !notesMode;
+        notesBtn.textContent = "Notes: " + (notesMode ? "On" : "Off");
+        notesBtn.setAttribute("aria-pressed", String(notesMode));
+        notesBtn.classList.toggle("sdk-on", notesMode);
+      }
+
+      gridEl.addEventListener("keydown", function (e) {
+        if (!S) return;
+        var k = e.key;
+        if ((e.ctrlKey || e.metaKey) && k.toLowerCase() === "z") { e.preventDefault(); undo(); return; }
+        if (k >= "1" && k <= "9") { input(+k); e.preventDefault(); }
+        else if (k === "0" || k === "Backspace" || k === "Delete") { input(0); e.preventDefault(); }
+        else if (k === "n" || k === "N") toggleNotes();
+        else {
+          var r = C.rowOf(sel), c = C.colOf(sel);
+          if (k === "ArrowUp") r = (r + 8) % 9; else if (k === "ArrowDown") r = (r + 1) % 9;
+          else if (k === "ArrowLeft") c = (c + 8) % 9; else if (k === "ArrowRight") c = (c + 1) % 9;
+          else return;
+          e.preventDefault(); select(r * 9 + c);
+        }
+      });
+      document.getElementById("game-start").addEventListener("click", newGame);
+      document.getElementById("game-reset").addEventListener("click", restart);
+      document.getElementById("sdk-undo").addEventListener("click", undo);
+      document.getElementById("sdk-hint").addEventListener("click", hint);
+      document.getElementById("sdk-check").addEventListener("click", check);
+      notesBtn.addEventListener("click", toggleNotes);
+      newGame();
+    })();
     </script>
   </main>
 

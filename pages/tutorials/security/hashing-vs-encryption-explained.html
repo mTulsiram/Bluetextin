@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Hashing Vs Encryption Explained on BlueTEXT.in.">
+  <meta name="description" content="Learn the real difference between hashing and encryption, with Node.js examples for SHA-256, salted scrypt password hashing, and AES-256-GCM encryption.">
   <meta name="robots" content="index,follow">
-  <title>Hashing Vs Encryption Explained | BlueTEXT</title>
+  <title>Hashing vs Encryption Explained | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tutorials/security/hashing-vs-encryption-explained">
     <style data-inline="css/main.css">
 /* =========================================================================
@@ -1794,7 +1794,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
       <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="/">Home</a></li>
         <li class="breadcrumb-item"><a href="/pages/tutorials/">Tutorials</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Hashing Vs Encryption Explained</li>
+        <li class="breadcrumb-item active" aria-current="page">Hashing vs Encryption Explained</li>
       </ol>
     </nav>
 
@@ -1802,43 +1802,167 @@ nav[aria-label="Breadcrumb"] li:last-child {
       <div class="col-lg-8">
         <article class="blog-post">
           <header class="mb-4">
-            <h1 class="fw-bold mb-1">Hashing Vs Encryption Explained</h1>
-            <div class="text-muted fst-italic mb-2">Tutorial • 10 min read</div>
+            <h1 class="fw-bold mb-1">Hashing vs Encryption Explained</h1>
+            <div class="text-muted fst-italic mb-2">Tutorial • 8 min read</div>
             <hr>
           </header>
 
-          <section class="mb-5">
+          <section class="mb-5" id="introduction">
             <h2 class="h3 fw-semibold">1. Introduction</h2>
-            <p>Welcome to this comprehensive guide on <strong>Hashing Vs Encryption Explained</strong>. Understanding these concepts is essential for developers, students, and professionals looking to master modern technology stacks.</p>
-            <p>In this section, we will explore the core concepts, examine real-world use cases, and walk through structured examples that make learning fast, interactive, and easy to follow.</p>
+            <p>"Hashing" and "encryption" are often used as if they meant the same thing: both turn readable data into something that looks like random gibberish. But they solve different problems, and mixing them up is one of the most common causes of real security bugs, such as storing passwords with reversible encryption, or trying to "decrypt" a hash.</p>
+            <p>The short version: <strong>encryption is a two-way process</strong> designed to hide data so that someone with the right key can get it back, while <strong>hashing is a one-way process</strong> designed to produce a fixed-size fingerprint of data that cannot be turned back into the original. This tutorial explains how each works, when to use which, and shows working Node.js examples using only the built-in <code>crypto</code> module.</p>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">2. Core Concepts & Syntax</h2>
-            <p>Here are the key takeaways you need to know when working with Hashing Vs Encryption Explained:</p>
+          <section class="mb-5" id="what-is-hashing">
+            <h2 class="h3 fw-semibold">2. What Is Hashing?</h2>
+            <p>A cryptographic hash function takes input of any length and returns an output of fixed length, called a digest. SHA-256, for example, always produces 256 bits (64 hexadecimal characters), whether you hash one letter or a 4 GB video file.</p>
+            <p>A good cryptographic hash has these properties:</p>
             <ul>
-              <li><strong>Efficiency:</strong> Always prioritize clean execution and resource optimization.</li>
-              <li><strong>Security:</strong> Follow best practices regarding data privacy and memory safety.</li>
-              <li><strong>Maintainability:</strong> Write clear, self-documenting structures that are easy to debug.</li>
+              <li><strong>Deterministic:</strong> the same input always gives the same digest.</li>
+              <li><strong>One-way (preimage resistant):</strong> given a digest, there is no practical way to compute an input that produces it.</li>
+              <li><strong>Collision resistant:</strong> it is infeasible to find two different inputs with the same digest.</li>
+              <li><strong>Avalanche effect:</strong> changing a single bit of input changes roughly half the output bits.</li>
             </ul>
-            
+            <p>There is no key involved. Anyone can compute the hash of anything; what nobody can do is run the function backwards.</p>
             <div class="card bg-light border-start border-primary border-4 p-3 my-3">
               <div class="card-body p-0">
-                <h3 class="h6 fw-bold">Code Example:</h3>
-                <pre class="bg-dark text-light p-3 rounded mb-0"><code>// Demonstration of Hashing Vs Encryption Explained
-function demo() {
-  console.log("Exploring: Hashing Vs Encryption Explained");
-  // Add your custom logic here
-}
-demo();</code></pre>
+                <h3 class="h6 fw-bold">Example: SHA-256 in Node.js</h3>
+                <pre class="bg-dark text-light p-3 rounded mb-0"><code>const crypto = require('node:crypto');
+const sha256 = (s) =&gt; crypto.createHash('sha256').update(s, 'utf8').digest('hex');
+console.log(sha256('hello'));
+console.log(sha256('Hello'));</code></pre>
               </div>
             </div>
+            <p>Output:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824
+185f8db32271fe25f561a6fc938b2e264306ec304eda518007d1764826381969</code></pre>
+            <p>Changing just the capitalization of one letter produces a completely unrelated digest. That is the avalanche effect in action.</p>
+            <p><strong>Typical uses of hashing:</strong> verifying file downloads against a published checksum, detecting whether data has changed, content-addressed storage (Git identifies objects by their hash), digital signatures (which sign a hash of the message), and, with special slow algorithms, storing passwords.</p>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">3. Advanced Techniques</h2>
-            <p>Once you are comfortable with the basics of Hashing Vs Encryption Explained, you can start utilizing advanced patterns such as concurrent processing, structural design patterns, and automated pipeline integration.</p>
-            <p>Be sure to benchmark your implementations to find bottlenecks and memory leaks early in the development lifecycle.</p>
+          <section class="mb-5" id="what-is-encryption">
+            <h2 class="h3 fw-semibold">3. What Is Encryption?</h2>
+            <p>Encryption transforms readable <em>plaintext</em> into unreadable <em>ciphertext</em> using a <strong>key</strong>. Anyone holding the correct key can reverse the process (decrypt) and recover the exact original data. Its purpose is <strong>confidentiality</strong>: keeping data secret from people who do not have the key.</p>
+            <p>There are two families:</p>
+            <ul>
+              <li><strong>Symmetric encryption</strong> uses the same secret key to encrypt and decrypt. AES is the standard choice. It is fast and used for bulk data: disk encryption, database fields, and the data stream inside an HTTPS connection.</li>
+              <li><strong>Asymmetric (public-key) encryption</strong> uses a key pair: a public key that anyone can use to encrypt, and a private key that only the owner uses to decrypt. RSA and elliptic-curve schemes are common. It is slower, so in practice it is mostly used to agree on or exchange a symmetric key, which then encrypts the actual data.</li>
+            </ul>
+            <p>Unlike hash output, ciphertext length grows with the input: encrypting a 1 MB file produces roughly 1 MB of ciphertext (plus a few bytes of overhead).</p>
+            <div class="card bg-light border-start border-primary border-4 p-3 my-3">
+              <div class="card-body p-0">
+                <h3 class="h6 fw-bold">Example: AES-256-GCM encryption and decryption</h3>
+                <pre class="bg-dark text-light p-3 rounded mb-0"><code>const crypto = require('node:crypto');
+
+const key = crypto.randomBytes(32); // 256-bit key: keep it secret
+
+function encrypt(plaintext) {
+  const iv = crypto.randomBytes(12); // never reuse an IV with the same key
+  const cipher = crypto.createCipheriv('aes-256-gcm', key, iv);
+  const data = Buffer.concat([cipher.update(plaintext, 'utf8'), cipher.final()]);
+  return { iv, data, tag: cipher.getAuthTag() };
+}
+
+function decrypt({ iv, data, tag }) {
+  const decipher = crypto.createDecipheriv('aes-256-gcm', key, iv);
+  decipher.setAuthTag(tag);
+  return Buffer.concat([decipher.update(data), decipher.final()]).toString('utf8');
+}
+
+const box = encrypt('Card ending 4242, expires 09/29');
+console.log(box.data.toString('hex')); // unreadable bytes
+console.log(decrypt(box));             // original text back</code></pre>
+              </div>
+            </div>
+            <p>AES-GCM is an <em>authenticated</em> encryption mode: besides hiding the data, it produces an authentication tag. If anyone tampers with the ciphertext, IV, or tag, <code>decipher.final()</code> throws an error instead of returning corrupted text. Note the 12-byte random IV (nonce): it does not need to be secret and is stored alongside the ciphertext, but it must never be reused with the same key.</p>
+          </section>
+
+          <section class="mb-5" id="key-differences">
+            <h2 class="h3 fw-semibold">4. Key Differences Side by Side</h2>
+            <div class="table-responsive">
+              <table class="table table-bordered">
+                <thead><tr><th>Aspect</th><th>Hashing</th><th>Encryption</th></tr></thead>
+                <tbody>
+                  <tr><td>Direction</td><td>One-way</td><td>Two-way (reversible with the key)</td></tr>
+                  <tr><td>Key</td><td>None (HMAC adds one for authentication)</td><td>Required</td></tr>
+                  <tr><td>Output size</td><td>Fixed (e.g. 256 bits for SHA-256)</td><td>Grows with the input</td></tr>
+                  <tr><td>Main goal</td><td>Integrity, fingerprinting, verification</td><td>Confidentiality</td></tr>
+                  <tr><td>Examples</td><td>SHA-256, SHA-3, BLAKE2; Argon2, scrypt, bcrypt for passwords</td><td>AES, ChaCha20, RSA</td></tr>
+                  <tr><td>Can you get the original back?</td><td>No, only check a guess</td><td>Yes, if you have the key</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>A useful rule of thumb: ask <strong>"Will I ever need to read the original value again?"</strong> If yes (a customer's address, an API token you must send to another service), encrypt it. If you only need to check whether something matches (a password at login, a file's integrity), hash it.</p>
+          </section>
+
+          <section class="mb-5" id="password-hashing">
+            <h2 class="h3 fw-semibold">5. Hashing Passwords Correctly</h2>
+            <p>Passwords are the classic case for hashing: the server never needs to know your password, only whether the one you just typed matches. But a plain SHA-256 of a password is <strong>not</strong> good enough, for two reasons:</p>
+            <ol>
+              <li><strong>Speed.</strong> General-purpose hashes are designed to be fast. Modern GPUs can compute billions of SHA-256 hashes per second, so an attacker who steals your database can try huge password lists quickly.</li>
+              <li><strong>Identical inputs, identical outputs.</strong> Two users with the password <code>summer2024</code> would have the same digest, and attackers can use precomputed tables of common passwords.</li>
+            </ol>
+            <p>The fix is a dedicated <strong>password hashing function</strong> (Argon2id, scrypt, or bcrypt) combined with a unique random <strong>salt</strong> per user. These functions are deliberately slow and memory-hungry, and the salt makes every stored hash unique even for identical passwords. The salt is not secret; it is stored next to the hash.</p>
+            <div class="card bg-light border-start border-primary border-4 p-3 my-3">
+              <div class="card-body p-0">
+                <h3 class="h6 fw-bold">Example: salted password hashing with scrypt</h3>
+                <pre class="bg-dark text-light p-3 rounded mb-0"><code>const crypto = require('node:crypto');
+
+function hashPassword(password) {
+  const salt = crypto.randomBytes(16);
+  const hash = crypto.scryptSync(password, salt, 64);
+  return salt.toString('hex') + ':' + hash.toString('hex');
+}
+
+function verifyPassword(password, stored) {
+  const [saltHex, hashHex] = stored.split(':');
+  const expected = Buffer.from(hashHex, 'hex');
+  const actual = crypto.scryptSync(password, Buffer.from(saltHex, 'hex'), 64);
+  return crypto.timingSafeEqual(actual, expected);
+}
+
+const stored = hashPassword('correct horse battery staple');
+console.log(verifyPassword('correct horse battery staple', stored)); // true
+console.log(verifyPassword('wrong guess', stored));                  // false</code></pre>
+              </div>
+            </div>
+            <p>To verify, we take the stored salt, hash the login attempt the same way, and compare. <code>crypto.timingSafeEqual</code> compares in constant time so an attacker cannot learn anything from how long the comparison takes. In production you would also tune scrypt's cost parameters (or use an Argon2id library) to the hardware you run on.</p>
+          </section>
+
+          <section class="mb-5" id="together">
+            <h2 class="h3 fw-semibold">6. How They Work Together</h2>
+            <p>Real systems use both. When you load a page over HTTPS, public-key cryptography helps the browser and server agree on a shared symmetric key, symmetric encryption (such as AES-GCM or ChaCha20-Poly1305) protects the data, and hash functions are used inside key derivation and in the certificate signatures that prove the server's identity.</p>
+            <p>A related tool is <strong>HMAC</strong> (hash-based message authentication code). It mixes a secret key into a hash, so only someone with the key can produce a valid tag. Webhooks commonly use HMAC-SHA256 so the receiver can confirm a payload really came from the sender and was not modified. HMAC provides integrity and authenticity, but it still does not hide the message; it is not encryption.</p>
+          </section>
+
+          <section class="mb-5" id="common-mistakes">
+            <h2 class="h3 fw-semibold">7. Common Mistakes</h2>
+            <ul>
+              <li><strong>Encrypting passwords instead of hashing them.</strong> If the key leaks along with the database, every password is exposed at once.</li>
+              <li><strong>Using fast hashes (MD5, SHA-1, plain SHA-256) for passwords.</strong> Use Argon2id, scrypt, or bcrypt with a per-user salt. MD5 and SHA-1 are also broken for collision resistance and should not be used for signatures or integrity checks.</li>
+              <li><strong>Calling Base64 "encryption".</strong> Base64 is an encoding with no key; anyone can decode it instantly.</li>
+              <li><strong>Reusing an IV/nonce with the same key</strong> in AES-GCM, which can let attackers recover plaintext relationships and forge messages.</li>
+              <li><strong>Hard-coding encryption keys in source code.</strong> Load them from a secrets manager or environment configuration.</li>
+              <li><strong>Saying a hash was "decrypted".</strong> Hashes are cracked by guessing inputs, not decrypted.</li>
+            </ul>
+            <h3 class="h5 fw-semibold mt-4">Practice</h3>
+            <ol>
+              <li>Hash your name with SHA-256, then add a trailing space and hash it again. How many of the 64 hex characters stay the same?</li>
+              <li>Run the scrypt example twice with the same password. Why do the stored strings differ, yet both verify?</li>
+              <li>In the AES example, flip one byte of <code>box.data</code> before calling <code>decrypt</code>. What happens, and why is that a good thing?</li>
+              <li>For each item, decide hash or encrypt: user passwords, credit card numbers you must charge later, a downloaded ISO file's checksum, a user's saved shipping address.</li>
+            </ol>
+          </section>
+
+          <section class="mb-5" id="key-takeaways">
+            <h2 class="h3 fw-semibold">8. Key Takeaways</h2>
+            <ul>
+              <li>Hashing is one-way and keyless; encryption is reversible with a key.</li>
+              <li>Use hashing for integrity checks and verification; use encryption when you must read the data again.</li>
+              <li>Store passwords with a slow, salted password hash (Argon2id, scrypt, bcrypt), never with encryption or a fast hash.</li>
+              <li>Prefer authenticated encryption such as AES-GCM, with a fresh nonce every time.</li>
+              <li>Encoding (Base64, hex) is neither hashing nor encryption.</li>
+            </ul>
           </section>
 
           <hr class="my-4">
@@ -1851,8 +1975,13 @@ demo();</code></pre>
           <h4 class="fw-semibold">Table of Contents</h4>
           <ol class="list-unstyled mb-0">
             <li><a href="#introduction">1. Introduction</a></li>
-            <li><a href="#core-concepts">2. Core Concepts</a></li>
-            <li><a href="#advanced">3. Advanced Techniques</a></li>
+            <li><a href="#what-is-hashing">2. What Is Hashing?</a></li>
+            <li><a href="#what-is-encryption">3. What Is Encryption?</a></li>
+            <li><a href="#key-differences">4. Key Differences</a></li>
+            <li><a href="#password-hashing">5. Hashing Passwords Correctly</a></li>
+            <li><a href="#together">6. How They Work Together</a></li>
+            <li><a href="#common-mistakes">7. Common Mistakes &amp; Practice</a></li>
+            <li><a href="#key-takeaways">8. Key Takeaways</a></li>
           </ol>
         </aside>
       </div>

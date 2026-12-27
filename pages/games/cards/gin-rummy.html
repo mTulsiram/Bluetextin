@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Gin Rummy on BlueTEXT.in.">
+  <meta name="description" content="Play Gin Rummy free in your browser against a computer opponent. Draw, discard, form sets and runs, knock or go Gin, with lay-offs and undercuts to 100.">
   <meta name="robots" content="index,follow">
   <title>Gin Rummy | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/games/cards/gin-rummy">
@@ -1798,94 +1798,336 @@ nav[aria-label="Breadcrumb"] li:last-child {
       </ol>
     </nav>
     <div class="row justify-content-center">
-      <div class="col-lg-8 text-center">
+      <div class="col-lg-10 text-center">
         <h1 class="mb-2">Gin Rummy</h1>
-        <p class="text-muted mb-4">A lightweight client-side version of Gin Rummy. Click play to start.</p>
-        
-        <div class="card p-3 bg-dark border rounded-4 mb-4">
-          <canvas id="game-canvas" width="600" height="400" class="border rounded bg-black w-100" style="max-width: 600px; touch-action: none;"></canvas>
+        <p class="text-muted mb-4">Play classic two-player Gin Rummy against the computer. Draw from the stock or discard pile, build sets and runs, then knock when your unmatched cards total 10 or less. First to 100 points wins.</p>
+
+        <div class="card p-3 border rounded-4 mb-3 gr-table" id="gr-table">
+          <canvas id="game-canvas" width="1" height="1" hidden aria-hidden="true"></canvas>
+          <div class="gr-score" aria-live="polite">
+            <span>You: <strong id="gr-you-score">0</strong></span>
+            <span>Computer: <strong id="gr-cpu-score">0</strong></span>
+            <span>Target: 100</span>
+          </div>
+          <div class="gr-label">Computer's hand (<span id="gr-cpu-count">0</span> cards)</div>
+          <div class="gr-hand" id="gr-cpu-hand" aria-label="Computer's hand"></div>
+          <div class="gr-piles">
+            <button type="button" class="gr-pile" id="gr-stock" aria-label="Draw from stock"><span class="gr-back"></span><span class="gr-pile-label">Stock: <span id="gr-stock-count">0</span></span></button>
+            <button type="button" class="gr-pile" id="gr-discard" aria-label="Take top discard"><span id="gr-discard-top"></span><span class="gr-pile-label">Discard</span></button>
+          </div>
+          <p class="gr-status" id="gr-status" role="status" aria-live="polite">Press Start Game to deal.</p>
+          <div class="gr-label">Your hand &mdash; deadwood: <strong id="gr-deadwood">0</strong></div>
+          <div class="gr-hand" id="gr-hand" aria-label="Your hand"></div>
+          <div class="d-flex justify-content-center gap-2 flex-wrap mt-3">
+            <button type="button" id="gr-btn-discard" class="btn btn-primary" disabled>Discard selected</button>
+            <button type="button" id="gr-btn-knock" class="btn btn-warning" disabled>Knock</button>
+            <button type="button" id="gr-btn-gin" class="btn btn-success" disabled>Go Gin</button>
+            <button type="button" id="gr-btn-next" class="btn btn-outline-primary" hidden>Next hand</button>
+          </div>
         </div>
 
         <div class="d-flex justify-content-center gap-2 mb-4">
           <button id="game-start" class="btn btn-success">Start Game</button>
           <button id="game-reset" class="btn btn-outline-danger">Reset</button>
         </div>
-        
-        <a href="../" class="btn btn-secondary btn-sm">← Back</a>
+
+        <section class="text-start mb-4 gr-howto">
+          <h2 class="h5">How to play</h2>
+          <ul>
+            <li>Each player gets 10 cards. On your turn, draw one card from the stock or the discard pile, then discard one card.</li>
+            <li>Melds are sets (3 or 4 cards of the same rank) or runs (3+ cards in sequence of one suit; Ace is low only). Melded cards are outlined in green.</li>
+            <li>Unmatched cards are deadwood: Ace = 1, 2-10 face value, J/Q/K = 10.</li>
+            <li>Select a card, then <em>Knock</em> if your deadwood after discarding it is 10 or less, or <em>Go Gin</em> if it is 0.</li>
+            <li>After a knock the defender may lay off deadwood on the knocker's melds. Knocker scores the deadwood difference; if the defender ties or beats it (undercut), the defender scores the difference plus 25. Gin scores the opponent's deadwood plus 25.</li>
+            <li>If only 2 cards remain in the stock, the hand is a draw. First to 100 points wins.</li>
+            <li>Keyboard: Tab to a card and press Enter to select it; press S to draw from stock, P to take the discard, D to discard.</li>
+          </ul>
+        </section>
+
+        <a href="../" class="btn btn-secondary btn-sm">&larr; Back</a>
       </div>
     </div>
+    <style>
+      .gr-table { background: #0f5132; color: #fff; }
+      .gr-score { display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap; margin-bottom: .5rem; }
+      .gr-label { font-size: .9rem; opacity: .9; margin: .25rem 0; }
+      .gr-hand { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; min-height: 84px; }
+      .gr-card { width: 52px; height: 76px; border-radius: 6px; background: #fff; color: #111; border: 2px solid #ccc; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 700; font-size: 1.05rem; padding: 0; cursor: pointer; transition: transform .1s; }
+      .gr-card.red { color: #c62828; }
+      .gr-card.meld { border-color: #2e7d32; box-shadow: 0 0 0 2px #66bb6a inset; }
+      .gr-card.sel { transform: translateY(-10px); border-color: #f9a825; box-shadow: 0 0 0 3px #f9a825; }
+      .gr-card.new { outline: 2px dashed #90caf9; }
+      .gr-card:focus-visible { outline: 3px solid #90caf9; }
+      .gr-card svg { width: 20px; height: 20px; }
+      .gr-back { display: inline-block; width: 52px; height: 76px; border-radius: 6px; border: 2px solid #fff; background: repeating-linear-gradient(45deg, #1565c0 0 6px, #0d47a1 6px 12px); }
+      .gr-piles { display: flex; justify-content: center; gap: 2rem; margin: 1rem 0; }
+      .gr-pile { background: transparent; border: 0; color: #fff; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; }
+      .gr-pile:disabled { cursor: default; opacity: .75; }
+      .gr-pile-label { font-size: .85rem; }
+      .gr-status { min-height: 1.5em; font-weight: 600; margin: .5rem 0; }
+      .gr-empty { display: inline-block; width: 52px; height: 76px; border: 2px dashed rgba(255,255,255,.5); border-radius: 6px; }
+      @media (max-width: 576px) { .gr-card, .gr-back, .gr-empty { width: 40px; height: 60px; font-size: .9rem; } .gr-card svg { width: 16px; height: 16px; } }
+    </style>
     <script>
-      (function() {
-        const canvas = document.getElementById("game-canvas");
-        const ctx = canvas.getContext("2d");
-        let score = 0;
-        let isPlaying = false;
-        let target = { x: 300, y: 200, r: 30 };
+      (function () {
+        "use strict";
+        var SUITS = ["S", "H", "D", "C"];
+        var RANKS = ["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+        var SUIT_NAMES = { S: "spades", H: "hearts", D: "diamonds", C: "clubs" };
 
-        function draw() {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          
-          if (!isPlaying) {
-            ctx.fillStyle = "#50fa7b";
-            ctx.font = "bold 24px sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillText("GIN RUMMY", canvas.width / 2, canvas.height / 2 - 20);
-            ctx.fillStyle = "#f8f8f2";
-            ctx.font = "14px sans-serif";
-            ctx.fillText("Click 'Start Game' to Play", canvas.width / 2, canvas.height / 2 + 20);
-            return;
+        // ---------- Pure rules ----------
+        function makeDeck() { var d = []; SUITS.forEach(function (s) { for (var r = 1; r <= 13; r++) d.push({ r: r, s: s }); }); return d; }
+        function shuffle(a, rng) { rng = rng || Math.random; for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rng() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+        function value(c) { return c.r >= 10 ? 10 : c.r; }
+        function key(c) { return c.s + c.r; }
+        function sumVal(cs) { return cs.reduce(function (t, c) { return t + value(c); }, 0); }
+        function candidateMelds(hand) {
+          var melds = [], byRank = {}, bySuit = {};
+          hand.forEach(function (c, i) { (byRank[c.r] = byRank[c.r] || []).push(i); (bySuit[c.s] = bySuit[c.s] || []).push(i); });
+          Object.keys(byRank).forEach(function (r) {
+            var g = byRank[r];
+            if (g.length >= 3) {
+              if (g.length === 4) melds.push(g.slice());
+              for (var a = 0; a < g.length; a++) for (var b = a + 1; b < g.length; b++) for (var c = b + 1; c < g.length; c++) melds.push([g[a], g[b], g[c]]);
+            }
+          });
+          Object.keys(bySuit).forEach(function (s) {
+            var g = bySuit[s].slice().sort(function (x, y) { return hand[x].r - hand[y].r; });
+            for (var i = 0; i < g.length; i++) {
+              var run = [g[i]];
+              for (var j = i + 1; j < g.length; j++) {
+                if (hand[g[j]].r !== hand[run[run.length - 1]].r + 1) break;
+                run.push(g[j]);
+                if (run.length >= 3) melds.push(run.slice());
+              }
+            }
+          });
+          return melds;
+        }
+        // Returns { deadwood, melds: [[cards]], dead: [cards] } minimizing deadwood.
+        function bestMelds(hand) {
+          var cands = candidateMelds(hand), best = { dw: Infinity, used: null };
+          function rec(start, usedMask, chosen) {
+            var dw = 0; for (var i = 0; i < hand.length; i++) if (!(usedMask & (1 << i))) dw += value(hand[i]);
+            if (dw < best.dw) best = { dw: dw, used: chosen.slice() };
+            for (var k = start; k < cands.length; k++) {
+              var m = cands[k], mask = 0, ok = true;
+              for (var t = 0; t < m.length; t++) { if (usedMask & (1 << m[t])) { ok = false; break; } mask |= 1 << m[t]; }
+              if (ok) { chosen.push(m); rec(k + 1, usedMask | mask, chosen); chosen.pop(); }
+            }
           }
-
-          // Draw Target
-          ctx.beginPath();
-          ctx.arc(target.x, target.y, target.r, 0, Math.PI * 2);
-          ctx.fillStyle = "#ff5555";
-          ctx.fill();
-          ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = 3;
-          ctx.stroke();
-
-          // Draw Score
-          ctx.fillStyle = "#f1fa8c";
-          ctx.font = "bold 16px sans-serif";
-          ctx.textAlign = "left";
-          ctx.fillText("Score: " + score, 20, 40);
+          rec(0, 0, []);
+          var inMeld = {}; best.used.forEach(function (m) { m.forEach(function (i) { inMeld[i] = true; }); });
+          return { deadwood: best.dw, melds: best.used.map(function (m) { return m.map(function (i) { return hand[i]; }); }), dead: hand.filter(function (_, i) { return !inMeld[i]; }) };
+        }
+        function isRun(m) { return m.length >= 3 && m[0].s === m[1].s; }
+        function canLayOff(card, meld) {
+          if (isRun(meld)) {
+            if (card.s !== meld[0].s) return false;
+            var lo = Math.min.apply(null, meld.map(function (c) { return c.r; })), hi = Math.max.apply(null, meld.map(function (c) { return c.r; }));
+            return card.r === lo - 1 || card.r === hi + 1;
+          }
+          return meld.length < 4 && card.r === meld[0].r;
+        }
+        // Defender lays off deadwood onto copies of knocker melds; returns remaining deadwood cards.
+        function layOff(dead, melds) {
+          var ms = melds.map(function (m) { return m.slice(); }), rest = dead.slice(), changed = true;
+          while (changed) {
+            changed = false;
+            for (var i = 0; i < rest.length; i++) {
+              for (var j = 0; j < ms.length; j++) if (canLayOff(rest[i], ms[j])) { ms[j].push(rest[i]); rest.splice(i, 1); changed = true; break; }
+              if (changed) break;
+            }
+          }
+          return rest;
+        }
+        // Score a knock. Returns { winner: 'knocker'|'defender', points, type }
+        function scoreHand(knockerDW, defenderDW, gin) {
+          if (gin) return { winner: "knocker", points: defenderDW + 25, type: "gin" };
+          if (defenderDW <= knockerDW) return { winner: "defender", points: knockerDW - defenderDW + 25, type: "undercut" };
+          return { winner: "knocker", points: defenderDW - knockerDW, type: "knock" };
+        }
+        // Best discard from an 11-card hand: returns { index, deadwood }
+        function bestDiscard(hand11) {
+          var best = null;
+          for (var i = 0; i < hand11.length; i++) {
+            var rest = hand11.slice(0, i).concat(hand11.slice(i + 1)), dw = bestMelds(rest).deadwood;
+            if (!best || dw < best.deadwood || (dw === best.deadwood && value(hand11[i]) > value(hand11[best.index]))) best = { index: i, deadwood: dw };
+          }
+          return best;
+        }
+        function aiWantsDiscard(hand10, top) {
+          if (!top) return false;
+          var before = bestMelds(hand10).deadwood, after = bestDiscard(hand10.concat([top]));
+          return hand10.concat([top])[after.index] !== top && after.deadwood < before - 1;
         }
 
-        function moveTarget() {
-          target.x = Math.random() * (canvas.width - 80) + 40;
-          target.y = Math.random() * (canvas.height - 80) + 40;
-          draw();
+        var api = { makeDeck: makeDeck, shuffle: shuffle, value: value, bestMelds: bestMelds, layOff: layOff, canLayOff: canLayOff, scoreHand: scoreHand, bestDiscard: bestDiscard, aiWantsDiscard: aiWantsDiscard };
+        if (typeof window !== "undefined") window.GinRummyRules = api;
+        if (typeof document === "undefined" || !document.getElementById("gr-hand")) return;
+
+        // ---------- UI ----------
+        var $ = function (id) { return document.getElementById(id); };
+        var SVG = {
+          S: '<path d="M12 2C9 6 4 9 4 13a4 4 0 0 0 7 2.6L10 21h4l-1-5.4A4 4 0 0 0 20 13c0-4-5-7-8-11z"/>',
+          H: '<path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/>',
+          D: '<path d="M12 2l7 10-7 10-7-10z"/>',
+          C: '<path d="M12 3a3.5 3.5 0 0 0-3.2 4.9A3.5 3.5 0 1 0 11 14l-1 7h4l-1-7a3.5 3.5 0 1 0 2.2-6.1A3.5 3.5 0 0 0 12 3z"/>'
+        };
+        function suitSvg(s) { return '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' + SVG[s] + "</svg>"; }
+        function cardName(c) { return RANKS[c.r - 1] + " of " + SUIT_NAMES[c.s]; }
+        function cardEl(c, cls) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "gr-card" + (c.s === "H" || c.s === "D" ? " red" : "") + (cls ? " " + cls : "");
+          var t = document.createElement("span"); t.textContent = RANKS[c.r - 1];
+          b.appendChild(t);
+          b.insertAdjacentHTML("beforeend", suitSvg(c.s));
+          b.setAttribute("aria-label", cardName(c));
+          return b;
+        }
+        function sortHand(h) {
+          var bm = bestMelds(h), order = [];
+          bm.melds.forEach(function (m) { m.slice().sort(function (a, b) { return a.r - b.r; }).forEach(function (c) { order.push(c); }); });
+          bm.dead.slice().sort(function (a, b) { return a.r - b.r || SUITS.indexOf(a.s) - SUITS.indexOf(b.s); }).forEach(function (c) { order.push(c); });
+          return order;
         }
 
-        canvas.addEventListener("mousedown", (e) => {
-          if (!isPlaying) return;
-          const rect = canvas.getBoundingClientRect();
-          const scaleX = canvas.width / rect.width;
-          const scaleY = canvas.height / rect.height;
-          const mouseX = (e.clientX - rect.left) * scaleX;
-          const mouseY = (e.clientY - rect.top) * scaleY;
+        var S = null, scores = { you: 0, cpu: 0 };
+        function newHand() {
+          var deck = shuffle(makeDeck());
+          S = { stock: deck, you: deck.splice(0, 10), cpu: deck.splice(0, 10), discard: [], phase: "draw", sel: null, drawn: null, over: false, reveal: false };
+          S.discard.push(S.stock.pop());
+          setStatus("Your turn: draw from the stock or take the discard.");
+          $("gr-btn-next").hidden = true;
+          render();
+        }
+        function startGame() { scores = { you: 0, cpu: 0 }; newHand(); }
+        function setStatus(t) { $("gr-status").textContent = t; }
+        function top() { return S.discard[S.discard.length - 1]; }
 
-          const dist = Math.hypot(mouseX - target.x, mouseY - target.y);
-          if (dist < target.r) {
-            score += 10;
-            moveTarget();
+        function render() {
+          $("gr-you-score").textContent = scores.you; $("gr-cpu-score").textContent = scores.cpu;
+          var hand = $("gr-hand"); hand.textContent = "";
+          if (!S) { $("gr-cpu-hand").textContent = ""; $("gr-deadwood").textContent = "0"; $("gr-stock-count").textContent = "0"; $("gr-discard-top").textContent = ""; updateButtons(); return; }
+          var bm = bestMelds(S.you), meldKeys = {};
+          bm.melds.forEach(function (m) { m.forEach(function (c) { meldKeys[key(c)] = 1; }); });
+          sortHand(S.you).forEach(function (c) {
+            var el = cardEl(c, (meldKeys[key(c)] ? "meld" : "") + (S.sel === c ? " sel" : "") + (S.drawn === c ? " new" : ""));
+            el.setAttribute("aria-pressed", S.sel === c ? "true" : "false");
+            el.addEventListener("click", function () { selectCard(c); });
+            hand.appendChild(el);
+          });
+          $("gr-deadwood").textContent = bm.deadwood;
+          var ch = $("gr-cpu-hand"); ch.textContent = "";
+          $("gr-cpu-count").textContent = S.cpu.length;
+          if (S.reveal) {
+            var cbm = bestMelds(S.cpu), ck = {}; cbm.melds.forEach(function (m) { m.forEach(function (c) { ck[key(c)] = 1; }); });
+            sortHand(S.cpu).forEach(function (c) { var e = cardEl(c, ck[key(c)] ? "meld" : ""); e.tabIndex = -1; ch.appendChild(e); });
+          } else S.cpu.forEach(function () { var b = document.createElement("span"); b.className = "gr-back"; ch.appendChild(b); });
+          $("gr-stock-count").textContent = S.stock.length;
+          var dt = $("gr-discard-top"); dt.textContent = "";
+          if (top()) { var tc = cardEl(top()); tc.tabIndex = -1; tc.setAttribute("aria-hidden", "true"); dt.appendChild(tc); $("gr-discard").setAttribute("aria-label", "Take top discard: " + cardName(top())); }
+          else { var e2 = document.createElement("span"); e2.className = "gr-empty"; dt.appendChild(e2); $("gr-discard").setAttribute("aria-label", "Discard pile is empty"); }
+          updateButtons();
+        }
+        function updateButtons() {
+          var canDraw = S && !S.over && S.phase === "draw";
+          $("gr-stock").disabled = !canDraw; $("gr-discard").disabled = !canDraw || !top();
+          var canAct = S && !S.over && S.phase === "discard" && S.sel;
+          $("gr-btn-discard").disabled = !canAct;
+          var dw = canAct ? bestMelds(S.you.filter(function (c) { return c !== S.sel; })).deadwood : 99;
+          $("gr-btn-knock").disabled = !canAct || dw > 10;
+          $("gr-btn-gin").disabled = !canAct || dw !== 0;
+        }
+        function selectCard(c) {
+          if (!S || S.over || S.phase !== "discard") { setStatus(S && S.phase === "draw" ? "Draw a card first." : "Wait for your turn."); return; }
+          if (S.takenFromDiscard === c) { setStatus("You can't discard the card you just took from the discard pile."); return; }
+          S.sel = S.sel === c ? null : c;
+          render();
+          if (S.sel) {
+            var dw = bestMelds(S.you.filter(function (x) { return x !== S.sel; })).deadwood;
+            setStatus("Selected " + cardName(c) + ". Deadwood after discarding: " + dw + (dw === 0 ? " - you can go Gin!" : dw <= 10 ? " - you can knock." : "."));
           }
-        });
+          var f = document.querySelector("#gr-hand .gr-card[aria-label='" + cardName(c) + "']"); if (f) f.focus();
+        }
+        function playerDraw(fromDiscard) {
+          if (!S || S.over || S.phase !== "draw") return;
+          var c;
+          if (fromDiscard) { if (!top()) return; c = S.discard.pop(); S.takenFromDiscard = c; }
+          else { c = S.stock.pop(); S.takenFromDiscard = null; }
+          S.you.push(c); S.drawn = c; S.phase = "discard"; S.sel = null;
+          setStatus("You drew " + cardName(c) + ". Select a card to discard, or knock.");
+          render();
+        }
+        function playerDiscard(mode) {
+          if (!S || S.phase !== "discard" || !S.sel) return;
+          var c = S.sel;
+          if (mode) {
+            var kdw = bestMelds(S.you.filter(function (x) { return x !== c; })).deadwood;
+            if (kdw > 10 || (mode === "gin" && kdw !== 0)) { setStatus("You can't " + (mode === "gin" ? "go Gin" : "knock") + " with " + kdw + " deadwood."); return; }
+          }
+          S.you.splice(S.you.indexOf(c), 1); S.discard.push(c); S.sel = null; S.drawn = null;
+          if (mode) { endHand("you", bestMelds(S.you).deadwood === 0); return; }
+          S.phase = "cpu"; render();
+          if (S.stock.length <= 2) { drawHand(); return; }
+          setStatus("Computer is thinking...");
+          setTimeout(cpuTurn, 600);
+        }
+        function cpuTurn() {
+          if (!S || S.over || S.phase !== "cpu") return;
+          var t = top(), took;
+          if (aiWantsDiscard(S.cpu, t)) { S.cpu.push(S.discard.pop()); took = t; }
+          else { S.cpu.push(S.stock.pop()); took = null; }
+          var choices = S.cpu.slice();
+          if (took) choices = choices.filter(function (c) { return c !== took; });
+          var bd = null;
+          choices.forEach(function (c) {
+            var dw = bestMelds(S.cpu.filter(function (x) { return x !== c; })).deadwood;
+            if (!bd || dw < bd.dw || (dw === bd.dw && value(c) > value(bd.c))) bd = { c: c, dw: dw };
+          });
+          S.cpu.splice(S.cpu.indexOf(bd.c), 1); S.discard.push(bd.c);
+          var msg = "Computer " + (took ? "took " + cardName(took) : "drew from the stock") + " and discarded " + cardName(bd.c) + ".";
+          if (bd.dw === 0) { endHand("cpu", true); return; }
+          if (bd.dw <= 10 && (bd.dw <= 5 || S.stock.length < 20)) { endHand("cpu", false); return; }
+          if (S.stock.length <= 2) { render(); drawHand(); return; }
+          S.phase = "draw"; setStatus(msg + " Your turn: draw a card."); render();
+        }
+        function drawHand() { S.over = true; S.reveal = true; setStatus("Only 2 cards left in the stock: this hand is a draw. No points scored."); $("gr-btn-next").hidden = false; render(); }
+        function endHand(knocker, gin) {
+          S.over = true; S.reveal = true;
+          var kHand = knocker === "you" ? S.you : S.cpu, dHand = knocker === "you" ? S.cpu : S.you;
+          var kb = bestMelds(kHand), db = bestMelds(dHand);
+          var dDead = gin ? db.dead : layOff(db.dead, kb.melds);
+          var res = scoreHand(kb.deadwood, sumVal(dDead), gin);
+          var winner = res.winner === "knocker" ? knocker : (knocker === "you" ? "cpu" : "you");
+          scores[winner] += res.points;
+          var who = knocker === "you" ? "You" : "Computer";
+          var msg = who + (gin ? " went Gin! " : " knocked with " + kb.deadwood + ". ") +
+            (gin ? "" : "Defender deadwood after lay-offs: " + sumVal(dDead) + ". ") +
+            (res.type === "undercut" ? "Undercut! " : "") + (winner === "you" ? "You score " : "Computer scores ") + res.points + ".";
+          if (scores.you >= 100 || scores.cpu >= 100) {
+            msg += scores.you >= 100 ? " You win the game " : " Computer wins the game ";
+            msg += scores.you + " to " + scores.cpu + ". Press Start Game to play again.";
+          } else $("gr-btn-next").hidden = false;
+          setStatus(msg); render();
+        }
 
-        document.getElementById("game-start").addEventListener("click", () => {
-          isPlaying = true;
-          score = 0;
-          moveTarget();
+        $("gr-stock").addEventListener("click", function () { playerDraw(false); });
+        $("gr-discard").addEventListener("click", function () { playerDraw(true); });
+        $("gr-btn-discard").addEventListener("click", function () { playerDiscard(null); });
+        $("gr-btn-knock").addEventListener("click", function () { playerDiscard("knock"); });
+        $("gr-btn-gin").addEventListener("click", function () { playerDiscard("gin"); });
+        $("gr-btn-next").addEventListener("click", newHand);
+        $("game-start").addEventListener("click", startGame);
+        $("game-reset").addEventListener("click", function () { S = null; scores = { you: 0, cpu: 0 }; $("gr-btn-next").hidden = true; setStatus("Press Start Game to deal."); render(); });
+        document.addEventListener("keydown", function (e) {
+          if (!S || e.ctrlKey || e.metaKey || e.altKey) return;
+          var tag = (e.target && e.target.tagName) || ""; if (tag === "INPUT" || tag === "TEXTAREA") return;
+          var k = e.key.toLowerCase();
+          if (k === "s") playerDraw(false); else if (k === "p") playerDraw(true); else if (k === "d") playerDiscard(null);
         });
-
-        document.getElementById("game-reset").addEventListener("click", () => {
-          isPlaying = false;
-          score = 0;
-          draw();
-        });
-
-        draw();
+        render();
       })();
     </script>
   </main>

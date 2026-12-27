@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Scrabble Helper Game on BlueTEXT.in.">
+  <meta name="description" content="Free letter-tile word game: build the best-scoring words from seven tiles and beat the computer over 10 rounds. Seven-tile bonus, keyboard play, no sign-up.">
   <meta name="robots" content="index,follow">
   <title>Scrabble Helper Game | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/games/word/scrabble-helper-game">
@@ -1797,96 +1797,223 @@ nav[aria-label="Breadcrumb"] li:last-child {
         <li class="breadcrumb-item active" aria-current="page">Scrabble Helper Game</li>
       </ol>
     </nav>
+    <style>
+      .wt-wrap { max-width: 640px; margin: 0 auto; }
+      .wt-rack { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; min-height:64px; }
+      .wt-tile { position:relative; width:52px; height:56px; border-radius:8px; border:2px solid #b08a3e; background:#f3dfae; color:#2b2111; font-size:1.6rem; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; user-select:none; }
+      .wt-tile:focus-visible { outline:3px solid #0d6efd; outline-offset:2px; }
+      .wt-tile[disabled] { opacity:.3; cursor:default; }
+      .wt-tile small { position:absolute; right:5px; bottom:2px; font-size:.7rem; font-weight:600; }
+      .wt-word { min-height:64px; border:2px dashed #888; border-radius:10px; padding:4px; }
+      .wt-score { display:flex; justify-content:space-around; gap:12px; font-weight:600; }
+      .wt-log { text-align:left; max-height:180px; overflow:auto; font-size:.9rem; }
+      .wt-tile.wt-small { width:40px; height:44px; font-size:1.2rem; cursor:default; }
+      @media (max-width:480px){ .wt-tile{width:40px;height:46px;font-size:1.25rem;} }
+    </style>
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
         <h1 class="mb-2">Scrabble Helper Game</h1>
-        <p class="text-muted mb-4">A lightweight client-side version of Scrabble Helper Game. Click play to start.</p>
-        
-        <div class="card p-3 bg-dark border rounded-4 mb-4">
-          <canvas id="game-canvas" width="600" height="400" class="border rounded bg-black w-100" style="max-width: 600px; touch-action: none;"></canvas>
+        <p class="text-muted mb-4">A 10-round letter-tile word duel against the computer. Each round, build the highest-scoring English word you can from your seven tiles, then the computer plays its word. Use all seven tiles for a 50-point bonus.</p>
+
+        <div class="card p-3 border rounded-4 mb-4 wt-wrap">
+          <canvas id="game-canvas" width="1" height="1" hidden aria-hidden="true"></canvas>
+          <div class="wt-score mb-2" aria-live="polite">
+            <span>You: <span id="wt-you">0</span></span>
+            <span>Round <span id="wt-round">0</span>/10</span>
+            <span>Computer: <span id="wt-cpu">0</span></span>
+          </div>
+          <p id="wt-status" class="mb-2" role="status" aria-live="polite">Press Start Game to deal your tiles.</p>
+          <div class="mb-1 small text-muted">Your word (click a tile to return it)</div>
+          <div id="wt-word" class="wt-rack wt-word mb-3" aria-label="Word being built"></div>
+          <div class="mb-1 small text-muted">Your rack (click or type letters)</div>
+          <div id="wt-rack" class="wt-rack mb-3" aria-label="Your letter rack"></div>
+          <div class="d-flex flex-wrap justify-content-center gap-2 mb-3">
+            <button id="wt-play" class="btn btn-primary" disabled aria-label="Play word (Enter)">Play word</button>
+            <button id="wt-clear" class="btn btn-outline-secondary" disabled aria-label="Clear word (Escape)">Clear</button>
+            <button id="wt-shuffle" class="btn btn-outline-secondary" disabled aria-label="Shuffle rack">Shuffle</button>
+            <button id="wt-swap" class="btn btn-outline-warning" disabled aria-label="Pass and swap all tiles">Pass &amp; swap</button>
+          </div>
+          <div class="mb-1 small text-muted">Computer's last word</div>
+          <div id="wt-cpuword" class="wt-rack mb-3" aria-label="Computer's last word"></div>
+          <ol id="wt-log" class="wt-log mb-0"></ol>
         </div>
 
         <div class="d-flex justify-content-center gap-2 mb-4">
           <button id="game-start" class="btn btn-success">Start Game</button>
           <button id="game-reset" class="btn btn-outline-danger">Reset</button>
         </div>
-        
-        <a href="../" class="btn btn-secondary btn-sm">← Back</a>
+
+        <section class="text-start mb-4">
+          <h2 class="h5">How to play</h2>
+          <ul>
+            <li>You and the computer each get 7 tiles from a shared 98-tile bag (no blanks). Each letter shows its point value.</li>
+            <li>Build a word of 2 or more letters by clicking tiles or typing letters; Backspace removes the last letter, Enter plays, Escape clears.</li>
+            <li>Words must be in the built-in word list (over 600 common English words). Your score is the sum of the letter values; using all 7 tiles adds 50 points.</li>
+            <li>Used tiles are replaced from the bag. If you are stuck, Pass &amp; swap returns your rack to the bag for 7 new tiles and scores nothing.</li>
+            <li>The computer plays one of its best words each round. After 10 rounds (or when the bag runs dry) the higher total wins; equal totals are a draw.</li>
+          </ul>
+        </section>
+
+        <a href="../" class="btn btn-secondary btn-sm">Back</a>
       </div>
     </div>
+
     <script>
-      (function() {
-        const canvas = document.getElementById("game-canvas");
-        const ctx = canvas.getContext("2d");
-        let score = 0;
-        let isPlaying = false;
-        let target = { x: 300, y: 200, r: 30 };
+    (function () {
+      "use strict";
+      var VALUES = {A:1,B:3,C:3,D:2,E:1,F:4,G:2,H:4,I:1,J:8,K:5,L:1,M:3,N:1,O:1,P:3,Q:10,R:1,S:1,T:1,U:1,V:4,W:4,X:8,Y:4,Z:10};
+      var COUNTS = {A:9,B:2,C:2,D:4,E:12,F:2,G:3,H:2,I:9,J:1,K:1,L:4,M:2,N:6,O:8,P:2,Q:1,R:6,S:4,T:6,U:4,V:2,W:2,X:1,Y:2,Z:1};
+      var WORDS_RAW = "at an as am be by do go he hi if in is it me my no of oh on or ox so to up us we ax ad ah aw ye yo " +
+        "act add age ago aid aim air all and ant any ape arc are ark arm art ash ask ate awe axe bad bag ban bar bat bay bed bee beg bet bid big bin bit bow box boy bud bug bun bus but buy cab can cap car cat cow cry cub cup cut dad day den dew did die dig dim dip dog dot dry due dug dye ear eat egg ego elf elk elm end era eve eye fan far fat fax fed fee few fig fin fir fit fix fly foe fog for fox fry fun fur gap gas gel gem get gin god got gum gun gut guy gym had ham has hat hay hen her hid him hip his hit hog hop hot how hub hue hug hum hut ice icy ill ink inn ion ivy jab jam jar jaw jet jig job jog joy jug keg key kid kin kit lab lad lap law lay led leg let lid lie lip lit log lot low mad man map mat may men met mix mob mop mud mug nap net new nod not now nut oak oar oat odd off oil old one opt orb ore our out owe owl own pad pal pan paw pay pea pen pet pie pig pin pit pod pop pot pro pub pun pup put rag ram ran rat raw ray red rib rid rig rim rip rob rod rot row rub rug run rut sad sag sap sat saw say sea see set sew she shy sin sip sir sit six ski sky sly sob sod son sow soy spa spy sub sum sun tab tag tan tap tar tax tea ten tie tin tip toe ton top tow toy try tub tug two urn use van vat vet via vow wag war was wax way web wed wet who why wig win wit woe wok won wow yak yam yes yet you zap zip zoo " +
+        "able ache acid aged also arch area army atom aunt away axis baby back bake bald ball band bank bare bark barn base bath bead beak beam bean bear beat beef bell belt bend best bike bird bite blue boat body bold bolt bone book boot born boss both bowl bulb bull burn busy cafe cage cake calm came camp cane card care cart case cash cast cave cell chat chef chin chip city clay clip club clue coal coat code coin cold comb cone cook cool cope copy cord core corn cost crew crop cube cure curl cute damp dare dark dart dash data date dawn deal dear deep deer desk dial dice diet dime dine dirt dish dive dock does done door dose dove down draw drew drip drop drum duck dull dune dusk dust duty each earn ease east easy edge exit face fact fade fail fair fake fall fame farm fast fear feed feel feet fern file fill film find fine fire firm fish fist five flag flat fled flew flip flow foam fold folk fond food fool foot fork form fort four free frog from fuel full fund fuse gain game gate gave gaze gear gift girl give glad glow glue goal goat gold golf gone good gown grab gray grew grid grin grip grow gulf hair half hall halt hand hang hard harm harp hate have hawk haze head heal heap hear heat heel held help herb here hero hide high hike hill hint hire hold hole home hood hook hope horn hose host hour huge hung hunt hurt idea inch into iron item jazz joke jump jury just keen keep kept kick kind king kiss kite knee knew knit knot know lace lack lady lake lamb lamp land lane last late lawn lazy lead leaf lean leap left lend lens less life lift like lime line link lion list live load loaf loan lock loft logo long look loop lord lose loss lost loud love luck lump lung made mail main make male mall many mark mask mast mate maze meal mean meat meet melt menu mild milk mill mind mine mint miss mist mode mole mood moon more moss most moth move much mule muse must name navy near neat neck need nest news next nice nine node none noon norm nose note oath obey odor okay once only open oval oven over pace pack page paid pain pair pale palm park part pass past path peak pear peel pick pier pile pine pink pipe plan play plot plum poem poet pole pond pony pool poor port pose post pour pray prey pull pump pure push quit quiz race rack rain rake ramp rare rate read real rely rent rest rice rich ride ring ripe rise risk road roar robe rock rode role roll roof room root rope rose rude ruin rule rush rust safe sage said sail salt same sand sang save seal seat seed seek seem seen self sell send ship shoe shop shot show shut sick side sign silk sing sink site size skin skip slab slid slim slip slow snap snow soap sock soda sofa soft soil sold sole some song soon sort soul soup sour spin spot star stay stem step stir stop such suit sung sure swan swim tail take tale talk tall tame tank tape task taxi team tear tell tent term test text than that them then they thin this tide tidy tile time tiny tire toad told tone took tool torn tour town trap tray tree trim trip true tube tune turn twin type unit upon used user vase vast verb very vest view vine visa void vote wade wage wait wake walk wall wand want warm warn wash wave weak wear week well went were west what when whip wide wife wild will wind wine wing wire wise wish with wolf wood wool word wore work worm wrap yard yarn year yell yoga zero zinc zone " +
+        "about above actor adapt adult after again agent agree ahead alarm album alert alien alike alive allow alone along alter amaze angel anger angle angry apple apply arena argue arise aside avoid award aware badge baker basic beach beast begin being below bench birth black blade blame blank blast blend blind block blood bloom board brain brave bread break brick bride brief bring broad brown brush build burst cabin cable camel candy cargo carry catch cause chain chair chalk charm chart chase cheap check cheer chess chest chief child chill choir civic claim class clean clear climb clock close cloud coach coast coral count court cover craft crane crash cream crisp crowd crown crust cycle daily dance delay delta depth diary dinner doubt dough draft drain drama dream dress drink drive eager eagle early earth eight elbow empty enjoy enter equal error event exact extra fable faith false fancy feast fence fever field fifth fifty fight final flame flash fleet float flock flood floor flour fluid focus force forge forum frame fresh front frost fruit funny giant given glass globe glove grace grade grain grand grant grape grass great green greet grind group guard guess guest guide habit happy heart heavy hedge honey honor horse hotel house human humor ideal image index inner input issue ivory jelly jewel joint judge juice knife knock label labor large laser later laugh layer learn lemon level light limit linen liver local logic loose lucky lunar lunch magic major maple march match mayor medal metal meter minor mixed model money month moral motor mount mouse mouth movie music nerve never night noble noise north novel nurse ocean offer often olive onion opera orbit order other otter outer owner paint panel paper party pasta patch pause peace pearl pedal penny phone photo piano piece pilot pitch pizza place plain plane plant plate point polar pound power press price pride prime print prize proof proud pupil queen quick quiet quilt radio raise ranch range rapid raven reach ready relax reply rider ridge river roast robin robot rocky round route royal rural salad sauce scale scarf scene scent score scout sense serve seven shade shake shape share shark sharp sheep shelf shell shine shirt shore short shout sight silly skate skill skirt sleep slice slide smart smile smoke snack snake solar solid solve sound south space spare spark speak spice spoon sport spray squad stack staff stage stair stamp stand start steam steel stick still stone storm story stove straw strip study sugar sunny super sweet table taste teach theme thick thing think three throw tiger timer title toast today token tooth topic torch total tower track trade trail train treat trend trial tribe trick truck truly trust truth tulip under unity until upper urban usual valid value verse video visit vital vivid voice water whale wheat wheel white whole woman world worry worth would write young youth zebra " +
+        "action animal answer artist autumn basket beauty bottle branch bridge bright bubble bucket butter button camera candle carpet castle cattle center change circle classic clever coffee cookie copper corner cotton cousin danger desert detail dinner doctor dragon drawer driver eleven engine escape family farmer father figure finger flight flower forest friend garden gentle giraffe golden ground guitar hammer health heater helmet hidden island jacket jungle kettle ladder letter lizard market meadow minute mirror monkey mother nature needle number orange oyster palace parent pencil pepper person pickle planet pocket potato puzzle rabbit racket random reason record repair rescue ribbon rocket saddle salmon school season secret silver simple singer sister smooth spider spirit spring square stable strong studio summer sunset supper ticket timber tomato travel turtle velvet violet wallet window winter wonder yellow " +
+        "balance bedroom blanket cabbage captain cartoon chicken climate compass concert cottage cricket crystal curtain diamond dolphin example explain fashion feather festival freedom gallery general harvest history holiday kitchen lantern library machine mammoth message morning mustard natural network notebook octopus pancake panther parrot pattern peanut penguin picture pilgrim plastic popcorn quality rainbow reading science seaweed shelter soldier station stomach student sunrise teacher thunder tornado traffic trumpet unicorn vampire village volcano weather whistle";
+      var DICT = {};
+      WORDS_RAW.split(/\s+/).forEach(function (w) { if (w && w.length >= 2 && w.length <= 7) DICT[w.toUpperCase()] = true; });
+      var WORDS = Object.keys(DICT);
 
-        function draw() {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          
-          if (!isPlaying) {
-            ctx.fillStyle = "#50fa7b";
-            ctx.font = "bold 24px sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillText("SCRABBLE HELPER GAME", canvas.width / 2, canvas.height / 2 - 20);
-            ctx.fillStyle = "#f8f8f2";
-            ctx.font = "14px sans-serif";
-            ctx.fillText("Click 'Start Game' to Play", canvas.width / 2, canvas.height / 2 + 20);
-            return;
-          }
+      function makeBag() { var b = []; Object.keys(COUNTS).forEach(function (l) { for (var i = 0; i < COUNTS[l]; i++) b.push(l); }); return b; }
+      function shuffle(arr, rng) { rng = rng || Math.random; for (var i = arr.length - 1; i > 0; i--) { var j = Math.floor(rng() * (i + 1)); var t = arr[i]; arr[i] = arr[j]; arr[j] = t; } return arr; }
+      function draw(bag, rack, n) { while (rack.length < n && bag.length) rack.push(bag.pop()); return rack; }
+      function canMake(word, rack) {
+        var c = {}; rack.forEach(function (l) { c[l] = (c[l] || 0) + 1; });
+        for (var i = 0; i < word.length; i++) { var l = word[i]; if (!c[l]) return false; c[l]--; }
+        return true;
+      }
+      function isWord(w) { return w.length >= 2 && DICT[w] === true; }
+      function scoreWord(w) { var s = 0; for (var i = 0; i < w.length; i++) s += VALUES[w[i]] || 0; if (w.length === 7) s += 50; return s; }
+      function bestWords(rack) {
+        return WORDS.filter(function (w) { return canMake(w, rack); })
+          .map(function (w) { return { word: w, score: scoreWord(w) }; })
+          .sort(function (a, b) { return b.score - a.score || a.word.localeCompare(b.word); });
+      }
+      function removeLetters(rack, word) { var r = rack.slice(); for (var i = 0; i < word.length; i++) r.splice(r.indexOf(word[i]), 1); return r; }
+      function outcome(you, cpu) { return you > cpu ? "win" : you < cpu ? "lose" : "draw"; }
+      var Rules = { VALUES: VALUES, makeBag: makeBag, shuffle: shuffle, draw: draw, canMake: canMake, isWord: isWord, scoreWord: scoreWord, bestWords: bestWords, removeLetters: removeLetters, outcome: outcome, WORDS: WORDS };
+      if (typeof window !== "undefined") window.WordTileRules = Rules;
+      if (typeof document === "undefined" || !document.getElementById("wt-rack")) return;
 
-          // Draw Target
-          ctx.beginPath();
-          ctx.arc(target.x, target.y, target.r, 0, Math.PI * 2);
-          ctx.fillStyle = "#ff5555";
-          ctx.fill();
-          ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = 3;
-          ctx.stroke();
+      var MAX_ROUNDS = 10;
+      var $ = function (id) { return document.getElementById(id); };
+      var st = null;
 
-          // Draw Score
-          ctx.fillStyle = "#f1fa8c";
-          ctx.font = "bold 16px sans-serif";
-          ctx.textAlign = "left";
-          ctx.fillText("Score: " + score, 20, 40);
+      function tileEl(letter, small) {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "wt-tile" + (small ? " wt-small" : "");
+        b.appendChild(document.createTextNode(letter));
+        var s = document.createElement("small"); s.textContent = String(VALUES[letter]); b.appendChild(s);
+        b.setAttribute("aria-label", letter + ", " + VALUES[letter] + " points");
+        if (small) b.tabIndex = -1;
+        return b;
+      }
+      function log(text) { var li = document.createElement("li"); li.textContent = text; $("wt-log").insertBefore(li, $("wt-log").firstChild); }
+      function setStatus(t) { $("wt-status").textContent = t; }
+      function currentWord() { return st.picked.map(function (i) { return st.rack[i]; }).join(""); }
+
+      function render() {
+        $("wt-you").textContent = st ? st.you : 0;
+        $("wt-cpu").textContent = st ? st.cpu : 0;
+        $("wt-round").textContent = st ? Math.min(st.round, MAX_ROUNDS) : 0;
+        var rackEl = $("wt-rack"), wordEl = $("wt-word");
+        rackEl.textContent = ""; wordEl.textContent = "";
+        if (!st) { ["wt-play","wt-clear","wt-shuffle","wt-swap"].forEach(function (id) { $(id).disabled = true; }); return; }
+        st.rack.forEach(function (l, i) {
+          var t = tileEl(l);
+          if (st.picked.indexOf(i) >= 0 || st.over) t.disabled = true;
+          t.addEventListener("click", function () { pick(i); });
+          rackEl.appendChild(t);
+        });
+        st.picked.forEach(function (ri, pos) {
+          var t = tileEl(st.rack[ri]);
+          t.addEventListener("click", function () { st.picked.splice(pos, 1); render(); });
+          wordEl.appendChild(t);
+        });
+        var w = currentWord();
+        $("wt-play").disabled = st.over || w.length < 2;
+        $("wt-play").textContent = w.length >= 2 ? "Play " + w + " (" + scoreWord(w) + ")" : "Play word";
+        $("wt-clear").disabled = st.over || !st.picked.length;
+        $("wt-shuffle").disabled = st.over;
+        $("wt-swap").disabled = st.over;
+      }
+      function pick(i) { if (!st || st.over || st.picked.indexOf(i) >= 0) return; st.picked.push(i); render(); }
+
+      function start() {
+        st = { bag: shuffle(makeBag()), rack: [], cpuRack: [], picked: [], you: 0, cpu: 0, round: 1, over: false };
+        draw(st.bag, st.rack, 7); draw(st.bag, st.cpuRack, 7);
+        $("wt-log").textContent = ""; $("wt-cpuword").textContent = "";
+        setStatus("Round 1: build a word from your tiles.");
+        render();
+      }
+      function reset() { st = null; $("wt-log").textContent = ""; $("wt-cpuword").textContent = ""; setStatus("Press Start Game to deal your tiles."); render(); }
+
+      function cpuTurn() {
+        var opts = bestWords(st.cpuRack);
+        var cw = $("wt-cpuword"); cw.textContent = "";
+        if (!opts.length) {
+          st.bag = shuffle(st.bag.concat(st.cpuRack)); st.cpuRack = []; draw(st.bag, st.cpuRack, 7);
+          log("Round " + st.round + ": computer passed and swapped tiles.");
+          return "passed";
         }
-
-        function moveTarget() {
-          target.x = Math.random() * (canvas.width - 80) + 40;
-          target.y = Math.random() * (canvas.height - 80) + 40;
-          draw();
+        var top = opts.slice(0, 3);
+        var choice = top[Math.floor(Math.random() * top.length)];
+        st.cpu += choice.score;
+        st.cpuRack = removeLetters(st.cpuRack, choice.word); draw(st.bag, st.cpuRack, 7);
+        choice.word.split("").forEach(function (l) { cw.appendChild(tileEl(l, true)); });
+        log("Round " + st.round + ": computer played " + choice.word + " for " + choice.score + ".");
+        return choice.word + " (" + choice.score + ")";
+      }
+      function endRound(msg) {
+        var c = cpuTurn();
+        st.round++;
+        if (st.round > MAX_ROUNDS || (st.bag.length === 0 && (st.rack.length < 2 || st.cpuRack.length < 2))) {
+          st.over = true; st.picked = [];
+          var o = outcome(st.you, st.cpu);
+          setStatus(msg + " Computer: " + c + ". Game over - " + (o === "win" ? "you win!" : o === "lose" ? "the computer wins." : "it's a draw.") + " Final " + st.you + " to " + st.cpu + ". Press Start Game to play again.");
+        } else {
+          setStatus(msg + " Computer: " + c + ". Round " + st.round + ".");
         }
+        render();
+      }
+      function play() {
+        if (!st || st.over) return;
+        var w = currentWord();
+        if (w.length < 2) return;
+        if (!isWord(w)) { setStatus(w + " is not in the word list. Try another word."); return; }
+        var s = scoreWord(w);
+        st.you += s;
+        st.rack = removeLetters(st.rack, w); st.picked = []; draw(st.bag, st.rack, 7);
+        log("Round " + st.round + ": you played " + w + " for " + s + ".");
+        endRound("You scored " + s + " with " + w + ".");
+      }
+      function swap() {
+        if (!st || st.over) return;
+        st.bag = shuffle(st.bag.concat(st.rack)); st.rack = []; st.picked = []; draw(st.bag, st.rack, 7);
+        log("Round " + st.round + ": you passed and swapped tiles.");
+        endRound("You passed.");
+      }
 
-        canvas.addEventListener("mousedown", (e) => {
-          if (!isPlaying) return;
-          const rect = canvas.getBoundingClientRect();
-          const scaleX = canvas.width / rect.width;
-          const scaleY = canvas.height / rect.height;
-          const mouseX = (e.clientX - rect.left) * scaleX;
-          const mouseY = (e.clientY - rect.top) * scaleY;
-
-          const dist = Math.hypot(mouseX - target.x, mouseY - target.y);
-          if (dist < target.r) {
-            score += 10;
-            moveTarget();
-          }
-        });
-
-        document.getElementById("game-start").addEventListener("click", () => {
-          isPlaying = true;
-          score = 0;
-          moveTarget();
-        });
-
-        document.getElementById("game-reset").addEventListener("click", () => {
-          isPlaying = false;
-          score = 0;
-          draw();
-        });
-
-        draw();
-      })();
+      $("wt-play").addEventListener("click", play);
+      $("wt-clear").addEventListener("click", function () { if (st) { st.picked = []; render(); } });
+      $("wt-shuffle").addEventListener("click", function () { if (st) { st.picked = []; shuffle(st.rack); render(); } });
+      $("wt-swap").addEventListener("click", swap);
+      $("game-start").addEventListener("click", start);
+      $("game-reset").addEventListener("click", reset);
+      document.addEventListener("keydown", function (e) {
+        if (!st || st.over || e.ctrlKey || e.metaKey || e.altKey) return;
+        var tag = (e.target && e.target.tagName) || "";
+        if (tag === "INPUT" || tag === "TEXTAREA") return;
+        var k = e.key;
+        if (k === "Enter" && currentWord().length >= 2) { e.preventDefault(); play(); }
+        else if (k === "Backspace") { if (st.picked.length) { e.preventDefault(); st.picked.pop(); render(); } }
+        else if (k === "Escape") { st.picked = []; render(); }
+        else if (/^[a-zA-Z]$/.test(k)) {
+          var L = k.toUpperCase();
+          for (var i = 0; i < st.rack.length; i++) if (st.rack[i] === L && st.picked.indexOf(i) < 0) { pick(i); e.preventDefault(); break; }
+        }
+      });
+      render();
+    })();
     </script>
   </main>
 

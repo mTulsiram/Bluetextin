@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Baccarat Table on BlueTEXT.in.">
+  <meta name="description" content="Play free punto banco baccarat in your browser: bet on Player, Banker or Tie, 8-deck shoe, real third-card drawing rules, 5% banker commission and 8:1 tie.">
   <meta name="robots" content="index,follow">
   <title>Baccarat Table | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/games/cards/baccarat-table">
@@ -1797,95 +1797,179 @@ nav[aria-label="Breadcrumb"] li:last-child {
         <li class="breadcrumb-item active" aria-current="page">Baccarat Table</li>
       </ol>
     </nav>
+    <style>
+      .bac-table{background:#0d5c36;border-radius:1rem;padding:1rem;color:#fff}
+      .bac-hands{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+      .bac-hand h2{font-size:1.1rem;margin:0 0 .5rem}
+      .bac-cards{display:flex;gap:.4rem;justify-content:center;min-height:92px;flex-wrap:wrap}
+      .bac-card{width:62px;height:88px;background:#fff;color:#111;border-radius:6px;border:1px solid #999;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:1.2rem;box-shadow:0 2px 4px rgba(0,0,0,.35)}
+      .bac-card.red{color:#c0392b}
+      .bac-card svg{width:22px;height:22px}
+      .bac-total{font-size:1.4rem;font-weight:700;margin-top:.4rem}
+      .bac-bets{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin:1rem 0}
+      .bac-bet{min-width:120px}
+      .bac-bet[aria-pressed="true"]{outline:3px solid #f1c40f}
+      .bac-status{min-height:1.6em;font-weight:600;margin:.5rem 0}
+      .bac-hidden{position:absolute;left:-9999px}
+      @media (max-width:480px){.bac-card{width:46px;height:66px;font-size:1rem}}
+    </style>
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
         <h1 class="mb-2">Baccarat Table</h1>
-        <p class="text-muted mb-4">A lightweight client-side version of Baccarat Table. Click play to start.</p>
-        
-        <div class="card p-3 bg-dark border rounded-4 mb-4">
-          <canvas id="game-canvas" width="600" height="400" class="border rounded bg-black w-100" style="max-width: 600px; touch-action: none;"></canvas>
+        <p class="text-muted mb-4">Play punto banco baccarat against the house with an 8-deck shoe. Pick Player, Banker or Tie, choose a stake, deal, and watch the standard third-card rules decide the hand.</p>
+
+        <canvas id="game-canvas" width="1" height="1" class="bac-hidden" aria-hidden="true"></canvas>
+        <div class="bac-table mb-3">
+          <div class="d-flex justify-content-between mb-2"><span>Bankroll: <strong id="bac-bank">1000</strong></span><span>Shoe: <span id="bac-shoe">416</span> cards</span></div>
+          <div class="bac-hands">
+            <div class="bac-hand"><h2>Player</h2><div class="bac-cards" id="bac-player" aria-label="Player cards"></div><div class="bac-total" id="bac-ptotal">-</div></div>
+            <div class="bac-hand"><h2>Banker</h2><div class="bac-cards" id="bac-banker" aria-label="Banker cards"></div><div class="bac-total" id="bac-btotal">-</div></div>
+          </div>
+          <div class="bac-status" id="bac-status" role="status" aria-live="polite">Choose a bet and press Deal.</div>
         </div>
 
-        <div class="d-flex justify-content-center gap-2 mb-4">
-          <button id="game-start" class="btn btn-success">Start Game</button>
+        <div class="bac-bets" role="group" aria-label="Bet on">
+          <button type="button" class="btn btn-primary bac-bet" data-bet="player" aria-pressed="true">Player (1:1) [P]</button>
+          <button type="button" class="btn btn-danger bac-bet" data-bet="banker" aria-pressed="false">Banker (0.95:1) [B]</button>
+          <button type="button" class="btn btn-success bac-bet" data-bet="tie" aria-pressed="false">Tie (8:1) [T]</button>
+        </div>
+        <div class="d-flex justify-content-center align-items-center gap-2 mb-3 flex-wrap">
+          <label for="bac-stake">Stake</label>
+          <select id="bac-stake" class="form-select" style="width:auto">
+            <option>10</option><option selected>25</option><option>50</option><option>100</option><option>250</option>
+          </select>
+        </div>
+        <div class="d-flex justify-content-center gap-2 mb-3">
+          <button id="game-start" class="btn btn-success">Deal [Enter]</button>
           <button id="game-reset" class="btn btn-outline-danger">Reset</button>
         </div>
-        
-        <a href="../" class="btn btn-secondary btn-sm">← Back</a>
+        <p id="bac-record" class="small">Hands: 0 | Player wins: 0 | Banker wins: 0 | Ties: 0</p>
+
+        <section class="text-start mt-4">
+          <h2 class="h4">How to play</h2>
+          <ul>
+            <li>Bet on the Player hand, the Banker hand, or a Tie. Each hand starts with two cards.</li>
+            <li>Card values: Ace = 1, 2-9 face value, 10/J/Q/K = 0. A hand's total is the last digit of its sum (e.g. 7+8 = 5).</li>
+            <li>An 8 or 9 on the first two cards is a natural and ends the hand. Otherwise the Player draws on 0-5 and stands on 6-7.</li>
+            <li>If the Player stood, the Banker draws on 0-5. If the Player drew a third card, the Banker follows the standard table: on 3 draws unless that card is 8; on 4 vs 2-7; on 5 vs 4-7; on 6 vs 6-7; always draws on 0-2 and stands on 7.</li>
+            <li>Closest to 9 wins. Player pays 1:1, Banker pays 1:1 minus 5% commission, Tie pays 8:1. Player/Banker bets push on a tie.</li>
+            <li>Keyboard: P, B, T to choose a bet, Enter to deal. The shoe is reshuffled when fewer than 6 cards remain. Reset restores 1000 chips.</li>
+          </ul>
+        </section>
+
+        <a href="../" class="btn btn-secondary btn-sm">&larr; Back</a>
       </div>
     </div>
     <script>
-      (function() {
-        const canvas = document.getElementById("game-canvas");
-        const ctx = canvas.getContext("2d");
-        let score = 0;
-        let isPlaying = false;
-        let target = { x: 300, y: 200, r: 30 };
-
-        function draw() {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          
-          if (!isPlaying) {
-            ctx.fillStyle = "#50fa7b";
-            ctx.font = "bold 24px sans-serif";
-            ctx.textAlign = "center";
-            ctx.fillText("BACCARAT TABLE", canvas.width / 2, canvas.height / 2 - 20);
-            ctx.fillStyle = "#f8f8f2";
-            ctx.font = "14px sans-serif";
-            ctx.fillText("Click 'Start Game' to Play", canvas.width / 2, canvas.height / 2 + 20);
-            return;
-          }
-
-          // Draw Target
-          ctx.beginPath();
-          ctx.arc(target.x, target.y, target.r, 0, Math.PI * 2);
-          ctx.fillStyle = "#ff5555";
-          ctx.fill();
-          ctx.strokeStyle = "#ffffff";
-          ctx.lineWidth = 3;
-          ctx.stroke();
-
-          // Draw Score
-          ctx.fillStyle = "#f1fa8c";
-          ctx.font = "bold 16px sans-serif";
-          ctx.textAlign = "left";
-          ctx.fillText("Score: " + score, 20, 40);
+      (function () {
+        var RANKS = ['A','2','3','4','5','6','7','8','9','10','J','Q','K'];
+        var SUITS = ['s','h','d','c'];
+        function cardValue(c) { var i = RANKS.indexOf(c.r); return i >= 9 ? 0 : i + 1; }
+        function handTotal(cards) { return cards.reduce(function (s, c) { return s + cardValue(c); }, 0) % 10; }
+        function buildShoe(decks, rand) {
+          rand = rand || Math.random;
+          var shoe = [];
+          for (var d = 0; d < decks; d++) SUITS.forEach(function (s) { RANKS.forEach(function (r) { shoe.push({ r: r, s: s }); }); });
+          for (var i = shoe.length - 1; i > 0; i--) { var j = Math.floor(rand() * (i + 1)); var t = shoe[i]; shoe[i] = shoe[j]; shoe[j] = t; }
+          return shoe;
         }
-
-        function moveTarget() {
-          target.x = Math.random() * (canvas.width - 80) + 40;
-          target.y = Math.random() * (canvas.height - 80) + 40;
-          draw();
+        function bankerDraws(bt, p3) {
+          if (p3 === null) return bt <= 5;
+          var v = cardValue(p3);
+          if (bt <= 2) return true;
+          if (bt === 3) return v !== 8;
+          if (bt === 4) return v >= 2 && v <= 7;
+          if (bt === 5) return v >= 4 && v <= 7;
+          if (bt === 6) return v === 6 || v === 7;
+          return false;
         }
-
-        canvas.addEventListener("mousedown", (e) => {
-          if (!isPlaying) return;
-          const rect = canvas.getBoundingClientRect();
-          const scaleX = canvas.width / rect.width;
-          const scaleY = canvas.height / rect.height;
-          const mouseX = (e.clientX - rect.left) * scaleX;
-          const mouseY = (e.clientY - rect.top) * scaleY;
-
-          const dist = Math.hypot(mouseX - target.x, mouseY - target.y);
-          if (dist < target.r) {
-            score += 10;
-            moveTarget();
+        function playHand(draw) {
+          var p = [draw(), draw()], b = [draw(), draw()];
+          // real deal order alternates P,B,P,B
+          var t = p[1]; p[1] = b[0]; b[0] = t;
+          var pt = handTotal(p), bt = handTotal(b), p3 = null;
+          if (pt < 8 && bt < 8) {
+            if (pt <= 5) { p3 = draw(); p.push(p3); }
+            if (bankerDraws(bt, p3)) b.push(draw());
           }
-        });
+          pt = handTotal(p); bt = handTotal(b);
+          return { player: p, banker: b, pt: pt, bt: bt, winner: pt > bt ? 'player' : bt > pt ? 'banker' : 'tie' };
+        }
+        function payout(bet, stake, winner) {
+          if (bet === 'tie') return winner === 'tie' ? stake * 8 : -stake;
+          if (winner === 'tie') return 0;
+          if (bet !== winner) return -stake;
+          return bet === 'banker' ? Math.round(stake * 0.95 * 100) / 100 : stake;
+        }
+        var Rules = { cardValue: cardValue, handTotal: handTotal, buildShoe: buildShoe, bankerDraws: bankerDraws, playHand: playHand, payout: payout };
+        if (typeof globalThis !== 'undefined') globalThis.BaccaratRules = Rules;
+        if (typeof document === 'undefined') return;
 
-        document.getElementById("game-start").addEventListener("click", () => {
-          isPlaying = true;
-          score = 0;
-          moveTarget();
+        var $ = function (id) { return document.getElementById(id); };
+        var state;
+        var SUIT_SVG = {
+          s: '<path d="M12 2C8 7 3 10 3 14a4 4 0 0 0 7 2.5L9 22h6l-1-5.5A4 4 0 0 0 21 14c0-4-5-7-9-12z" fill="currentColor"/>',
+          h: '<path d="M12 21C5 15 2 12 2 8a5 5 0 0 1 10-1 5 5 0 0 1 10 1c0 4-3 7-10 13z" fill="currentColor"/>',
+          d: '<path d="M12 2l8 10-8 10-8-10z" fill="currentColor"/>',
+          c: '<circle cx="12" cy="7" r="4" fill="currentColor"/><circle cx="7" cy="13" r="4" fill="currentColor"/><circle cx="17" cy="13" r="4" fill="currentColor"/><path d="M11 13h2l1 9h-4z" fill="currentColor"/>'
+        };
+        var SUIT_NAME = { s: 'spades', h: 'hearts', d: 'diamonds', c: 'clubs' };
+        function reset() {
+          state = { bank: 1000, shoe: buildShoe(8), bet: 'player', rec: { n: 0, player: 0, banker: 0, tie: 0 } };
+          $('bac-player').textContent = ''; $('bac-banker').textContent = '';
+          $('bac-ptotal').textContent = '-'; $('bac-btotal').textContent = '-';
+          setStatus('Choose a bet and press Deal.');
+          selectBet('player'); render();
+        }
+        function setStatus(t) { $('bac-status').textContent = t; }
+        function render() {
+          $('bac-bank').textContent = String(state.bank);
+          $('bac-shoe').textContent = String(state.shoe.length);
+          var r = state.rec;
+          $('bac-record').textContent = 'Hands: ' + r.n + ' | Player wins: ' + r.player + ' | Banker wins: ' + r.banker + ' | Ties: ' + r.tie;
+        }
+        function cardEl(c) {
+          var el = document.createElement('div');
+          el.className = 'bac-card' + (c.s === 'h' || c.s === 'd' ? ' red' : '');
+          el.setAttribute('role', 'img');
+          el.setAttribute('aria-label', c.r + ' of ' + SUIT_NAME[c.s]);
+          var span = document.createElement('span'); span.textContent = c.r; el.appendChild(span);
+          el.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" aria-hidden="true">' + SUIT_SVG[c.s] + '</svg>');
+          return el;
+        }
+        function showHand(id, cards) { var box = $(id); box.textContent = ''; cards.forEach(function (c) { box.appendChild(cardEl(c)); }); }
+        function selectBet(b) {
+          state.bet = b;
+          document.querySelectorAll('.bac-bet').forEach(function (btn) { btn.setAttribute('aria-pressed', String(btn.dataset.bet === b)); });
+        }
+        function deal() {
+          var stake = parseInt($('bac-stake').value, 10);
+          if (state.bank < stake) { setStatus(state.bank <= 0 ? 'Out of chips. Press Reset to start again.' : 'Not enough chips for that stake. Lower it.'); return; }
+          var note = '';
+          if (state.shoe.length < 6) { state.shoe = buildShoe(8); note = ' (Shoe reshuffled.)'; }
+          var res = playHand(function () { return state.shoe.pop(); });
+          showHand('bac-player', res.player); showHand('bac-banker', res.banker);
+          $('bac-ptotal').textContent = String(res.pt); $('bac-btotal').textContent = String(res.bt);
+          var win = payout(state.bet, stake, res.winner);
+          state.bank = Math.round((state.bank + win) * 100) / 100;
+          state.rec.n++; state.rec[res.winner]++;
+          var head = res.winner === 'tie' ? 'Tie ' + res.pt + '-' + res.bt + '.' : (res.winner === 'player' ? 'Player' : 'Banker') + ' wins ' + Math.max(res.pt, res.bt) + ' to ' + Math.min(res.pt, res.bt) + '.';
+          var tail = win > 0 ? ' You win ' + win + '.' : win < 0 ? ' You lose ' + (-win) + '.' : ' Push, stake returned.';
+          setStatus(head + tail + note + (state.bank < 10 ? ' Out of chips: press Reset.' : ''));
+          render();
+        }
+        document.querySelectorAll('.bac-bet').forEach(function (btn) { btn.addEventListener('click', function () { selectBet(btn.dataset.bet); }); });
+        $('game-start').addEventListener('click', deal);
+        $('game-reset').addEventListener('click', reset);
+        document.addEventListener('keydown', function (e) {
+          var tag = (e.target && e.target.tagName) || '';
+          if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
+          if (e.ctrlKey || e.metaKey || e.altKey || !e.key) return;
+          var k = e.key.toLowerCase();
+          if (k === 'p') selectBet('player'); else if (k === 'b') selectBet('banker'); else if (k === 't') selectBet('tie');
+          else if (k === 'enter' && tag !== 'BUTTON' && tag !== 'A') { e.preventDefault(); deal(); }
         });
-
-        document.getElementById("game-reset").addEventListener("click", () => {
-          isPlaying = false;
-          score = 0;
-          draw();
-        });
-
-        draw();
+        reset();
       })();
     </script>
   </main>

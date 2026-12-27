@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Introduction To Corporate Accounting on BlueTEXT.in.">
+  <meta name="description" content="Learn corporate accounting basics: issuing shares, APIC, retained earnings, dividends, treasury stock and EPS, with worked journal entries and examples.">
   <meta name="robots" content="index,follow">
   <title>Introduction To Corporate Accounting | BlueTEXT</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/education/finance/introduction-to-corporate-accounting">
@@ -1803,42 +1803,111 @@ nav[aria-label="Breadcrumb"] li:last-child {
         <article class="blog-post">
           <header class="mb-4">
             <h1 class="fw-bold mb-1">Introduction To Corporate Accounting</h1>
-            <div class="text-muted fst-italic mb-2">Study Guide • 10 min read</div>
+            <div class="text-muted fst-italic mb-2">Tutorial • 8 min read</div>
             <hr>
           </header>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">1. Introduction</h2>
-            <p>Welcome to this comprehensive guide on <strong>Introduction To Corporate Accounting</strong>. Understanding these concepts is essential for developers, students, and professionals looking to master modern technology stacks.</p>
-            <p>In this section, we will explore the core concepts, examine real-world use cases, and walk through structured examples that make learning fast, interactive, and easy to follow.</p>
+          <section class="mb-5" id="introduction">
+            <h2 class="h3 fw-semibold">1. What Is Corporate Accounting?</h2>
+            <p>Corporate accounting is the accounting of companies organised as corporations: separate legal entities owned by shareholders. Most of the bookkeeping is the same as for any business, with double-entry records, accrual-based revenue and expenses, and the same three core financial statements. What makes it "corporate" is the ownership side. A corporation raises money by issuing shares, keeps profits in retained earnings, pays dividends, sometimes buys back its own stock, and must report earnings per share. Those topics are what this guide covers.</p>
+            <p>Corporations prepare statements under an accounting framework. The two most widely used are US GAAP, set by the FASB, and IFRS, issued by the IASB and adopted (sometimes with local modifications, such as India's Ind AS) in many countries. The principles below are common to both, and we point out the places where wording or presentation differs.</p>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">2. Core Concepts & Syntax</h2>
-            <p>Here are the key takeaways you need to know when working with Introduction To Corporate Accounting:</p>
+          <section class="mb-5" id="equation">
+            <h2 class="h3 fw-semibold">2. The Accounting Equation and Double Entry</h2>
+            <p>Every corporate record rests on one identity:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>Assets = Liabilities + Shareholders' Equity</code></pre>
+            <p>Each transaction is recorded with at least one debit and one credit of equal total, so the equation always stays in balance. Debits increase assets and expenses. Credits increase liabilities, equity and revenue.</p>
+            <p><strong>Example: accrual accounting.</strong> In December a company delivers consulting work worth 12,000 and invoices the client, payable in January. Under accrual accounting the revenue belongs in December, when it was earned:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>Dec 31  Dr Accounts Receivable   12,000
+          Cr Service Revenue           12,000
+Jan 15  Dr Cash                  12,000
+          Cr Accounts Receivable       12,000</code></pre>
+            <p>The cash arrives in January, but January's income statement shows no revenue from this job. Matching revenue and expenses to the period they relate to is the reason corporate profits can differ sharply from cash flow.</p>
+          </section>
+
+          <section class="mb-5" id="share-capital">
+            <h2 class="h3 fw-semibold">3. Share Capital: Issuing Stock</h2>
+            <p>When a corporation sells shares, the proceeds go into equity, not revenue. Selling shares is a transaction with owners, not a way of earning profit. Many jurisdictions give shares a <em>par value</em> (also called face or nominal value), a legal minimum that is usually far below the issue price. The amount received above par is recorded separately, as <em>additional paid-in capital</em> (APIC) under US GAAP or <em>share premium</em> in many IFRS countries.</p>
+            <p><strong>Worked example.</strong> Northwind Ltd issues 10,000 common shares with a par value of 1.00 at 15.00 per share.</p>
             <ul>
-              <li><strong>Efficiency:</strong> Always prioritize clean execution and resource optimization.</li>
-              <li><strong>Security:</strong> Follow best practices regarding data privacy and memory safety.</li>
-              <li><strong>Maintainability:</strong> Write clear, self-documenting structures that are easy to debug.</li>
+              <li>Cash received: 10,000 × 15.00 = 150,000</li>
+              <li>Common stock at par: 10,000 × 1.00 = 10,000</li>
+              <li>APIC / share premium: 150,000 − 10,000 = 140,000</li>
             </ul>
-            
-            <div class="card bg-light border-start border-primary border-4 p-3 my-3">
-              <div class="card-body p-0">
-                <h3 class="h6 fw-bold">Code Example:</h3>
-                <pre class="bg-dark text-light p-3 rounded mb-0"><code>// Demonstration of Introduction To Corporate Accounting
-function demo() {
-  console.log("Exploring: Introduction To Corporate Accounting");
-  // Add your custom logic here
-}
-demo();</code></pre>
-              </div>
-            </div>
+            <pre class="bg-dark text-light p-3 rounded"><code>Dr Cash                          150,000
+  Cr Common Stock (par)                10,000
+  Cr Additional Paid-in Capital       140,000</code></pre>
+            <p><strong>Preferred shares</strong> usually carry a fixed dividend that must be paid before common shareholders receive anything. If Northwind also has 1,000 preferred shares of 50 par with a 6% dividend, the annual preferred dividend is 1,000 × 50 × 6% = 3,000. Depending on their terms, some preferred shares are classified as liabilities rather than equity, for example when the holder can demand redemption.</p>
           </section>
 
-          <section class="mb-5">
-            <h2 class="h3 fw-semibold">3. Advanced Techniques</h2>
-            <p>Once you are comfortable with the basics of Introduction To Corporate Accounting, you can start utilizing advanced patterns such as concurrent processing, structural design patterns, and automated pipeline integration.</p>
-            <p>Be sure to benchmark your implementations to find bottlenecks and memory leaks early in the development lifecycle.</p>
+          <section class="mb-5" id="retained-earnings">
+            <h2 class="h3 fw-semibold">4. Retained Earnings and Dividends</h2>
+            <p>Retained earnings are the cumulative profits a corporation has kept rather than paid out. They change in only a few ways: net income adds to them, net losses and dividends reduce them, and some prior-period corrections adjust them.</p>
+            <p>A cash dividend creates a liability on the <em>declaration date</em>, when the board approves it. On the <em>record date</em> the company identifies who will be paid (no entry is needed), and on the <em>payment date</em> the cash goes out. If Northwind declares 0.50 per common share in June, when 10,000 common shares are outstanding:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>Declaration:  Dr Retained Earnings   5,000
+                Cr Dividends Payable        5,000
+Payment:      Dr Dividends Payable   5,000
+                Cr Cash                     5,000</code></pre>
+            <p><strong>Retained earnings roll-forward.</strong> Opening retained earnings are 80,000, net income is 45,000, the preferred dividend is 3,000 and the common dividend is 5,000:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>Opening retained earnings     80,000
++ Net income                  45,000
+- Preferred dividends         (3,000)
+- Common dividends            (5,000)
+Closing retained earnings    117,000</code></pre>
+            <p>Note that dividends never appear as an expense on the income statement. They are distributions of profit, recorded directly in equity.</p>
+          </section>
+
+          <section class="mb-5" id="treasury-stock">
+            <h2 class="h3 fw-semibold">5. Share Buybacks (Treasury Stock)</h2>
+            <p>When a company buys back its own shares, it does not record an asset or a loss. Under the common cost method in US GAAP, the shares are held as <em>treasury stock</em>, a contra-equity account that reduces total equity. Some jurisdictions require repurchased shares to be cancelled instead. The effect on total equity is the same: equity falls by the cash paid.</p>
+            <p>Suppose Northwind repurchases 1,000 common shares at 20.00 on 1 October:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>Dr Treasury Stock   20,000
+  Cr Cash                 20,000</code></pre>
+            <p>If the company later reissues treasury shares for more than their cost, the difference goes to paid-in capital, never to profit. A company cannot record a gain by trading in its own shares.</p>
+          </section>
+
+          <section class="mb-5" id="eps">
+            <h2 class="h3 fw-semibold">6. Earnings per Share and the Equity Statement</h2>
+            <p>Listed companies must report <strong>basic earnings per share</strong> (EPS):</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>Basic EPS = (Net income - Preferred dividends) / Weighted-average common shares outstanding</code></pre>
+            <p>The denominator is time-weighted, because shares outstanding change during the year. Northwind had 10,000 common shares all year and then repurchased 1,000 on 1 October, so those 1,000 shares were outstanding for only 9 of 12 months:</p>
+            <ul>
+              <li>Weighted shares: 10,000 × 9/12 + 9,000 × 3/12 = 7,500 + 2,250 = 9,750</li>
+              <li>Earnings available to common: 45,000 − 3,000 = 42,000</li>
+              <li>Basic EPS: 42,000 ÷ 9,750 ≈ 4.31 per share</li>
+            </ul>
+            <p><em>Diluted EPS</em> also counts potential shares from options, warrants and convertible securities, so it is equal to or lower than basic EPS.</p>
+            <p>The <strong>statement of changes in equity</strong> ties all of this together. It shows each equity component (share capital, APIC, retained earnings, treasury stock and other comprehensive income) at the start of the year, the movements during the year, and the closing balance. Northwind's closing equity, using the numbers above:</p>
+            <pre class="bg-dark text-light p-3 rounded"><code>Common stock (par)           10,000
+Additional paid-in capital  140,000
+Retained earnings           117,000
+Less: treasury stock        (20,000)
+Total common equity         247,000</code></pre>
+            <p>The preferred share capital (1,000 × 50 = 50,000) would appear as a separate equity line if those shares are classified as equity.</p>
+          </section>
+
+          <section class="mb-5" id="takeaways">
+            <h2 class="h3 fw-semibold">7. Key Takeaways, Common Mistakes and Practice</h2>
+            <h3 class="h5 fw-semibold">Key takeaways</h3>
+            <ul>
+              <li>Corporate accounting uses normal double-entry and accrual rules, plus specific rules for transactions with owners.</li>
+              <li>Share proceeds are split between par value and APIC/share premium, and they are never revenue.</li>
+              <li>Dividends reduce retained earnings when declared. They are not expenses.</li>
+              <li>Buybacks reduce equity, and trading in a company's own shares never produces gains or losses in profit.</li>
+              <li>Basic EPS uses earnings available to common shareholders divided by the weighted-average share count.</li>
+            </ul>
+            <h3 class="h5 fw-semibold">Common mistakes</h3>
+            <ul>
+              <li>Crediting the full issue price to Common Stock instead of splitting out APIC.</li>
+              <li>Recording dividends on the payment date instead of the declaration date.</li>
+              <li>Forgetting to subtract preferred dividends from the EPS numerator.</li>
+              <li>Using year-end shares instead of weighted-average shares for EPS.</li>
+              <li>Treating treasury stock as an investment asset.</li>
+            </ul>
+            <h3 class="h5 fw-semibold">Practice</h3>
+            <p>A company starts the year with 20,000 common shares outstanding (this includes 5,000 shares it issued on 1 January at 12.00 each, with a par value of 2.00). It earns net income of 30,000, has no preferred stock, and buys back 500 shares on 1 July. Calculate the APIC recorded on the 1 January issue and the basic EPS for the year.</p>
+            <p><em>Answer:</em> APIC = 5,000 × (12.00 − 2.00) = 50,000. Weighted shares = 20,000 × 6/12 + 19,500 × 6/12 = 19,750. EPS = 30,000 ÷ 19,750 ≈ 1.52.</p>
           </section>
 
           <hr class="my-4">
@@ -1850,9 +1919,13 @@ demo();</code></pre>
         <aside class="p-4 bg-body-tertiary rounded">
           <h4 class="fw-semibold">Table of Contents</h4>
           <ol class="list-unstyled mb-0">
-            <li><a href="#introduction">1. Introduction</a></li>
-            <li><a href="#core-concepts">2. Core Concepts</a></li>
-            <li><a href="#advanced">3. Advanced Techniques</a></li>
+            <li><a href="#introduction">1. What Is Corporate Accounting?</a></li>
+            <li><a href="#equation">2. Accounting Equation and Double Entry</a></li>
+            <li><a href="#share-capital">3. Share Capital</a></li>
+            <li><a href="#retained-earnings">4. Retained Earnings and Dividends</a></li>
+            <li><a href="#treasury-stock">5. Share Buybacks</a></li>
+            <li><a href="#eps">6. EPS and the Equity Statement</a></li>
+            <li><a href="#takeaways">7. Takeaways and Practice</a></li>
           </ol>
         </aside>
       </div>
