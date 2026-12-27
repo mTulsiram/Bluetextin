@@ -35,11 +35,13 @@ test('remote stylesheet href is blocked', () => {
   assert.ok(checkHtml(F, '<link href="https://cdn.example/x.css">').some((p) => /another host/.test(p)));
 });
 
-test('AdSense is allowed only on index.html', () => {
+test('AdSense is allowed only on index.html and game pages', () => {
   const ad = '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1"></script>';
   assert.deepEqual(checkHtml('index.html', ad), []);
   assert.equal(checkHtml(F, ad).length, 1);
   assert.equal(checkHtml('pages/index.html', ad).length, 1);
+  assert.deepEqual(checkHtml('pages/games/arcade/snake-canvas.html', ad), []);
+  assert.equal(checkHtml('pages/gamesx/a.html', ad).length, 1);
 });
 
 test('Razorpay widget allowed on any page', () => {

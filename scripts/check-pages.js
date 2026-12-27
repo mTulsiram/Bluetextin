@@ -14,7 +14,8 @@ const ROOT = path.resolve(__dirname, "..");
 
 // Documented exceptions: [file, substring that is allowed there, reason]
 const ALLOW = [
-  ["index.html", "pagead2.googlesyndication.com/pagead/js/adsbygoogle.js", "Google AdSense (home page only)"],
+  ["index.html", "pagead2.googlesyndication.com/pagead/js/adsbygoogle.js", "Google AdSense (home page)"],
+  ["pages/games/", "pagead2.googlesyndication.com/pagead/js/adsbygoogle.js", "Google AdSense Auto ads (game pages)"],
   ["pages/tools/videos/video-canvas-engineering-studio.html", "cdn.jsdelivr.net/npm/@ffmpeg/", "ffmpeg.wasm (~30 MB), loaded on demand for MP4 export only"],
   ["*", "cdn.razorpay.com/static/widget/subscription-button.js", "Razorpay widget; app.js loads it only on /support.html"],
   ["assets/index.html", "/assets/", "internal folder listing that links to the source files"],
@@ -22,7 +23,7 @@ const ALLOW = [
 const BANNED_FILES = ["loop-run-log.md", "loop-budget.md", "loop-constraints.md", "LOOP.md", "STATE.md"];
 const BANNED_DIRS = [".agent", ".agents", ".foundry", ".gemini", ".grok", ".gsd", ".jules"];
 
-const allowed = (file, text) => ALLOW.some(([f, s]) => (f === "*" || f === file) && text.includes(s));
+const allowed = (file, text) => ALLOW.some(([f, s]) => (f === "*" || f === file || (f.endsWith("/") && file.startsWith(f))) && text.includes(s));
 
 // Pure: returns the AGENTS.md problems for one page's HTML.
 function checkHtml(file, html) {

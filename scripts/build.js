@@ -935,6 +935,9 @@ const INLINE_EXTRA_JS = [
   ["pages/tools/coding/", "tools-handler.js"],
 ];
 
+const ADSENSE_CLIENT = "ca-pub-2549187779179978";
+const ADSENSE_TAG = `<script async data-bt-adsense src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}" crossorigin="anonymous"></script>`;
+
 // Section themes: extra CSS/JS inlined after main.css/app.js for a section.
 // "pages" limits a theme to listed pages while it is a prototype; remove the
 // list to apply it to every page under the prefix.
@@ -943,6 +946,7 @@ const SECTION_THEMES = [
     prefix: "pages/games/",
     css: "theme-games.css",
     js: "theme-games.js",
+    adsense: true, // Google Auto ads on every game page
   },
 ];
 
@@ -960,6 +964,11 @@ function escapeInlineSource(kind, text) {
 // contents of assets/<kind>/<name>.
 async function inlineHtml(html, rel, source) {
   const theme = sectionThemeFor(rel);
+  // AdSense Auto ads tag for themed sections that enable it (managed tag only).
+  html = html.replace(/\n?[ \t]*<script async data-bt-adsense [^>]*><\/script>/g, "");
+  if (theme && theme.adsense && !/adsbygoogle\.js/.test(html)) {
+    html = html.replace(/<\/head>/i, `  ${ADSENSE_TAG}\n</head>`);
+  }
   // Drop theme blocks that no longer apply (page left the theme list).
   html = html.replace(/\n?<style data-inline="css\/theme-[\w.-]+">[\s\S]*?<\/style>/g, (m) =>
     theme && m.includes(`css/${theme.css}"`) ? m : "");

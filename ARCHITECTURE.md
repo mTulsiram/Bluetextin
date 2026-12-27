@@ -93,7 +93,7 @@ Small `window.*Engine` helper objects, inlined only where a page includes them:
 
 Runs in `npm run lint` over every tracked HTML file except `assets/components/`. It fails on: `<link rel="stylesheet">`, `<script src>`, references to `/assets/css|js/`, `import()` from another host, runtime `.src = "https://…js"`, remote CSS, and the banned loop/agent files and folders from AGENTS.md. Allow-list:
 
-- `index.html`: Google AdSense `adsbygoogle.js` (home page only).
+- `index.html` and every page under `pages/games/`: Google AdSense `adsbygoogle.js`. On game pages the build adds it (Auto ads) via `SECTION_THEMES[].adsense` in `scripts/build.js`.
 - `*`: Razorpay `subscription-button.js` (in app.js; only loaded on /support.html).
 - `pages/tools/videos/video-canvas-engineering-studio.html`: ffmpeg.wasm from cdn.jsdelivr.net, loaded on demand for MP4 export.
 - `assets/index.html`: links to `/assets/` source files (internal listing).
