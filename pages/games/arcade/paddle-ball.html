@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Space Invaders-style browser game: move with the arrow keys, fire with Space and destroy each alien wave to reach the next level. Save and load your progress.">
+  <meta name="description" content="Play Paddle Ball in your browser: move your paddle with the arrow keys to hit the ball and outscore the computer. Save current scores and ball state to a file.">
   <meta name="robots" content="index,follow">
-  <title>Space Invaders | BlueTEXT.in</title>
-  <link rel="canonical" href="https://www.bluetext.in/pages/games/arcade/space-invaders">
+  <title>Paddle Ball | BlueTEXT.in</title>
+  <link rel="canonical" href="https://www.bluetext.in/pages/games/arcade/paddle-ball">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Space Invaders">
-  <meta property="og:description" content="Space Invaders-style browser game: move with the arrow keys, fire with Space and destroy each alien wave to reach the next level. Save and load your progress.">
-  <meta property="og:url" content="https://www.bluetext.in/pages/games/arcade/space-invaders">
+  <meta property="og:title" content="Paddle Ball">
+  <meta property="og:description" content="Play Paddle Ball in your browser: move your paddle with the arrow keys to hit the ball and outscore the computer. Save current scores and ball state to a file.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/games/arcade/paddle-ball">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Space Invaders">
-  <meta name="twitter:description" content="Space Invaders-style browser game: move with the arrow keys, fire with Space and destroy each alien wave to reach the next level. Save and load your progress.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Space Invaders","description":"Space Invaders-style browser game: move with the arrow keys, fire with Space and destroy each alien wave to reach the next level. Save and load your progress.","url":"https://www.bluetext.in/pages/games/arcade/space-invaders","applicationCategory":"GameApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.bluetext.in/"},{"@type":"ListItem","position":2,"name":"Games","item":"https://www.bluetext.in/pages/games/"},{"@type":"ListItem","position":3,"name":"Arcade","item":"https://www.bluetext.in/pages/games/arcade/"},{"@type":"ListItem","position":4,"name":"Space Invaders","item":"https://www.bluetext.in/pages/games/arcade/space-invaders"}]}]}</script>
+  <meta name="twitter:title" content="Paddle Ball">
+  <meta name="twitter:description" content="Play Paddle Ball in your browser: move your paddle with the arrow keys to hit the ball and outscore the computer. Save current scores and ball state to a file.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Paddle Ball","description":"Play Paddle Ball in your browser: move your paddle with the arrow keys to hit the ball and outscore the computer. Save current scores and ball state to a file.","url":"https://www.bluetext.in/pages/games/arcade/paddle-ball","applicationCategory":"GameApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.bluetext.in/"},{"@type":"ListItem","position":2,"name":"Games","item":"https://www.bluetext.in/pages/games/"},{"@type":"ListItem","position":3,"name":"Arcade","item":"https://www.bluetext.in/pages/games/arcade/"},{"@type":"ListItem","position":4,"name":"Paddle Ball","item":"https://www.bluetext.in/pages/games/arcade/paddle-ball"}]}]}</script>
   <!-- META_END -->
     <style data-inline="css/main.css">
 /* =========================================================================
@@ -1810,12 +1810,12 @@ nav[aria-label="Breadcrumb"] li:last-child {
         <li class="breadcrumb-item"><a href="/">Home</a></li>
         <li class="breadcrumb-item"><a href="/pages/games/">Games</a></li>
         <li class="breadcrumb-item"><a href="/pages/games/arcade/">Arcade</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Space Invaders</li>
+        <li class="breadcrumb-item active" aria-current="page">Paddle Ball</li>
       </ol>
     </nav>
 
 
-    <h1 class="h3 fw-bold mb-3">Space Invaders</h1>
+    <h1 class="h3 fw-bold mb-3">Paddle Ball</h1>
 
     <div class="row g-4">
       <div class="col-lg-8">
@@ -1843,9 +1843,9 @@ nav[aria-label="Breadcrumb"] li:last-child {
           <div class="card-body">
             <h2 class="h5 mb-3">Controls & Instructions</h2>
             <ul class="list-unstyled mb-0">
-              <li class="mb-2"><strong>Left / Right Arrow Keys</strong>: Move your ship left and right</li>
-              <li class="mb-2"><strong>Spacebar</strong>: Shoot lasers upwards</li>
-              <li class="mb-2"><strong>Goal</strong>: Destroy the entire grid of invading aliens before they descend to the bottom of the screen!</li>
+              <li class="mb-2"><strong>Up / Down Arrow Keys</strong>: Move your paddle up and down</li>
+              <li class="mb-2"><strong>W / S Keys</strong>: Alternative paddle movement control</li>
+              <li class="mb-2"><strong>Goal</strong>: Defeat the computer by bouncing the ball past their paddle! First to 10 points wins!</li>
             </ul>
           </div>
         </div>
@@ -1853,7 +1853,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
         <div class="card shadow-sm border">
           <div class="card-body">
             <h2 class="h5 mb-2">Save & Continue</h2>
-            <p class="small text-body-secondary mb-0">You can save your current game score, level, and alien invader positions to a file and load it back later to continue playing right where you left off!</p>
+            <p class="small text-body-secondary mb-0">You can save your current game scores, ball position, and speed to a file and load it back later to continue playing right where you left off!</p>
           </div>
         </div>
       </div>
@@ -1913,46 +1913,26 @@ nav[aria-label="Breadcrumb"] li:last-child {
       const ctx = canvas.getContext("2d");
 
       // Game Variables
-      let score = 0;
-      let level = 1;
+      let playerScore = 0;
+      let compScore = 0;
       let isPlaying = false;
       let isPaused = false;
 
-      let player = { x: 280, y: 380, w: 32, h: 14, speed: 5 };
-      let lasers = [];
-      let invaders = [];
-      let invaderDir = 1; // 1 = right, -1 = left
-      let invaderSpeed = 1;
-
-      const invRows = 4;
-      const invCols = 8;
-      const invWidth = 30;
-      const invHeight = 18;
-      const invPadding = 15;
-
-      function initInvaders() {
-        invaders = [];
-        invaderDir = 1;
-        invaderSpeed = 1 + level * 0.25;
-        for (let r = 0; r < invRows; r++) {
-          for (let c = 0; c < invCols; c++) {
-            invaders.push({
-              x: 60 + c * (invWidth + invPadding),
-              y: 50 + r * (invHeight + invPadding),
-              w: invWidth,
-              h: invHeight,
-              active: true
-            });
-          }
-        }
-      }
+      let player = { x: 20, y: 175, w: 12, h: 80, speed: 6 };
+      let comp = { x: 568, y: 175, w: 12, h: 80, speed: 4 };
+      let ball = { x: 300, y: 225, r: 6, vx: 4, vy: 3 };
 
       function initGame() {
-        score = 0;
-        level = 1;
-        player.x = 280;
-        lasers = [];
-        initInvaders();
+        playerScore = 0;
+        compScore = 0;
+        resetBall(1);
+      }
+
+      function resetBall(dir) {
+        ball.x = 300;
+        ball.y = 225;
+        ball.vx = dir * 4;
+        ball.vy = (Math.random() - 0.5) * 6;
       }
 
       let keys = {};
@@ -1971,16 +1951,17 @@ nav[aria-label="Breadcrumb"] li:last-child {
       // Save State
       document.getElementById("save-btn").addEventListener("click", () => {
         const state = {
-          score,
-          level,
-          player: { x: player.x },
-          invaders: invaders.map(i => ({ x: i.x, y: i.y, active: i.active }))
+          playerScore,
+          compScore,
+          player: { y: player.y },
+          comp: { y: comp.y },
+          ball: { x: ball.x, y: ball.y, vx: ball.vx, vy: ball.vy }
         };
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `space-invaders-state.json`;
+        a.download = `paddle-ball-state.json`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -1995,11 +1976,12 @@ nav[aria-label="Breadcrumb"] li:last-child {
         reader.onload = evt => {
           try {
             const data = JSON.parse(evt.target.result);
-            if (data.score !== undefined && data.invaders !== undefined) {
-              score = data.score;
-              level = data.level || 1;
-              if (data.player) player.x = data.player.x;
-              invaders = data.invaders;
+            if (data.playerScore !== undefined && data.compScore !== undefined) {
+              playerScore = data.playerScore;
+              compScore = data.compScore;
+              if (data.player) player.y = data.player.y;
+              if (data.comp) comp.y = data.comp.y;
+              if (data.ball) ball = { ...ball, ...data.ball };
               alert("Game State Loaded!");
               if (!isPlaying) {
                 isPlaying = true;
@@ -2051,7 +2033,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
       function drawAds() {
         if (typeof ctx.drawHTML === "function") {
           try {
-            ctx.drawHTML(`<div style="color: #ff5555; background: #282a36; padding: 4px; font-family: monospace; font-size: 11px;">AD: Support BlueTEXT! Play retro ad-free!</div>`, 10, canvas.height - 35);
+            ctx.drawHTML(`<div style="color: #ff5555; background: #282a36; padding: 4px; font-family: monospace; font-size: 11px;">AD: Keep BlueTEXT fast & completely ad-free!</div>`, 10, canvas.height - 35);
             return;
           } catch(e) {}
         }
@@ -2070,77 +2052,67 @@ nav[aria-label="Breadcrumb"] li:last-child {
         ctx.restore();
       }
 
-      let lastLaserTime = 0;
-
       function update() {
         if (!isPlaying || isPaused) return;
 
-        // Player movement
-        if (keys["ArrowLeft"] && player.x > 10) {
-          player.x -= player.speed;
+        // Move Player paddle
+        if ((keys["ArrowUp"] || keys["KeyW"]) && player.y > 10) {
+          player.y -= player.speed;
         }
-        if (keys["ArrowRight"] && player.x < canvas.width - player.w - 10) {
-          player.x += player.speed;
-        }
-
-        // Shoot lasers
-        if (keys["Space"] && Date.now() - lastLaserTime > 400) {
-          lasers.push({ x: player.x + player.w / 2, y: player.y, speed: -6 });
-          lastLaserTime = Date.now();
+        if ((keys["ArrowDown"] || keys["KeyS"]) && player.y < canvas.height - player.h - 50) {
+          player.y += player.speed;
         }
 
-        // Move lasers
-        for (let i = lasers.length - 1; i >= 0; i--) {
-          let l = lasers[i];
-          l.y += l.speed;
-          if (l.y < 0) {
-            lasers.splice(i, 1);
+        // Move Computer paddle (AI follow)
+        let compCenter = comp.y + comp.h / 2;
+        if (compCenter < ball.y - 10 && comp.y < canvas.height - comp.h - 50) {
+          comp.y += comp.speed;
+        } else if (compCenter > ball.y + 10 && comp.y > 10) {
+          comp.y -= comp.speed;
+        }
+
+        // Move Ball
+        ball.x += ball.vx;
+        ball.y += ball.vy;
+
+        // Top/Bottom bounce
+        if (ball.y < ball.r || ball.y > canvas.height - ball.r - 40) {
+          ball.vy = -ball.vy;
+        }
+
+        // Player paddle collision
+        if (ball.x - ball.r < player.x + player.w && ball.x + ball.r > player.x) {
+          if (ball.y > player.y && ball.y < player.y + player.h) {
+            ball.vx = -ball.vx * 1.05; // Speed up slightly on hit
+            let relativeIntersectY = (player.y + (player.h / 2)) - ball.y;
+            ball.vy = -relativeIntersectY * 0.12;
           }
         }
 
-        // Move Invaders
-        let bounce = false;
-        for (let inv of invaders) {
-          if (!inv.active) continue;
-          inv.x += invaderDir * invaderSpeed;
-
-          if (inv.x + inv.w > canvas.width - 15 || inv.x < 15) {
-            bounce = true;
+        // Computer paddle collision
+        if (ball.x + ball.r > comp.x && ball.x - ball.r < comp.x + comp.w) {
+          if (ball.y > comp.y && ball.y < comp.y + comp.h) {
+            ball.vx = -ball.vx * 1.05;
+            let relativeIntersectY = (comp.y + (comp.h / 2)) - ball.y;
+            ball.vy = -relativeIntersectY * 0.12;
           }
         }
 
-        if (bounce) {
-          invaderDir = -invaderDir;
-          for (let inv of invaders) {
-            if (!inv.active) continue;
-            inv.y += 12; // Slide down on walls
-
-            if (inv.y + inv.h > player.y) {
-              isPlaying = false;
-            }
+        // Left / Right Score
+        if (ball.x < 0) {
+          compScore++;
+          if (compScore >= 10) {
+            isPlaying = false;
+          } else {
+            resetBall(1);
           }
-        }
-
-        // Laser - Invader Collision check
-        let activeCount = 0;
-        for (let inv of invaders) {
-          if (!inv.active) continue;
-          activeCount++;
-
-          for (let j = lasers.length - 1; j >= 0; j--) {
-            let l = lasers[j];
-            if (l.x > inv.x && l.x < inv.x + inv.w && l.y > inv.y && l.y < inv.y + inv.h) {
-              inv.active = false;
-              lasers.splice(j, 1);
-              score += 20 * level;
-            }
+        } else if (ball.x > canvas.width) {
+          playerScore++;
+          if (playerScore >= 10) {
+            isPlaying = false;
+          } else {
+            resetBall(-1);
           }
-        }
-
-        // Clear Level if all invaders destroyed
-        if (activeCount === 0) {
-          level++;
-          initInvaders();
         }
       }
 
@@ -2151,7 +2123,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
           ctx.fillStyle = "#ff5555";
           ctx.font = "bold 24px sans-serif";
           ctx.textAlign = "center";
-          ctx.fillText("SPACE INVADERS", canvas.width / 2, canvas.height / 2 - 20);
+          ctx.fillText("PADDLE BALL", canvas.width / 2, canvas.height / 2 - 20);
           ctx.fillStyle = "#f8f8f2";
           ctx.font = "14px sans-serif";
           ctx.fillText("Click 'Start Game' to Begin", canvas.width / 2, canvas.height / 2 + 20);
@@ -2159,30 +2131,36 @@ nav[aria-label="Breadcrumb"] li:last-child {
           return;
         }
 
-        // Draw Player Ship
+        // Draw Middle net line
+        ctx.strokeStyle = "#44475a";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 15]);
+        ctx.beginPath();
+        ctx.moveTo(canvas.width / 2, 0);
+        ctx.lineTo(canvas.width / 2, canvas.height - 40);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Draw Player paddle
         ctx.fillStyle = "#50fa7b";
         ctx.fillRect(player.x, player.y, player.w, player.h);
 
-        // Draw Lasers
+        // Draw Computer paddle
+        ctx.fillStyle = "#ffb86c";
+        ctx.fillRect(comp.x, comp.y, comp.w, comp.h);
+
+        // Draw Ball
+        ctx.fillStyle = "#ff5555";
+        ctx.beginPath();
+        ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI*2);
+        ctx.fill();
+
+        // Draw Score
         ctx.fillStyle = "#f1fa8c";
-        for (let l of lasers) {
-          ctx.fillRect(l.x - 1, l.y, 2, 8);
-        }
-
-        // Draw Invaders
-        ctx.fillStyle = "#ff79c6";
-        for (let inv of invaders) {
-          if (inv.active) {
-            ctx.fillRect(inv.x, inv.y, inv.w, inv.h);
-          }
-        }
-
-        // Draw Info
-        ctx.fillStyle = "#8be9fd";
-        ctx.font = "bold 14px sans-serif";
-        ctx.textAlign = "left";
-        ctx.fillText(`Score: ${score}`, 20, 25);
-        ctx.fillText(`Level: ${level}`, 150, 25);
+        ctx.font = "bold 28px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(playerScore, canvas.width / 4, 60);
+        ctx.fillText(compScore, (canvas.width * 3) / 4, 60);
 
         if (isPaused) {
           ctx.fillStyle = "rgba(0, 0, 0, 0.5)";

@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Play Pong Paddle in your browser: move your paddle with the arrow keys to hit the ball and outscore the computer. Save current scores and ball state to a file.">
+  <meta name="description" content="Play Road Hopper in your browser: hop with the arrow keys across busy traffic lanes to reach the far side. Tracks score, lives and level, save and load.">
   <meta name="robots" content="index,follow">
-  <title>Pong Paddle | BlueTEXT.in</title>
-  <link rel="canonical" href="https://www.bluetext.in/pages/games/arcade/pong-paddle">
+  <title>Road Hopper | BlueTEXT.in</title>
+  <link rel="canonical" href="https://www.bluetext.in/pages/games/arcade/road-hopper">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Pong Paddle">
-  <meta property="og:description" content="Play Pong Paddle in your browser: move your paddle with the arrow keys to hit the ball and outscore the computer. Save current scores and ball state to a file.">
-  <meta property="og:url" content="https://www.bluetext.in/pages/games/arcade/pong-paddle">
+  <meta property="og:title" content="Road Hopper">
+  <meta property="og:description" content="Play Road Hopper in your browser: hop with the arrow keys across busy traffic lanes to reach the far side. Tracks score, lives and level, save and load.">
+  <meta property="og:url" content="https://www.bluetext.in/pages/games/arcade/road-hopper">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Pong Paddle">
-  <meta name="twitter:description" content="Play Pong Paddle in your browser: move your paddle with the arrow keys to hit the ball and outscore the computer. Save current scores and ball state to a file.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Pong Paddle","description":"Play Pong Paddle in your browser: move your paddle with the arrow keys to hit the ball and outscore the computer. Save current scores and ball state to a file.","url":"https://www.bluetext.in/pages/games/arcade/pong-paddle","applicationCategory":"GameApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.bluetext.in/"},{"@type":"ListItem","position":2,"name":"Games","item":"https://www.bluetext.in/pages/games/"},{"@type":"ListItem","position":3,"name":"Arcade","item":"https://www.bluetext.in/pages/games/arcade/"},{"@type":"ListItem","position":4,"name":"Pong Paddle","item":"https://www.bluetext.in/pages/games/arcade/pong-paddle"}]}]}</script>
+  <meta name="twitter:title" content="Road Hopper">
+  <meta name="twitter:description" content="Play Road Hopper in your browser: hop with the arrow keys across busy traffic lanes to reach the far side. Tracks score, lives and level, save and load.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Road Hopper","description":"Play Road Hopper in your browser: hop with the arrow keys across busy traffic lanes to reach the far side. Tracks score, lives and level, save and load.","url":"https://www.bluetext.in/pages/games/arcade/road-hopper","applicationCategory":"GameApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.bluetext.in/"},{"@type":"ListItem","position":2,"name":"Games","item":"https://www.bluetext.in/pages/games/"},{"@type":"ListItem","position":3,"name":"Arcade","item":"https://www.bluetext.in/pages/games/arcade/"},{"@type":"ListItem","position":4,"name":"Road Hopper","item":"https://www.bluetext.in/pages/games/arcade/road-hopper"}]}]}</script>
   <!-- META_END -->
     <style data-inline="css/main.css">
 /* =========================================================================
@@ -1810,12 +1810,12 @@ nav[aria-label="Breadcrumb"] li:last-child {
         <li class="breadcrumb-item"><a href="/">Home</a></li>
         <li class="breadcrumb-item"><a href="/pages/games/">Games</a></li>
         <li class="breadcrumb-item"><a href="/pages/games/arcade/">Arcade</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Pong Paddle</li>
+        <li class="breadcrumb-item active" aria-current="page">Road Hopper</li>
       </ol>
     </nav>
 
 
-    <h1 class="h3 fw-bold mb-3">Pong Paddle</h1>
+    <h1 class="h3 fw-bold mb-3">Road Hopper</h1>
 
     <div class="row g-4">
       <div class="col-lg-8">
@@ -1843,9 +1843,8 @@ nav[aria-label="Breadcrumb"] li:last-child {
           <div class="card-body">
             <h2 class="h5 mb-3">Controls & Instructions</h2>
             <ul class="list-unstyled mb-0">
-              <li class="mb-2"><strong>Up / Down Arrow Keys</strong>: Move your paddle up and down</li>
-              <li class="mb-2"><strong>W / S Keys</strong>: Alternative paddle movement control</li>
-              <li class="mb-2"><strong>Goal</strong>: Defeat the computer by bouncing the ball past their paddle! First to 10 points wins!</li>
+              <li class="mb-2"><strong>Up / Down / Left / Right Arrow Keys</strong>: Move frog</li>
+              <li class="mb-2"><strong>Goal</strong>: Cross the highway dodging cars, and then cross the river by hopping on the floating wooden logs to reach the lilypad!</li>
             </ul>
           </div>
         </div>
@@ -1853,7 +1852,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
         <div class="card shadow-sm border">
           <div class="card-body">
             <h2 class="h5 mb-2">Save & Continue</h2>
-            <p class="small text-body-secondary mb-0">You can save your current game scores, ball position, and speed to a file and load it back later to continue playing right where you left off!</p>
+            <p class="small text-body-secondary mb-0">You can save your current game score, lives, and level to a file and load it back later to continue playing right where you left off!</p>
           </div>
         </div>
       </div>
@@ -1913,31 +1912,65 @@ nav[aria-label="Breadcrumb"] li:last-child {
       const ctx = canvas.getContext("2d");
 
       // Game Variables
-      let playerScore = 0;
-      let compScore = 0;
+      let score = 0;
+      let lives = 3;
+      let level = 1;
       let isPlaying = false;
       let isPaused = false;
 
-      let player = { x: 20, y: 175, w: 12, h: 80, speed: 6 };
-      let comp = { x: 568, y: 175, w: 12, h: 80, speed: 4 };
-      let ball = { x: 300, y: 225, r: 6, vx: 4, vy: 3 };
+      const grid = 30;
+      let frog = { x: 300, y: 390, w: 22, h: 22 };
+      let logs = [];
+      let cars = [];
+
+      function initObstacles() {
+        cars = [
+          // Row 1 (y: 330)
+          { y: 330, x: 0, w: 50, speed: 2, color: "#ff5555" },
+          { y: 330, x: 250, w: 50, speed: 2, color: "#ff5555" },
+          // Row 2 (y: 300)
+          { y: 300, x: 100, w: 60, speed: -1.5, color: "#ffb86c" },
+          { y: 300, x: 400, w: 60, speed: -1.5, color: "#ffb86c" },
+          // Row 3 (y: 270)
+          { y: 270, x: 150, w: 45, speed: 3, color: "#f1fa8c" }
+        ];
+
+        logs = [
+          // Row 1 (y: 180)
+          { y: 180, x: 0, w: 80, speed: 1.2, color: "#ffb86c" },
+          { y: 180, x: 300, w: 80, speed: 1.2, color: "#ffb86c" },
+          // Row 2 (y: 150)
+          { y: 150, x: 100, w: 100, speed: -1.8, color: "#ffb86c" },
+          { y: 150, x: 450, w: 100, speed: -1.8, color: "#ffb86c" },
+          // Row 3 (y: 120)
+          { y: 120, x: 200, w: 70, speed: 1.5, color: "#ffb86c" }
+        ];
+      }
+
+      function initFrog() {
+        frog.x = 300;
+        frog.y = 390;
+      }
 
       function initGame() {
-        playerScore = 0;
-        compScore = 0;
-        resetBall(1);
+        score = 0;
+        lives = 3;
+        level = 1;
+        initFrog();
+        initObstacles();
       }
 
-      function resetBall(dir) {
-        ball.x = 300;
-        ball.y = 225;
-        ball.vx = dir * 4;
-        ball.vy = (Math.random() - 0.5) * 6;
-      }
-
-      let keys = {};
-      window.addEventListener("keydown", e => { keys[e.code] = true; });
-      window.addEventListener("keyup", e => { keys[e.code] = false; });
+      // Input
+      window.addEventListener("keydown", e => {
+        if (!isPlaying || isPaused) return;
+        if (e.code === "ArrowUp" && frog.y > 60) frog.y -= grid;
+        if (e.code === "ArrowDown" && frog.y < 390) frog.y += grid;
+        if (e.code === "ArrowLeft" && frog.x > 10) frog.x -= grid;
+        if (e.code === "ArrowRight" && frog.x < canvas.width - 30) frog.x += grid;
+        if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) {
+          e.preventDefault();
+        }
+      });
 
       // Donate trigger
       document.getElementById("game-donate-btn").addEventListener("click", () => {
@@ -1951,17 +1984,16 @@ nav[aria-label="Breadcrumb"] li:last-child {
       // Save State
       document.getElementById("save-btn").addEventListener("click", () => {
         const state = {
-          playerScore,
-          compScore,
-          player: { y: player.y },
-          comp: { y: comp.y },
-          ball: { x: ball.x, y: ball.y, vx: ball.vx, vy: ball.vy }
+          score,
+          lives,
+          level,
+          frog: { x: frog.x, y: frog.y }
         };
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `pong-paddle-state.json`;
+        a.download = `road-hopper-state.json`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -1976,12 +2008,14 @@ nav[aria-label="Breadcrumb"] li:last-child {
         reader.onload = evt => {
           try {
             const data = JSON.parse(evt.target.result);
-            if (data.playerScore !== undefined && data.compScore !== undefined) {
-              playerScore = data.playerScore;
-              compScore = data.compScore;
-              if (data.player) player.y = data.player.y;
-              if (data.comp) comp.y = data.comp.y;
-              if (data.ball) ball = { ...ball, ...data.ball };
+            if (data.score !== undefined && data.lives !== undefined) {
+              score = data.score;
+              lives = data.lives;
+              level = data.level || 1;
+              if (data.frog) {
+                frog.x = data.frog.x;
+                frog.y = data.frog.y;
+              }
               alert("Game State Loaded!");
               if (!isPlaying) {
                 isPlaying = true;
@@ -2033,7 +2067,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
       function drawAds() {
         if (typeof ctx.drawHTML === "function") {
           try {
-            ctx.drawHTML(`<div style="color: #ff5555; background: #282a36; padding: 4px; font-family: monospace; font-size: 11px;">AD: Keep BlueTEXT fast & completely ad-free!</div>`, 10, canvas.height - 35);
+            ctx.drawHTML(`<div style="color: #50fa7b; background: #282a36; padding: 4px; font-family: monospace; font-size: 11px;">AD: Play completely tracker-free on BlueTEXT!</div>`, 10, canvas.height - 35);
             return;
           } catch(e) {}
         }
@@ -2043,7 +2077,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
         ctx.strokeStyle = "#44475a";
         ctx.lineWidth = 1;
         ctx.strokeRect(10, canvas.height - 40, canvas.width - 20, 30);
-        ctx.fillStyle = "#ff5555";
+        ctx.fillStyle = "#50fa7b";
         ctx.font = "bold 9px monospace";
         ctx.fillText("ADVERTISEMENT", 20, canvas.height - 22);
         ctx.fillStyle = "#f8f8f2";
@@ -2055,64 +2089,52 @@ nav[aria-label="Breadcrumb"] li:last-child {
       function update() {
         if (!isPlaying || isPaused) return;
 
-        // Move Player paddle
-        if ((keys["ArrowUp"] || keys["KeyW"]) && player.y > 10) {
-          player.y -= player.speed;
-        }
-        if ((keys["ArrowDown"] || keys["KeyS"]) && player.y < canvas.height - player.h - 50) {
-          player.y += player.speed;
-        }
+        // Move cars
+        for (let car of cars) {
+          car.x += car.speed * (1 + level * 0.15);
+          if (car.speed > 0 && car.x > canvas.width) car.x = -car.w;
+          if (car.speed < 0 && car.x < -car.w) car.x = canvas.width;
 
-        // Move Computer paddle (AI follow)
-        let compCenter = comp.y + comp.h / 2;
-        if (compCenter < ball.y - 10 && comp.y < canvas.height - comp.h - 50) {
-          comp.y += comp.speed;
-        } else if (compCenter > ball.y + 10 && comp.y > 10) {
-          comp.y -= comp.speed;
-        }
-
-        // Move Ball
-        ball.x += ball.vx;
-        ball.y += ball.vy;
-
-        // Top/Bottom bounce
-        if (ball.y < ball.r || ball.y > canvas.height - ball.r - 40) {
-          ball.vy = -ball.vy;
-        }
-
-        // Player paddle collision
-        if (ball.x - ball.r < player.x + player.w && ball.x + ball.r > player.x) {
-          if (ball.y > player.y && ball.y < player.y + player.h) {
-            ball.vx = -ball.vx * 1.05; // Speed up slightly on hit
-            let relativeIntersectY = (player.y + (player.h / 2)) - ball.y;
-            ball.vy = -relativeIntersectY * 0.12;
+          // Check hit
+          if (frog.y === car.y && frog.x + frog.w > car.x && frog.x < car.x + car.w) {
+            lives--;
+            initFrog();
+            if (lives <= 0) isPlaying = false;
           }
         }
 
-        // Computer paddle collision
-        if (ball.x + ball.r > comp.x && ball.x - ball.r < comp.x + comp.w) {
-          if (ball.y > comp.y && ball.y < comp.y + comp.h) {
-            ball.vx = -ball.vx * 1.05;
-            let relativeIntersectY = (comp.y + (comp.h / 2)) - ball.y;
-            ball.vy = -relativeIntersectY * 0.12;
+        // Move logs & check riding
+        let onLog = false;
+        for (let log of logs) {
+          log.x += log.speed * (1 + level * 0.1);
+          if (log.speed > 0 && log.x > canvas.width) log.x = -log.w;
+          if (log.speed < 0 && log.x < -log.w) log.x = canvas.width;
+
+          if (frog.y === log.y && frog.x + frog.w > log.x && frog.x < log.x + log.w) {
+            frog.x += log.speed * (1 + level * 0.1);
+            onLog = true;
           }
         }
 
-        // Left / Right Score
-        if (ball.x < 0) {
-          compScore++;
-          if (compScore >= 10) {
-            isPlaying = false;
-          } else {
-            resetBall(1);
-          }
-        } else if (ball.x > canvas.width) {
-          playerScore++;
-          if (playerScore >= 10) {
-            isPlaying = false;
-          } else {
-            resetBall(-1);
-          }
+        // Check water drop
+        if (frog.y >= 120 && frog.y <= 180 && !onLog) {
+          lives--;
+          initFrog();
+          if (lives <= 0) isPlaying = false;
+        }
+
+        // Check boundary limits
+        if (frog.x < 0 || frog.x > canvas.width - frog.w) {
+          lives--;
+          initFrog();
+          if (lives <= 0) isPlaying = false;
+        }
+
+        // Check lilypad goal reach (y: 60)
+        if (frog.y === 60) {
+          score += 100 * level;
+          level++;
+          initFrog();
         }
       }
 
@@ -2120,10 +2142,10 @@ nav[aria-label="Breadcrumb"] li:last-child {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
 
         if (!isPlaying) {
-          ctx.fillStyle = "#ff5555";
+          ctx.fillStyle = "#50fa7b";
           ctx.font = "bold 24px sans-serif";
           ctx.textAlign = "center";
-          ctx.fillText("PONG PADDLE", canvas.width / 2, canvas.height / 2 - 20);
+          ctx.fillText("ROAD HOPPER", canvas.width / 2, canvas.height / 2 - 20);
           ctx.fillStyle = "#f8f8f2";
           ctx.font = "14px sans-serif";
           ctx.fillText("Click 'Start Game' to Begin", canvas.width / 2, canvas.height / 2 + 20);
@@ -2131,36 +2153,52 @@ nav[aria-label="Breadcrumb"] li:last-child {
           return;
         }
 
-        // Draw Middle net line
-        ctx.strokeStyle = "#44475a";
-        ctx.lineWidth = 2;
-        ctx.setLineDash([5, 15]);
-        ctx.beginPath();
-        ctx.moveTo(canvas.width / 2, 0);
-        ctx.lineTo(canvas.width / 2, canvas.height - 40);
-        ctx.stroke();
-        ctx.setLineDash([]);
+        // Lanes drawing
+        // Water river (y: 120-200)
+        ctx.fillStyle = "#282a36";
+        ctx.fillRect(0, 110, canvas.width, 100);
 
-        // Draw Player paddle
+        // Safe zone grass (y: 210-240)
+        ctx.fillStyle = "#44475a";
+        ctx.fillRect(0, 210, canvas.width, 30);
+
+        // Highway (y: 260-350)
+        ctx.fillStyle = "#1e1e2e";
+        ctx.fillRect(0, 260, canvas.width, 100);
+
+        // Top Grass lilypad lane (y: 60-90)
+        ctx.fillStyle = "#44475a";
+        ctx.fillRect(0, 50, canvas.width, 50);
+
+        // Draw goal spots
         ctx.fillStyle = "#50fa7b";
-        ctx.fillRect(player.x, player.y, player.w, player.h);
+        ctx.fillRect(100, 55, 40, 20);
+        ctx.fillRect(280, 55, 40, 20);
+        ctx.fillRect(460, 55, 40, 20);
 
-        // Draw Computer paddle
-        ctx.fillStyle = "#ffb86c";
-        ctx.fillRect(comp.x, comp.y, comp.w, comp.h);
+        // Draw Logs
+        for (let log of logs) {
+          ctx.fillStyle = "#ffb86c";
+          ctx.fillRect(log.x, log.y + 4, log.w, log.speed > 0 ? 14 : 12);
+        }
 
-        // Draw Ball
-        ctx.fillStyle = "#ff5555";
-        ctx.beginPath();
-        ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI*2);
-        ctx.fill();
+        // Draw Cars
+        for (let car of cars) {
+          ctx.fillStyle = car.color;
+          ctx.fillRect(car.x, car.y + 4, car.w, 18);
+        }
 
-        // Draw Score
-        ctx.fillStyle = "#f1fa8c";
-        ctx.font = "bold 28px monospace";
-        ctx.textAlign = "center";
-        ctx.fillText(playerScore, canvas.width / 4, 60);
-        ctx.fillText(compScore, (canvas.width * 3) / 4, 60);
+        // Draw Frog
+        ctx.fillStyle = "#50fa7b";
+        ctx.fillRect(frog.x, frog.y + 4, frog.w, frog.h);
+
+        // Draw Info
+        ctx.fillStyle = "#8be9fd";
+        ctx.font = "bold 14px sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(`Score: ${score}`, 20, 30);
+        ctx.fillText(`Lives: ${lives}`, 150, 30);
+        ctx.fillText(`Level: ${level}`, 280, 30);
 
         if (isPaused) {
           ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
@@ -2182,6 +2220,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
         }
       }
 
+      initObstacles();
       draw();
     })();
   </script>
