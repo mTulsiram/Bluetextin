@@ -208,3 +208,37 @@ main#main-content [role="grid"], main#main-content [role="gridcell"] {
   -webkit-touch-callout: none;
 }
 main#main-content canvas#game-canvas { touch-action: none; }
+
+/* ---------- Game mode (fullscreen game + controls) ---------- */
+.gx-gm-exit { display: none; }
+html.gx-gm-open, html.gx-gm-open body { overflow: hidden !important; overscroll-behavior: none; }
+html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-open #consent-banner { display: none !important; }
+.gx-gamemode {
+  position: fixed !important; inset: 0 !important; z-index: 10000;
+  width: 100% !important; max-width: none !important; margin: 0 !important;
+  padding: calc(env(safe-area-inset-top, 0px) + 52px) 10px calc(env(safe-area-inset-bottom, 0px) + 10px) !important;
+  overflow-y: auto; overscroll-behavior: contain;
+  background: radial-gradient(120% 80% at 50% 0%, #1b1240 0%, #07051a 60%) !important;
+  display: flex !important; flex-direction: column; align-items: center; gap: .5rem;
+  --gx-reserve: 210px;
+}
+.gx-gamemode > * { width: 100%; max-width: 640px; flex: 0 0 auto; }
+.gx-gamemode .gx-hide-gm { display: none !important; }
+.gx-gamemode .gx-gm-exit {
+  display: inline-flex; align-items: center; gap: .35rem;
+  position: fixed; top: calc(env(safe-area-inset-top, 0px) + 8px); left: 10px; z-index: 10001; width: auto;
+  padding: .45rem .8rem; border-radius: 999px; border: 1px solid var(--g-line);
+  background: rgba(10, 7, 32, .85); color: var(--g-text); font-weight: 800; font-size: .85rem; cursor: pointer;
+  touch-action: manipulation;
+}
+.gx-gamemode .gx-gm-exit svg { width: 1em; height: 1em; }
+/* Canvas games: fit the screen height, keep the aspect ratio. */
+.gx-gamemode #game-canvas {
+  width: auto !important; height: auto !important;
+  max-width: 100% !important; max-height: calc(100svh - var(--gx-reserve)) !important;
+  margin-inline: auto;
+}
+.gx-gamemode .card { margin-bottom: .5rem !important; }
+@media (min-width: 769px) { .gx-gamemode { --gx-reserve: 160px; } }
+/* In game mode the Exit button replaces the cabinet bar. */
+.gx-gamemode .gx-bar { display: none !important; }

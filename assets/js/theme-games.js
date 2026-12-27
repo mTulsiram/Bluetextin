@@ -53,23 +53,62 @@
   w.BTGames.readHigh = readHigh;
   w.BTGames.blip = blip;
 
-  function toggleFullscreen(target, btn) {
+  // Game mode: the game area AND its controls fill the screen. Uses the real
+  // Fullscreen API where allowed (desktop, Android) and a fixed full-screen
+  // layer everywhere (iPhone Safari has no element fullscreen).
+  function setGameMode(target, btn, on) {
     var fsEl = d.fullscreenElement || d.webkitFullscreenElement;
+    target.classList.toggle("gx-gamemode", on);
+    d.documentElement.classList.toggle("gx-gm-open", on);
+    if (btn) btn.setAttribute("aria-pressed", on ? "true" : "false");
     try {
-      if (fsEl) { (d.exitFullscreen || d.webkitExitFullscreen).call(d); return; }
-      if (target.classList.contains("gx-fs-fallback")) { target.classList.remove("gx-fs-fallback"); btn.setAttribute("aria-pressed", "false"); return; }
-      var req = target.requestFullscreen || target.webkitRequestFullscreen;
-      if (req) {
-        var p = req.call(target);
-        if (p && p.catch) p.catch(function () { target.classList.add("gx-fs-fallback"); btn.setAttribute("aria-pressed", "true"); });
-      } else { target.classList.add("gx-fs-fallback"); btn.setAttribute("aria-pressed", "true"); }
-    } catch (e) { target.classList.toggle("gx-fs-fallback"); }
+      if (on && !fsEl) {
+        var req = d.documentElement.requestFullscreen || d.documentElement.webkitRequestFullscreen;
+        if (req) { var pr = req.call(d.documentElement, { navigationUI: "hide" }); if (pr && pr.catch) pr.catch(function () {}); }
+      } else if (!on && fsEl) {
+        (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+      }
+    } catch (e) {}
+    if (on) { w.scrollTo(0, 0); target.scrollTop = 0; }
+    try { w.dispatchEvent(new Event("resize")); } catch (e) {}
+  }
+
+  // The game's own block: the card around the canvas, else the first card that
+  // is not instructions; game mode uses its column so buttons/pads come along.
+  function findGameArea(main) {
+    var canvas = d.getElementById("game-canvas");
+    var area = (canvas && canvas.closest && canvas.closest(".card")) || null;
+    if (!area) {
+      var cards = main.querySelectorAll(".card");
+      for (var c = 0; c < cards.length; c++) {
+        if (!/how to play|controls|instructions|scoreboard|save|about/i.test((cards[c].querySelector("h2,h3") || {}).textContent || "")) { area = cards[c]; break; }
+      }
+    }
+    if (!area && canvas) area = canvas.parentNode;
+    return area;
+  }
+  function gameModeRoot(area, main) {
+    var col = area.parentElement;
+    return (col && col !== main && col.tagName !== "MAIN") ? col : area;
+  }
+  function markHidden(root) {
+    var hide = root.querySelectorAll("h1, .gx-intro, .gx-more, nav, [class*='howto'], a[href='../'], a[href='/pages/games/']");
+    for (var i = 0; i < hide.length; i++) hide[i].classList.add("gx-hide-gm");
+    var secs = root.querySelectorAll("section, .card");
+    for (var j = 0; j < secs.length; j++) {
+      var hd = secs[j].querySelector("h2, h3");
+      if (hd && /how to play|controls|instructions|save & continue|about this game/i.test(hd.textContent)) secs[j].classList.add("gx-hide-gm");
+    }
+    var ps = root.querySelectorAll(":scope > p");
+    for (var k = 0; k < ps.length; k++) if (ps[k].textContent.length > 120) ps[k].classList.add("gx-hide-gm");
   }
 
   function buildBar() {
-    var canvas = d.getElementById("game-canvas");
     var main = d.getElementById("main-content");
-    if (!canvas || !main || d.querySelector(".gx-bar")) return;
+    if (!main || d.querySelector(".gx-bar") || d.body.hasAttribute("data-custom-page")) return;
+    if (/\/pages\/games\/[^/]+\/?$|\/index\.html$/.test(location.pathname) && !d.getElementById("game-canvas")) return;
+    var area = findGameArea(main);
+    if (!area) return;
     var slug = slugFromPath();
     var h1 = main.querySelector("h1");
     var title = h1 ? h1.textContent.trim() : (d.title || "").split("|")[0].trim();
@@ -80,16 +119,21 @@
     var hi = el("span", { "class": "gx-hi", "aria-live": "polite" });
     var pad = el("span", { "class": "gx-pad", hidden: "" }); pad.textContent = "Controller connected";
     var snd = el("button", { type: "button", "class": "gx-btn gx-ghost", "aria-pressed": soundOn() ? "true" : "false", "aria-label": "UI sounds" }, ICON.sound + "<span>Sound</span>");
-    var fs = el("button", { type: "button", "class": "gx-btn", "aria-pressed": "false", "aria-label": "Toggle fullscreen" }, ICON.full + "<span>Fullscreen</span>");
+    var fs = el("button", { type: "button", "class": "gx-btn gx-gm-btn", "aria-pressed": "false", "aria-label": "Play in game mode (fullscreen)" }, ICON.full + "<span>Game mode</span>");
     function paintHi() { var v = readHigh(slug); hi.textContent = v === null ? "" : "HI " + v; }
     paintHi();
     w.addEventListener("storage", paintHi);
     setInterval(paintHi, 3000);
     snd.addEventListener("click", function () { storeSet(SOUND_KEY, soundOn() ? "0" : "1"); snd.setAttribute("aria-pressed", soundOn() ? "true" : "false"); blip(880); });
-    var target = canvas.closest ? (canvas.closest(".card") || canvas.parentNode) : canvas.parentNode;
-    fs.addEventListener("click", function () { toggleFullscreen(target, fs); });
-    d.addEventListener("fullscreenchange", function () { fs.setAttribute("aria-pressed", d.fullscreenElement ? "true" : "false"); });
-    d.addEventListener("keydown", function (e) { if (e.key === "Escape" && target.classList.contains("gx-fs-fallback")) { target.classList.remove("gx-fs-fallback"); fs.setAttribute("aria-pressed", "false"); } });
+    var target = gameModeRoot(area, main);
+    markHidden(target);
+    var exit = el("button", { type: "button", "class": "gx-gm-exit", "aria-label": "Exit game mode" }, ICON.back + "<span>Exit</span>");
+    target.insertBefore(exit, target.firstChild);
+    fs.addEventListener("click", function () { setGameMode(target, fs, !target.classList.contains("gx-gamemode")); });
+    exit.addEventListener("click", function () { setGameMode(target, fs, false); });
+    d.addEventListener("fullscreenchange", function () { if (!d.fullscreenElement && target.classList.contains("gx-gamemode")) setGameMode(target, fs, false); });
+    d.addEventListener("keydown", function (e) { if (e.key === "Escape" && target.classList.contains("gx-gamemode") && !e.btSynthetic) setGameMode(target, fs, false); });
+    w.BTGames.gameMode = function (on) { setGameMode(target, fs, on !== false); };
     bar.appendChild(back); bar.appendChild(t); bar.appendChild(hi); bar.appendChild(pad); bar.appendChild(snd); bar.appendChild(fs);
     if (h1 && h1.parentNode) h1.parentNode.insertBefore(bar, h1.nextSibling); else main.insertBefore(bar, main.firstChild);
     w.BTGames.padIndicator = pad;
