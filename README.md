@@ -1,88 +1,75 @@
 # BlueTEXT.in
 
-BlueTEXT.in is a high-performance, client-side web application platform containing 500+ free online tools, games, tutorials, software catalogs, and educational resources. 
+BlueTEXT.in is a static site of free browser tools, games, tutorials, education articles and software picks, served at **https://www.bluetext.in** (Cloudflare). Every page is a self-contained single HTML file: its CSS and JS are inlined, so a page works on its own.
 
----
+## What is in the repo
 
-## 🚀 Running Locally
+Counts from `git ls-files`:
 
-Start the local static server using Python standard library:
+| Path | HTML files (incl. category index pages) |
+| --- | --- |
+| `pages/tools/` | 161 (12 index) |
+| `pages/software/` | 65 (15 index) |
+| `pages/games/` | 56 (6 index) |
+| `pages/tutorials/` | 56 (6 index) |
+| `pages/education/` | 56 (6 index) |
+| `pages/blog/` | 6 (1 index) |
+| `pages/index.html` | 1 |
+| `assets/nav/` | 9 (about, privacy, terms, ...) |
+| `index.html`, `support.html`, `assets/index.html` | 3 |
 
-```bash
-# Start local static server (Python 3)
-python server.py
-```
+`sitemap.xml` lists 411 URLs.
 
-Then open `http://localhost:8080` in your browser.
-
-Quick project checks:
-
-```bash
-npm run lint
-npm test
-```
-
----
-
-## 🛠️ Build Pipeline & Single Command
-
-All site assets, search catalogs, category indices, translation dictionaries, and header/footer components are managed through a unified single build script:
+## Local preview
 
 ```bash
-# Execute complete build pipeline
-node scripts/build.js
+python3 server.py          # http://localhost:8080  (PORT / HOST env vars override)
 ```
 
-### Pipeline Automated Tasks:
-- **Search Catalog Indexing**: Compiles `assets/data/search-index.json` across 536 pages.
-- **Component Injection**: Injects `assets/components/header.html` and `assets/components/footer.html` into `<!-- HEADER_START -->` and `<!-- FOOTER_START -->` placeholders.
-- **Offline Multi-Language Catalogs**: Generates translation dictionaries (`assets/data/i18n/*.json`) for 19 languages.
-- **XML Sitemap Generation**: Updates `sitemap.xml` with 536 canonical routes.
+## Build
 
----
-
-## 🧪 Automated Testing & Health Checks
-
-Run the automated Selenium E2E test suite:
+`scripts/build.js` regenerates pages and data from the source files. It rewrites hundreds of HTML files, so review the diff before committing.
 
 ```bash
-# Run enterprise Selenium health checks
-python tests/run_enterprise_suite.py
+npm run build                      # = node scripts/build.js: every step except --i18n
+node scripts/build.js --help
+node scripts/build.js --inject --inline   # run selected steps only
 ```
 
----
+| Flag | Step |
+| --- | --- |
+| `--css` | Sanity check of `assets/css/theme.css` + `main.css` (writes nothing) |
+| `--legal` | Normalize the policy pages in `assets/nav/` |
+| `--indexes` | Regenerate the category index pages (`pages/index.html`, `pages/<section>/index.html`, `pages/software/<os>/index.html`) |
+| `--inject` | Copy `assets/components/header.html` / `footer.html` into the `HEADER/MODALS/FOOTER` markers |
+| `--canonical` | Insert/refresh `<link rel="canonical">` (https://www.bluetext.in, extensionless URLs) |
+| `--meta` | Open Graph, Twitter and JSON-LD between `META_START`/`META_END` |
+| `--inline` | Inline `assets/css/*` and `assets/js/*` into every page (`data-inline` blocks) |
+| `--search` | Write `assets/data/search-index.json` |
+| `--sitemap` | Write `sitemap.xml` (lastmod from git history, plus `assets/data/sitemap-extra-urls.txt`) |
+| `--i18n` | Write `assets/data/i18n/*` translation catalogs. **Opt-in, uses the network**; the default build skips it |
 
-## 📁 Repository Structure
+Steps always run in this table's order, whatever order the flags are given in (`--i18n`, when requested, runs between `--search` and `--sitemap`). Every run writes `assets/data/build-report.json`. Set `SITE_URL` to build for another origin.
 
-```text
-├── index.html                  # Main homepage
-├── support.html                # Support and donation landing page (Razorpay modal)
-├── sitemap.xml                 # Canonical XML sitemap (536 routes)
-├── server.py                   # Lightweight Python 3 static web server
-├── scripts/
-│   └── build.js                # Consolidated build pipeline
-├── tests/
-│   ├── run_enterprise_suite.py # Enterprise Selenium health check runner
-│   └── selenium_test_suite.py  # E2E Selenium UI test scenarios
-├── assets/
-│   ├── components/             # Reusable UI templates (header.html, footer.html)
-│   ├── css/                    # Unified stylesheet (main.css)
-│   ├── data/                   # Search index & translation dictionaries
-│   └── js/                     # Client-side JavaScript (app.js)
-└── pages/                      # Content & category tree index pages
-    ├── tools/                  # Web applications & converters
-    ├── games/                  # Web arcade & puzzle games
-    ├── software/               # Open-source & utility software catalogs
-    ├── tutorials/              # Developer & designer guides
-    └── education/              # Learning & study resources
+## Editing pages
+
+- **One page only:** edit its HTML file directly.
+- **Shared code** (header, footer, theme, nav, `app.js`, engines, `main.css`): edit the source in `assets/components/`, `assets/css/` or `assets/js/`, run the build (at least `--inject` and/or `--inline`), and commit the regenerated pages together with the source change. Browsers never load `assets/css` or `assets/js` directly.
+
+Rules for pages are in `AGENTS.md` (single file, inline CSS/JS, inline SVG icons, no external scripts, keep existing IDs/classes). `scripts/check-pages.js` enforces them.
+
+## Tests and lint
+
+```bash
+npm test          # node --test tests/*.test.js (engine, build and check-pages unit tests)
+npm run lint      # node --check build.js + scripts/check-pages.js + py_compile of server.py and tests/*.py
+npm run test:e2e  # optional: Selenium health checks against a local server (needs Python Selenium + a browser driver)
 ```
 
----
+## Deploy
 
-## ⚡ Key Features
+1. Push to `main`. `.github/workflows/deploy.yml` runs `npm ci`, `npm run lint`, `npm test` and a build (`--indexes --inject --canonical --meta --inline --search --sitemap`) as a check. It does not deploy or commit anything.
+2. Cloudflare serves the committed files as they are in the repo, so regenerated pages must be committed.
+3. Static config served by Cloudflare: `_headers` (security and cache headers), `_redirects` (301s for renamed game pages), `robots.txt`, `sitemap.xml`, `ads.txt`, `manifest.json`.
 
-- **100% Client-Side**: All converters and tools execute locally in the user's browser.
-- **Dark / Light Mode**: Dynamic theme switching with persistent user preference.
-- **Offline Multi-Language Support**: Pre-compiled translation catalogs for 19 major languages.
-- **WCAG 2.1 AA Compliant**: High contrast typography, accessible focus rings, and clean semantic markup.
-- **Clean Responsive Navigation**: Offcanvas drawer on mobile and absolute hover dropdowns on desktop viewports.
+See `ARCHITECTURE.md` for how pages are assembled.
