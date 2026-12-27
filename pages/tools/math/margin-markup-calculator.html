@@ -1785,7 +1785,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -1979,9 +1979,9 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     <div class="ide-panel">
       <div class="ide-panel-title">Cost & Selling Price</div>
       <label for="mm-cost">Cost Price</label>
-      <input id="mm-cost" type="number" class="ide-input" placeholder="800">
+      <input id="mm-cost" type="number" class="ide-input" placeholder="800" required min="0.01">
       <label for="mm-sell" class="mt-2">Selling Price</label>
-      <input id="mm-sell" type="number" class="ide-input" placeholder="1000">
+      <input id="mm-sell" type="number" class="ide-input" placeholder="1000" required min="0.01">
       <button id="mm-calc" class="ide-btn ide-btn-primary mt-2">Calculate</button>
     </div>
     <div class="ide-panel">
@@ -2047,9 +2047,30 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     }
     
     document.getElementById('mm-calc').addEventListener('click', () => {
-      const cost = parseFloat(document.getElementById('mm-cost').value) || 0;
-      const sell = parseFloat(document.getElementById('mm-sell').value) || 0;
-      if (!cost || !sell) return;
+      const costInput = document.getElementById('mm-cost').value.trim();
+      const sellInput = document.getElementById('mm-sell').value.trim();
+
+      if (!costInput || !sellInput) {
+        setStatus('Please enter both cost and selling price', true);
+        document.getElementById('mm-output').innerHTML = '<div style="color:#e06c75;">Please enter both values to calculate.</div>';
+        return;
+      }
+
+      const cost = parseFloat(costInput);
+      const sell = parseFloat(sellInput);
+
+      if (isNaN(cost) || isNaN(sell)) {
+        setStatus('Please enter valid numbers', true);
+        document.getElementById('mm-output').innerHTML = '<div style="color:#e06c75;">Invalid input. Please enter valid numbers.</div>';
+        return;
+      }
+
+      if (cost <= 0 || sell <= 0) {
+        setStatus('Cost and selling price must be positive', true);
+        document.getElementById('mm-output').innerHTML = '<div style="color:#e06c75;">Both values must be greater than zero.</div>';
+        return;
+      }
+
       const profit = sell - cost;
       const margin = (profit / sell * 100);
       const markup = (profit / cost * 100);

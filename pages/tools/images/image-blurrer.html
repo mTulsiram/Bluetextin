@@ -1760,7 +1760,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Image & Blur Settings</div>
-      <div class="drop-zone" id="blur-drop">Click / Drag Image File</div>
+      <div class="drop-zone" id="blur-drop" role="button" tabindex="0" aria-label="Upload image file by clicking or dragging">Click / Drag Image File</div>
       <input type="file" id="blur-file" aria-label="Upload image file" style="display: none;" accept="image/*">
       <label class="mt-2" for="blur-radius">Blur Radius (px): <span id="blur-val">5</span>px</label>
       <input id="blur-radius" type="range" class="ide-input" min="0" max="40" value="5">
@@ -1768,7 +1768,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     <div class="ide-panel">
       <div class="ide-panel-title">Canvas Preview</div>
       <div class="border rounded text-center p-3 bg-dark">
-        <canvas id="blur-canvas" style="max-width: 100%; max-height: 280px;"></canvas>
+        <canvas id="blur-canvas" aria-label="Blurred image preview" style="max-width: 100%; max-height: 280px;"></canvas>
       </div>
       <button id="blur-download" class="ide-btn ide-btn-primary mt-2">Download Blurred Image</button>
     </div></div>
@@ -1793,6 +1793,12 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     const blurCtx = blurCanvas.getContext('2d');
 
     blurDrop.addEventListener('click', () => blurFile.click());
+    blurDrop.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        blurFile.click();
+      }
+    });
     blurFile.addEventListener('change', e => {
       const f = e.target.files[0];
       if (!f) return;
@@ -1800,6 +1806,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       r.onload = evt => {
         const img = new Image();
         img.onload = () => { blurImg = img; drawBlur(); };
+        img.onerror = () => setStatus('Could not read that image file.', true);
         img.src = evt.target.result;
       };
       r.readAsDataURL(f);
@@ -1814,6 +1821,9 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       if (!blurImg) return;
       blurCanvas.width = blurImg.width;
       blurCanvas.height = blurImg.height;
+      blurCtx.filter = 'none';
+      blurCtx.fillStyle = '#fff';
+      blurCtx.fillRect(0, 0, blurCanvas.width, blurCanvas.height);
       blurCtx.filter = 'blur(' + blurRadius.value + 'px)';
       blurCtx.drawImage(blurImg, 0, 0);
       setStatus('Blur ' + blurRadius.value + 'px applied.');
@@ -1825,6 +1835,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url; a.download = 'blurred.jpg'; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
       }, 'image/jpeg', 0.9);
     });
   })();

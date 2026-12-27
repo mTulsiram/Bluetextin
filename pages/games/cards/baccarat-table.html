@@ -2004,6 +2004,15 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
 /* Sound toggle: muted state is dimmed with a red cross so it's obvious */
 .gx-bar .gx-snd[aria-pressed="false"] { color: #ff6b8b !important; border-color: rgba(255,107,139,.6) !important; }
 .gx-bar .gx-snd[aria-pressed="true"] { color: var(--g-cyan, #22e6ff) !important; }
+
+/* Phones: the cabinet bar must never be wider than the screen. Button text
+   labels hide (icons stay, with aria-labels) and long status badges wrap. */
+@media (max-width: 560px) {
+  .gx-bar { max-width: 100%; box-sizing: border-box; min-width: 0; overflow: hidden; }
+  .gx-bar .gx-btn > span { display: none !important; }
+  .gx-bar .gx-btn { flex: none; padding-left: 10px !important; padding-right: 10px !important; }
+  main#main-content #status-badge, main#main-content .badge { white-space: normal !important; max-width: 100%; overflow-wrap: anywhere; }
+}
 </style>
 </head>
 <body>
@@ -2043,7 +2052,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -2274,7 +2283,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         </div>
         <div class="d-flex justify-content-center align-items-center gap-2 mb-3 flex-wrap">
           <label for="bac-stake">Stake</label>
-          <select id="bac-stake" class="form-select" style="width:auto">
+          <select id="bac-stake" aria-label="Stake per bet" class="form-select" style="width:auto">
             <option>10</option><option selected>25</option><option>50</option><option>100</option><option>250</option>
           </select>
         </div>

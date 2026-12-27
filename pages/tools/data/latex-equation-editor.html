@@ -1785,7 +1785,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -2045,11 +2045,17 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       const el = document.getElementById('global-status');
       if (el) { el.textContent = text; el.className = isError ? 'ide-status ide-error' : 'ide-status'; }
     }
-    
+
+    function escapeHtml(text) {
+      return String(text).replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+    }
+
     function renderLatex() {
       const input = document.getElementById('latex-input').value.trim();
       const out = document.getElementById('latex-output');
-      out.innerHTML = '<div style="color:#888; font-size:0.85rem;">Tip: Install MathJax browser extension or use a MathJax-enabled environment to render LaTeX. Your input: <pre style="background:#111;color:#9cdcfe;padding:0.5rem;border-radius:4px;margin-top:0.5rem;white-space:pre-wrap">' + input + '</pre></div>';
+      out.innerHTML = '<div style="color:#888; font-size:0.85rem;">Tip: Install MathJax browser extension or use a MathJax-enabled environment to render LaTeX. Your input: <pre style="background:#111;color:#9cdcfe;padding:0.5rem;border-radius:4px;margin-top:0.5rem;white-space:pre-wrap">' + escapeHtml(input) + '</pre></div>';
       setStatus('LaTeX source ready — ' + input.length + ' chars.');
     }
     document.getElementById('latex-input').addEventListener('input', renderLatex);

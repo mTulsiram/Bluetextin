@@ -5,18 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Turn an uploaded image into ASCII text art in your browser. Adjust character width, choose standard, block or minimal character sets, and copy the result.">
   <meta name="robots" content="index,follow">
-  <title>Ascii Art Generator | BlueTEXT.in</title>
+  <title>ASCII Art Generator | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/images/ascii-art-generator">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Ascii Art Generator">
+  <meta property="og:title" content="ASCII Art Generator">
   <meta property="og:description" content="Turn an uploaded image into ASCII text art in your browser. Adjust character width, choose standard, block or minimal character sets, and copy the result.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/images/ascii-art-generator">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Ascii Art Generator">
+  <meta name="twitter:title" content="ASCII Art Generator">
   <meta name="twitter:description" content="Turn an uploaded image into ASCII text art in your browser. Adjust character width, choose standard, block or minimal character sets, and copy the result.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Ascii Art Generator","description":"Turn an uploaded image into ASCII text art in your browser. Adjust character width, choose standard, block or minimal character sets, and copy the result.","url":"https://www.bluetext.in/pages/tools/images/ascii-art-generator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"ASCII Art Generator","description":"Turn an uploaded image into ASCII text art in your browser. Adjust character width, choose standard, block or minimal character sets, and copy the result.","url":"https://www.bluetext.in/pages/tools/images/ascii-art-generator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1985,7 +1985,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <h1 class="ide-title">Ascii Art Generator</h1>
+        <h1 class="ide-title">ASCII Art Generator</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Studio Ready</div>
       </div>
       
@@ -1993,7 +1993,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         
     <div class="ide-panel">
       <div class="ide-panel-title">Image Source & Settings</div>
-      <div class="drop-zone" id="ascii-drop">Click / Drag Image File</div>
+      <div class="drop-zone" id="ascii-drop" aria-label="Drop image file or click to browse">Click / Drag Image File</div>
       <input type="file" id="ascii-file" aria-label="Upload image file" style="display: none;" accept="image/*">
       <label class="mt-2" for="ascii-width">Resolution / Character Width</label>
       <input id="ascii-width" type="range" class="ide-input" min="20" max="150" value="80">
@@ -2089,6 +2089,39 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     fileInput.addEventListener('change', (e) => {
       const f = e.target.files[0];
       if (f) loadFile(f);
+    });
+
+    // Drag-and-drop handlers
+    drop.addEventListener('dragenter', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      drop.classList.add('dragover');
+    });
+
+    drop.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+    });
+
+    drop.addEventListener('dragleave', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      drop.classList.remove('dragover');
+    });
+
+    drop.addEventListener('drop', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      drop.classList.remove('dragover');
+      const files = e.dataTransfer.files;
+      if (files.length > 0) {
+        const f = files[0];
+        if (f.type.startsWith('image/')) {
+          loadFile(f);
+        } else {
+          setStatus('Please drop an image file', true);
+        }
+      }
     });
 
     function loadFile(f) {

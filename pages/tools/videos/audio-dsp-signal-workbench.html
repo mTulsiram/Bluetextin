@@ -2063,23 +2063,27 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   const test = document.getElementById('aud-test');
   const gain = document.getElementById('aud-gain');
 
-  test.addEventListener('click', () => {
-    try {
-      const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      const osc = audioCtx.createOscillator();
-      const gainNode = audioCtx.createGain();
-      osc.connect(gainNode);
-      gainNode.connect(audioCtx.destination);
-      osc.frequency.value = 440;
-      gainNode.gain.value = parseFloat(gain.value) / 100 * 0.2;
-      osc.start();
-      setTimeout(() => {
-        osc.stop();
-        audioCtx.close();
-      }, 500);
-      setStatus('Sine wave frequency tone emitted.');
-    } catch(e) {}
-  });
+  if (test && gain) {
+    test.addEventListener('click', () => {
+      try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        osc.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        osc.frequency.value = 440;
+        gainNode.gain.value = parseFloat(gain.value) / 100 * 0.2;
+        osc.start();
+        setTimeout(() => {
+          osc.stop();
+          audioCtx.close();
+        }, 500);
+        setStatus('Sine wave frequency tone emitted.');
+      } catch(e) {
+        setStatus('Audio unavailable: ' + (e.message || 'Web Audio API not supported'), true);
+      }
+    });
+  }
 
 
     })();

@@ -2004,6 +2004,15 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
 /* Sound toggle: muted state is dimmed with a red cross so it's obvious */
 .gx-bar .gx-snd[aria-pressed="false"] { color: #ff6b8b !important; border-color: rgba(255,107,139,.6) !important; }
 .gx-bar .gx-snd[aria-pressed="true"] { color: var(--g-cyan, #22e6ff) !important; }
+
+/* Phones: the cabinet bar must never be wider than the screen. Button text
+   labels hide (icons stay, with aria-labels) and long status badges wrap. */
+@media (max-width: 560px) {
+  .gx-bar { max-width: 100%; box-sizing: border-box; min-width: 0; overflow: hidden; }
+  .gx-bar .gx-btn > span { display: none !important; }
+  .gx-bar .gx-btn { flex: none; padding-left: 10px !important; padding-right: 10px !important; }
+  main#main-content #status-badge, main#main-content .badge { white-space: normal !important; max-width: 100%; overflow-wrap: anywhere; }
+}
 </style>
 </head>
 <body>
@@ -2043,7 +2052,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -2309,6 +2318,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
     (function() {
       const SUITS = ["♠", "♥", "♣", "♦"];
       const VALUES = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+      const SUIT_ORDER = { "♠": 0, "♥": 1, "♣": 2, "♦": 3 };
 
       let stock = [];
       let waste = [];
@@ -2316,6 +2326,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       let tableaus = [[], [], [], [], [], [], []];
       let moves = 0;
       let score = 0;
+      let selectedCard = null;
 
       const stockBtn = document.getElementById("stock-pile");
       const wasteEl = document.getElementById("waste-pile");
@@ -2337,13 +2348,47 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         return deck.sort(() => Math.random() - 0.5);
       }
 
+      function getCardValue(card) {
+        return VALUES.indexOf(card.value);
+      }
+
+      function canMoveToTableau(card, tableauPile) {
+        if (tableauPile.length === 0) return card.value === "K";
+        const topCard = tableauPile[tableauPile.length - 1];
+        if (!topCard.faceUp) return false;
+        const sameColor = card.color === topCard.color;
+        const correctRank = getCardValue(card) === getCardValue(topCard) - 1;
+        return !sameColor && correctRank;
+      }
+
+      function canMoveToFoundation(card, foundationPile) {
+        if (foundationPile.length === 0) return card.value === "A";
+        const topCard = foundationPile[foundationPile.length - 1];
+        return card.suit === topCard.suit && getCardValue(card) === getCardValue(topCard) + 1;
+      }
+
+      function tryAutoMoveToFoundation(card) {
+        if (canMoveToFoundation(card, foundations[card.suit])) {
+          foundations[card.suit].push(card);
+          score += 10;
+          return true;
+        }
+        return false;
+      }
+
+      function checkWin() {
+        return Object.values(foundations).every(pile => pile.length === 13);
+      }
+
       function initGame() {
         const deck = createDeck();
         tableaus = [[], [], [], [], [], [], []];
         foundations = { "♠": [], "♥": [], "♣": [], "♦": [] };
         waste = [];
+        stock = [];
         moves = 0;
         score = 0;
+        selectedCard = null;
 
         for (let i = 0; i < 7; i++) {
           for (let j = 0; j <= i; j++) {
@@ -2359,17 +2404,24 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       function render() {
         movesVal.textContent = moves;
         scoreVal.textContent = score;
-        statusBadge.textContent = `Moves: ${moves}`;
+        statusBadge.textContent = checkWin() ? "🎉 Won!" : `Moves: ${moves}`;
 
         // Stock
         stockBtn.textContent = stock.length > 0 ? "🂠" : "↻";
+        stockBtn.style.cursor = stock.length > 0 || waste.length > 0 ? "pointer" : "default";
 
         // Waste
         wasteEl.innerHTML = "";
+        wasteEl.style.cursor = waste.length > 0 ? "pointer" : "default";
         if (waste.length > 0) {
           const topWaste = waste[waste.length - 1];
           wasteEl.textContent = `${topWaste.value}${topWaste.suit}`;
           wasteEl.style.color = topWaste.color === "red" ? "#dc3545" : "#212529";
+          if (selectedCard && selectedCard.source === "waste" && selectedCard.card === topWaste) {
+            wasteEl.style.boxShadow = "0 0 0 3px var(--g-cyan, #22e6ff)";
+          } else {
+            wasteEl.style.boxShadow = "";
+          }
         }
 
         // Foundations
@@ -2384,6 +2436,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
             el.textContent = s;
             el.style.color = "#6c757d";
           }
+          el.style.cursor = "pointer";
         });
 
         // Tableaus
@@ -2391,19 +2444,30 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         for (let i = 0; i < 7; i++) {
           const col = document.createElement("div");
           col.className = "d-flex flex-column gap-1 bg-body-tertiary p-1 rounded border";
-          col.style.width = "58px";
+          col.setAttribute("data-col-idx", i);
+          col.style.width = "clamp(45px, 10vw, 58px)";
           col.style.minHeight = "180px";
+          col.style.cursor = "pointer";
 
           const pile = tableaus[i];
           if (pile.length === 0) {
-            col.innerHTML = '<span class="text-muted small text-center">K</span>';
+            col.innerHTML = '<span class="text-muted small text-center" style="font-size:0.75rem;">Empty</span>';
           } else {
             pile.forEach((card, idx) => {
               const cEl = document.createElement("div");
               cEl.className = "border rounded p-1 text-center font-monospace fw-bold bg-body shadow-sm";
+              cEl.style.minHeight = "32px";
+              cEl.style.fontSize = "clamp(0.75rem, 2vw, 0.875rem)";
+              cEl.style.cursor = "pointer";
+
               if (card.faceUp) {
                 cEl.textContent = `${card.value}${card.suit}`;
                 cEl.style.color = card.color === "red" ? "#dc3545" : "#212529";
+
+                if (selectedCard && selectedCard.source === "tableau" &&
+                    selectedCard.colIdx === i && selectedCard.cardIdx >= idx) {
+                  cEl.style.boxShadow = "0 0 0 3px var(--g-cyan, #22e6ff)";
+                }
               } else {
                 cEl.textContent = "🂠";
                 cEl.className += " bg-dark text-white";
@@ -2415,17 +2479,127 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         }
       }
 
+      function handleCardClick(source, data) {
+        if (checkWin()) return;
+
+        let card = null;
+
+        if (source === "waste" && waste.length > 0) {
+          card = waste[waste.length - 1];
+        } else if (source === "tableau") {
+          const pile = tableaus[data.colIdx];
+          if (pile.length > 0) {
+            const topCard = pile.find(c => c.faceUp);
+            if (!topCard) return;
+            card = topCard;
+            const idx = pile.indexOf(topCard);
+            data.cardIdx = idx;
+          }
+        }
+
+        if (!card) return;
+
+        if (!selectedCard) {
+          selectedCard = { source, card, ...data };
+          render();
+          return;
+        }
+
+        if (selectedCard.source === source && selectedCard.card === card) {
+          selectedCard = null;
+          render();
+          return;
+        }
+
+        // Try to move selected card to new location
+        let moved = false;
+
+        if (source === "foundation") {
+          if (selectedCard.source === "waste") {
+            if (canMoveToFoundation(selectedCard.card, foundations[data.suit])) {
+              waste.pop();
+              foundations[data.suit].push(selectedCard.card);
+              moved = true;
+            }
+          } else if (selectedCard.source === "tableau") {
+            const srcPile = tableaus[selectedCard.colIdx];
+            const topCard = srcPile[srcPile.length - 1];
+            if (topCard === selectedCard.card && canMoveToFoundation(selectedCard.card, foundations[data.suit])) {
+              srcPile.pop();
+              if (srcPile.length > 0 && !srcPile[srcPile.length - 1].faceUp) {
+                srcPile[srcPile.length - 1].faceUp = true;
+              }
+              foundations[data.suit].push(selectedCard.card);
+              moved = true;
+            }
+          }
+        } else if (source === "tableau") {
+          if (selectedCard.source === "waste") {
+            if (canMoveToTableau(selectedCard.card, tableaus[data.colIdx])) {
+              waste.pop();
+              tableaus[data.colIdx].push(selectedCard.card);
+              moved = true;
+            }
+          } else if (selectedCard.source === "tableau") {
+            if (selectedCard.colIdx !== data.colIdx) {
+              const srcPile = tableaus[selectedCard.colIdx];
+              const idx = srcPile.indexOf(selectedCard.card);
+              if (idx >= 0 && idx === srcPile.length - 1) {
+                if (canMoveToTableau(selectedCard.card, tableaus[data.colIdx])) {
+                  tableaus[data.colIdx].push(selectedCard.card);
+                  srcPile.pop();
+                  if (srcPile.length > 0 && !srcPile[srcPile.length - 1].faceUp) {
+                    srcPile[srcPile.length - 1].faceUp = true;
+                  }
+                  moved = true;
+                }
+              }
+            }
+          }
+        }
+
+        if (moved) {
+          moves++;
+          selectedCard = null;
+          render();
+        } else {
+          selectedCard = { source, card, ...data };
+          render();
+        }
+      }
+
       stockBtn.addEventListener("click", () => {
         if (stock.length > 0) {
           const card = stock.pop();
           card.faceUp = true;
           waste.push(card);
-        } else {
+          moves++;
+        } else if (waste.length > 0) {
           stock = waste.reverse().map(c => ({ ...c, faceUp: false }));
           waste = [];
+          moves++;
         }
-        moves++;
+        selectedCard = null;
         render();
+      });
+
+      wasteEl.addEventListener("click", () => {
+        if (waste.length > 0) handleCardClick("waste", {});
+      });
+
+      document.addEventListener("click", (e) => {
+        if (e.target.closest(".foundation-pile")) {
+          const el = e.target.closest(".foundation-pile");
+          handleCardClick("foundation", { suit: el.dataset.suit });
+        }
+      });
+
+      tableauEl.addEventListener("click", (e) => {
+        const col = e.target.closest("[data-col-idx]");
+        if (col) {
+          const colIdx = parseInt(col.getAttribute("data-col-idx"), 10);
+          if (!isNaN(colIdx)) handleCardClick("tableau", { colIdx });
+        }
       });
 
       resetBtn.addEventListener("click", initGame);
@@ -2454,6 +2628,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
               tableaus = data.tableaus;
               moves = data.moves || 0;
               score = data.score || 0;
+              selectedCard = null;
               render();
             }
           } catch (err) {

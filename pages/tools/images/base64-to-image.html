@@ -2071,23 +2071,36 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     const placeholder = document.getElementById('b64-placeholder');
     const download = document.getElementById('b64-download');
 
+    img.addEventListener('error', () => {
+      img.style.display = 'none';
+      download.style.display = 'none';
+      placeholder.style.display = 'block';
+      placeholder.textContent = 'Not a valid image. Check the Base64 string.';
+      setStatus('Invalid Base64 image data.', true);
+    });
+    img.addEventListener('load', () => {
+      img.style.display = 'inline-block';
+      download.style.display = 'block';
+      placeholder.style.display = 'none';
+      setStatus('Rendered Base64 image successfully.');
+    });
     input.addEventListener('input', () => {
-      let str = input.value.trim();
+      let str = input.value.trim().replace(/\s+/g, '');
       if (!str) {
         img.style.display = 'none';
         download.style.display = 'none';
         placeholder.style.display = 'block';
+        placeholder.textContent = 'Image preview will appear here';
         return;
       }
-      if (!str.startsWith('data:image/')) {
+      if (!/^data:image\//i.test(str)) {
         str = 'data:image/png;base64,' + str;
       }
-      img.src = str;
-      img.style.display = 'inline-block';
+      const m = str.match(/^data:image\/([a-z0-9.+-]+)/i);
+      const ext = m ? m[1].toLowerCase().replace('jpeg', 'jpg').replace('svg+xml', 'svg') : 'png';
+      download.setAttribute('download', 'decoded-image.' + ext);
       download.href = str;
-      download.style.display = 'block';
-      placeholder.style.display = 'none';
-      setStatus('Rendered Base64 image successfully.');
+      img.src = str;
     });
   
 

@@ -1785,7 +1785,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -2045,25 +2045,57 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       const el = document.getElementById('global-status');
       if (el) { el.textContent = text; el.className = isError ? 'ide-status ide-error' : 'ide-status'; }
     }
-    
+
     function isPrime(n) {
       if (n < 2) return false;
       for (let i = 2; i <= Math.sqrt(n); i++) if (n % i === 0) return false;
       return true;
     }
     document.getElementById('prime-n').addEventListener('input', function() {
-      const n = parseInt(this.value);
+      const input = this.value.trim();
+      if (!input) {
+        document.getElementById('prime-output').innerHTML = '<div style="color:#abb2bf">Enter a number to check</div>';
+        setStatus('Ready');
+        return;
+      }
+      const n = parseInt(input);
+      if (isNaN(n)) {
+        document.getElementById('prime-output').innerHTML = '<div style="color:#e06c75">Please enter a valid number</div>';
+        setStatus('Invalid input', true);
+        return;
+      }
+      if (n < 0) {
+        document.getElementById('prime-output').innerHTML = '<div style="color:#e06c75">Please enter a non-negative number</div>';
+        setStatus('Negative number not supported', true);
+        return;
+      }
       const result = isPrime(n);
       const factors = [];
       let temp = n;
       for (let i = 2; i <= temp; i++) { while (temp % i === 0) { factors.push(i); temp /= i; } }
       document.getElementById('prime-output').innerHTML =
         '<div style="font-size:1.5rem;color:' + (result ? '#98c379' : '#e06c75') + ';font-weight:bold">' + n + ' is ' + (result ? '✓ PRIME' : '✗ NOT PRIME') + '</div>' +
-        (!result ? '<div style="margin-top:0.5rem;color:#abb2bf">Prime factors: ' + factors.join(' × ') + '</div>' : '');
+        (!result && n > 1 ? '<div style="margin-top:0.5rem;color:#abb2bf">Prime factors: ' + factors.join(' × ') + '</div>' : '');
       setStatus(n + ' is ' + (result ? 'prime.' : 'not prime.'));
     });
     document.getElementById('prime-sieve-btn').addEventListener('click', () => {
-      const limit = parseInt(document.getElementById('prime-sieve').value) || 100;
+      const input = document.getElementById('prime-sieve').value.trim();
+      if (!input) {
+        document.getElementById('prime-output').innerHTML = '<div style="color:#e06c75">Enter a limit value</div>';
+        setStatus('Enter a limit', true);
+        return;
+      }
+      let limit = parseInt(input);
+      if (isNaN(limit) || limit < 2) {
+        document.getElementById('prime-output').innerHTML = '<div style="color:#e06c75">Please enter a number 2 or greater</div>';
+        setStatus('Invalid limit', true);
+        return;
+      }
+      if (limit > 1000000) {
+        document.getElementById('prime-output').innerHTML = '<div style="color:#e06c75">Limit is too large. Maximum is 1,000,000</div>';
+        setStatus('Limit too large', true);
+        return;
+      }
       const primes = [];
       for (let i = 2; i <= limit; i++) if (isPrime(i)) primes.push(i);
       document.getElementById('prime-output').innerHTML =

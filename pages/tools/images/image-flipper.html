@@ -1745,8 +1745,10 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .ide-btn-primary:hover { background:#0062a3; }
   .ide-status { font-size:.8rem;color:#98c379; }
   .ide-error { color:#e06c75; }
-  .drop-zone { border:2px dashed #4b4e52;border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:#1e1e1e;transition:border-color .2s; }
-</style>
+  .drop-zone { border:2px dashed #4b4e52;border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:#1e1e1e;transition:border-color .2s;user-select:none; }
+  .drop-zone.dragover { border-color:#61afef;background:#1a1a2e; }
+  @media(max-width:640px){ .ide-btn { padding:.4rem .7rem;font-size:.8rem; } }
+  </style>
 </head>
 <body>
   <div id="header-component"><!-- HEADER_START --><!-- HEADER_END --></div>
@@ -1792,40 +1794,78 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     const flipCanvas = document.getElementById('flip-canvas');
     const flipCtx = flipCanvas.getContext('2d');
 
-    document.getElementById('flip-drop').addEventListener('click', () => document.getElementById('flip-file').click());
-    document.getElementById('flip-file').addEventListener('change', e => {
-      const f = e.target.files[0];
+    const dropZone = document.getElementById('flip-drop');
+    const fileInput = document.getElementById('flip-file');
+
+    function handleFile(f) {
       if (!f) return;
+      if (!f.type.startsWith('image/')) {
+        setStatus('Please select an image file.', true);
+        return;
+      }
       const r = new FileReader();
       r.onload = evt => {
         const img = new Image();
-        img.onload = () => { flipImg = img; drawFlip(); };
+        img.onload = () => { flipImg = img; flipX = 1; flipY = 1; drawFlip(); setStatus('Image loaded. Ready to flip.'); };
+        img.onerror = () => setStatus('Could not load that image.', true);
         img.src = evt.target.result;
       };
+      r.onerror = () => setStatus('Failed to read file.', true);
       r.readAsDataURL(f);
+    }
+
+    dropZone.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', e => handleFile(e.target.files[0]));
+
+    dropZone.addEventListener('dragover', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      dropZone.classList.add('dragover');
+    });
+    dropZone.addEventListener('dragleave', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      dropZone.classList.remove('dragover');
+    });
+    dropZone.addEventListener('drop', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      dropZone.classList.remove('dragover');
+      const files = e.dataTransfer.files;
+      if (files.length > 0) handleFile(files[0]);
     });
 
     function drawFlip() {
       if (!flipImg) return;
       flipCanvas.width = flipImg.width;
       flipCanvas.height = flipImg.height;
+      flipCtx.fillStyle = '#fff';
+      flipCtx.fillRect(0, 0, flipCanvas.width, flipCanvas.height);
       flipCtx.save();
       flipCtx.translate(flipX === -1 ? flipImg.width : 0, flipY === -1 ? flipImg.height : 0);
       flipCtx.scale(flipX, flipY);
       flipCtx.drawImage(flipImg, 0, 0);
       flipCtx.restore();
-      setStatus('Flip applied (scaleX=' + flipX + ', scaleY=' + flipY + ').');
+      if (flipX === 1 && flipY === 1) {
+        setStatus('Image reset to original.');
+      } else {
+        const h = flipX === -1 ? 'horizontally ' : '';
+        const v = flipY === -1 ? 'vertically' : '';
+        const msg = (h + v).trim();
+        setStatus('Image flipped ' + msg + '.');
+      }
     }
 
     document.getElementById('flip-h').addEventListener('click', () => { flipX *= -1; drawFlip(); });
     document.getElementById('flip-v').addEventListener('click', () => { flipY *= -1; drawFlip(); });
-    document.getElementById('flip-reset').addEventListener('click', () => { flipX = 1; flipY = 1; drawFlip(); });
+    document.getElementById('flip-reset').addEventListener('click', () => { flipX = 1; flipY = 1; flipImg ? drawFlip() : setStatus('No image loaded. Click to upload.'); });
     document.getElementById('flip-download').addEventListener('click', () => {
       if (!flipImg) return;
       flipCanvas.toBlob(blob => {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url; a.download = 'flipped.jpg'; a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
       }, 'image/jpeg', 0.9);
     });
   })();

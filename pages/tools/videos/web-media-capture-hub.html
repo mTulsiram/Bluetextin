@@ -1992,8 +1992,8 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     <button id="cap-screen" class="ide-btn ide-btn-primary">Toggle Screen Recording</button>
   </div>
   <div class="ide-panel">
-    <div class="ide-panel-title">Voice Recording Stream</div>
-    <textarea id="cap-log" aria-label="Recording log" class="ide-output" rows="8" readonly placeholder="Recorders log stream..."></textarea>
+    <div class="ide-panel-title">Recording Log</div>
+    <textarea id="cap-log" aria-label="Recording log" class="ide-output" rows="8" readonly placeholder="Recording log stream..."></textarea>
   </div>
 
       </div>
@@ -2045,17 +2045,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         }
       }
 
-      function setupCopy(btnId, outputId) {
-        document.getElementById(btnId)?.addEventListener('click', () => {
-          const out = document.getElementById(outputId);
-          if (out) {
-            navigator.clipboard.writeText(out.value || out.textContent);
-            setStatus('Copied to clipboard! ✓');
-          }
-        });
-      }
 
-      
   const screenBtn = document.getElementById('cap-screen');
   const log = document.getElementById('cap-log');
   let active = false;

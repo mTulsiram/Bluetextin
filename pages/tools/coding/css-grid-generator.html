@@ -1890,7 +1890,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -2083,27 +2083,41 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       </div>
       
       <div class="ide-body">
-        
+
       <div class="ide-panel">
         <div class="ide-panel-title">Grid Configuration</div>
         <label for="grid-cols">Columns</label>
-        <input id="grid-cols" type="number" class="ide-input" value="3" min="1" max="12">
-        
+        <input id="grid-cols" type="number" class="ide-input" value="3" min="1" max="12" aria-describedby="grid-cols-help">
+        <small id="grid-cols-help" style="font-size: 0.75rem; color: var(--muted); display: block; margin-top: 0.2rem;">1-12 columns</small>
+
         <label for="grid-rows" class="mt-2">Rows</label>
-        <input id="grid-rows" type="number" class="ide-input" value="2" min="1" max="8">
+        <input id="grid-rows" type="number" class="ide-input" value="2" min="1" max="8" aria-describedby="grid-rows-help">
+        <small id="grid-rows-help" style="font-size: 0.75rem; color: var(--muted); display: block; margin-top: 0.2rem;">1-8 rows</small>
 
         <label for="grid-gap" class="mt-2">Gap (px)</label>
-        <input id="grid-gap" type="number" class="ide-input" value="10">
+        <input id="grid-gap" type="number" class="ide-input" value="10" min="0" max="100" aria-describedby="grid-gap-help">
+        <small id="grid-gap-help" style="font-size: 0.75rem; color: var(--muted); display: block; margin-top: 0.2rem;">0-100 pixels</small>
 
         <div class="ide-control-group mt-3">
           <button id="grid-gen" class="ide-btn ide-btn-primary">Generate Grid Layout</button>
         </div>
       </div>
       <div class="ide-panel">
-        <div class="ide-panel-title">CSS Grid Output</div>
+        <div class="ide-panel-title" style="display: flex; justify-content: space-between; align-items: center;">
+          CSS Grid Output
+          <button id="grid-copy" class="ide-btn" style="font-size: 0.75rem; padding: 0.4rem 0.7rem;" aria-label="Copy grid CSS to clipboard" title="Copy CSS">Copy</button>
+        </div>
         <textarea id="grid-css" aria-label="Generated grid CSS" aria-live="polite" class="ide-input" rows="8" readonly></textarea>
       </div>
-    
+
+      <div class="ide-panel" style="grid-column: 1 / -1; border-top: 2px solid var(--border);">
+        <div class="ide-panel-title">Live Preview</div>
+        <div id="grid-preview" aria-live="polite" aria-label="Grid layout preview" style="display: grid; gap: 10px; grid-template-columns: repeat(3, 1fr); padding: 1rem; background: var(--surface-subtle); border-radius: 8px; min-height: 150px;">
+          <!-- Preview will be generated here -->
+        </div>
+        <small style="font-size: 0.75rem; color: var(--muted); display: block; margin-top: 0.5rem;">Preview uses same configuration as CSS output above</small>
+      </div>
+
       </div>
     </div>
   </main>
@@ -2202,17 +2216,58 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         });
       }
 
-      
+
       document.getElementById('grid-gen').addEventListener('click', () => {
-        const cols = document.getElementById('grid-cols').value;
-        const rows = document.getElementById('grid-rows').value;
-        const gap = document.getElementById('grid-gap').value;
-        
+        const colsInput = document.getElementById('grid-cols');
+        const rowsInput = document.getElementById('grid-rows');
+        const gapInput = document.getElementById('grid-gap');
+
+        // Validate and clamp inputs
+        let cols = Math.max(1, Math.min(12, parseInt(colsInput.value) || 1));
+        let rows = Math.max(1, Math.min(8, parseInt(rowsInput.value) || 1));
+        let gap = Math.max(0, Math.min(100, parseInt(gapInput.value) || 0));
+
+        // Update inputs if they were out of range
+        colsInput.value = cols;
+        rowsInput.value = rows;
+        gapInput.value = gap;
+
         const cssVal = "display: grid;\ngrid-template-columns: repeat(" + cols + ", 1fr);\ngrid-template-rows: repeat(" + rows + ", 1fr);\ngrid-gap: " + gap + "px;";
         document.getElementById('grid-css').value = cssVal;
-        setStatus('Grid layout generated.');
+
+        // Generate preview
+        const preview = document.getElementById('grid-preview');
+        preview.style.gridTemplateColumns = "repeat(" + cols + ", 1fr)";
+        preview.style.gridTemplateRows = "repeat(" + rows + ", auto)";
+        preview.style.gap = gap + "px";
+
+        // Create preview cells
+        const cellCount = cols * rows;
+        preview.innerHTML = '';
+        for (let i = 1; i <= cellCount; i++) {
+          const cell = document.createElement('div');
+          cell.style.cssText = "background: var(--accent); padding: 1rem; border-radius: 4px; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; min-height: 60px;";
+          cell.textContent = 'Cell ' + i;
+          preview.appendChild(cell);
+        }
+
+        setStatus('Grid layout generated. ✓');
       });
-    
+
+      // Copy button functionality
+      document.getElementById('grid-copy').addEventListener('click', () => {
+        const output = document.getElementById('grid-css');
+        navigator.clipboard.writeText(output.value).then(() => {
+          setStatus('Copied CSS to clipboard! ✓');
+          const copyBtn = document.getElementById('grid-copy');
+          const oldText = copyBtn.textContent;
+          copyBtn.textContent = 'Copied! ✓';
+          setTimeout(() => { copyBtn.textContent = oldText; }, 2000);
+        }).catch(err => {
+          setStatus('Failed to copy: ' + err.message, true);
+        });
+      });
+
 
     })();
   </script>

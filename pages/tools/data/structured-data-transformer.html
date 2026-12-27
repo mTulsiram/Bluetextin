@@ -1886,7 +1886,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -2171,15 +2171,50 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   const input = document.getElementById('trans-input');
   const output = document.getElementById('trans-output');
 
+  function jsonToYaml(obj, indent = 0) {
+    if (obj === null) return 'null';
+    if (typeof obj === 'boolean') return obj ? 'true' : 'false';
+    if (typeof obj === 'number') return String(obj);
+    if (typeof obj === 'string') {
+      if (!obj) return "''";
+      return obj.includes(':') || obj.includes('#') || obj.includes('\n') || obj.includes('"') ? JSON.stringify(obj) : obj;
+    }
+    if (Array.isArray(obj)) {
+      if (obj.length === 0) return '[]';
+      const spaces = ' '.repeat(indent);
+      return '\n' + obj.map(item => {
+        const val = jsonToYaml(item, indent + 2);
+        return val.includes('\n') ? spaces + '-' + val : spaces + '- ' + val;
+      }).join('\n');
+    }
+    if (typeof obj === 'object') {
+      const keys = Object.keys(obj);
+      if (keys.length === 0) return '{}';
+      const spaces = ' '.repeat(indent);
+      return keys.map(key => {
+        const val = obj[key];
+        if (val === null || typeof val !== 'object') {
+          const yamlVal = jsonToYaml(val, indent);
+          return spaces + key + ': ' + yamlVal;
+        } else {
+          const yamlVal = jsonToYaml(val, indent + 2);
+          return yamlVal.includes('\n') ? spaces + key + ':' + yamlVal : spaces + key + ': ' + yamlVal;
+        }
+      }).join('\n');
+    }
+    return String(obj);
+  }
+
   input.addEventListener('input', () => {
     try {
-      const obj = JSON.parse(input.value);
-      // Flat mock YAML serialization
-      let yml = '';
-      for (const k in obj) {
-        yml += k + ': ' + obj[k] + '\n';
+      if (!input.value.trim()) {
+        output.value = '';
+        setStatus('Ready for JSON input.');
+        return;
       }
-      output.value = yml || '{}';
+      const obj = JSON.parse(input.value);
+      const yml = jsonToYaml(obj);
+      output.value = yml;
       setStatus('Converted JSON to YAML.');
     } catch(e) {
       output.value = 'Invalid JSON: ' + e.message;

@@ -2084,6 +2084,35 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   let loadedImg = null;
 
   drop.addEventListener('click', () => file.click());
+
+  // Drag and drop handlers
+  drop.addEventListener('dragover', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    drop.style.borderColor = '#61afef';
+    drop.style.backgroundColor = 'rgba(97, 175, 239, 0.1)';
+  });
+
+  drop.addEventListener('dragleave', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    drop.style.borderColor = '#4b4e52';
+    drop.style.backgroundColor = '#1e1e1e';
+  });
+
+  drop.addEventListener('drop', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    drop.style.borderColor = '#4b4e52';
+    drop.style.backgroundColor = '#1e1e1e';
+    const f = e.dataTransfer.files[0];
+    if (f && f.type.startsWith('image/')) {
+      loadFile(f);
+    } else {
+      setStatus('Please drop an image file (JPG, PNG, WEBP, etc.)', true);
+    }
+  });
+
   file.addEventListener('change', (e) => {
     const f = e.target.files[0];
     if (f) loadFile(f);
@@ -2091,6 +2120,9 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
 
   function loadFile(f) {
     const reader = new FileReader();
+    reader.onerror = () => {
+      setStatus('Failed to read file. Please try another image.', true);
+    };
     reader.onload = (e) => {
       const img = new Image();
       img.onload = () => {
@@ -2098,7 +2130,10 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         canvas.width = img.width;
         canvas.height = img.height;
         ctx.drawImage(img, 0, 0);
-        setStatus('Loaded image successfully.');
+        setStatus('Image loaded successfully. Ready to convert.');
+      };
+      img.onerror = () => {
+        setStatus('Invalid image file. Please upload a valid image.', true);
       };
       img.src = e.target.result;
     };
@@ -2106,14 +2141,24 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   }
 
   document.getElementById('conv-download').addEventListener('click', () => {
-    if (!loadedImg) return;
+    if (!loadedImg) {
+      setStatus('Please load an image first.', true);
+      return;
+    }
+    setStatus('Preparing download...');
     const format = document.getElementById('conv-target').value;
     canvas.toBlob((blob) => {
+      if (!blob) {
+        setStatus('Failed to convert image. Please try another format.', true);
+        return;
+      }
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
       a.download = 'converted-image.' + format;
       a.click();
+      URL.revokeObjectURL(url);
+      setStatus('Image downloaded successfully!');
     }, 'image/' + format, 0.85);
   });
 

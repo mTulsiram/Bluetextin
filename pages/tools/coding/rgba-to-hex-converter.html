@@ -1890,7 +1890,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -2215,8 +2215,10 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         const hexR = Math.max(0, Math.min(255, parseInt(r.value) || 0)).toString(16).padStart(2, "0");
         const hexG = Math.max(0, Math.min(255, parseInt(g.value) || 0)).toString(16).padStart(2, "0");
         const hexB = Math.max(0, Math.min(255, parseInt(b.value) || 0)).toString(16).padStart(2, "0");
-        
-        document.getElementById('rgba-hex').value = '#' + hexR + hexG + hexB;
+        const alphaInt = Math.round(parseFloat(a.value) * 255);
+        const hexA = alphaInt.toString(16).padStart(2, "0");
+
+        document.getElementById('rgba-hex').value = '#' + hexR + hexG + hexB + hexA;
         document.getElementById('rgba-css').value = "rgba(" + r.value + ", " + g.value + ", " + b.value + ", " + a.value + ")";
         setStatus('Colors calculated.');
       }

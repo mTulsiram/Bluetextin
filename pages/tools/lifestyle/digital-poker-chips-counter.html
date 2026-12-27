@@ -1785,7 +1785,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -2047,7 +2047,12 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       const el = document.getElementById('global-status');
       if (el) { el.textContent = text; el.className = isError ? 'ide-status ide-error' : 'ide-status'; }
     }
-    
+
+    function escapeHtml(str) {
+      const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+      return String(str || '').replace(/[&<>"']/g, m => map[m]);
+    }
+
     let pokerData = JSON.parse(localStorage.getItem('poker-ledger') || '{}');
     function savePoker() { localStorage.setItem('poker-ledger', JSON.stringify(pokerData)); }
     function renderPoker() {
@@ -2059,19 +2064,22 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         summary.innerHTML = '<p class="text-muted">Add players to see standings.</p>';
         return;
       }
-      ledger.innerHTML = entries.map(([p,v]) => '<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #333"><span>' + p + '</span><span style="color:' + (v>=0?'#98c379':'#e06c75') + '">' + (v>=0?'+':'') + v + '</span></div>').join('');
+      ledger.innerHTML = entries.map(([p,v]) => '<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #333"><span>' + escapeHtml(p) + '</span><span style="color:' + (v>=0?'#98c379':'#e06c75') + '">' + (v>=0?'+':'') + v + '</span></div>').join('');
       const sorted = entries.sort((a,b) => b[1]-a[1]);
-      summary.innerHTML = '<ol>' + sorted.map(([p,v]) => '<li style="margin:4px 0;color:' + (v>=0?'#98c379':'#e06c75') + '">' + p + ': ' + (v>=0?'+':'') + v + ' chips</li>').join('') + '</ol>';
+      summary.innerHTML = '<ol>' + sorted.map(([p,v]) => '<li style="margin:4px 0;color:' + (v>=0?'#98c379':'#e06c75') + '">' + escapeHtml(p) + ': ' + (v>=0?'+':'') + v + ' chips</li>').join('') + '</ol>';
     }
     document.getElementById('poker-add').addEventListener('click', () => {
-      const name = document.getElementById('poker-name').value.trim();
-      const chips = parseInt(document.getElementById('poker-chips').value) || 0;
-      if (!name) return;
+      const nameInput = document.getElementById('poker-name');
+      const chipsInput = document.getElementById('poker-chips');
+      const name = nameInput.value.trim();
+      const chips = parseInt(chipsInput.value) || 0;
+      if (!name) { setStatus('Enter a player name', true); return; }
       pokerData[name] = (pokerData[name] || 0) + chips;
       savePoker(); renderPoker();
       setStatus('Added ' + chips + ' chips for ' + name + '.');
+      nameInput.value = ''; chipsInput.value = '';
     });
-    document.getElementById('poker-reset').addEventListener('click', () => { pokerData = {}; savePoker(); renderPoker(); });
+    document.getElementById('poker-reset').addEventListener('click', () => { pokerData = {}; savePoker(); renderPoker(); setStatus('Ledger reset.'); });
     renderPoker();
   })();
   </script>

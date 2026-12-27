@@ -1877,7 +1877,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -2085,9 +2085,15 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <div class="ide-panel">
     <div class="ide-panel-title">SPF & DMARC Registry</div>
     <label for="dns-spf">SPF Record Output</label>
-    <input id="dns-spf" class="ide-output" readonly>
+    <div style="display: flex; gap: 0.5rem;">
+      <input id="dns-spf" class="ide-output" readonly style="flex: 1;">
+      <button id="dns-spf-copy" class="ide-btn ide-btn-primary" title="Copy SPF record">Copy</button>
+    </div>
     <label class="mt-2" for="dns-dmarc">DMARC Record Output</label>
-    <input id="dns-dmarc" class="ide-output" readonly>
+    <div style="display: flex; gap: 0.5rem;">
+      <input id="dns-dmarc" class="ide-output" readonly style="flex: 1;">
+      <button id="dns-dmarc-copy" class="ide-btn ide-btn-primary" title="Copy DMARC record">Copy</button>
+    </div>
   </div>
 
       </div>
@@ -2181,6 +2187,10 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
 
   [domain, policy].forEach(el => el.addEventListener('input', generate));
   generate();
+
+  // Setup copy buttons
+  setupCopy('dns-spf-copy', 'dns-spf');
+  setupCopy('dns-dmarc-copy', 'dns-dmarc');
 
 
     })();

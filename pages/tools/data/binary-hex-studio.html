@@ -1886,7 +1886,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -2189,10 +2189,44 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   });
 
   input.addEventListener('input', () => {
-    const val = input.value;
-    const encoder = new TextEncoder();
-    const buf = encoder.encode(val).buffer;
-    output.value = window.DataEngine ? window.DataEngine.createHexDump(buf) : '';
+    const val = input.value.trim();
+
+    // Parse hex string (with or without spaces/newlines)
+    const hexString = val.replace(/[\s\n\r]+/g, '');
+
+    // If empty, clear output
+    if (!hexString) {
+      output.value = '';
+      setStatus('Data Engine Active');
+      return;
+    }
+
+    // Validate hex format (only 0-9, A-F)
+    if (!/^[0-9a-fA-F]*$/.test(hexString)) {
+      output.value = 'Invalid hex format. Use digits 0-9 and letters A-F only.';
+      setStatus('Invalid hex bytes', true);
+      return;
+    }
+
+    // Check for even number of hex digits
+    if (hexString.length % 2 !== 0) {
+      output.value = 'Hex string must have even length (pairs of digits).';
+      setStatus('Invalid hex bytes', true);
+      return;
+    }
+
+    // Convert hex string to bytes
+    try {
+      const bytes = new Uint8Array(hexString.length / 2);
+      for (let i = 0; i < hexString.length; i += 2) {
+        bytes[i / 2] = parseInt(hexString.substr(i, 2), 16);
+      }
+      output.value = window.DataEngine ? window.DataEngine.createHexDump(bytes.buffer) : '';
+      setStatus('Hex parsed ✓');
+    } catch (err) {
+      output.value = 'Error parsing hex: ' + err.message;
+      setStatus('Parse error', true);
+    }
   });
 
   setupCopy('hex-copy', 'hex-output');

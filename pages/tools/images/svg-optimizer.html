@@ -1778,13 +1778,34 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <script>
   (function(){
     "use strict";
+
     function setStatus(text, isError) {
       const el = document.getElementById('global-status');
       if (el) { el.textContent = text; el.className = isError ? 'ide-status ide-error' : 'ide-status'; }
     }
-    
+
+    function sanitizeSvgForDisplay(svgString) {
+      // Strip all on* event handler attributes to prevent XSS (onload, onclick, onerror, etc.)
+      return svgString
+        .replace(/<script[\s\S]*?<\/script\s*>/gi, '')
+        .replace(/(href\s*=\s*["']?)\s*javascript:/gi, '$1#')
+        .replace(/ on\w+="[^"]*"/gi, '')
+        .replace(/ on\w+='[^']*'/gi, '')
+        .replace(/ on\w+=[^\s>]*/gi, '');
+    }
+
     document.getElementById('svg-input').addEventListener('input', function() {
       let svg = this.value.trim();
+
+      if (!svg) {
+        // Handle empty input gracefully
+        document.getElementById('svg-output').value = '';
+        document.getElementById('svg-preview').innerHTML = '';
+        document.getElementById('svg-stats').textContent = '';
+        setStatus('Ready');
+        return;
+      }
+
       // Optimization passes
       svg = svg.replace(/<!--[\s\S]*?-->/g, '');                // strip comments
       svg = svg.replace(/\s{2,}/g, ' ');                          // collapse whitespace
@@ -1792,14 +1813,18 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       svg = svg.replace(/ (\w+)=""/g, '');                       // remove empty attributes
       svg = svg.replace(/\.0+(?=[^\d])/g, '');                   // strip trailing .0 from numbers
       document.getElementById('svg-output').value = svg;
-      document.getElementById('svg-preview').innerHTML = svg;
+      document.getElementById('svg-preview').innerHTML = sanitizeSvgForDisplay(svg);
       const saved = ((this.value.length - svg.length) / this.value.length * 100).toFixed(1);
       document.getElementById('svg-stats').textContent = 'Saved ~' + saved + '% (' + (this.value.length - svg.length) + ' chars)';
       setStatus('Optimized SVG (' + svg.length + ' bytes).');
     });
+
     document.getElementById('svg-copy').addEventListener('click', () => {
-      navigator.clipboard.writeText(document.getElementById('svg-output').value);
-      setStatus('Copied!');
+      navigator.clipboard.writeText(document.getElementById('svg-output').value).then(() => {
+        setStatus('Copied!');
+      }, () => {
+        setStatus('Copy failed', true);
+      });
     });
   })();
   </script>

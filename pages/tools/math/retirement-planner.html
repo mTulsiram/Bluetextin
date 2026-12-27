@@ -1785,7 +1785,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -2059,7 +2059,8 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       const years = retire - age;
       const n = years * 12;
       const r = annualRate / 12;
-      const corpus = monthly * ((Math.pow(1+r, n) - 1) / r) * (1+r);
+      // Handle 0% rate: corpus = principal only (no compound interest)
+      const corpus = r === 0 ? monthly * n : monthly * ((Math.pow(1+r, n) - 1) / r) * (1+r);
       const totalInvested = monthly * n;
       const returns = corpus - totalInvested;
       document.getElementById('ret-output').innerHTML =

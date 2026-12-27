@@ -1760,7 +1760,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Frame Images</div>
-      <div class="drop-zone" id="ss-drop">Click / Drag Multiple Image Files</div>
+      <div class="drop-zone" id="ss-drop" role="button" tabindex="0" aria-label="Select multiple image frames for sprite sheet">Click / Drag Multiple Image Files</div>
       <input type="file" id="ss-file" aria-label="Choose frame images" style="display: none;" accept="image/*" multiple>
       <label class="mt-2" for="ss-padding">Padding (px): <span id="ss-pad-val">2</span></label>
       <input id="ss-padding" type="range" class="ide-input" min="0" max="20" value="2">
@@ -1769,7 +1769,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     <div class="ide-panel">
       <div class="ide-panel-title">Sprite Sheet Canvas</div>
       <div class="border rounded text-center p-3 bg-dark">
-        <canvas id="ss-canvas" style="max-width: 100%;"></canvas>
+        <canvas id="ss-canvas" style="max-width: 100%;" aria-label="Sprite sheet canvas preview"></canvas>
       </div>
       <button id="ss-download" class="ide-btn ide-btn-primary mt-2">Download Sprite Sheet PNG</button>
     </div></div>
@@ -1786,22 +1786,50 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     }
     
     let ssImages = [];
-    document.getElementById('ss-drop').addEventListener('click', () => document.getElementById('ss-file').click());
+    const dropZone = document.getElementById('ss-drop');
+    const fileInput = document.getElementById('ss-file');
+
+    function triggerFileSelect() { fileInput.click(); }
+
+    dropZone.addEventListener('click', triggerFileSelect);
+    // Add keyboard support for accessibility
+    dropZone.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        triggerFileSelect();
+      }
+    });
+
     document.getElementById('ss-padding').addEventListener('input', function() {
       document.getElementById('ss-pad-val').textContent = this.value;
     });
     document.getElementById('ss-file').addEventListener('change', e => {
       const files = Array.from(e.target.files);
-      ssImages = []; let loaded = 0;
+      ssImages = []; let loaded = 0, failed = 0;
+      if (!files.length) return;
       files.forEach(f => {
         const r = new FileReader();
+        r.onerror = () => { failed++; checkLoadComplete(); };
         r.onload = evt => {
           const img = new Image();
-          img.onload = () => { ssImages.push(img); loaded++; if (loaded===files.length) setStatus(loaded+' frames loaded. Click Generate.'); };
+          img.onload = () => { ssImages.push(img); loaded++; checkLoadComplete(); };
+          img.onerror = () => { failed++; checkLoadComplete(); };
           img.src = evt.target.result;
         };
         r.readAsDataURL(f);
       });
+
+      function checkLoadComplete() {
+        if (loaded + failed === files.length) {
+          if (failed > 0) {
+            setStatus(loaded+' frames loaded, '+failed+' failed.', true);
+          } else if (loaded > 0) {
+            setStatus(loaded+' frames loaded. Click Generate.');
+          } else {
+            setStatus('No frames loaded.', true);
+          }
+        }
+      }
     });
     document.getElementById('ss-build').addEventListener('click', () => {
       if (!ssImages.length) return;
@@ -1817,9 +1845,20 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       setStatus('Sprite sheet: ' + canvas.width + 'x' + canvas.height + 'px with ' + ssImages.length + ' frames.');
     });
     document.getElementById('ss-download').addEventListener('click', () => {
-      document.getElementById('ss-canvas').toBlob(blob => {
+      const canvas = document.getElementById('ss-canvas');
+      if (!canvas.width || !canvas.height) {
+        setStatus('Generate a sprite sheet first before downloading.', true);
+        return;
+      }
+      canvas.toBlob(blob => {
+        if (!blob) {
+          setStatus('Failed to create sprite sheet image.', true);
+          return;
+        }
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a'); a.href = url; a.download = 'sprite-sheet.png'; a.click();
+        URL.revokeObjectURL(url);
+        setStatus('Sprite sheet downloaded successfully.');
       }, 'image/png');
     });
   })();

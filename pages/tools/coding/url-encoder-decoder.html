@@ -1890,7 +1890,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -2165,7 +2165,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <script>
     (function() {
       "use strict";
-      
+
       // Shared helpers
       function setStatus(text, isError = false) {
         const el = document.getElementById('global-status');
@@ -2207,55 +2207,84 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         });
       }
 
-      
+
       const input = document.getElementById('url-input');
       const output = document.getElementById('url-output');
       const recursive = document.getElementById('url-recursive');
       const tableBody = document.getElementById('params-table-body');
 
-      function updateTable(urlStr) {
-        tableBody.innerHTML = '';
-        try {
-          const url = new URL(urlStr);
-          url.searchParams.forEach((v, k) => {
-            const tr = document.createElement('tr');
-            tr.innerHTML = "<td><code>" + k + "</code></td><td><code>" + v + "</code></td>";
-            tableBody.appendChild(tr);
-          });
-        } catch(e) {
-          const params = new URLSearchParams(urlStr);
-          params.forEach((v, k) => {
-            const tr = document.createElement('tr');
-            tr.innerHTML = "<td><code>" + k + "</code></td><td><code>" + v + "</code></td>";
-            tableBody.appendChild(tr);
+      // Guard against missing elements
+      if (!input || !output || !recursive || !tableBody) {
+        setStatus('Error: Required elements not found', true);
+      } else {
+        function updateTable(urlStr) {
+          tableBody.innerHTML = '';
+          try {
+            const url = new URL(urlStr);
+            url.searchParams.forEach((v, k) => {
+              const tr = document.createElement('tr');
+              const td1 = document.createElement('td');
+              const code1 = document.createElement('code');
+              code1.textContent = k;
+              td1.appendChild(code1);
+              const td2 = document.createElement('td');
+              const code2 = document.createElement('code');
+              code2.textContent = v;
+              td2.appendChild(code2);
+              tr.appendChild(td1);
+              tr.appendChild(td2);
+              tableBody.appendChild(tr);
+            });
+          } catch(e) {
+            const params = new URLSearchParams(urlStr);
+            params.forEach((v, k) => {
+              const tr = document.createElement('tr');
+              const td1 = document.createElement('td');
+              const code1 = document.createElement('code');
+              code1.textContent = k;
+              td1.appendChild(code1);
+              const td2 = document.createElement('td');
+              const code2 = document.createElement('code');
+              code2.textContent = v;
+              td2.appendChild(code2);
+              tr.appendChild(td1);
+              tr.appendChild(td2);
+              tableBody.appendChild(tr);
+            });
+          }
+        }
+
+        const encodeBtn = document.getElementById('url-encode');
+        const decodeBtn = document.getElementById('url-decode');
+
+        if (encodeBtn) {
+          encodeBtn.addEventListener('click', () => {
+            output.value = encodeURIComponent(input.value);
+            updateTable(input.value);
+            setStatus('URL Encoded.');
           });
         }
+
+        if (decodeBtn) {
+          decodeBtn.addEventListener('click', () => {
+            let str = input.value;
+            if (recursive.checked) {
+              let prev;
+              do {
+                prev = str;
+                try { str = decodeURIComponent(str); } catch(e) { break; }
+              } while (str !== prev);
+            } else {
+              try { str = decodeURIComponent(str); } catch(e) {}
+            }
+            output.value = str;
+            updateTable(str);
+            setStatus('URL Decoded.');
+          });
+        }
+
+        setupCopy('url-copy', 'url-output');
       }
-
-      document.getElementById('url-encode').addEventListener('click', () => {
-        output.value = encodeURIComponent(input.value);
-        updateTable(input.value);
-        setStatus('URL Encoded.');
-      });
-
-      document.getElementById('url-decode').addEventListener('click', () => {
-        let str = input.value;
-        if (recursive.checked) {
-          let prev;
-          do {
-            prev = str;
-            try { str = decodeURIComponent(str); } catch(e) { break; }
-          } while (str !== prev);
-        } else {
-          try { str = decodeURIComponent(str); } catch(e) {}
-        }
-        output.value = str;
-        updateTable(str);
-        setStatus('URL Decoded.');
-      });
-
-      setupCopy('url-copy', 'url-output');
-    
 
     })();
   </script>

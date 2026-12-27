@@ -1850,6 +1850,31 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     border-color: #61afef;
     background: #2b2b2b;
   }
+  .drop-zone:focus {
+    outline: none;
+    border-color: #61afef;
+    box-shadow: 0 0 0 3px rgba(97, 175, 239, 0.3);
+  }
+
+  /* Responsive layout for small screens */
+  @media (max-width: 480px) {
+    .ide-body {
+      grid-template-columns: 1fr !important;
+      gap: 1rem !important;
+    }
+    .ide-container {
+      padding: 1rem;
+    }
+    .drop-zone {
+      padding: 1rem;
+      font-size: 0.95rem;
+    }
+    #pal-swatches {
+      min-height: 100px !important;
+      flex-wrap: wrap !important;
+      gap: 0.5rem !important;
+    }
+  }
 
   </style>
 </head>
@@ -1993,7 +2018,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         
     <div class="ide-panel">
       <div class="ide-panel-title">Upload Image for Color Palette</div>
-      <div class="drop-zone" id="pal-drop">Click / Drag Image File</div>
+      <div class="drop-zone" id="pal-drop" role="button" tabindex="0" aria-label="Upload or drag image for color palette extraction">Click / Drag Image File</div>
       <input type="file" id="pal-file" aria-label="Choose image for palette extraction" style="display: none;" accept="image/*">
       <label class="mt-2" for="pal-count">Color Count (Swatches)</label>
       <input id="pal-count" type="range" class="ide-input" min="4" max="10" value="6">
@@ -2072,6 +2097,32 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     let loadedImg = null;
 
     drop.addEventListener('click', () => fileInput.click());
+    drop.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        fileInput.click();
+      }
+    });
+    drop.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      drop.classList.add('dragover');
+    });
+    drop.addEventListener('dragleave', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      drop.classList.remove('dragover');
+    });
+    drop.addEventListener('drop', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      drop.classList.remove('dragover');
+      const files = e.dataTransfer.files;
+      if (files && files.length > 0) {
+        fileInput.files = files;
+        fileInput.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    });
     fileInput.addEventListener('change', (e) => {
       const f = e.target.files[0];
       if (f) {
@@ -2082,7 +2133,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
             loadedImg = img;
             extractPalette();
           };
+          img.onerror = () => {
+            setStatus('Failed to load image. Please try another file.', true);
+            loadedImg = null;
+          };
           img.src = evt.target.result;
+        };
+        r.onerror = () => {
+          setStatus('Failed to read file. Please try again.', true);
         };
         r.readAsDataURL(f);
       }
@@ -2092,28 +2150,31 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       if (!loadedImg) return;
       const count = parseInt(palCount.value);
       const canvas = document.createElement('canvas');
-      canvas.width = 50;
-      canvas.height = 50;
+      canvas.width = 100;
+      canvas.height = 100;
       const ctx = canvas.getContext('2d');
-      ctx.drawImage(loadedImg, 0, 0, 50, 50);
+      ctx.drawImage(loadedImg, 0, 0, 100, 100);
 
-      const imgData = ctx.getImageData(0, 0, 50, 50).data;
+      const imgData = ctx.getImageData(0, 0, 100, 100).data;
       const colors = [];
-      const step = Math.floor(imgData.length / 4 / count);
+      const totalPixels = imgData.length / 4;
+      const stride = Math.max(1, Math.floor(totalPixels / count));
 
       for (let i = 0; i < count; i++) {
-        const idx = i * step * 4;
-        const r = imgData[idx];
-        const g = imgData[idx + 1];
-        const b = imgData[idx + 2];
-        const hex = '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
+        const pixelIdx = Math.min(i * stride, totalPixels - 1);
+        const idx = pixelIdx * 4;
+        const r = imgData[idx] || 0;
+        const g = imgData[idx + 1] || 0;
+        const b = imgData[idx + 2] || 0;
+        const hex = '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1).toUpperCase();
         colors.push(hex);
       }
 
       swatchesContainer.innerHTML = '';
       colors.forEach(hex => {
         const card = document.createElement('div');
-        card.style.flex = '1 1 80px';
+        card.style.flex = '1 1 70px';
+        card.style.minWidth = '60px';
         card.style.height = '60px';
         card.style.backgroundColor = hex;
         card.style.borderRadius = '6px';
@@ -2126,10 +2187,25 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         card.style.fontSize = '11px';
         card.style.fontWeight = 'bold';
         card.style.cursor = 'pointer';
+        card.style.border = 'none';
+        card.style.transition = 'transform 0.2s';
         card.textContent = hex;
         card.addEventListener('click', () => {
           navigator.clipboard.writeText(hex);
           setStatus('Copied ' + hex + ' to clipboard! ✓');
+        });
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            navigator.clipboard.writeText(hex);
+            setStatus('Copied ' + hex + ' to clipboard! ✓');
+          }
+        });
+        card.addEventListener('mouseenter', () => {
+          card.style.transform = 'scale(1.05)';
+        });
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = 'scale(1)';
         });
         swatchesContainer.appendChild(card);
       });

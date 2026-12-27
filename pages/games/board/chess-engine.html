@@ -2004,6 +2004,15 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
 /* Sound toggle: muted state is dimmed with a red cross so it's obvious */
 .gx-bar .gx-snd[aria-pressed="false"] { color: #ff6b8b !important; border-color: rgba(255,107,139,.6) !important; }
 .gx-bar .gx-snd[aria-pressed="true"] { color: var(--g-cyan, #22e6ff) !important; }
+
+/* Phones: the cabinet bar must never be wider than the screen. Button text
+   labels hide (icons stay, with aria-labels) and long status badges wrap. */
+@media (max-width: 560px) {
+  .gx-bar { max-width: 100%; box-sizing: border-box; min-width: 0; overflow: hidden; }
+  .gx-bar .gx-btn > span { display: none !important; }
+  .gx-bar .gx-btn { flex: none; padding-left: 10px !important; padding-right: 10px !important; }
+  main#main-content #status-badge, main#main-content .badge { white-space: normal !important; max-width: 100%; overflow-wrap: anywhere; }
+}
 </style>
 <style>
 /* page-local: fluid square chess board (fits 320px screens) */
@@ -2049,7 +2058,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -2327,6 +2336,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
 
       function render() {
         boardEl.innerHTML = "";
+        const targets = selected ? legalMoves(selected.r, selected.c) : [];
         for (let r = 0; r < 8; r++) {
           for (let c = 0; c < 8; c++) {
             const sq = document.createElement("button");
@@ -2345,16 +2355,84 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
 
             if (selected && selected.r === r && selected.c === c) {
               sq.style.backgroundColor = "#baca44";
+            } else if (targets.some(m => m[0] === r && m[1] === c)) {
+              sq.style.backgroundColor = piece ? "#e08a7a" : "#cfe38a";
             }
+            sq.setAttribute("aria-label", (piece ? pieceSymbols[piece] + " " : "empty ") + "abcdefgh"[c] + (8 - r));
 
             sq.addEventListener("click", () => handleSquareClick(r, c));
             boardEl.appendChild(sq);
           }
         }
-        statusBadge.textContent = turn === "white" ? "Turn: White to move" : "Turn: Black to move";
+        const chk = inCheck(board, turn), any = hasAnyMove(turn);
+        gameOver = !any;
+        const nm = turn === "white" ? "White" : "Black";
+        if (!any) statusBadge.textContent = chk ? "Checkmate: " + (turn === "white" ? "Black" : "White") + " wins" : "Stalemate: draw";
+        else statusBadge.textContent = "Turn: " + nm + " to move" + (chk ? " (check)" : "");
+      }
+
+      let gameOver = false;
+      function inB(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; }
+      function sideOf(p) { return p ? (isWhite(p) ? "white" : "black") : ""; }
+      function rawMoves(bd, r, c) {
+        const p = bd[r][c], out = [];
+        if (!p) return out;
+        const side = sideOf(p), t = p.toLowerCase();
+        const add = (rr, cc) => { if (inB(rr, cc) && sideOf(bd[rr][cc]) !== side) out.push([rr, cc]); };
+        const slide = dirs => dirs.forEach(([dr, dc]) => {
+          let rr = r + dr, cc = c + dc;
+          while (inB(rr, cc)) {
+            if (!bd[rr][cc]) out.push([rr, cc]);
+            else { if (sideOf(bd[rr][cc]) !== side) out.push([rr, cc]); break; }
+            rr += dr; cc += dc;
+          }
+        });
+        if (t === "p") {
+          const d = side === "white" ? -1 : 1, start = side === "white" ? 6 : 1;
+          if (inB(r + d, c) && !bd[r + d][c]) {
+            out.push([r + d, c]);
+            if (r === start && !bd[r + 2 * d][c]) out.push([r + 2 * d, c]);
+          }
+          [-1, 1].forEach(dc => { if (inB(r + d, c + dc) && bd[r + d][c + dc] && sideOf(bd[r + d][c + dc]) !== side) out.push([r + d, c + dc]); });
+        } else if (t === "n") {
+          [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]].forEach(([dr, dc]) => add(r + dr, c + dc));
+        } else if (t === "k") {
+          for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (dr || dc) add(r + dr, c + dc);
+        } else {
+          if (t !== "b") slide([[1,0],[-1,0],[0,1],[0,-1]]);
+          if (t !== "r") slide([[1,1],[1,-1],[-1,1],[-1,-1]]);
+        }
+        return out;
+      }
+      function inCheck(bd, side) {
+        const king = side === "white" ? "K" : "k";
+        for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+          if (bd[r][c] === king) {
+            for (let rr = 0; rr < 8; rr++) for (let cc = 0; cc < 8; cc++) {
+              if (bd[rr][cc] && sideOf(bd[rr][cc]) !== side && rawMoves(bd, rr, cc).some(m => m[0] === r && m[1] === c)) return true;
+            }
+            return false;
+          }
+        }
+        return false;
+      }
+      function legalMoves(r, c) {
+        const side = sideOf(board[r][c]);
+        return rawMoves(board, r, c).filter(([rr, cc]) => {
+          const bd = board.map(row => row.slice());
+          bd[rr][cc] = bd[r][c]; bd[r][c] = "";
+          return !inCheck(bd, side);
+        });
+      }
+      function hasAnyMove(side) {
+        for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+          if (board[r][c] && sideOf(board[r][c]) === side && legalMoves(r, c).length) return true;
+        }
+        return false;
       }
 
       function handleSquareClick(r, c) {
+        if (gameOver) return;
         const piece = board[r][c];
         if (selected) {
           if (selected.r === r && selected.c === c) {
@@ -2362,13 +2440,16 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
             render();
             return;
           }
-          const srcPiece = board[selected.r][selected.c];
-          if ((turn === "white" && isWhite(piece)) || (turn === "black" && isBlack(piece))) {
+          let srcPiece = board[selected.r][selected.c];
+          if (piece && sideOf(piece) === turn) {
             selected = { r, c };
             render();
             return;
           }
+          if (!legalMoves(selected.r, selected.c).some(m => m[0] === r && m[1] === c)) return;
           // Execute Move
+          if (srcPiece === "P" && r === 0) srcPiece = "Q";
+          if (srcPiece === "p" && r === 7) srcPiece = "q";
           board[r][c] = srcPiece;
           board[selected.r][selected.c] = "";
           const files = ["a","b","c","d","e","f","g","h"];
@@ -2380,7 +2461,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           turn = turn === "white" ? "black" : "white";
           render();
         } else {
-          if (piece && ((turn === "white" && isWhite(piece)) || (turn === "black" && isBlack(piece)))) {
+          if (piece && sideOf(piece) === turn) {
             selected = { r, c };
             render();
           }
@@ -2396,6 +2477,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         board = JSON.parse(JSON.stringify(initialBoard));
         turn = "white";
         selected = null;
+        gameOver = false;
         moveLog = [];
         updateLog();
         render();
@@ -2420,10 +2502,12 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         reader.onload = evt => {
           try {
             const data = JSON.parse(evt.target.result);
-            if (data.board) {
+            const okB = data && Array.isArray(data.board) && data.board.length === 8 && data.board.every(row => Array.isArray(row) && row.length === 8 && row.every(x => x === "" || (typeof x === "string" && "KQRBNPkqrbnp".indexOf(x) >= 0 && x.length === 1)));
+            if (!okB) { alert("Invalid save file."); }
+            else {
               board = data.board;
-              turn = data.turn || "white";
-              moveLog = data.moveLog || [];
+              turn = data.turn === "black" ? "black" : "white";
+              moveLog = Array.isArray(data.moveLog) ? data.moveLog.map(String) : [];
               selected = null;
               updateLog();
               render();
@@ -2433,6 +2517,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           }
         };
         reader.readAsText(file);
+        importFile.value = "";
       });
 
       render();

@@ -1785,7 +1785,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -2057,7 +2057,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       const dir = document.querySelector('input[name="sort-dir"]:checked').value;
       if (dir === 'asc') lines.sort((a, b) => a.localeCompare(b));
       else if (dir === 'desc') lines.sort((a, b) => b.localeCompare(a));
-      else lines.sort((a, b) => parseFloat(a) - parseFloat(b));
+      else lines.sort((a, b) => {
+        const numA = parseFloat(a);
+        const numB = parseFloat(b);
+        if (isNaN(numA) && isNaN(numB)) return 0;
+        if (isNaN(numA)) return 1;
+        if (isNaN(numB)) return -1;
+        return numA - numB;
+      });
       document.getElementById('sort-output').value = lines.join('\n');
       setStatus('Sorted ' + lines.length + ' items.');
     }

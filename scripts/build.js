@@ -504,19 +504,26 @@ ${cards}
     // Unique, descriptive titles: "Math Tools", "Math Lessons", "Windows Productivity Apps".
     const parts = toPosix(path.relative(path.join(ROOT, "pages"), dir)).split("/");
     const SECTION_NOUN = { tools: "Tools", games: "Games", tutorials: "Tutorials", education: "Lessons", blog: "Articles" };
+    // Plural folder names read badly before a noun ("Videos Tools"), so use a singular/adjective form.
+    const FOLDER_LABEL = { converters: "Converter", images: "Image", videos: "Video", utilities: "Utility", languages: "Language", "web-dev": "Web Development" };
+    const folderLabel = FOLDER_LABEL[folderName] || titleCase(folderName);
     let title = titleCase(folderName);
     if (parts[0] === "software" && parts.length >= 3) {
       const platform = titleCase(parts[1]);
       title = { games: `Free ${platform} Games`, productivity: `${platform} Productivity Apps`, utility: `${platform} Utilities` }[parts[2]]
         || `${platform} ${titleCase(parts[2])} Software`;
     } else if (parts.length >= 2 && SECTION_NOUN[parts[0]]) {
-      title = `${titleCase(folderName)} ${SECTION_NOUN[parts[0]]}`;
+      title = `${folderLabel} ${SECTION_NOUN[parts[0]]}`;
     }
     const pageCount = children.filter((c) => !c.href.endsWith("/")).length;
     const n = pageCount ? pageCount + " " : "";
     const description = parts[0] === "software"
       ? `Browse ${n}hand-picked free and open-source ${title.replace(/^Free /, "")} on BlueTEXT.in, with what each one does and where to download it safely.`
-      : `Browse ${n}free ${title} on BlueTEXT.in. Everything runs in your browser, with nothing to install or sign up for.`;
+      : parts[0] === "tutorials"
+        ? `Browse ${n}free ${title} on BlueTEXT.in: step-by-step guides with examples, free to read with no sign-up.`
+        : parts[0] === "education"
+          ? `Browse ${n}free ${title} on BlueTEXT.in: short study guides you can read online with no sign-up.`
+          : `Browse ${n}free ${title} on BlueTEXT.in. Everything runs in your browser, with nothing to install or sign up for.`;
 
     const html = buildIndexHtml({ title, description, breadcrumb, children: await enrichChildren(dir, children), relDepth });
     const outPath = path.join(dir, "index.html");

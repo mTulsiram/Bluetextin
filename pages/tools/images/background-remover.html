@@ -1871,8 +1871,9 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <div class="ide-panel">
     <div class="ide-panel-title">Alpha Transparent Canvas</div>
     <div class="border rounded text-center p-3 bg-dark">
-      <canvas id="bg-canvas" style="max-width: 100%; max-height: 300px;"></canvas>
+      <canvas id="bg-canvas" aria-label="Preview of image with background removed" style="max-width: 100%; max-height: 300px;"></canvas>
     </div>
+    <button id="bg-download" class="ide-btn ide-btn-primary mt-2" type="button">Download PNG</button>
   </div>
 
       </div>
@@ -1913,6 +1914,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
           loadedImg = img;
           draw();
         };
+        img.onerror = () => setStatus('Could not read that image file.', true);
         img.src = evt.target.result;
       };
       reader.readAsDataURL(f);
@@ -1924,10 +1926,32 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     canvas.width = loadedImg.width;
     canvas.height = loadedImg.height;
     ctx.drawImage(loadedImg, 0, 0);
-    setStatus('Alpha transparency bitmask applied.');
+    let data;
+    try { data = ctx.getImageData(0, 0, canvas.width, canvas.height); }
+    catch (err) { setStatus('Could not process this image.', true); return; }
+    const d = data.data, w = canvas.width, h = canvas.height;
+    // Background colour = average of the four corner pixels.
+    const corners = [0, (w - 1) * 4, (h - 1) * w * 4, ((h - 1) * w + w - 1) * 4];
+    let br = 0, bgc = 0, bb = 0;
+    corners.forEach(c => { br += d[c]; bgc += d[c + 1]; bb += d[c + 2]; });
+    br /= 4; bgc /= 4; bb /= 4;
+    const tol = Number(thresh.value) * 4.42; // 0..100 -> 0..~442 (max RGB distance)
+    for (let k = 0; k < d.length; k += 4) {
+      const dr = d[k] - br, dg = d[k + 1] - bgc, db = d[k + 2] - bb;
+      if (Math.sqrt(dr * dr + dg * dg + db * db) <= tol) d[k + 3] = 0;
+    }
+    ctx.putImageData(data, 0, 0);
+    setStatus('Background removed (tolerance ' + thresh.value + ').');
   }
 
   thresh.addEventListener('input', draw);
+  document.getElementById('bg-download').addEventListener('click', () => {
+    if (!loadedImg) { setStatus('Upload an image first.', true); return; }
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = 'background-removed.png';
+    a.click();
+  });
 
 
     })();

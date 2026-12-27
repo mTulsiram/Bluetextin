@@ -1729,23 +1729,28 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
 }
 </style>
   <style>
-  .ide-container { display:flex;flex-direction:column;gap:1.5rem;background:#1e1e1e;color:#d4d4d4;border-radius:12px;padding:1.5rem;font-family:'Fira Code',monospace,Consolas,Courier;border:1px solid #333;box-shadow:0 10px 30px rgba(0,0,0,.3); }
-  .ide-header { display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #333;padding-bottom:.8rem;margin-bottom:1rem; }
-  .ide-title { font-size:1.25rem;color:#61afef;font-weight:bold;display:flex;align-items:center;gap:.5rem; }
+  .ide-container { display:flex;flex-direction:column;gap:1.5rem;background:var(--surface);color:var(--fg);border-radius:12px;padding:1.5rem;font-family:'Fira Code',monospace,Consolas,Courier;border:1px solid var(--border);box-shadow:0 10px 30px rgba(0,0,0,.3); }
+  .ide-header { display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:.8rem;margin-bottom:1rem; }
+  .ide-title { font-size:1.25rem;color:var(--accent);font-weight:bold;display:flex;align-items:center;gap:.5rem; }
   .ide-body { display:grid;grid-template-columns:1fr 1fr;gap:1.5rem; }
   @media(max-width:992px){ .ide-body{ grid-template-columns:1fr; } }
-  .ide-panel { display:flex;flex-direction:column;gap:1rem;background:#252526;border-radius:8px;padding:1.2rem;border:1px solid #3c3c3c; }
-  .ide-panel-title { font-size:.95rem;text-transform:uppercase;letter-spacing:.05em;color:#abb2bf;border-bottom:1px solid #3c3c3c;padding-bottom:.5rem;margin-bottom:.5rem;display:flex;justify-content:space-between;align-items:center; }
-  .ide-input { width:100%;background:#1e1e1e;color:#9cdcfe;border:1px solid #3c3c3c;border-radius:6px;padding:.8rem;font-family:inherit;font-size:.9rem;resize:vertical; }
-  .ide-input:focus { outline:none;border-color:#61afef; }
+  .ide-panel { display:flex;flex-direction:column;gap:1rem;background:var(--surface-subtle);border-radius:8px;padding:1.2rem;border:1px solid var(--border); }
+  .ide-panel-title { font-size:.95rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);border-bottom:1px solid var(--border);padding-bottom:.5rem;margin-bottom:.5rem;display:flex;justify-content:space-between;align-items:center; }
+  .ide-input { width:100%;background:var(--surface);color:var(--fg);border:1px solid var(--border);border-radius:6px;padding:.8rem;font-family:inherit;font-size:.9rem;resize:vertical; }
+  .ide-input:focus { outline:none;border-color:var(--accent); }
   .ide-control-group { display:flex;flex-wrap:wrap;gap:.6rem; }
-  .ide-btn { background:#3a3d41;color:#fff;border:1px solid #4b4e52;border-radius:6px;padding:.5rem 1rem;cursor:pointer;font-family:inherit;font-size:.85rem;transition:background .2s; }
-  .ide-btn:hover { background:#4b4e52; }
-  .ide-btn-primary { background:#007acc;border-color:#0062a3; }
-  .ide-btn-primary:hover { background:#0062a3; }
-  .ide-status { font-size:.8rem;color:#98c379; }
-  .ide-error { color:#e06c75; }
-  .drop-zone { border:2px dashed #4b4e52;border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:#1e1e1e;transition:border-color .2s; }
+  .ide-btn { background:var(--surface-hover);color:var(--fg);border:1px solid var(--border);border-radius:6px;padding:.5rem 1rem;cursor:pointer;font-family:inherit;font-size:.85rem;transition:background .2s; }
+  .ide-btn:hover { background:var(--surface-active); }
+  .ide-btn-primary { background:var(--accent);border-color:var(--accent);color:#fff; }
+  .ide-btn-primary:hover { background:var(--accent-hover);color:#fff; }
+  .ide-status { font-size:.8rem;color:var(--success); }
+  .ide-error { color:var(--danger); }
+  .drop-zone { border:2px dashed var(--border);border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:var(--surface);transition:border-color .2s; }
+  .header-field { display:flex;gap:0.5rem;padding:3px 0;border-bottom:1px solid var(--border);font-size:0.85rem; }
+  .header-field-label { color:var(--accent);min-width:120px;font-weight:bold; }
+  .header-field-value { color:var(--fg);word-break:break-all; }
+  .header-received-info { margin-top:0.5rem;color:var(--muted);font-size:0.8rem; }
+  .header-empty { color:var(--muted); }
 </style>
 </head>
 <body>
@@ -1785,7 +1790,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -1982,7 +1987,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">Parsed Header Fields</div>
-      <div id="eh-output" aria-live="polite" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 250px; overflow-y:auto;"></div>
+      <div id="eh-output" aria-live="polite" style="padding: 1rem; background: var(--surface); border-radius: 6px; min-height: 250px; overflow-y:auto; color: var(--fg); border: 1px solid var(--border);"></div>
     </div></div>
     </div>
   </main>
@@ -2042,19 +2047,20 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       if (el) { el.textContent = text; el.className = isError ? 'ide-status ide-error' : 'ide-status'; }
     }
     
+    function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
     document.getElementById('eh-input').addEventListener('input', function() {
       const raw = this.value;
       const fields = [
-        {label:'From',      rx: /^From:s*(.+)/im},
-        {label:'To',        rx: /^To:s*(.+)/im},
-        {label:'Subject',   rx: /^Subject:s*(.+)/im},
-        {label:'Date',      rx: /^Date:s*(.+)/im},
-        {label:'Message-ID',rx: /^Message-ID:s*(.+)/im},
-        {label:'Reply-To',  rx: /^Reply-To:s*(.+)/im},
-        {label:'Return-Path',rx: /^Return-Path:s*(.+)/im},
-        {label:'X-Mailer',  rx: /^X-Mailer:s*(.+)/im},
-        {label:'MIME-Version',rx: /^MIME-Version:s*(.+)/im},
-        {label:'Content-Type',rx: /^Content-Type:s*(.+)/im},
+        {label:'From',      rx: /^From:\s*(.+)/im},
+        {label:'To',        rx: /^To:\s*(.+)/im},
+        {label:'Subject',   rx: /^Subject:\s*(.+)/im},
+        {label:'Date',      rx: /^Date:\s*(.+)/im},
+        {label:'Message-ID',rx: /^Message-ID:\s*(.+)/im},
+        {label:'Reply-To',  rx: /^Reply-To:\s*(.+)/im},
+        {label:'Return-Path',rx: /^Return-Path:\s*(.+)/im},
+        {label:'X-Mailer',  rx: /^X-Mailer:\s*(.+)/im},
+        {label:'MIME-Version',rx: /^MIME-Version:\s*(.+)/im},
+        {label:'Content-Type',rx: /^Content-Type:\s*(.+)/im},
         {label:'SPF Result', rx: /spf=(\S+)/i},
         {label:'DKIM Result',rx: /dkim=(\S+)/i},
         {label:'DMARC Result',rx: /dmarc=(\S+)/i},
@@ -2062,10 +2068,10 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       const received = (raw.match(/^Received:.+/gim) || []);
       let html = fields.map(f => {
         const m = raw.match(f.rx);
-        return m ? '<div style="display:flex;gap:0.5rem;padding:3px 0;border-bottom:1px solid #333;font-size:0.85rem"><span style="color:#61afef;min-width:120px;font-weight:bold">' + f.label + '</span><span style="color:#d4d4d4;word-break:break-all">' + (m[1]||m[0]).trim() + '</span></div>' : '';
+        return m ? '<div class="header-field"><span class="header-field-label">' + esc(f.label) + '</span><span class="header-field-value">' + esc((m[1]||m[0]).trim()) + '</span></div>' : '';
       }).filter(Boolean).join('');
-      if (received.length) html += '<div style="margin-top:0.5rem;color:#abb2bf;font-size:0.8rem">' + received.length + ' Received header(s) found (routing hops).</div>';
-      document.getElementById('eh-output').innerHTML = html || '<span style="color:#abb2bf">No recognized headers found. Paste full raw email header.</span>';
+      if (received.length) html += '<div class="header-received-info">' + esc(String(received.length)) + ' Received header(s) found (routing hops).</div>';
+      document.getElementById('eh-output').innerHTML = html || '<span class="header-empty">No recognized headers found. Paste full raw email header.</span>';
       setStatus('Parsed ' + fields.filter(f => raw.match(f.rx)).length + ' header fields.');
     });
   })();

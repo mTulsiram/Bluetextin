@@ -1890,7 +1890,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -2210,7 +2210,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       document.getElementById('ent-escape').addEventListener('click', () => {
         let str = input.value;
         if (escapeAll.checked) {
-          output.value = str.replace(/[\u00A0-\u9999<>&]/gim, (i) => '&#' + i.charCodeAt(0) + ';');
+          output.value = str.replace(/[\u00A0-\u9999<>&]/g, (i) => '&#' + i.charCodeAt(0) + ';');
         } else {
           output.value = str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
         }
@@ -2218,8 +2218,10 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       });
 
       document.getElementById('ent-unescape').addEventListener('click', () => {
-        const doc = new DOMParser().parseFromString(input.value, "text/html");
-        output.value = doc.documentElement.textContent;
+        // Use textarea to properly decode HTML entities
+        const temp = document.createElement('textarea');
+        temp.innerHTML = input.value;
+        output.value = temp.value;
         setStatus('Entities unescaped.');
       });
 

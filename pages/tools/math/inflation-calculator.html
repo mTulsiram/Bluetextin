@@ -1785,7 +1785,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -2049,10 +2049,13 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     }
     
     document.getElementById('inf-calc').addEventListener('click', () => {
-      const amount = parseFloat(document.getElementById('inf-amount').value) || 0;
-      const rate = parseFloat(document.getElementById('inf-rate').value) / 100 || 0;
-      const years = parseFloat(document.getElementById('inf-years').value) || 0;
-      if (!amount || !rate || !years) return;
+      const amount = parseFloat(document.getElementById('inf-amount').value);
+      const rate = parseFloat(document.getElementById('inf-rate').value) / 100;
+      const years = parseFloat(document.getElementById('inf-years').value);
+      if (isNaN(amount) || isNaN(rate) || isNaN(years) || amount <= 0 || rate < 0 || years <= 0) {
+        setStatus('Enter valid amounts, rate ≥ 0, and years > 0', true);
+        return;
+      }
       const future = amount * Math.pow(1 + rate, years);
       const purchasing = amount / Math.pow(1 + rate, years);
       document.getElementById('inf-output').innerHTML =

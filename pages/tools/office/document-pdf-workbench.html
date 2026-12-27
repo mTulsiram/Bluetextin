@@ -1886,7 +1886,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -2082,7 +2082,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         
   <div class="ide-panel">
     <div class="ide-panel-title">Binary Input Area</div>
-    <div class="drop-zone" id="pdf-drop">Drag & Drop Documents Here</div>
+    <div class="drop-zone" id="pdf-drop" role="button" tabindex="0" aria-label="Open file picker dialog">Drag & Drop Documents Here</div>
     <input type="file" id="pdf-file" style="display: none;" aria-label="Choose a document file">
     <label class="mt-2" for="pdf-action">Simulation Mode</label>
     <select id="pdf-action" class="ide-input">
@@ -2176,7 +2176,17 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   const action = document.getElementById('pdf-action');
   const output = document.getElementById('pdf-output');
 
-  drop.addEventListener('click', () => document.getElementById('pdf-file').click());
+  function openFileDialog() {
+    document.getElementById('pdf-file').click();
+  }
+
+  drop.addEventListener('click', openFileDialog);
+  drop.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      openFileDialog();
+    }
+  });
   document.getElementById('pdf-file').addEventListener('change', (e) => {
     const f = e.target.files[0];
     if (f) {

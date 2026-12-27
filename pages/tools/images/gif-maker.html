@@ -2046,7 +2046,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <script>
     (function() {
       "use strict";
-      
+
       function setStatus(text, isError = false) {
         const el = document.getElementById('global-status');
         if (el) {
@@ -2065,7 +2065,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         });
       }
 
-      
+
     const drop = document.getElementById('gif-drop');
     const fileInput = document.getElementById('gif-file');
     const delaySlider = document.getElementById('gif-delay');
@@ -2079,6 +2079,43 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     let animTimer = null;
 
     drop.addEventListener('click', () => fileInput.click());
+    drop.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        fileInput.click();
+      }
+    });
+    drop.setAttribute('role', 'button');
+    drop.setAttribute('tabindex', '0');
+    drop.setAttribute('aria-label', 'Upload image frames for animation');
+
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+      drop.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+      }, false);
+    });
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+      drop.addEventListener(eventName, () => {
+        drop.classList.add('dragover');
+      }, false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+      drop.addEventListener(eventName, () => {
+        drop.classList.remove('dragover');
+      }, false);
+    });
+
+    drop.addEventListener('drop', (e) => {
+      const dt = e.dataTransfer;
+      const files = dt.files;
+      fileInput.files = files;
+      const event = new Event('change', { bubbles: true });
+      fileInput.dispatchEvent(event);
+    }, false);
+
     delaySlider.addEventListener('input', () => {
       delayVal.textContent = delaySlider.value;
       startAnim();
@@ -2086,30 +2123,52 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
 
     fileInput.addEventListener('change', (e) => {
       const files = Array.from(e.target.files);
-      if (!files.length) return;
+      if (!files.length) {
+        setStatus('No files selected', true);
+        frameInfo.textContent = '0 frames queued. Upload images to preview animation.';
+        return;
+      }
 
       frames = [];
       let loaded = 0;
+      let failed = 0;
 
       files.forEach((f) => {
         const r = new FileReader();
+        r.onerror = () => {
+          failed++;
+          loaded++;
+          if (loaded === files.length) finishLoading();
+        };
         r.onload = (evt) => {
           const img = new Image();
+          img.onerror = () => {
+            failed++;
+            loaded++;
+            if (loaded === files.length) finishLoading();
+          };
           img.onload = () => {
             frames.push(img);
             loaded++;
-            if (loaded === files.length) {
-              frameInfo.textContent = frames.length + ' frames loaded into animation queue.';
-              canvas.width = frames[0].width;
-              canvas.height = frames[0].height;
-              startAnim();
-              setStatus('Loaded ' + frames.length + ' frames.');
-            }
+            if (loaded === files.length) finishLoading();
           };
           img.src = evt.target.result;
         };
         r.readAsDataURL(f);
       });
+
+      function finishLoading() {
+        if (frames.length === 0) {
+          setStatus('No valid images loaded', true);
+          frameInfo.textContent = '0 frames queued. Upload images to preview animation.';
+          return;
+        }
+        frameInfo.textContent = frames.length + ' frames loaded' + (failed > 0 ? ' (' + failed + ' failed)' : '') + '.';
+        canvas.width = frames[0].width;
+        canvas.height = frames[0].height;
+        startAnim();
+        setStatus('Loaded ' + frames.length + ' frame' + (frames.length !== 1 ? 's' : '') + '.');
+      }
     });
 
     function startAnim() {
@@ -2123,7 +2182,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         currentFrame = (currentFrame + 1) % frames.length;
       }, parseInt(delaySlider.value));
     }
-  
+
 
     })();
   </script>

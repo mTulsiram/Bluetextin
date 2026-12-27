@@ -1785,7 +1785,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -1989,8 +1989,8 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       <div class="ide-panel-title">More Units</div>
       <label for="rad-gy">Gray (Gy)</label>
       <input id="rad-gy" type="number" class="ide-input" placeholder="1">
-      <label class="mt-2">Röntgen equivalent man (rem)</label>
-      <input id="rad-mrem" aria-label="Millirem (mrem)" type="number" class="ide-input" placeholder="100000">
+      <label class="mt-2" for="rad-mrem">Millirem (mrem)</label>
+      <input id="rad-mrem" type="number" class="ide-input" placeholder="100000">
     </div></div>
     </div>
   </main>
@@ -2063,6 +2063,12 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     });
     document.getElementById('rad-rem').addEventListener('input', function() {
       updateRadFromSv((parseFloat(this.value) || 0) / 100);
+    });
+    document.getElementById('rad-gy').addEventListener('input', function() {
+      updateRadFromSv((parseFloat(this.value) || 0));
+    });
+    document.getElementById('rad-mrem').addEventListener('input', function() {
+      updateRadFromSv((parseFloat(this.value) || 0) / 100000);
     });
   })();
   </script>

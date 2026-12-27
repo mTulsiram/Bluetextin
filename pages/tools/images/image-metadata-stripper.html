@@ -2001,7 +2001,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <div class="ide-panel">
     <div class="ide-panel-title">EXIF Attestation Guard</div>
     <div class="drop-zone" id="strip-drop">Drag & Drop Image to Strip EXIF</div>
-    <input type="file" id="strip-file" aria-label="Upload image file" style="display: none;">
+    <input type="file" id="strip-file" accept="image/*" aria-label="Upload image file" style="display: none;">
     <label class="mt-2" for="strip-attestation">Self-Attestation Signature Text</label>
     <input id="strip-attestation" type="text" class="ide-input" placeholder="e.g. Self-Attested for UPSC 2026">
   </div>
@@ -2072,23 +2072,65 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         });
       }
 
-      
+
   const drop = document.getElementById('strip-drop');
   const file = document.getElementById('strip-file');
   const att = document.getElementById('strip-attestation');
   const canvas = document.getElementById('strip-canvas');
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas && canvas.getContext('2d');
   let loadedImg = null;
 
-  drop.addEventListener('click', () => file.click());
-  file.addEventListener('change', (e) => {
-    const f = e.target.files[0];
-    if (f) loadFile(f);
-  });
+  if (!drop || !file || !att || !canvas || !ctx) {
+    setStatus('Tool setup failed: missing elements', true);
+  }
 
-  att.addEventListener('input', () => drawImageWithWatermark());
+  if (drop) {
+    drop.addEventListener('click', () => file && file.click());
+
+    // Drag and drop support
+    drop.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      drop.style.borderColor = '#61afef';
+      drop.style.backgroundColor = '#252526';
+    });
+
+    drop.addEventListener('dragleave', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      drop.style.borderColor = '#4b4e52';
+      drop.style.backgroundColor = '#1e1e1e';
+    });
+
+    drop.addEventListener('drop', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      drop.style.borderColor = '#4b4e52';
+      drop.style.backgroundColor = '#1e1e1e';
+      const files = e.dataTransfer.files;
+      if (files && files.length > 0) {
+        loadFile(files[0]);
+      }
+    });
+  }
+
+  if (file) {
+    file.addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      if (f) loadFile(f);
+    });
+  }
+
+  if (att) {
+    att.addEventListener('input', () => drawImageWithWatermark());
+  }
 
   function loadFile(f) {
+    if (!f.type.startsWith('image/')) {
+      setStatus('Please select a valid image file', true);
+      return;
+    }
+
     const reader = new FileReader();
     reader.onload = (e) => {
       const img = new Image();
@@ -2097,38 +2139,62 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         drawImageWithWatermark();
         setStatus('Loaded EXIF/IPTC image successfully.');
       };
+      img.onerror = () => {
+        setStatus('Failed to load image file', true);
+        loadedImg = null;
+      };
       img.src = e.target.result;
+    };
+    reader.onerror = () => {
+      setStatus('Failed to read file', true);
     };
     reader.readAsDataURL(f);
   }
 
   function drawImageWithWatermark() {
-    if (!loadedImg) return;
-    canvas.width = loadedImg.width;
-    canvas.height = loadedImg.height;
-    ctx.drawImage(loadedImg, 0, 0);
+    if (!loadedImg || !ctx || !canvas) return;
 
-    const txt = att.value.trim();
-    if (txt) {
-      ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
-      ctx.fillRect(0, canvas.height - 40, canvas.width, 40);
-      ctx.fillStyle = "#fff";
-      ctx.font = "16px sans-serif";
-      ctx.fillText(txt, 15, canvas.height - 15);
+    try {
+      canvas.width = loadedImg.width;
+      canvas.height = loadedImg.height;
+      ctx.drawImage(loadedImg, 0, 0);
+
+      const txt = att && att.value.trim();
+      if (txt) {
+        ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
+        ctx.fillRect(0, canvas.height - 40, canvas.width, 40);
+        ctx.fillStyle = "#fff";
+        ctx.font = "16px sans-serif";
+        ctx.fillText(txt, 15, canvas.height - 15);
+      }
+    } catch (e) {
+      console.error('Canvas draw error:', e);
+      setStatus('Failed to draw image on canvas', true);
     }
   }
 
-  document.getElementById('strip-download').addEventListener('click', () => {
-    if (!loadedImg) return;
-    canvas.toBlob((blob) => {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'stripped-attested.jpg';
-      a.click();
-      setStatus('EXIF Metadata stripped successfully.');
-    }, 'image/jpeg', 0.9);
-  });
+  const downloadBtn = document.getElementById('strip-download');
+  if (downloadBtn) {
+    downloadBtn.addEventListener('click', () => {
+      if (!loadedImg || !canvas) {
+        setStatus('No image loaded. Upload an image first.', true);
+        return;
+      }
+      canvas.toBlob((blob) => {
+        if (!blob) {
+          setStatus('Failed to convert image to JPEG', true);
+          return;
+        }
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'stripped-attested.jpg';
+        a.click();
+        URL.revokeObjectURL(url);
+        setStatus('EXIF Metadata stripped successfully.');
+      }, 'image/jpeg', 0.9);
+    });
+  }
 
 
     })();

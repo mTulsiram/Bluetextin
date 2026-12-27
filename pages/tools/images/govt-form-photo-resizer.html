@@ -2017,7 +2017,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <div class="ide-panel">
     <div class="ide-panel-title">Studio Canvas Preview</div>
     <div class="border rounded text-center p-3" style="min-height: 200px; background: #000;">
-      <canvas id="resize-canvas" style="max-width: 100%; max-height: 300px;"></canvas>
+      <canvas id="resize-canvas" style="max-width: 100%; max-height: 300px;" aria-label="Preview of resized image"></canvas>
     </div>
     <button id="resize-download" class="ide-btn ide-btn-primary mt-2">Download Compliant Image</button>
   </div>
@@ -2062,7 +2062,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <script>
     (function() {
       "use strict";
-      
+
       function setStatus(text, isError = false) {
         const el = document.getElementById('global-status');
         if (el) {
@@ -2071,122 +2071,129 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         }
       }
 
-      function setupCopy(btnId, outputId) {
-        document.getElementById(btnId)?.addEventListener('click', () => {
-          const out = document.getElementById(outputId);
-          if (out) {
-            navigator.clipboard.writeText(out.value || out.textContent);
-            setStatus('Copied to clipboard! ✓');
-          }
-        });
+      const MAX_IMAGE_WIDTH = 2000;
+      const MAX_IMAGE_HEIGHT = 2000;
+
+      const zone = document.getElementById('resize-drop');
+      const fileInput = document.getElementById('resize-file');
+      const preset = document.getElementById('resize-preset');
+      const targetKb = document.getElementById('resize-target-kb');
+      const kbVal = document.getElementById('kb-val');
+      const canvas = document.getElementById('resize-canvas');
+      const ctx = canvas.getContext('2d');
+      let loadedImg = null;
+      let cachedBlob = null;
+
+      zone.addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) loadFile(file);
+      });
+
+      zone.addEventListener('dragover', (e) => { e.preventDefault(); });
+      zone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        const file = e.dataTransfer.files[0];
+        if (file) loadFile(file);
+      });
+
+      targetKb.addEventListener('input', () => {
+        kbVal.textContent = targetKb.value;
+        if (loadedImg) processImage();
+      });
+
+      preset.addEventListener('change', () => {
+        if (preset.value === 'ssc-photo') {
+          targetKb.value = 35;
+        } else if (preset.value === 'ssc-sign') {
+          targetKb.value = 15;
+        } else {
+          targetKb.value = 80;
+        }
+        kbVal.textContent = targetKb.value;
+        if (loadedImg) processImage();
+      });
+
+      function loadFile(file) {
+        if (!file.type.startsWith('image/')) {
+          setStatus('Please upload an image file.', true);
+          return;
+        }
+        const r = new FileReader();
+        r.onerror = () => {
+          setStatus('Failed to read file.', true);
+        };
+        r.onload = (event) => {
+          const img = new Image();
+          img.onerror = () => {
+            setStatus('Invalid image file.', true);
+          };
+          img.onload = () => {
+            loadedImg = img;
+            processImage();
+          };
+          img.src = event.target.result;
+        };
+        r.readAsDataURL(file);
       }
 
-      
-  const zone = document.getElementById('resize-drop');
-  const fileInput = document.getElementById('resize-file');
-  const preset = document.getElementById('resize-preset');
-  const targetKb = document.getElementById('resize-target-kb');
-  const kbVal = document.getElementById('kb-val');
-  const canvas = document.getElementById('resize-canvas');
-  const ctx = canvas.getContext('2d');
-  let loadedImg = null;
-
-  zone.addEventListener('click', () => fileInput.click());
-  fileInput.addEventListener('change', (e) => {
-    const file = e.target.files[0];
-    if (file) loadFile(file);
-  });
-
-  zone.addEventListener('dragover', (e) => { e.preventDefault(); });
-  zone.addEventListener('drop', (e) => {
-    e.preventDefault();
-    const file = e.dataTransfer.files[0];
-    if (file) loadFile(file);
-  });
-
-  targetKb.addEventListener('input', () => {
-    kbVal.textContent = targetKb.value;
-    if (loadedImg) processImage();
-  });
-
-  preset.addEventListener('change', () => {
-    if (preset.value === 'ssc-photo') {
-      targetKb.value = 35;
-    } else if (preset.value === 'ssc-sign') {
-      targetKb.value = 15;
-    } else {
-      targetKb.value = 80;
-    }
-    kbVal.textContent = targetKb.value;
-    if (loadedImg) processImage();
-  });
-
-  function loadFile(file) {
-    const r = new FileReader();
-    r.onload = (event) => {
-      const img = new Image();
-      img.onload = () => {
-        loadedImg = img;
-        processImage();
-      };
-      img.src = event.target.result;
-    };
-    r.readAsDataURL(file);
-  }
-
-  function processImage() {
-    if (!loadedImg) return;
-    let w = 350;
-    let h = 450;
-    if (preset.value === 'ssc-sign') {
-      w = 140;
-      h = 60;
-    } else if (preset.value === 'pan-doc') {
-      w = loadedImg.width;
-      h = loadedImg.height;
-    }
-    
-    canvas.width = w;
-    canvas.height = h;
-    ctx.drawImage(loadedImg, 0, 0, w, h);
-    
-    const targetSize = parseInt(targetKb.value) * 1024;
-    let qMin = 0.01;
-    let qMax = 0.99;
-    let q = 0.75;
-    let finalBlob = null;
-
-    function search() {
-      canvas.toBlob((blob) => {
-        if (!blob) return;
-        if (blob.size > targetSize) {
-          qMax = q;
-        } else {
-          qMin = q;
-          finalBlob = blob;
+      function processImage() {
+        if (!loadedImg) return;
+        let w = 350;
+        let h = 450;
+        if (preset.value === 'ssc-sign') {
+          w = 140;
+          h = 60;
+        } else if (preset.value === 'pan-doc') {
+          w = Math.min(loadedImg.width, MAX_IMAGE_WIDTH);
+          h = Math.min(loadedImg.height, MAX_IMAGE_HEIGHT);
         }
-        q = (qMin + qMax) / 2;
-        if (qMax - qMin > 0.05) {
-          search();
-        } else {
-          setStatus('Sized to ' + (finalBlob ? (finalBlob.size / 1024).toFixed(1) : 0) + ' KB successfully.');
+
+        canvas.width = w;
+        canvas.height = h;
+        ctx.drawImage(loadedImg, 0, 0, w, h);
+
+        const targetSize = parseInt(targetKb.value) * 1024;
+        let qMin = 0.01;
+        let qMax = 0.99;
+        let q = 0.75;
+        let finalBlob = null;
+        let finalQuality = 0.75;
+
+        function search() {
+          canvas.toBlob((blob) => {
+            if (!blob) return;
+            if (blob.size > targetSize) {
+              qMax = q;
+            } else {
+              qMin = q;
+              finalBlob = blob;
+              finalQuality = q;
+            }
+            q = (qMin + qMax) / 2;
+            if (qMax - qMin > 0.05) {
+              search();
+            } else {
+              cachedBlob = finalBlob;
+              setStatus('Sized to ' + (finalBlob ? (finalBlob.size / 1024).toFixed(1) : 0) + ' KB successfully.');
+            }
+          }, 'image/jpeg', q);
         }
-      }, 'image/jpeg', q);
-    }
-    search();
-  }
+        search();
+      }
 
-  document.getElementById('resize-download').addEventListener('click', () => {
-    canvas.toBlob((blob) => {
-      if (!blob) return;
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'compliant-image.jpg';
-      a.click();
-    }, 'image/jpeg', 0.8);
-  });
-
+      document.getElementById('resize-download').addEventListener('click', () => {
+        if (!cachedBlob) {
+          setStatus('Please upload and process an image first.', true);
+          return;
+        }
+        const url = URL.createObjectURL(cachedBlob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'compliant-image.jpg';
+        a.click();
+        URL.revokeObjectURL(url);
+      });
 
     })();
   </script>

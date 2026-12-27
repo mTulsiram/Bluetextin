@@ -1877,7 +1877,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -2198,11 +2198,18 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         else if (op.value === 'NOR') res = ~(valA | valB);
 
         // Clamp to bit size
-        const mask = (1 << bits) - 1;
-        res = res & mask;
+        const mask = Math.pow(2, bits) - 1;
+        res = (res & mask) >>> 0;
+
+        // Calculate two's complement signed value
+        let signedValue = res;
+        const signBitSet = res >= Math.pow(2, bits - 1);
+        if (signBitSet) {
+          signedValue = res - Math.pow(2, bits);
+        }
 
         result.value = res.toString(2).padStart(bits, '0');
-        comp.value = "Sign bit: " + (res & (1 << (bits - 1)) ? '1 (Negative)' : '0 (Positive)') + "\nValue (Decimal): " + res;
+        comp.value = "Sign bit: " + (signBitSet ? '1 (Negative)' : '0 (Positive)') + "\nValue (Decimal): " + signedValue;
         setStatus('Bitwise math recalculated.');
       }
 

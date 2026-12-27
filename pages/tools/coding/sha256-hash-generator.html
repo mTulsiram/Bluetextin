@@ -1890,7 +1890,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -2086,7 +2086,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         
       <div class="ide-panel">
         <div class="ide-panel-title">Inputs</div>
-        <div class="drop-zone" id="sha-drop">Drag & Drop file to compute SHA-256 Checksum</div>
+        <div class="drop-zone" id="sha-drop" role="region" aria-label="File drop zone - drag and drop a file to compute SHA-256 checksum" tabindex="0">Drag & Drop file to compute SHA-256 Checksum</div>
         <textarea id="sha-input" aria-label="Text to hash" class="ide-input" rows="8" placeholder="Type text or drop file..."></textarea>
         <div class="ide-control-group">
           <button id="sha-gen" class="ide-btn ide-btn-primary">Generate SHA-256</button>
@@ -2184,6 +2184,13 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
           if (file) {
             const reader = new FileReader();
             reader.onload = (event) => callback(event.target.result, file.name);
+            reader.onerror = () => {
+              const statusEl = document.getElementById('global-status');
+              if (statusEl) {
+                statusEl.textContent = 'Error reading file';
+                statusEl.className = 'ide-status ide-error';
+              }
+            };
             reader.readAsText(file);
           }
         });
@@ -2211,20 +2218,36 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       const bulkMode = document.getElementById('sha-bulk');
 
       setupDragDrop('sha-drop', async (text, name) => {
-        output.value = await computeSHA256(text);
-        input.value = "File: " + name;
-        setStatus('Computed SHA-256 for dropped file.');
+        if (!output || !input) {
+          setStatus('Required elements not found', true);
+          return;
+        }
+        try {
+          output.value = await computeSHA256(text);
+          input.value = "File: " + name;
+          setStatus('Computed SHA-256 for dropped file.');
+        } catch (error) {
+          setStatus('Error processing file: ' + error.message, true);
+        }
       });
 
-      document.getElementById('sha-gen').addEventListener('click', async () => {
-        if (bulkMode.checked) {
-          const lines = input.value.split('\n');
-          const hashedLines = await Promise.all(lines.map(line => computeSHA256(line)));
-          output.value = hashedLines.join('\n');
-        } else {
-          output.value = await computeSHA256(input.value);
+      document.getElementById('sha-gen')?.addEventListener('click', async () => {
+        if (!input || !output) {
+          setStatus('Required elements not found', true);
+          return;
         }
-        setStatus('SHA-256 hash computed.');
+        try {
+          if (bulkMode?.checked) {
+            const lines = input.value.split('\n');
+            const hashedLines = await Promise.all(lines.map(line => computeSHA256(line)));
+            output.value = hashedLines.join('\n');
+          } else {
+            output.value = await computeSHA256(input.value);
+          }
+          setStatus('SHA-256 hash computed.');
+        } catch (error) {
+          setStatus('Error computing hash: ' + error.message, true);
+        }
       });
       setupCopy('sha-copy', 'sha-output');
     

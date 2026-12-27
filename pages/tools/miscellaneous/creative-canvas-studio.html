@@ -1877,7 +1877,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -2083,8 +2083,8 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   </div>
   <div class="ide-panel">
     <div class="ide-panel-title">Interactive Viewport</div>
-    <div class="border rounded bg-white text-center p-2" style="height: 320px;">
-      <canvas id="design-canvas" width="400" height="300" style="max-width: 100%; height: 100%; cursor: crosshair;"></canvas>
+    <div class="border rounded bg-white text-center p-2" style="height: 320px; position: relative; overflow: auto;">
+      <canvas id="design-canvas" width="400" height="300" style="max-width: 100%; height: auto; display: block; cursor: crosshair; margin: 0 auto;"></canvas>
     </div>
   </div>
 
@@ -2170,22 +2170,59 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   const color = document.getElementById('brush-color');
   let drawing = false;
 
-  canvas.addEventListener('mousedown', (e) => {
+  function getCanvasCoords(e) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    let clientX, clientY;
+    if (e.touches) {
+      clientX = e.touches[0].clientX;
+      clientY = e.touches[0].clientY;
+    } else {
+      clientX = e.clientX;
+      clientY = e.clientY;
+    }
+    return {
+      x: (clientX - rect.left) * scaleX,
+      y: (clientY - rect.top) * scaleY
+    };
+  }
+
+  function startDrawing(e) {
+    e.preventDefault();
     drawing = true;
+    const coords = getCanvasCoords(e);
     ctx.beginPath();
     ctx.lineWidth = weight.value;
     ctx.strokeStyle = color.value;
     ctx.lineCap = 'round';
-    ctx.moveTo(e.offsetX, e.offsetY);
-  });
+    ctx.lineJoin = 'round';
+    ctx.moveTo(coords.x, coords.y);
+  }
 
-  canvas.addEventListener('mousemove', (e) => {
+  function continueDrawing(e) {
     if (!drawing) return;
-    ctx.lineTo(e.offsetX, e.offsetY);
+    e.preventDefault();
+    const coords = getCanvasCoords(e);
+    ctx.lineTo(coords.x, coords.y);
     ctx.stroke();
-  });
+  }
 
-  canvas.addEventListener('mouseup', () => drawing = false);
+  function stopDrawing(e) {
+    if (drawing) {
+      e.preventDefault();
+      drawing = false;
+    }
+  }
+
+  canvas.addEventListener('mousedown', startDrawing);
+  canvas.addEventListener('mousemove', continueDrawing);
+  canvas.addEventListener('mouseup', stopDrawing);
+  canvas.addEventListener('mouseleave', stopDrawing);
+
+  canvas.addEventListener('touchstart', startDrawing, { passive: false });
+  canvas.addEventListener('touchmove', continueDrawing, { passive: false });
+  canvas.addEventListener('touchend', stopDrawing, { passive: false });
 
   document.getElementById('canvas-clear').addEventListener('click', () => {
     ctx.clearRect(0, 0, canvas.width, canvas.height);

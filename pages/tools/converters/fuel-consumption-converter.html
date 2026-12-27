@@ -1785,7 +1785,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -2043,24 +2043,37 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <script>
   (function(){
     "use strict";
-    function setStatus(text, isError) {
-      const el = document.getElementById('global-status');
-      if (el) { el.textContent = text; el.className = isError ? 'ide-status ide-error' : 'ide-status'; }
+
+    function clearAllOutputs() {
+      document.getElementById('fuel-kmpl').value = '';
+      document.getElementById('fuel-l100km').value = '';
+      document.getElementById('fuel-mpg-uk').value = '';
     }
-    
+
     document.getElementById('fuel-mpg').addEventListener('input', function() {
       const mpg = parseFloat(this.value) || 0;
-      const kmpl = mpg * 0.425144;
-      document.getElementById('fuel-kmpl').value = Number(kmpl.toPrecision(6));
-      document.getElementById('fuel-l100km').value = mpg > 0 ? Number((100 / kmpl).toPrecision(6)) : '';
-      document.getElementById('fuel-mpg-uk').value = Number((mpg * 1.20095).toPrecision(6));
+      if (mpg <= 0) {
+        clearAllOutputs();
+      } else {
+        const kmpl = mpg * 0.425144;
+        document.getElementById('fuel-kmpl').value = Number(kmpl.toPrecision(6));
+        document.getElementById('fuel-l100km').value = Number((100 / kmpl).toPrecision(6));
+        document.getElementById('fuel-mpg-uk').value = Number((mpg * 1.20095).toPrecision(6));
+      }
     });
+
     document.getElementById('fuel-kmpl').addEventListener('input', function() {
       const kmpl = parseFloat(this.value) || 0;
-      const mpg = kmpl / 0.425144;
-      document.getElementById('fuel-mpg').value = Number(mpg.toPrecision(6));
-      document.getElementById('fuel-l100km').value = kmpl > 0 ? Number((100 / kmpl).toPrecision(6)) : '';
-      document.getElementById('fuel-mpg-uk').value = Number((mpg * 1.20095).toPrecision(6));
+      if (kmpl <= 0) {
+        document.getElementById('fuel-mpg').value = '';
+        document.getElementById('fuel-l100km').value = '';
+        document.getElementById('fuel-mpg-uk').value = '';
+      } else {
+        const mpg = kmpl / 0.425144;
+        document.getElementById('fuel-mpg').value = Number(mpg.toPrecision(6));
+        document.getElementById('fuel-l100km').value = Number((100 / kmpl).toPrecision(6));
+        document.getElementById('fuel-mpg-uk').value = Number((mpg * 1.20095).toPrecision(6));
+      }
     });
   })();
   </script>

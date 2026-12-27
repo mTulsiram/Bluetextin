@@ -1760,7 +1760,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Image & Grid Settings</div>
-      <div class="drop-zone" id="split-drop">Click / Drag Image File</div>
+      <div class="drop-zone" id="split-drop" role="button" aria-label="Click or drag an image file to upload" tabindex="0">Click / Drag Image File</div>
       <input type="file" id="split-file" aria-label="Choose image to split" style="display: none;" accept="image/*">
       <label class="mt-2" for="split-cols">Columns</label>
       <input id="split-cols" type="number" class="ide-input" min="1" max="10" value="2">
@@ -1785,20 +1785,30 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     }
     
     let splitImg = null;
-    document.getElementById('split-drop').addEventListener('click', () => document.getElementById('split-file').click());
+    const dropZone = document.getElementById('split-drop');
+    function triggerFileInput() { document.getElementById('split-file').click(); }
+    dropZone.addEventListener('click', triggerFileInput);
+    dropZone.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        triggerFileInput();
+      }
+    });
     document.getElementById('split-file').addEventListener('change', e => {
       const f = e.target.files[0];
       if (!f) return;
       const r = new FileReader();
+      r.onerror = () => { setStatus('Failed to read file', true); };
       r.onload = evt => {
         const img = new Image();
         img.onload = () => { splitImg = img; setStatus('Image loaded. Click Split.'); };
+        img.onerror = () => { splitImg = null; setStatus('Invalid image file', true); };
         img.src = evt.target.result;
       };
       r.readAsDataURL(f);
     });
     document.getElementById('split-btn').addEventListener('click', () => {
-      if (!splitImg) return;
+      if (!splitImg) { setStatus('Please load an image first', true); return; }
       const cols = parseInt(document.getElementById('split-cols').value) || 2;
       const rows = parseInt(document.getElementById('split-rows').value) || 2;
       const tileW = Math.floor(splitImg.width / cols);
@@ -1811,6 +1821,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
           cvs.width = tileW; cvs.height = tileH;
           cvs.getContext('2d').drawImage(splitImg, c*tileW, r*tileH, tileW, tileH, 0, 0, tileW, tileH);
           cvs.style.cssText = 'max-width:100px;max-height:100px;border:1px solid #444;border-radius:4px;';
+          cvs.setAttribute('aria-label', 'Tile at row ' + r + ' column ' + c + '. Click to download as JPEG.');
           cvs.title = 'tile_' + r + '_' + c + '.jpg';
           cvs.style.cursor = 'pointer';
           cvs.addEventListener('click', () => {

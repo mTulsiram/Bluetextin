@@ -1785,7 +1785,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -1978,15 +1978,15 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Sleep Calculator</div>
-      <label for="sleep-wakeup">I want to wake up at</label>
+      <label class="form-label" for="sleep-wakeup">I want to wake up at</label>
       <input id="sleep-wakeup" type="time" class="ide-input" value="07:00">
-      <label class="mt-2" for="sleep-bedtime">OR: I plan to sleep at</label>
+      <label class="form-label mt-2" for="sleep-bedtime">OR: I plan to sleep at</label>
       <input id="sleep-bedtime" type="time" class="ide-input" value="23:00">
       <button id="sleep-calc-wake" class="ide-btn ide-btn-primary mt-2">When should I sleep?</button>
       <button id="sleep-calc-bed" class="ide-btn mt-2">When will I wake up?</button>
     </div>
     <div class="ide-panel">
-      <div class="ide-panel-title">Optimal Times (5–6 Sleep Cycles)</div>
+      <div class="ide-panel-title">Optimal Times (3–6 Sleep Cycles)</div>
       <div id="sleep-output" aria-live="polite" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 180px;"></div>
     </div></div>
     </div>
@@ -2061,6 +2061,10 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     }
     document.getElementById('sleep-calc-wake').addEventListener('click', () => {
       const wakeup = document.getElementById('sleep-wakeup').value;
+      if (!wakeup) {
+        setStatus('Please enter a wake-up time', true);
+        return;
+      }
       const times = sleepTimes(wakeup, 'back');
       document.getElementById('sleep-output').innerHTML =
         '<p style="color:#abb2bf;font-size:0.85rem">To wake at ' + wakeup + ', go to sleep at:</p>' +
@@ -2069,6 +2073,10 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     });
     document.getElementById('sleep-calc-bed').addEventListener('click', () => {
       const bedtime = document.getElementById('sleep-bedtime').value;
+      if (!bedtime) {
+        setStatus('Please enter a bedtime', true);
+        return;
+      }
       const times = sleepTimes(bedtime, 'forward');
       document.getElementById('sleep-output').innerHTML =
         '<p style="color:#abb2bf;font-size:0.85rem">If you sleep at ' + bedtime + ', wake up at:</p>' +

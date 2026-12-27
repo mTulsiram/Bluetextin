@@ -1877,7 +1877,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -2066,7 +2066,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     <div class="ide-container">
       <div class="ide-header">
         <h1 class="ide-title">Chronometer & Linguistic Hub</h1>
-        <div class="ide-status" id="global-status" role="status" aria-live="polite">Hardware Studio Active</div>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
       
       <div class="ide-body">
@@ -2081,7 +2081,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   </div>
   <div class="ide-panel">
     <div class="ide-panel-title">Millisecond Clock</div>
-    <input id="chrono-time" aria-label="Elapsed time" class="ide-output" style="font-size: 1.5rem; text-align: center;" readonly value="00:00:00.000">
+    <input id="chrono-time" aria-label="Elapsed time" class="ide-output" style="font-size: 1.5rem; text-align: center;" readonly value="00:00.000">
   </div>
 
       </div>
@@ -2170,7 +2170,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     const delta = elapsed + (now - timeStart);
     const ms = Math.floor(delta % 1000);
     const s = Math.floor((delta / 1000) % 60);
-    const m = Math.floor((delta / 60000) % 60);
+    const m = Math.floor(delta / 60000);
     
     timeDisp.value = 
       String(m).padStart(2, '0') + ':' + 
@@ -2201,7 +2201,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       timerId = null;
     }
     elapsed = 0;
-    timeDisp.value = '00:00:00.000';
+    timeDisp.value = '00:00.000';
     setStatus('Chronometer reset.');
   });
 

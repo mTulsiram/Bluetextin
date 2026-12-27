@@ -1785,7 +1785,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -2044,7 +2044,11 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     
     document.getElementById('stats-input').addEventListener('input', function() {
       const vals = this.value.split(/[,\s]+/).map(Number).filter((n, _, a) => !isNaN(n) && a.length);
-      if (!vals.length) return;
+      if (!vals.length) {
+        document.getElementById('stats-output').innerHTML = '';
+        setStatus('Enter numbers to calculate');
+        return;
+      }
       const mean = vals.reduce((a,b) => a+b, 0) / vals.length;
       const sorted = [...vals].sort((a,b) => a-b);
       const n = vals.length;

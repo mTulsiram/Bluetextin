@@ -1785,7 +1785,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -1987,6 +1987,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       <div class="ide-control-group mt-2">
         <button id="pom-start" class="ide-btn ide-btn-primary">Start Focus</button>
         <button id="pom-break" class="ide-btn">Short Break</button>
+        <button id="pom-long-break" class="ide-btn">Long Break</button>
         <button id="pom-reset" class="ide-btn">Reset</button>
       </div>
     </div>
@@ -2086,9 +2087,16 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       startTimer(mins * 60, 'BREAK', '#98c379');
       setStatus('Break started...');
     });
+    document.getElementById('pom-long-break').addEventListener('click', () => {
+      const mins = parseInt(document.getElementById('pom-long').value) || 15;
+      startTimer(mins * 60, 'LONG BREAK', '#a89f4f');
+      setStatus('Long break started...');
+    });
     document.getElementById('pom-reset').addEventListener('click', () => {
       clearInterval(pomTimer); pomRunning = false;
       pomDisplay.textContent = '25:00'; pomPhase.textContent = 'FOCUS';
+      pomPhase.style.color = '#abb2bf'; pomDisplay.style.color = '#61afef';
+      pomPomodoros = 0; pomCount.textContent = 'Pomodoro #1';
       setStatus('Timer reset.');
     });
   })();

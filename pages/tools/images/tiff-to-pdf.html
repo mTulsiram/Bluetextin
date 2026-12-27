@@ -1855,23 +1855,23 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <h1 class="ide-title">TIFF to PDF Converter</h1>
-        <div class="ide-status" id="global-status" role="status" aria-live="polite">Visual Sandbox Ready</div>
+        <h1 class="ide-title">Image Canvas Preview</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready for image upload</div>
       </div>
       
       <div class="ide-body">
         
   <div class="ide-panel">
-    <div class="ide-panel-title">TIFF Dropzone</div>
-    <div class="drop-zone" id="tiff-drop">Click / Drag TIFF Image File</div>
+    <div class="ide-panel-title">Image Dropzone</div>
+    <div class="drop-zone" id="tiff-drop">Click / Drag Image File</div>
     <input type="file" id="tiff-file" aria-label="Choose image file" style="display: none;" accept="image/*">
   </div>
   <div class="ide-panel">
-    <div class="ide-panel-title">PDF Preview Canvas</div>
+    <div class="ide-panel-title">Canvas Preview</div>
     <div class="border rounded text-center p-3 bg-dark">
       <canvas id="tiff-canvas" style="max-width: 100%; max-height: 300px;"></canvas>
     </div>
-    <button id="tiff-download" class="ide-btn ide-btn-primary mt-2">Export to PDF</button>
+    <button id="tiff-download" class="ide-btn ide-btn-primary mt-2" aria-label="Download canvas preview as PNG image">Download as PNG</button>
   </div>
 
       </div>
@@ -1893,11 +1893,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         }
       }
 
-      
+
   const drop = document.getElementById('tiff-drop');
   const file = document.getElementById('tiff-file');
   const canvas = document.getElementById('tiff-canvas');
   const ctx = canvas.getContext('2d');
+  if (!ctx) {
+    setStatus('Canvas context error', true);
+  }
   let loadedImg = null;
 
   drop.addEventListener('click', () => file.click());
@@ -1911,18 +1914,47 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
           loadedImg = img;
           canvas.width = img.width;
           canvas.height = img.height;
-          ctx.drawImage(img, 0, 0);
-          setStatus('Loaded TIFF image successfully.');
+          if (ctx) {
+            ctx.drawImage(img, 0, 0);
+            setStatus('Image loaded and ready to download.');
+          }
+        };
+        img.onerror = () => {
+          setStatus('Image format not supported by browser.', true);
         };
         img.src = evt.target.result;
+      };
+      reader.onerror = () => {
+        setStatus('Failed to read file.', true);
       };
       reader.readAsDataURL(f);
     }
   });
 
   document.getElementById('tiff-download').addEventListener('click', () => {
-    if (!loadedImg) return;
-    setStatus('Compiled PDF client-side.');
+    if (!loadedImg || !canvas.width || !canvas.height) {
+      setStatus('Please load an image first.', true);
+      return;
+    }
+    try {
+      canvas.toBlob((blob) => {
+        if (!blob) {
+          setStatus('Failed to convert image to PNG.', true);
+          return;
+        }
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'preview.png';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        setStatus('PNG downloaded successfully.');
+      }, 'image/png');
+    } catch (err) {
+      setStatus('Download failed: ' + err.message, true);
+    }
   });
 
 

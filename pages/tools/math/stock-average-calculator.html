@@ -1785,7 +1785,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -1988,7 +1988,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">Average Cost & P&L</div>
-      <div id="stock-output" aria-live="polite" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 180px;"></div>
+      <div id="stock-output" aria-live="polite" style="padding: 1rem; background: var(--surface-subtle); border-radius: 6px; min-height: 180px;"></div>
       <label for="stock-current" class="mt-2">Current Market Price (₹)</label>
       <input id="stock-current" type="number" class="ide-input" placeholder="Current price">
       <button id="stock-calc" class="ide-btn ide-btn-primary mt-2">Calculate</button>
@@ -2067,11 +2067,15 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         totalQty += qty;
         totalCost += qty * price;
       });
-      if (!totalQty) return;
+      if (!totalQty) {
+        document.getElementById('stock-output').innerHTML = '<div style="color: var(--muted);">Please enter at least one purchase with quantity and price.</div>';
+        setStatus('Enter purchase data first', true);
+        return;
+      }
       const avg = totalCost / totalQty;
       const current = parseFloat(document.getElementById('stock-current').value) || 0;
       const pnl = (current - avg) * totalQty;
-      const pnlPct = ((current - avg) / avg * 100);
+      const pnlPct = avg > 0 ? ((current - avg) / avg * 100) : 0;
       const col = pnl >= 0 ? '#98c379' : '#e06c75';
       document.getElementById('stock-output').innerHTML =
         '<div style="font-size:1.3rem;font-weight:bold;color:#61afef">Avg. Cost: ₹' + avg.toFixed(2) + '</div>' +

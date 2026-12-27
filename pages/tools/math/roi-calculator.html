@@ -1785,7 +1785,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -2049,7 +2049,11 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     document.getElementById('roi-calc').addEventListener('click', () => {
       const invest = parseFloat(document.getElementById('roi-invest').value) || 0;
       const ret = parseFloat(document.getElementById('roi-return').value) || 0;
-      if (!invest) return;
+      if (!invest) {
+        document.getElementById('roi-output').innerHTML = '<div style="color:#e06c75;font-size:1rem;">Please enter an initial investment amount (must be greater than 0)</div>';
+        setStatus('Error: Investment amount required', true);
+        return;
+      }
       const net = ret - invest;
       const roi = ((net / invest) * 100);
       const col = roi >= 0 ? '#98c379' : '#e06c75';

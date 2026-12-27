@@ -1887,7 +1887,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <script>
     (function() {
       "use strict";
-      
+
       function setStatus(text, isError = false) {
         const el = document.getElementById('global-status');
         if (el) {
@@ -1896,22 +1896,48 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         }
       }
 
-      
+
   const drop = document.getElementById('filt-drop');
   const file = document.getElementById('filt-file');
   const bright = document.getElementById('filt-bright');
   const contrast = document.getElementById('filt-contrast');
   const canvas = document.getElementById('filt-canvas');
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas ? canvas.getContext('2d') : null;
   let loadedImg = null;
 
-  drop.addEventListener('click', () => file.click());
-  file.addEventListener('change', (e) => {
-    const f = e.target.files[0];
-    if (f) {
+  if (!canvas || !ctx) {
+    setStatus('Canvas not available.', true);
+  }
+
+  if (drop) {
+    drop.addEventListener('click', () => {
+      if (file) file.click();
+    });
+  }
+
+  if (file) {
+    file.addEventListener('change', (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+
+      if (!f.type.startsWith('image/')) {
+        setStatus('Please upload a valid image file.', true);
+        file.value = '';
+        return;
+      }
+
       const reader = new FileReader();
+      reader.onerror = () => {
+        setStatus('Failed to read file. Please try again.', true);
+        file.value = '';
+      };
       reader.onload = (evt) => {
         const img = new Image();
+        img.onerror = () => {
+          setStatus('Failed to load image. File may be corrupted.', true);
+          loadedImg = null;
+          file.value = '';
+        };
         img.onload = () => {
           loadedImg = img;
           draw();
@@ -1919,19 +1945,32 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         img.src = evt.target.result;
       };
       reader.readAsDataURL(f);
-    }
-  });
-
-  function draw() {
-    if (!loadedImg) return;
-    canvas.width = loadedImg.width;
-    canvas.height = loadedImg.height;
-    ctx.filter = 'brightness(' + bright.value + '%) contrast(' + contrast.value + '%)';
-    ctx.drawImage(loadedImg, 0, 0);
-    setStatus('Filter applied via canvas.');
+    });
   }
 
-  [bright, contrast].forEach(el => el.addEventListener('input', draw));
+  function draw() {
+    if (!loadedImg || !canvas || !ctx) return;
+
+    const maxDisplaySize = 1200;
+    let w = loadedImg.width;
+    let h = loadedImg.height;
+
+    if (w > maxDisplaySize || h > maxDisplaySize) {
+      const scale = Math.min(maxDisplaySize / w, maxDisplaySize / h);
+      w = Math.floor(w * scale);
+      h = Math.floor(h * scale);
+    }
+
+    canvas.width = w;
+    canvas.height = h;
+    ctx.filter = 'brightness(' + bright.value + '%) contrast(' + contrast.value + '%)';
+    ctx.drawImage(loadedImg, 0, 0, w, h);
+    setStatus('Image loaded and filtered.');
+  }
+
+  if (bright && contrast) {
+    [bright, contrast].forEach(el => el.addEventListener('input', draw));
+  }
 
 
     })();

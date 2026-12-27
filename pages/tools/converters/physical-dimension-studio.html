@@ -1877,7 +1877,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -2178,7 +2178,17 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     setStatus('Physical dimensions synchronized.');
   }
 
+  function calculateFromCm() {
+    const val = parseFloat(cm.value) || 0;
+    const sanitized = window.ConverterEngine ? window.ConverterEngine.sanitizeValue : (v) => v;
+    m.value = sanitized(val / 100);
+    inches.value = sanitized((val / 100) * 39.3700787);
+    feet.value = sanitized((val / 100) * 3.2808399);
+    setStatus('Physical dimensions synchronized.');
+  }
+
   m.addEventListener('input', calculate);
+  cm.addEventListener('input', calculateFromCm);
 
 
     })();

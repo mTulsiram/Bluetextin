@@ -2004,11 +2004,13 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     <input id="paint-color" type="color" class="ide-input" value="#61afef">
     <label class="mt-2" for="paint-weight">Brush Thickness</label>
     <input id="paint-weight" type="range" class="ide-input" min="1" max="25" value="5">
+    <button id="paint-clear" class="ide-btn mt-2" type="button">Clear Canvas</button>
+    <button id="paint-save" class="ide-btn ide-btn-primary mt-2" type="button">Download PNG</button>
   </div>
   <div class="ide-panel">
     <div class="ide-panel-title">Paint Canvas View</div>
     <div class="border rounded bg-white" style="height: 300px;">
-      <canvas id="paint-canvas" width="400" height="300" style="max-width: 100%; height: 100%; cursor: crosshair;"></canvas>
+      <canvas id="paint-canvas" width="400" height="300" style="max-width: 100%; height: 100%; cursor: crosshair; touch-action: none;"></canvas>
     </div>
   </div>
 
@@ -2078,22 +2080,49 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   const weight = document.getElementById('paint-weight');
   let drawing = false;
 
-  canvas.addEventListener('mousedown', (e) => {
+  canvas.style.touchAction = 'none';
+  function pos(e) {
+    const r = canvas.getBoundingClientRect();
+    return [(e.clientX - r.left) * canvas.width / r.width, (e.clientY - r.top) * canvas.height / r.height];
+  }
+  canvas.addEventListener('pointerdown', (e) => {
     drawing = true;
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+    const p = pos(e);
     ctx.beginPath();
     ctx.strokeStyle = color.value;
+    ctx.fillStyle = color.value;
     ctx.lineWidth = weight.value;
     ctx.lineCap = 'round';
-    ctx.moveTo(e.offsetX, e.offsetY);
+    ctx.lineJoin = 'round';
+    ctx.arc(p[0], p[1], weight.value / 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(p[0], p[1]);
+    e.preventDefault();
   });
-
-  canvas.addEventListener('mousemove', (e) => {
+  canvas.addEventListener('pointermove', (e) => {
     if (!drawing) return;
-    ctx.lineTo(e.offsetX, e.offsetY);
+    const p = pos(e);
+    ctx.lineTo(p[0], p[1]);
     ctx.stroke();
   });
-
-  canvas.addEventListener('mouseup', () => drawing = false);
+  const stop = () => { drawing = false; };
+  canvas.addEventListener('pointerup', stop);
+  canvas.addEventListener('pointercancel', stop);
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  document.getElementById('paint-clear').addEventListener('click', () => {
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    setStatus('Canvas cleared.');
+  });
+  document.getElementById('paint-save').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = 'painting.png';
+    a.click();
+  });
 
 
     })();

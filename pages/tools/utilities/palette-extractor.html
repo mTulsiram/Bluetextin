@@ -1785,7 +1785,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -1978,8 +1978,8 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Image Palette Extractor</div>
-      <div class="drop-zone" id="pe-drop">Click / Drag Image</div>
-      <input type="file" id="pe-file" style="display: none;" accept="image/*" aria-label="Choose an image">
+      <div class="drop-zone" id="pe-drop" role="button" tabindex="0" aria-label="Click or drag an image file to extract colors">Click / Drag Image</div>
+      <input type="file" id="pe-file" style="display: none;" accept="image/*" aria-label="Choose an image file">
       <label class="mt-2" for="pe-count">Colors to Extract</label>
       <input id="pe-count" type="range" class="ide-input" min="4" max="12" value="6">
     </div>
@@ -2040,22 +2040,30 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <script>
   (function(){
     "use strict";
+    const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
     function setStatus(text, isError) {
       const el = document.getElementById('global-status');
       if (el) { el.textContent = text; el.className = isError ? 'ide-status ide-error' : 'ide-status'; }
     }
-    
+
     let peImg = null;
     document.getElementById('pe-drop').addEventListener('click', () => document.getElementById('pe-file').click());
+    document.getElementById('pe-drop').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); document.getElementById('pe-file').click(); } });
     document.getElementById('pe-file').addEventListener('change', e => {
       const f = e.target.files[0];
       if (!f) return;
+      if (f.size > MAX_FILE_SIZE) {
+        setStatus('File too large (max 10 MB)', true);
+        return;
+      }
       const r = new FileReader();
       r.onload = evt => {
         const img = new Image();
         img.onload = () => { peImg = img; extractPalette(); };
+        img.onerror = () => { setStatus('Invalid image file', true); };
         img.src = evt.target.result;
       };
+      r.onerror = () => { setStatus('Failed to read file', true); };
       r.readAsDataURL(f);
     });
     document.getElementById('pe-count').addEventListener('input', extractPalette);
@@ -2078,7 +2086,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       colors.forEach(hex => {
         const s = document.createElement('div');
         s.style.cssText = 'flex:1 1 70px;height:50px;background:' + hex + ';border-radius:6px;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;padding:2px;font-size:10px;color:#fff;text-shadow:0 1px 2px #000;font-weight:bold;';
-        s.textContent = hex; s.title = 'Click to copy';
+        s.textContent = hex; s.title = 'Click to copy'; s.role = 'button';
         s.addEventListener('click', () => { navigator.clipboard.writeText(hex); setStatus('Copied ' + hex + '!'); });
         container.appendChild(s);
       });

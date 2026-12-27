@@ -1877,7 +1877,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -2161,30 +2161,34 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   const birth = document.getElementById('chrono-birth');
   const age = document.getElementById('chrono-age');
 
-  function calculate() {
-    const dob = new Date(birth.value);
-    const now = new Date();
-    if (isNaN(dob.getTime())) return;
+  if (!birth || !age) {
+    setStatus('Age calculator elements not found', true);
+  } else {
+    function calculate() {
+      const dob = new Date(birth.value);
+      const now = new Date();
+      if (isNaN(dob.getTime())) return;
 
-    let years = now.getFullYear() - dob.getFullYear();
-    let months = now.getMonth() - dob.getMonth();
-    let days = now.getDate() - dob.getDate();
+      let years = now.getFullYear() - dob.getFullYear();
+      let months = now.getMonth() - dob.getMonth();
+      let days = now.getDate() - dob.getDate();
 
-    if (days < 0) {
-      months--;
-      days += new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+      if (days < 0) {
+        months--;
+        days += new Date(now.getFullYear(), now.getMonth(), 0).getDate();
+      }
+      if (months < 0) {
+        years--;
+        months += 12;
+      }
+
+      age.value = years + " Years, " + months + " Months, " + days + " Days elapsed since birth.";
+      setStatus('Chronology calculated.');
     }
-    if (months < 0) {
-      years--;
-      months += 12;
-    }
 
-    age.value = years + " Years, " + months + " Months, " + days + " Days elapsed since birth.";
-    setStatus('Chronology calculated.');
+    birth.addEventListener('input', calculate);
+    calculate();
   }
-
-  birth.addEventListener('input', calculate);
-  calculate();
 
 
     })();

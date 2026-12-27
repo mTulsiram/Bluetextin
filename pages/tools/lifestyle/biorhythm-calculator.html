@@ -1785,7 +1785,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -1979,9 +1979,9 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     <div class="ide-panel">
       <div class="ide-panel-title">Biorhythm Input</div>
       <label for="bio-dob">Date of Birth</label>
-      <input id="bio-dob" type="date" class="ide-input">
+      <input id="bio-dob" type="date" class="ide-input" required aria-required="true">
       <label class="mt-2" for="bio-target">Target Date</label>
-      <input id="bio-target" type="date" class="ide-input">
+      <input id="bio-target" type="date" class="ide-input" required aria-required="true">
       <button id="bio-calc" class="ide-btn ide-btn-primary mt-2">Calculate Biorhythm</button>
     </div>
     <div class="ide-panel">
@@ -2047,7 +2047,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       const el = document.getElementById('global-status');
       if (el) { el.textContent = text; el.className = isError ? 'ide-status ide-error' : 'ide-status'; }
     }
-    
+
     document.getElementById('bio-calc').addEventListener('click', () => {
       const dob = new Date(document.getElementById('bio-dob').value);
       const target = new Date(document.getElementById('bio-target').value);

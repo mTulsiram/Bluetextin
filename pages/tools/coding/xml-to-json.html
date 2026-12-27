@@ -1890,7 +1890,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -2197,59 +2197,8 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         });
       }
 
-      
-      document.getElementById('xmlj-run').addEventListener('click', () => {
-        const xml = document.getElementById('xmlj-input').value;
-        try {
-          const parser = new DOMParser();
-          const xmlDoc = parser.parseFromString(xml, "text/xml");
-          
-          function xmlToJson(xmlNode) {
-            let obj = {};
-            if (xmlNode.nodeType === 1) {
-              if (xmlNode.attributes.length > 0) {
-                obj["@attributes"] = {};
-                for (let j = 0; j < xmlNode.attributes.length; j++) {
-                  const attribute = xmlNode.attributes.item(j);
-                  obj["@attributes"][attribute.nodeName] = attribute.nodeValue;
-                }
-              }
-            } else if (xmlNode.nodeType === 3) {
-              obj = xmlNode.nodeValue.trim();
-            }
-            if (xmlNode.hasChildNodes()) {
-              for (let i = 0; i < xmlNode.childNodes.length; i++) {
-                const item = xmlNode.childNodes.item(i);
-                const nodeName = item.nodeName;
-                if (nodeName === "#text" && xmlNode.childNodes.length === 1) {
-                  obj = item.nodeValue.trim();
-                  continue;
-                }
-                if (nodeName === "#text") continue;
-                if (typeof obj[nodeName] === "undefined") {
-                  obj[nodeName] = xmlToJson(item);
-                } else {
-                  if (typeof obj[nodeName].push === "undefined") {
-                    const old = obj[nodeName];
-                    obj[nodeName] = [];
-                    obj[nodeName].push(old);
-                  }
-                  obj[nodeName].push(xmlToJson(item));
-                }
-              }
-            }
-            return obj;
-          }
+      // XML to JSON converter is handled by tools-handler.js with better error handling
 
-          document.getElementById('xmlj-output').value = JSON.stringify(xmlToJson(xmlDoc.documentElement), null, 2);
-          setStatus('XML successfully converted to JSON.');
-        } catch(e) {
-          document.getElementById('xmlj-output').value = 'Error converting: ' + e.message;
-          setStatus('Conversion error.', true);
-        }
-      });
-      setupCopy('xmlj-copy', 'xmlj-output');
-    
 
     })();
   </script>

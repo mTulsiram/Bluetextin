@@ -1890,7 +1890,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -2150,70 +2150,6 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   </div>
 </footer>
 <!-- FOOTER_END --></div>
-  
-  
-  <script>
-    (function() {
-      "use strict";
-      
-      // Shared helpers
-      function setStatus(text, isError = false) {
-        const el = document.getElementById('global-status');
-        if (el) {
-          el.textContent = text;
-          el.className = isError ? 'ide-status ide-error' : 'ide-status';
-        }
-      }
-
-      function setupDragDrop(zoneId, callback) {
-        const zone = document.getElementById(zoneId);
-        if (!zone) return;
-        zone.addEventListener('dragover', (e) => {
-          e.preventDefault();
-          zone.classList.add('dragover');
-        });
-        zone.addEventListener('dragleave', () => {
-          zone.classList.remove('dragover');
-        });
-        zone.addEventListener('drop', (e) => {
-          e.preventDefault();
-          zone.classList.remove('dragover');
-          const file = e.dataTransfer.files[0];
-          if (file) {
-            const reader = new FileReader();
-            reader.onload = (event) => callback(event.target.result, file.name);
-            reader.readAsText(file);
-          }
-        });
-      }
-
-      function setupCopy(btnId, outputId) {
-        document.getElementById(btnId)?.addEventListener('click', () => {
-          const out = document.getElementById(outputId);
-          if (out) {
-            navigator.clipboard.writeText(out.value || out.textContent);
-            setStatus('Copied to clipboard! ✓');
-          }
-        });
-      }
-
-      
-      document.getElementById('sqlf-run').addEventListener('click', () => {
-        const val = document.getElementById('sqlf-input').value;
-        let formatted = val
-          .replace(/\s+/g, " ")
-          .replace(/\s*,\s*/g, ", ")
-          .replace(/\b(select|from|where|order by|group by|left join|inner join|limit|update|set|delete)\b/gi, "\n$1")
-          .trim();
-        
-        document.getElementById('sqlf-output').value = formatted;
-        setStatus('SQL query formatted.');
-      });
-      setupCopy('sqlf-copy', 'sqlf-output');
-    
-
-    })();
-  </script>
 <script data-inline="js/app.js">
 /* =========================================================================
    BlueTEXT.in — Master Controller & Engine

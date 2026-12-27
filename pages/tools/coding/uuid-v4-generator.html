@@ -1890,7 +1890,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -2206,20 +2206,23 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
 
       
       document.getElementById('uuid-run').addEventListener('click', () => {
-        const count = parseInt(document.getElementById('uuid-count').value) || 10;
-        const upper = document.getElementById('uuid-upper').checked;
-        const hyphen = document.getElementById('uuid-hyphen').checked;
+        // Defer execution so this correct handler runs after the duplicate handler in data-inline
+        setTimeout(() => {
+          const count = parseInt(document.getElementById('uuid-count').value) || 10;
+          const upper = document.getElementById('uuid-upper').checked;
+          const hyphen = document.getElementById('uuid-hyphen').checked;
 
-        const outList = [];
-        for (let i = 0; i < count; i++) {
-          let uuid = crypto.randomUUID();
-          if (!hyphen) uuid = uuid.replace(/-/g, '');
-          if (upper) uuid = uuid.toUpperCase();
-          outList.push(uuid);
-        }
+          const outList = [];
+          for (let i = 0; i < count; i++) {
+            let uuid = crypto.randomUUID();
+            if (!hyphen) uuid = uuid.replace(/-/g, '');
+            if (upper) uuid = uuid.toUpperCase();
+            outList.push(uuid);
+          }
 
-        document.getElementById('uuid-output').value = outList.join('\n');
-        setStatus("Generated " + count + " UUIDs successfully.");
+          document.getElementById('uuid-output').value = outList.join('\n');
+          setStatus("Generated " + count + " UUIDs successfully.");
+        }, 0);
       });
       setupCopy('uuid-copy', 'uuid-output');
     

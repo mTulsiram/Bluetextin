@@ -1746,6 +1746,8 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .ide-status { font-size:.8rem;color:#98c379; }
   .ide-error { color:#e06c75; }
   .drop-zone { border:2px dashed #4b4e52;border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:#1e1e1e;transition:border-color .2s; }
+  #wt-time { font-size:4rem;font-weight:bold;color:#61afef; }
+  @media(max-width:480px){ #wt-time { font-size:2.5rem; } }
 </style>
 </head>
 <body>
@@ -1785,7 +1787,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -1994,8 +1996,8 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       <div class="ide-panel-title">Timer Display</div>
       <div id="wt-display" aria-live="polite" style="text-align:center;padding:2rem;background:#111;border-radius:8px;">
         <div id="wt-phase" style="font-size:1.2rem;color:#abb2bf;margin-bottom:0.5rem">Ready</div>
-        <div id="wt-time" style="font-size:4rem;font-weight:bold;color:#61afef">00:30</div>
-        <div id="wt-round-info" style="font-size:1rem;color:#abb2bf;margin-top:0.5rem">Round 0 / 0</div>
+        <div id="wt-time">00:30</div>
+        <div id="wt-round-info" style="font-size:1rem;color:#abb2bf;margin-top:0.5rem">Round 1 / 8</div>
       </div>
     </div></div>
     </div>
@@ -2101,9 +2103,10 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     document.getElementById('wt-pause').addEventListener('click', () => { clearInterval(wtInterval); wtRunning = false; setStatus('Paused.'); });
     document.getElementById('wt-reset').addEventListener('click', () => {
       clearInterval(wtInterval); wtRunning = false; wtCurrent = 0; wtPhase = 'work'; wtRound = 1;
+      const totalRounds = parseInt(document.getElementById('wt-rounds').value) || 8;
       document.getElementById('wt-time').textContent = '00:' + String(parseInt(document.getElementById('wt-work').value)||30).padStart(2,'0');
       document.getElementById('wt-phase').textContent = 'Ready';
-      document.getElementById('wt-round-info').textContent = 'Round 0 / 0';
+      document.getElementById('wt-round-info').textContent = 'Round 1 / ' + totalRounds;
       setStatus('Timer reset.');
     });
   })();

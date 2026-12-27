@@ -1890,7 +1890,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -2152,7 +2152,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <script>
     (function() {
       "use strict";
-      
+
       // Shared helpers
       function setStatus(text, isError = false) {
         const el = document.getElementById('global-status');
@@ -2194,19 +2194,35 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         });
       }
 
-      
+      // Initialize User Agent Parser
       const input = document.getElementById('ua-input');
-      input.value = navigator.userAgent;
+      const runBtn = document.getElementById('ua-run');
+      const report = document.getElementById('ua-report');
 
-      document.getElementById('ua-run').addEventListener('click', () => {
-        const ua = input.value;
-        const browser = /chrome|safari|firefox|msie|trident|opera/i.exec(ua) || ["Unknown Browser"];
-        const os = /windows|macintosh|linux|android|iphone|ipad/i.exec(ua) || ["Unknown OS"];
-        
-        document.getElementById('ua-report').innerHTML = "<strong>Browser Engine:</strong> " + browser[0] + "<br><strong>Operating System:</strong> " + os[0] + "<br><strong>User Agent Payload:</strong> <code>" + ua + "</code>";
-        setStatus('User agent parsed.');
-      });
-    
+      if (input) {
+        input.value = navigator.userAgent;
+      }
+
+      if (runBtn && input && report) {
+        runBtn.addEventListener('click', () => {
+          const ua = input.value.trim();
+          if (!ua) {
+            setStatus('Please enter or paste a User-Agent string.', true);
+            return;
+          }
+
+          const browser = /chrome|safari|firefox|edge|msie|trident|opera/i.exec(ua) || ["Unknown"];
+          const os = /windows|macintosh|mac os|linux|android|iphone|ios|ipad/i.exec(ua) || ["Unknown"];
+
+          // Build safe HTML output
+          const browserName = String(browser[0] || "Unknown").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+          const osName = String(os[0] || "Unknown").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+          const uaEscaped = String(ua).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+          report.innerHTML = "<strong>Browser Engine:</strong> " + browserName + "<br><strong>Operating System:</strong> " + osName + "<br><strong>User Agent Payload:</strong> <code>" + uaEscaped + "</code>";
+          setStatus('User agent parsed.');
+        });
+      }
 
     })();
   </script>

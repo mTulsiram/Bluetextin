@@ -1734,6 +1734,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .ide-title { font-size:1.25rem;color:#61afef;font-weight:bold;display:flex;align-items:center;gap:.5rem; }
   .ide-body { display:grid;grid-template-columns:1fr 1fr;gap:1.5rem; }
   @media(max-width:992px){ .ide-body{ grid-template-columns:1fr; } }
+  @media(max-width:360px){ .ide-container{ padding:1rem; } .ide-panel-title{ font-size:.9rem; } .ide-input{ padding:.6rem; font-size:.9rem; } }
   .ide-panel { display:flex;flex-direction:column;gap:1rem;background:#252526;border-radius:8px;padding:1.2rem;border:1px solid #3c3c3c; }
   .ide-panel-title { font-size:.95rem;text-transform:uppercase;letter-spacing:.05em;color:#abb2bf;border-bottom:1px solid #3c3c3c;padding-bottom:.5rem;margin-bottom:.5rem;display:flex;justify-content:space-between;align-items:center; }
   .ide-input { width:100%;background:#1e1e1e;color:#9cdcfe;border:1px solid #3c3c3c;border-radius:6px;padding:.8rem;font-family:inherit;font-size:.9rem;resize:vertical; }
@@ -1785,7 +1786,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -2050,30 +2051,53 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       const el = document.getElementById('global-status');
       if (el) { el.textContent = text; el.className = isError ? 'ide-status ide-error' : 'ide-status'; }
     }
-    
+
     document.getElementById('sal-calc').addEventListener('click', () => {
       const ctc = parseFloat(document.getElementById('sal-ctc').value) || 0;
-      const deductPct = parseFloat(document.getElementById('sal-deduct').value) / 100;
-      const pf = 21600; // standard 12% of basic (approx)
+      const deductRaw = parseFloat(document.getElementById('sal-deduct').value);
+      const deductPct = isNaN(deductRaw) ? 0.1 : deductRaw / 100;
+      const regime = document.getElementById('sal-regime').value || 'new';
+
+      if (ctc <= 0) {
+        setStatus('Enter annual CTC > 0', true);
+        document.getElementById('sal-output').innerHTML = '<div style="color:#e06c75">Please enter a valid annual CTC amount.</div>';
+        return;
+      }
+
+      const pf = Math.min(21600, ctc * 0.12); // PF is min of fixed limit or 12% of CTC
       const deductions = ctc * deductPct + pf;
-      const taxable = ctc - deductions;
+      const taxable = Math.max(0, ctc - deductions);
       let tax = 0;
-      // New regime 2024
-      if (taxable > 300000) tax = Math.min(taxable-300000, 300000) * 0.05;
-      if (taxable > 600000) tax += Math.min(taxable-600000, 300000) * 0.10;
-      if (taxable > 900000) tax += Math.min(taxable-900000, 300000) * 0.15;
-      if (taxable > 1200000) tax += Math.min(taxable-1200000, 300000) * 0.20;
-      if (taxable > 1500000) tax += (taxable - 1500000) * 0.30;
+
+      if (regime === 'old') {
+        // Old Tax Regime (2024) with standard deduction covered above
+        if (taxable > 250000) tax = (Math.min(taxable, 500000) - 250000) * 0.05;
+        if (taxable > 500000) tax += (Math.min(taxable, 1000000) - 500000) * 0.20;
+        if (taxable > 1000000) tax += (taxable - 1000000) * 0.30;
+      } else {
+        // New Tax Regime (2024)
+        if (taxable > 300000) tax = (Math.min(taxable, 600000) - 300000) * 0.05;
+        if (taxable > 600000) tax += (Math.min(taxable, 900000) - 600000) * 0.10;
+        if (taxable > 900000) tax += (Math.min(taxable, 1200000) - 900000) * 0.15;
+        if (taxable > 1200000) tax += (Math.min(taxable, 1500000) - 1200000) * 0.20;
+        if (taxable > 1500000) tax += (taxable - 1500000) * 0.30;
+      }
+
+      tax = Math.max(0, tax);
       const cess = tax * 0.04;
-      const takeHome = ctc - pf - tax - cess;
+      const totalTax = tax + cess;
+      const takeHome = ctc - pf - totalTax;
+
       document.getElementById('sal-output').innerHTML =
         '<div style="padding:2px 0;border-bottom:1px solid #333;display:flex;justify-content:space-between"><span>Annual CTC</span><span style="color:#61afef">₹' + ctc.toLocaleString('en-IN') + '</span></div>' +
-        '<div style="padding:2px 0;border-bottom:1px solid #333;display:flex;justify-content:space-between"><span>Deductions</span><span style="color:#e06c75">-₹' + Math.round(deductions).toLocaleString('en-IN') + '</span></div>' +
-        '<div style="padding:2px 0;border-bottom:1px solid #333;display:flex;justify-content:space-between"><span>Income Tax</span><span style="color:#e06c75">-₹' + Math.round(tax).toLocaleString('en-IN') + '</span></div>' +
+        '<div style="padding:2px 0;border-bottom:1px solid #333;display:flex;justify-content:space-between"><span>Standard Deduction</span><span style="color:#e06c75">-₹' + Math.round(deductions).toLocaleString('en-IN') + '</span></div>' +
+        '<div style="padding:2px 0;border-bottom:1px solid #333;display:flex;justify-content:space-between"><span>Taxable Income</span><span style="color:#abb2bf">₹' + Math.round(taxable).toLocaleString('en-IN') + '</span></div>' +
+        '<div style="padding:2px 0;border-bottom:1px solid #333;display:flex;justify-content:space-between"><span>Income Tax (' + regime + ')</span><span style="color:#e06c75">-₹' + Math.round(tax).toLocaleString('en-IN') + '</span></div>' +
         '<div style="padding:2px 0;border-bottom:1px solid #333;display:flex;justify-content:space-between"><span>Cess (4%)</span><span style="color:#e06c75">-₹' + Math.round(cess).toLocaleString('en-IN') + '</span></div>' +
-        '<div style="padding:4px 0;font-size:1.2rem;display:flex;justify-content:space-between;font-weight:bold"><span>Take-Home / year</span><span style="color:#98c379">₹' + Math.round(takeHome).toLocaleString('en-IN') + '</span></div>' +
+        '<div style="padding:2px 0;border-bottom:1px solid #333;display:flex;justify-content:space-between"><span>Employee PF</span><span style="color:#e06c75">-₹' + Math.round(pf).toLocaleString('en-IN') + '</span></div>' +
+        '<div style="padding:4px 0;font-size:1.2rem;display:flex;justify-content:space-between;font-weight:bold"><span>Annual Take-Home</span><span style="color:#98c379">₹' + Math.round(takeHome).toLocaleString('en-IN') + '</span></div>' +
         '<div style="color:#abb2bf">Monthly: ₹' + Math.round(takeHome/12).toLocaleString('en-IN') + '</div>';
-      setStatus('Take-home: ₹' + Math.round(takeHome/12).toLocaleString('en-IN') + '/mo');
+      setStatus('Monthly: ₹' + Math.round(takeHome/12).toLocaleString('en-IN'));
     });
   })();
   </script>

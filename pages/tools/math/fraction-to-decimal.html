@@ -1785,7 +1785,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -2054,7 +2054,15 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     function calcFrac() {
       const num = parseInt(document.getElementById('frac-num').value) || 0;
       const den = parseInt(document.getElementById('frac-den').value) || 0;
-      if (!den) return;
+
+      if (!den) {
+        document.getElementById('frac-dec').value = '';
+        document.getElementById('frac-pct').value = '';
+        document.getElementById('frac-simp').value = '';
+        setStatus('Denominator cannot be zero', true);
+        return;
+      }
+
       const dec = Number((num / den).toPrecision(10));
       const pct = Number((num / den * 100).toPrecision(6));
       const g = gcd(Math.abs(num), Math.abs(den));

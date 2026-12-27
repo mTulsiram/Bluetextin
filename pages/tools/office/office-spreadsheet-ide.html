@@ -1886,7 +1886,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -2082,7 +2082,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         
   <div class="ide-panel">
     <div class="ide-panel-title">Data Matrix Inputs</div>
-    <textarea id="sheet-data" aria-label="CSV data input" class="ide-input" rows="12" placeholder="name,salary\nJohn,5000\nDoe,6200"></textarea>
+    <textarea id="sheet-data" aria-label="CSV data input" class="ide-input" rows="12" placeholder="Paste CSV data with header row (e.g., name,salary)"></textarea>
   </div>
   <div class="ide-panel">
     <div class="ide-panel-title">XML Output Representation</div>
@@ -2154,22 +2154,16 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         }
       }
 
-      function setupCopy(btnId, outputId) {
-        document.getElementById(btnId)?.addEventListener('click', () => {
-          const out = document.getElementById(outputId);
-          if (out) {
-            navigator.clipboard.writeText(out.value || out.textContent);
-            setStatus('Copied to clipboard! ✓');
-          }
-        });
-      }
-
-      
   const data = document.getElementById('sheet-data');
   const xml = document.getElementById('sheet-xml');
 
+  // Set multi-line placeholder text via JavaScript (HTML entities don't create line breaks in attributes)
+  if (data) {
+    data.placeholder = 'name,salary\nJohn,5000\nDoe,6200';
+  }
+
   function convert() {
-    const lines = data.value.trim().split('\n');
+    const lines = data.value.trim().split(/\r?\n/);
     if (lines.length === 0 || !lines[0]) {
       xml.value = '<root></root>';
       return;
@@ -2180,8 +2174,8 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       const current = lines[i].split(',');
       res += '  <row>\n';
       for (let j = 0; j < headers.length; j++) {
-        const tag = (headers[j] || 'cell').trim();
-        const val = (current[j] || '').trim();
+        const tag = (headers[j] || '').trim().replace(/[^A-Za-z0-9_.-]+/g, '_').replace(/^([^A-Za-z_])/, '_$1') || 'cell';
+        const val = (current[j] || '').trim().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
         res += '    <' + tag + '>' + val + '</' + tag + '>\n';
       }
       res += '  </row>\n';

@@ -1785,7 +1785,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -1988,11 +1988,11 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     <div class="ide-panel">
       <div class="ide-panel-title">Conversions</div>
       <label for="angle-turn">Turns</label>
-      <input id="angle-turn" type="number" class="ide-input" readonly>
+      <input id="angle-turn" type="number" class="ide-input">
       <label class="mt-2" for="angle-arcmin">Arc Minutes</label>
-      <input id="angle-arcmin" type="number" class="ide-input" readonly>
+      <input id="angle-arcmin" type="number" class="ide-input">
       <label class="mt-2" for="angle-arcsec">Arc Seconds</label>
-      <input id="angle-arcsec" type="number" class="ide-input" readonly>
+      <input id="angle-arcsec" type="number" class="ide-input">
     </div></div>
     </div>
   </main>
@@ -2051,14 +2051,44 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       const el = document.getElementById('global-status');
       if (el) { el.textContent = text; el.className = isError ? 'ide-status ide-error' : 'ide-status'; }
     }
-    
-    document.getElementById('angle-deg').addEventListener('input', function() {
-      const deg = parseFloat(this.value) || 0;
-      document.getElementById('angle-rad').value = Number((deg * Math.PI / 180).toPrecision(7));
-      document.getElementById('angle-grad').value = Number((deg * 10/9).toPrecision(7));
-      document.getElementById('angle-turn').value = Number((deg / 360).toPrecision(7));
-      document.getElementById('angle-arcmin').value = Number((deg * 60).toPrecision(7));
-      document.getElementById('angle-arcsec').value = Number((deg * 3600).toPrecision(7));
+
+    function updateAllFields(sourceDeg, skipId) {
+      const vals = {
+        'angle-deg': sourceDeg,
+        'angle-rad': sourceDeg * Math.PI / 180,
+        'angle-grad': sourceDeg * 10 / 9,
+        'angle-turn': sourceDeg / 360,
+        'angle-arcmin': sourceDeg * 60,
+        'angle-arcsec': sourceDeg * 3600
+      };
+      Object.keys(vals).forEach(id => {
+        if (id === skipId) return;
+        document.getElementById(id).value = sourceDeg === '' ? '' : Number(vals[id].toPrecision(7));
+      });
+    }
+
+    const fields = [
+      { id: 'angle-deg', toDeg: (v) => v },
+      { id: 'angle-rad', toDeg: (v) => v * 180 / Math.PI },
+      { id: 'angle-grad', toDeg: (v) => v * 9 / 10 },
+      { id: 'angle-turn', toDeg: (v) => v * 360 },
+      { id: 'angle-arcmin', toDeg: (v) => v / 60 },
+      { id: 'angle-arcsec', toDeg: (v) => v / 3600 }
+    ];
+
+    fields.forEach(field => {
+      const el = document.getElementById(field.id);
+      if (el) {
+        el.addEventListener('input', function() {
+          const val = parseFloat(this.value);
+          if (isNaN(val) || this.value.trim() === '') {
+            updateAllFields('', field.id);
+          } else {
+            const deg = field.toDeg(val);
+            updateAllFields(deg, field.id);
+          }
+        });
+      }
     });
   })();
   </script>

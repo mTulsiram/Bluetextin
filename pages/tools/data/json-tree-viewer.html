@@ -1785,7 +1785,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -2037,21 +2037,29 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <script>
   (function(){
     "use strict";
+    function escapeHtml(text) {
+      return String(text || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
     function setStatus(text, isError) {
       const el = document.getElementById('global-status');
       if (el) { el.textContent = text; el.className = isError ? 'ide-status ide-error' : 'ide-status'; }
     }
-    
+
     function buildTree(data, depth) {
       if (typeof data === 'object' && data !== null) {
         const isArr = Array.isArray(data);
         let html = '<span style="color:#c678dd">' + (isArr ? '[' : '{') + '</span><div style="margin-left:' + (depth*16) + 'px">';
         for (const key in data) {
-          html += '<div><span style="color:#e06c75">' + (isArr ? '' : '"' + key + '": ') + '</span>' + buildTree(data[key], depth+1) + '</div>';
+          html += '<div><span style="color:#e06c75">' + (isArr ? '' : '"' + escapeHtml(key) + '": ') + '</span>' + buildTree(data[key], depth+1) + '</div>';
         }
         return html + '</div><span style="color:#c678dd">' + (isArr ? ']' : '}') + '</span>';
       }
-      if (typeof data === 'string') return '<span style="color:#98c379">"' + data + '"</span>';
+      if (typeof data === 'string') return '<span style="color:#98c379">"' + escapeHtml(data) + '"</span>';
       if (typeof data === 'number') return '<span style="color:#d19a66">' + data + '</span>';
       if (typeof data === 'boolean') return '<span style="color:#56b6c2">' + data + '</span>';
       return '<span style="color:#abb2bf">null</span>';
@@ -2062,7 +2070,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         document.getElementById('jtree-output').innerHTML = buildTree(parsed, 0);
         setStatus('Parsed successfully.');
       } catch(e) {
-        document.getElementById('jtree-output').innerHTML = '<span style="color:#e06c75">Error: ' + e.message + '</span>';
+        document.getElementById('jtree-output').innerHTML = '<span style="color:#e06c75">Error: ' + escapeHtml(e.message) + '</span>';
         setStatus('Invalid JSON.', true);
       }
     });

@@ -2004,6 +2004,15 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
 /* Sound toggle: muted state is dimmed with a red cross so it's obvious */
 .gx-bar .gx-snd[aria-pressed="false"] { color: #ff6b8b !important; border-color: rgba(255,107,139,.6) !important; }
 .gx-bar .gx-snd[aria-pressed="true"] { color: var(--g-cyan, #22e6ff) !important; }
+
+/* Phones: the cabinet bar must never be wider than the screen. Button text
+   labels hide (icons stay, with aria-labels) and long status badges wrap. */
+@media (max-width: 560px) {
+  .gx-bar { max-width: 100%; box-sizing: border-box; min-width: 0; overflow: hidden; }
+  .gx-bar .gx-btn > span { display: none !important; }
+  .gx-bar .gx-btn { flex: none; padding-left: 10px !important; padding-right: 10px !important; }
+  main#main-content #status-badge, main#main-content .badge { white-space: normal !important; max-width: 100%; overflow-wrap: anywhere; }
+}
 </style>
   <link rel="manifest" href="/manifest.json">
 </head>
@@ -2044,7 +2053,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -2251,33 +2260,44 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           .sc-pad button:active{filter:brightness(1.4)}
           .sc-pad .sc-up{grid-column:2;grid-row:1}.sc-pad .sc-left{grid-column:1;grid-row:2}.sc-pad .sc-down{grid-column:2;grid-row:2}.sc-pad .sc-right{grid-column:3;grid-row:2}
           @media (pointer:coarse),(max-width:768px){.sc-pad{display:grid}}
+          .wam-pad{display:none;grid-template-columns:repeat(3,70px);grid-template-rows:repeat(3,70px);gap:12px;justify-content:center;margin:0 auto 1rem;touch-action:none;user-select:none;-webkit-user-select:none}
+          .wam-pad button{touch-action:none;border-radius:50%;border:2px solid var(--border,#666);background:var(--surface,#222);color:var(--fg,#fff);display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;cursor:pointer;transition:all 80ms ease-out;width:70px;height:70px}
+          .wam-pad button:hover{border-color:var(--accent,#3ea1ff);box-shadow:0 0 8px rgba(62,161,255,0.3)}
+          .wam-pad button.wam-down{filter:brightness(1.5);box-shadow:0 0 12px rgba(62,161,255,0.5)}
+          @media (pointer:coarse),(max-width:768px){.wam-pad{display:grid}}
           #game-canvas{display:block;margin:0 auto;height:auto;aspect-ratio:4/3}
         </style>
         <div class="card shadow-sm border mb-3">
           <div class="card-body p-2 bg-dark rounded text-center" id="canvas-wrap">
-            <canvas id="game-canvas" width="600" height="450" class="border rounded bg-black w-100" style="max-width: 600px; touch-action: none;" aria-label="Snake game board" role="img"></canvas>
+            <canvas id="game-canvas" width="600" height="450" class="border rounded bg-black w-100" style="max-width: 600px; touch-action: none;" aria-label="Whack A Mole game board" role="img"></canvas>
           </div>
         </div>
 
         <div class="sc-stats">
-          <span>Score: <span id="score-val">0</span></span>
-          <span>High: <span id="hi-val">0</span></span>
-          <span>Level: <span id="level-val">1</span></span>
+          <span>Score: <span id="wam-score">0</span></span>
+          <span>High: <span id="wam-hi">0</span></span>
+          <span>Time: <span id="wam-time">30</span>s</span>
+          <span>Level: <span id="wam-level">1</span></span>
         </div>
-        <p id="game-status" class="text-center small mb-2" aria-live="polite">Press Start Game to play.</p>
+        <p id="wam-status" class="text-center small mb-2" aria-live="polite">Press Start Game to play.</p>
 
-        <div class="sc-pad" id="touch-pad" aria-label="Touch direction controls">
-          <button type="button" class="sc-up" data-dir="up" aria-label="Up"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" focusable="false"><path d="M6 15l6-6 6 6"/></svg></button>
-          <button type="button" class="sc-left" data-dir="left" aria-label="Left"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg></button>
-          <button type="button" class="sc-down" data-dir="down" aria-label="Down"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
-          <button type="button" class="sc-right" data-dir="right" aria-label="Right"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button>
+        <div class="wam-pad" id="wam-pad" aria-label="Touch mole pad - tap moles to whack them">
+          <button type="button" data-hole="0" aria-label="Mole hole 1"></button>
+          <button type="button" data-hole="1" aria-label="Mole hole 2"></button>
+          <button type="button" data-hole="2" aria-label="Mole hole 3"></button>
+          <button type="button" data-hole="3" aria-label="Mole hole 4"></button>
+          <button type="button" data-hole="4" aria-label="Mole hole 5"></button>
+          <button type="button" data-hole="5" aria-label="Mole hole 6"></button>
+          <button type="button" data-hole="6" aria-label="Mole hole 7"></button>
+          <button type="button" data-hole="7" aria-label="Mole hole 8"></button>
+          <button type="button" data-hole="8" aria-label="Mole hole 9"></button>
         </div>
 
         <div class="d-flex flex-wrap gap-2 mb-4 justify-content-center">
           <button class="btn btn-primary" id="start-btn">Start Game</button>
           <button class="btn btn-secondary" id="pause-btn" disabled>Pause</button>
           <button class="btn btn-danger" id="reset-btn">Reset</button>
-          <button class="btn btn-outline-secondary" id="sound-btn" type="button" aria-pressed="false">Sound: Off</button>
+          <button class="btn btn-outline-secondary" id="sound-btn" type="button" aria-pressed="false"><span id="sound-label">Sound: Off</span></button>
           <button class="btn btn-success" id="save-btn">Save Game State</button>
           <label class="btn btn-info mb-0 text-white" style="cursor: pointer;">
             Import Game State
@@ -2292,11 +2312,12 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           <div class="card-body">
             <h2 class="h5 mb-3">Controls & Instructions</h2>
             <ul class="list-unstyled mb-0">
-              <li class="mb-2"><strong>Arrow keys or W / A / S / D</strong>: Steer the snake</li>
+              <li class="mb-2"><strong>Keyboard (1-9)</strong>: Tap holes 1-9 to whack moles</li>
+              <li class="mb-2"><strong>Arrow Keys</strong>: Navigate to a hole, then press Space or Enter to whack</li>
               <li class="mb-2"><strong>P, Esc or Space</strong>: Pause / resume (the game also pauses when you switch tabs)</li>
-              <li class="mb-2"><strong>Touch</strong>: Swipe on the board or use the arrow pad under it; tap the board to start or resume</li>
-              <li class="mb-2"><strong>Goal</strong>: Eat the red apples to grow longer and score 10 points each. Every 50 points the level goes up and the snake gets faster. Do NOT run into the walls or your own tail!</li>
-              <li class="mb-2"><strong>Sound</strong>: Off by default; use the Sound button to turn on short beeps.</li>
+              <li class="mb-2"><strong>Touch</strong>: Tap the mole holes on the game board or use the touch pad below to whack moles</li>
+              <li class="mb-2"><strong>Goal</strong>: Whack moles as they pop up for 10 points each. Miss or hit an empty hole for -2 points. The game lasts 30 seconds. Every 50 points, the level increases and moles pop faster!</li>
+              <li class="mb-2"><strong>Sound</strong>: Off by default; use the Sound button to turn on beeps.</li>
             </ul>
           </div>
         </div>
@@ -2304,7 +2325,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         <div class="card shadow-sm border">
           <div class="card-body">
             <h2 class="h5 mb-2">Save & Continue</h2>
-            <p class="small text-body-secondary mb-0">You can save your current game score, high score, and snake grid segments to a file and load it back later to continue playing right where you left off! Your best score is also remembered in this browser.</p>
+            <p class="small text-body-secondary mb-0">You can save your current game score and remaining time to a file and load it back later to continue playing right where you left off! Your best score is also remembered in this browser.</p>
           </div>
         </div>
       </div>
