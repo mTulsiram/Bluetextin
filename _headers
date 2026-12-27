@@ -1,0 +1,23 @@
+# Cloudflare static headers. No enforced Content-Security-Policy yet:
+# AdSense and Razorpay load from many hosts, and a wrong CSP would break them.
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: geolocation=(), usb=()
+
+/assets/css/*
+  Cache-Control: public, max-age=86400
+
+/assets/js/*
+  Cache-Control: public, max-age=86400
+
+/assets/data/*
+  Cache-Control: public, max-age=3600
+
+/scripts/*
+  X-Robots-Tag: noindex
+
+/tests/*
+  X-Robots-Tag: noindex

@@ -72,6 +72,37 @@ async function walkHtmlFiles(rootDir, { exclude = DEFAULT_EXCLUDE_DIRS } = {}) {
   return out;
 }
 
+const SITE_BASE_URL = (process.env.SITE_URL || "https://bluetext.in").replace(/\/$/, "");
+
+// Pages that exist only as internal directory listings; never canonical/sitemap targets.
+const NON_PUBLIC_PAGES = new Set(["assets/index.html", "assets/nav/index.html"]);
+
+// Cloudflare serves /x.html at /x and /dir/index.html at /dir/ (redirecting the
+// other forms), so canonical URLs are extensionless with trailing-slash dirs.
+function toCanonicalPath(filePath) {
+  const rel = toPosix(path.relative(ROOT, filePath));
+  if (rel === "index.html") return "/";
+  if (rel.endsWith("/index.html")) return `/${rel.slice(0, -"index.html".length)}`;
+  return `/${rel.replace(/\.html$/, "")}`;
+}
+
+// Last commit date (YYYY-MM-DD) per tracked file, from one git log pass.
+function gitLastModifiedMap() {
+  const map = new Map();
+  try {
+    const out = require("child_process").execFileSync(
+      "git", ["log", "--format=@%cs", "--name-only", "--", "*.html"],
+      { cwd: ROOT, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }
+    );
+    let date = null;
+    for (const line of out.split("\n")) {
+      if (line.startsWith("@")) date = line.slice(1);
+      else if (line && date && !map.has(line)) map.set(line, date);
+    }
+  } catch {}
+  return map;
+}
+
 async function writeIfChanged(filePath, content) {
   const prev = await fs.readFile(filePath, "utf8").catch(() => null);
   if (prev !== null && prev.trim() === content.trim()) return false;
@@ -828,30 +859,49 @@ async function generateTranslationCatalog() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Canonical link tags
+// ─────────────────────────────────────────────────────────────────────────────
+
+async function injectCanonicalLinks() {
+  const htmlFiles = (await walkHtmlFiles(ROOT))
+    .filter((f) => !NON_PUBLIC_PAGES.has(toPosix(path.relative(ROOT, f))));
+  let updated = 0;
+  await runPool(htmlFiles, async (filePath) => {
+    const html = await fs.readFile(filePath, "utf8");
+    const tag = `<link rel="canonical" href="${escapeHtml(SITE_BASE_URL + toCanonicalPath(filePath))}">`;
+    let next;
+    if (/<link[^>]+rel=["']canonical["'][^>]*>/i.test(html)) {
+      next = html.replace(/<link[^>]+rel=["']canonical["'][^>]*>/i, tag);
+    } else if (/<\/title>/i.test(html)) {
+      next = html.replace(/(<\/title>)/i, `$1\n  ${tag}`);
+    } else if (/<\/head>/i.test(html)) {
+      next = html.replace(/<\/head>/i, `  ${tag}\n</head>`);
+    } else {
+      return;
+    }
+    if (next !== html) { await fs.writeFile(filePath, next, "utf8"); updated++; }
+  }, { concurrency: 25 });
+  console.log(`Canonical links: ${updated} file(s) updated of ${htmlFiles.length}`);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Step 5: Generate sitemap
 // ─────────────────────────────────────────────────────────────────────────────
 
 async function generateSitemap() {
   const OUTPUT_FILE = path.join(ROOT, "sitemap.xml");
   const EXTRA_URLS_FILE = path.join(ROOT, "assets", "data", "sitemap-extra-urls.txt");
-  const BASE_URL = (process.env.SITE_URL || "https://bluetext.in").replace(/\/$/, "");
-
-  function toWebPath(filePath) {
-    const relativePath = toPosix(path.relative(ROOT, filePath));
-    if (relativePath === "index.html") return "/";
-    if (relativePath.endsWith("/index.html")) return `/${relativePath.slice(0, -"/index.html".length)}`;
-    return `/${relativePath}`;
-  }
-
-  const htmlFiles = await walkHtmlFiles(ROOT);
+  const BASE_URL = SITE_BASE_URL;
+  const htmlFiles = (await walkHtmlFiles(ROOT))
+    .filter((f) => !NON_PUBLIC_PAGES.has(toPosix(path.relative(ROOT, f))));
+  const gitDates = gitLastModifiedMap();
   const discoveredUrls = [];
 
   await runPool(htmlFiles, async (filePath) => {
-    const stats = await fs.stat(filePath);
-    discoveredUrls.push({
-      loc: `${BASE_URL}${toWebPath(filePath)}`,
-      lastmod: stats.mtime.toISOString().slice(0, 10)
-    });
+    const rel = toPosix(path.relative(ROOT, filePath));
+    let lastmod = gitDates.get(rel);
+    if (!lastmod) lastmod = (await fs.stat(filePath)).mtime.toISOString().slice(0, 10);
+    discoveredUrls.push({ loc: `${BASE_URL}${toCanonicalPath(filePath)}`, lastmod });
   }, { concurrency: 50 });
 
   async function readExtraUrls() {
@@ -1007,6 +1057,7 @@ Usage:
   node scripts/build.js --inject        Inject header & footer into pages
   node scripts/build.js --css           Bundle CSS styles to bust cache
   node scripts/build.js --search        Generate search index
+  node scripts/build.js --canonical     Inject/refresh <link rel="canonical"> tags
   node scripts/build.js --i18n          Generate translation catalog (opt-in, needs network)
   node scripts/build.js --sitemap       Generate sitemap
   node scripts/build.js --help
@@ -1029,6 +1080,7 @@ async function main() {
     "--legal":   { name: "Normalize Legal Pages",        fn: normalizeLegalPages },
     "--indexes": { name: "Generate Index Pages",         fn: generateIndexPages },
     "--inject":  { name: "Inject Header & Footer",       fn: injectHeaderFooter },
+    "--canonical": { name: "Inject Canonical Links",     fn: injectCanonicalLinks },
     "--search":  { name: "Generate Search Index",        fn: generateSearchIndex },
     "--i18n":    { name: "Generate Translation Catalog", fn: generateTranslationCatalog },
     "--sitemap": { name: "Generate Sitemap",             fn: generateSitemap },
