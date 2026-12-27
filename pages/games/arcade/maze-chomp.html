@@ -1,12 +1,12 @@
 ﻿<!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Wordle Clone on BlueTEXT.in.">
+  <meta name="description" content="Maze Chomp game on BlueTEXT.in.">
   <meta name="robots" content="index,follow">
-  <title>Wordle Clone | BlueTEXT</title>
-  <link rel="canonical" href="https://www.bluetext.in/pages/games/word/wordle-clone">
+  <title>Maze Chomp | BlueTEXT</title>
+  <link rel="canonical" href="https://www.bluetext.in/pages/games/arcade/maze-chomp">
     <style data-inline="css/main.css">
 /* =========================================================================
    BlueTEXT.in — Master Style Sheet
@@ -1552,6 +1552,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
   color: var(--fg);
 }
 </style>
+  <link rel="manifest" href="/manifest.json">
 </head>
 <body>
   <div id="header-component"><!-- HEADER_START -->
@@ -1794,268 +1795,52 @@ nav[aria-label="Breadcrumb"] li:last-child {
       <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="/">Home</a></li>
         <li class="breadcrumb-item"><a href="/pages/games/">Games</a></li>
-        <li class="breadcrumb-item"><a href="/pages/games/word/">Word</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Wordle Clone</li>
+        <li class="breadcrumb-item"><a href="/pages/games/arcade/">Arcade</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Maze Chomp</li>
       </ol>
     </nav>
 
     <div class="row g-4">
       <div class="col-lg-8">
         <div class="card shadow-sm border mb-4">
-          <div class="card-header bg-body-tertiary d-flex align-items-center justify-content-between py-3 px-4">
-            <h1 class="h4 mb-0 fw-bold">🔤 Wordle 5-Letter Guess</h1>
-            <div class="badge bg-primary fs-6" id="status-badge">Guess the 5-letter word!</div>
+          <div class="card-body p-2 bg-dark rounded text-center">
+            <canvas id="game-canvas" width="600" height="450" class="border rounded bg-black w-100" style="max-width: 600px; touch-action: none;"></canvas>
           </div>
-          <div class="card-body p-4 text-center">
-            <div class="d-flex justify-content-center mb-4">
-              <div id="wordle-board" class="d-grid gap-2" style="grid-template-rows: repeat(6, 50px);">
-                <!-- 6 rows of 5 letter boxes -->
-              </div>
-            </div>
+        </div>
 
-            <!-- Virtual On-screen Keyboard -->
-            <div id="virtual-keyboard" class="d-flex flex-column gap-1.5 align-items-center mb-4">
-              <div class="d-flex gap-1 justify-content-center">
-                <button class="btn btn-outline-secondary key-btn" data-key="Q">Q</button>
-                <button class="btn btn-outline-secondary key-btn" data-key="W">W</button>
-                <button class="btn btn-outline-secondary key-btn" data-key="E">E</button>
-                <button class="btn btn-outline-secondary key-btn" data-key="R">R</button>
-                <button class="btn btn-outline-secondary key-btn" data-key="T">T</button>
-                <button class="btn btn-outline-secondary key-btn" data-key="Y">Y</button>
-                <button class="btn btn-outline-secondary key-btn" data-key="U">U</button>
-                <button class="btn btn-outline-secondary key-btn" data-key="I">I</button>
-                <button class="btn btn-outline-secondary key-btn" data-key="O">O</button>
-                <button class="btn btn-outline-secondary key-btn" data-key="P">P</button>
-              </div>
-              <div class="d-flex gap-1 justify-content-center">
-                <button class="btn btn-outline-secondary key-btn" data-key="A">A</button>
-                <button class="btn btn-outline-secondary key-btn" data-key="S">S</button>
-                <button class="btn btn-outline-secondary key-btn" data-key="D">D</button>
-                <button class="btn btn-outline-secondary key-btn" data-key="F">F</button>
-                <button class="btn btn-outline-secondary key-btn" data-key="G">G</button>
-                <button class="btn btn-outline-secondary key-btn" data-key="H">H</button>
-                <button class="btn btn-outline-secondary key-btn" data-key="J">J</button>
-                <button class="btn btn-outline-secondary key-btn" data-key="K">K</button>
-                <button class="btn btn-outline-secondary key-btn" data-key="L">L</button>
-              </div>
-              <div class="d-flex gap-1 justify-content-center">
-                <button class="btn btn-success key-btn fw-bold px-3" data-key="ENTER">ENTER</button>
-                <button class="btn btn-outline-secondary key-btn" data-key="Z">Z</button>
-                <button class="btn btn-outline-secondary key-btn" data-key="X">X</button>
-                <button class="btn btn-outline-secondary key-btn" data-key="C">C</button>
-                <button class="btn btn-outline-secondary key-btn" data-key="V">V</button>
-                <button class="btn btn-outline-secondary key-btn" data-key="B">B</button>
-                <button class="btn btn-outline-secondary key-btn" data-key="N">N</button>
-                <button class="btn btn-outline-secondary key-btn" data-key="M">M</button>
-                <button class="btn btn-danger key-btn fw-bold px-3" data-key="BACKSPACE">⌫</button>
-              </div>
-            </div>
-
-            <div class="d-flex flex-wrap gap-2 justify-content-center">
-              <button class="btn btn-primary" id="reset-btn">New Word</button>
-              <button class="btn btn-success" id="save-btn">Save Progress</button>
-              <label class="btn btn-info text-white mb-0" style="cursor:pointer;">
-                Import Progress
-                <input type="file" id="import-file" accept=".json" style="display:none;">
-              </label>
-            </div>
-          </div>
+        <div class="d-flex flex-wrap gap-2 mb-4 justify-content-center">
+          <button class="btn btn-primary" id="start-btn">Start Game</button>
+          <button class="btn btn-secondary" id="pause-btn" disabled>Pause</button>
+          <button class="btn btn-danger" id="reset-btn">Reset</button>
+          <button class="btn btn-success" id="save-btn">Save Game State</button>
+          <label class="btn btn-info mb-0 text-white" style="cursor: pointer;">
+            Import Game State
+            <input type="file" id="import-file" accept=".json" style="display: none;">
+          </label>
+          <button class="btn btn-warning" id="game-donate-btn">💖 Donate</button>
         </div>
       </div>
 
       <div class="col-lg-4">
         <div class="card shadow-sm border mb-4">
-          <div class="card-body text-center">
-            <h2 class="h5 mb-3">Stats</h2>
-            <div class="d-flex justify-content-around border rounded p-3 bg-body-tertiary">
-              <div>
-                <div class="small text-muted fw-bold">Played</div>
-                <div class="fs-3 fw-bold text-primary" id="played-val">0</div>
-              </div>
-              <div class="border-end"></div>
-              <div>
-                <div class="small text-muted fw-bold">Won</div>
-                <div class="fs-3 fw-bold text-success" id="won-val">0</div>
-              </div>
-            </div>
+          <div class="card-body">
+            <h2 class="h5 mb-3">Controls & Instructions</h2>
+            <ul class="list-unstyled mb-0">
+              <li class="mb-2"><strong>Up / Down / Left / Right Arrow Keys</strong>: Steer Chomper through the maze</li>
+              <li class="mb-2"><strong>Goal</strong>: Eat all the little yellow dots while dodging the red and pink chasers!</li>
+            </ul>
           </div>
         </div>
 
         <div class="card shadow-sm border">
           <div class="card-body">
-            <h2 class="h5 mb-2">Instructions</h2>
-            <p class="small text-body-secondary mb-0">Guess the 5-letter hidden word in 6 tries. Green means correct letter and spot; Yellow means letter is in the word but wrong spot; Dark means letter isn't in the word.</p>
+            <h2 class="h5 mb-2">Save & Continue</h2>
+            <p class="small text-body-secondary mb-0">You can save your current game score, lives, and level to a file and load it back later to continue playing right where you left off!</p>
           </div>
         </div>
       </div>
     </div>
   </main>
-
-  <script>
-    (function() {
-      const WORDS = ["PLANT", "SMART", "BRAIN", "LIGHT", "CLEAN", "DRIVE", "HOUSE", "WORLD", "APPLE", "SOLAR", "MUSIC", "WATER", "HEART", "HAPPY", "GREEN"];
-      let targetWord = "";
-      let currentRow = 0;
-      let currentCol = 0;
-      let guesses = ["", "", "", "", "", ""];
-      let gameActive = true;
-      let stats = { played: 0, won: 0 };
-
-      const boardContainer = document.getElementById("wordle-board");
-      const statusBadge = document.getElementById("status-badge");
-      const resetBtn = document.getElementById("reset-btn");
-      const saveBtn = document.getElementById("save-btn");
-      const importFile = document.getElementById("import-file");
-      const playedVal = document.getElementById("played-val");
-      const wonVal = document.getElementById("won-val");
-
-      function initBoard() {
-        boardContainer.innerHTML = "";
-        for (let r = 0; r < 6; r++) {
-          const rowDiv = document.createElement("div");
-          rowDiv.className = "d-flex gap-2 justify-content-center";
-          for (let c = 0; c < 5; c++) {
-            const box = document.createElement("div");
-            box.className = "d-flex align-items-center justify-content-center rounded-2 border border-2 fw-bold fs-3 text-uppercase shadow-sm";
-            box.style.width = "50px";
-            box.style.height = "50px";
-            box.dataset.row = r;
-            box.dataset.col = c;
-            rowDiv.appendChild(box);
-          }
-          boardContainer.appendChild(rowDiv);
-        }
-      }
-
-      function render() {
-        for (let r = 0; r < 6; r++) {
-          const guess = guesses[r];
-          for (let c = 0; c < 5; c++) {
-            const box = boardContainer.querySelector(`[data-row="${r}"][data-col="${c}"]`);
-            const char = guess[c] || "";
-            box.textContent = char;
-
-            if (r < currentRow) {
-              if (char === targetWord[c]) {
-                box.style.backgroundColor = "#198754";
-                box.style.color = "#fff";
-              } else if (targetWord.includes(char)) {
-                box.style.backgroundColor = "#ffc107";
-                box.style.color = "#000";
-              } else {
-                box.style.backgroundColor = "#6c757d";
-                box.style.color = "#fff";
-              }
-            }
-          }
-        }
-        playedVal.textContent = stats.played;
-        wonVal.textContent = stats.won;
-      }
-
-      function handleKey(key) {
-        if (!gameActive) return;
-
-        if (key === "BACKSPACE" || key === "BACK") {
-          if (guesses[currentRow].length > 0) {
-            guesses[currentRow] = guesses[currentRow].slice(0, -1);
-            render();
-          }
-        } else if (key === "ENTER") {
-          if (guesses[currentRow].length === 5) {
-            evaluateGuess();
-          }
-        } else if (/^[A-Z]$/.test(key)) {
-          if (guesses[currentRow].length < 5) {
-            guesses[currentRow] += key;
-            render();
-          }
-        }
-      }
-
-      function evaluateGuess() {
-        const currentGuess = guesses[currentRow];
-        currentRow++;
-        render();
-
-        if (currentGuess === targetWord) {
-          gameActive = false;
-          stats.played++;
-          stats.won++;
-          statusBadge.textContent = "🎉 Excellent! Correct Word!";
-          statusBadge.className = "badge bg-success fs-6";
-          render();
-        } else if (currentRow === 6) {
-          gameActive = false;
-          stats.played++;
-          statusBadge.textContent = `❌ Word was: ${targetWord}`;
-          statusBadge.className = "badge bg-danger fs-6";
-          render();
-        }
-      }
-
-      window.addEventListener("keydown", e => {
-        const k = e.key.toUpperCase();
-        if (k === "ENTER" || k === "BACKSPACE" || /^[A-Z]$/.test(k)) {
-          handleKey(k);
-        }
-      });
-
-      document.querySelectorAll(".key-btn").forEach(btn => {
-        btn.addEventListener("click", () => handleKey(btn.dataset.key));
-      });
-
-      function startNewGame() {
-        targetWord = WORDS[Math.floor(Math.random() * WORDS.length)];
-        currentRow = 0;
-        guesses = ["", "", "", "", "", ""];
-        gameActive = true;
-        statusBadge.textContent = "Guess the 5-letter word!";
-        statusBadge.className = "badge bg-primary fs-6";
-        initBoard();
-        render();
-      }
-
-      resetBtn.addEventListener("click", startNewGame);
-      saveBtn.addEventListener("click", () => {
-        const data = JSON.stringify({ targetWord, currentRow, guesses, gameActive, stats }, null, 2);
-        const blob = new Blob([data], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "wordle-progress.json";
-        a.click();
-        URL.revokeObjectURL(url);
-      });
-
-      importFile.addEventListener("change", e => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = evt => {
-          try {
-            const data = JSON.parse(evt.target.result);
-            if (data.targetWord && data.guesses) {
-              targetWord = data.targetWord;
-              currentRow = data.currentRow || 0;
-              guesses = data.guesses;
-              gameActive = data.gameActive !== undefined ? data.gameActive : true;
-              stats = data.stats || stats;
-              initBoard();
-              render();
-              statusBadge.textContent = gameActive ? "Progress Loaded" : "Game Ended";
-            }
-          } catch (err) {
-            alert("Invalid save file.");
-          }
-        };
-        reader.readAsText(file);
-      });
-
-      startNewGame();
-    })();
-  </script>
-
 
   <div id="footer-component"><!-- FOOTER_START -->
 <!-- =========================================================================
@@ -2101,7 +1886,336 @@ nav[aria-label="Breadcrumb"] li:last-child {
   </div>
 </footer>
 <!-- FOOTER_END --></div>
+
   
+  
+  <script>
+    (function() {
+      const canvas = document.getElementById("game-canvas");
+      const ctx = canvas.getContext("2d");
+
+      // Game Variables
+      let score = 0;
+      let lives = 3;
+      let isPlaying = false;
+      let isPaused = false;
+
+      const tileSize = 25;
+      const mapCols = 24;
+      const mapRows = 15;
+
+      // 1 = wall, 0 = dot, 2 = empty
+      let maze = [
+        [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+        [1,0,0,0,0,1,0,0,0,0,0,1,1,0,0,0,0,0,1,0,0,0,0,1],
+        [1,0,1,1,0,1,0,1,1,1,0,1,1,0,1,1,1,0,1,0,1,1,0,1],
+        [1,0,1,1,0,0,0,1,1,1,0,0,0,0,1,1,1,0,0,0,1,1,0,1],
+        [1,0,0,0,0,1,0,0,0,0,0,1,1,0,0,0,0,0,1,0,0,0,0,1],
+        [1,1,1,1,0,1,1,1,0,1,1,1,1,1,1,0,1,1,1,0,1,1,1,1],
+        [1,2,2,1,0,1,2,2,0,2,2,2,2,2,2,0,2,2,1,0,1,2,2,1],
+        [1,1,1,1,0,1,1,1,0,1,1,1,1,1,1,0,1,1,1,0,1,1,1,1],
+        [1,0,0,0,0,1,0,0,0,0,0,1,1,0,0,0,0,0,1,0,0,0,0,1],
+        [1,0,1,1,0,1,0,1,1,1,0,1,1,0,1,1,1,0,1,0,1,1,0,1],
+        [1,0,1,1,0,0,0,1,1,1,0,0,0,0,1,1,1,0,0,0,1,1,0,1],
+        [1,0,0,1,1,1,0,0,0,0,0,1,1,0,0,0,0,0,1,1,1,0,0,1],
+        [1,1,0,1,1,1,0,1,1,1,0,1,1,0,1,1,1,0,1,1,1,0,1,1],
+        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
+        [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+      ];
+
+      let originalMaze = JSON.parse(JSON.stringify(maze));
+
+      let chomper = { x: 1, y: 1, dirX: 0, dirY: 0, nextDirX: 0, nextDirY: 0 };
+      let chasers = [
+        { x: 10, y: 6, color: "#ff5555", dirX: 1, dirY: 0 },
+        { x: 12, y: 6, color: "#ff79c6", dirX: -1, dirY: 0 }
+      ];
+
+      function initGame() {
+        score = 0;
+        lives = 3;
+        maze = JSON.parse(JSON.stringify(originalMaze));
+        resetPositions();
+      }
+
+      function resetPositions() {
+        chomper.x = 1;
+        chomper.y = 1;
+        chomper.dirX = 0;
+        chomper.dirY = 0;
+        chomper.nextDirX = 0;
+        chomper.nextDirY = 0;
+        chasers[0].x = 10;
+        chasers[0].y = 6;
+        chasers[1].x = 12;
+        chasers[1].y = 6;
+      }
+
+      // Input Keys
+      window.addEventListener("keydown", e => {
+        if (!isPlaying || isPaused) return;
+        if (e.code === "ArrowUp")   { chomper.nextDirX = 0; chomper.nextDirY = -1; e.preventDefault(); }
+        if (e.code === "ArrowDown") { chomper.nextDirX = 0; chomper.nextDirY = 1; e.preventDefault(); }
+        if (e.code === "ArrowLeft") { chomper.nextDirX = -1; chomper.nextDirY = 0; e.preventDefault(); }
+        if (e.code === "ArrowRight"){ chomper.nextDirX = 1; chomper.nextDirY = 0; e.preventDefault(); }
+      });
+
+      // Donate trigger
+      document.getElementById("game-donate-btn").addEventListener("click", () => {
+        const modalEl = document.getElementById("donateModal");
+        if (modalEl) {
+          const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+          modal.show();
+        }
+      });
+
+      // Save State
+      document.getElementById("save-btn").addEventListener("click", () => {
+        const state = {
+          score,
+          lives,
+          chomper: { x: chomper.x, y: chomper.y, dirX: chomper.dirX, dirY: chomper.dirY },
+          maze: maze,
+          chasers: chasers.map(g => ({ x: g.x, y: g.y, color: g.color }))
+        };
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `maze-chomp-state.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+
+      // Import State
+      document.getElementById("import-file").addEventListener("change", e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = evt => {
+          try {
+            const data = JSON.parse(evt.target.result);
+            if (data.score !== undefined && data.lives !== undefined) {
+              score = data.score;
+              lives = data.lives;
+              if (data.chomper) chomper = { ...chomper, ...data.chomper };
+              if (data.maze) maze = data.maze;
+              if (data.chasers) {
+                for (let i = 0; i < Math.min(chasers.length, data.chasers.length); i++) {
+                  chasers[i].x = data.chasers[i].x;
+                  chasers[i].y = data.chasers[i].y;
+                }
+              }
+              alert("Game State Loaded!");
+              if (!isPlaying) {
+                isPlaying = true;
+                requestAnimationFrame(gameLoop);
+              }
+            }
+          } catch (err) {
+            alert("Invalid save file.");
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      // Buttons
+      const startBtn = document.getElementById("start-btn");
+      const pauseBtn = document.getElementById("pause-btn");
+      const resetBtn = document.getElementById("reset-btn");
+
+      startBtn.addEventListener("click", () => {
+        if (!isPlaying) {
+          initGame();
+          isPlaying = true;
+          isPaused = false;
+          startBtn.textContent = "Restart Game";
+          pauseBtn.disabled = false;
+          pauseBtn.textContent = "Pause";
+          requestAnimationFrame(gameLoop);
+        } else if (isPaused) {
+          isPaused = false;
+          pauseBtn.textContent = "Pause";
+          requestAnimationFrame(gameLoop);
+        }
+      });
+
+      pauseBtn.addEventListener("click", () => {
+        isPaused = !isPaused;
+        pauseBtn.textContent = isPaused ? "Resume" : "Pause";
+        if (!isPaused) {
+          requestAnimationFrame(gameLoop);
+        }
+      });
+
+      resetBtn.addEventListener("click", () => {
+        initGame();
+        isPaused = false;
+        pauseBtn.textContent = "Pause";
+      });
+
+      function drawAds() {
+        if (typeof ctx.drawHTML === "function") {
+          try {
+            ctx.drawHTML(`<div style="color: #f1fa8c; background: #282a36; padding: 4px; font-family: monospace; font-size: 11px;">AD: Support BlueTEXT keeping us ad-free!</div>`, 10, canvas.height - 35);
+            return;
+          } catch(e) {}
+        }
+        ctx.save();
+        ctx.fillStyle = "#1e1e2e";
+        ctx.fillRect(10, canvas.height - 40, canvas.width - 20, 30);
+        ctx.strokeStyle = "#44475a";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(10, canvas.height - 40, canvas.width - 20, 30);
+        ctx.fillStyle = "#f1fa8c";
+        ctx.font = "bold 9px monospace";
+        ctx.fillText("ADVERTISEMENT", 20, canvas.height - 22);
+        ctx.fillStyle = "#f8f8f2";
+        ctx.font = "9px sans-serif";
+        ctx.fillText("Support BlueTEXT — keep our tools fast and completely ad-free!", 110, canvas.height - 22);
+        ctx.restore();
+      }
+
+      let lastTickTime = 0;
+
+      function update() {
+        if (!isPlaying || isPaused) return;
+
+        // Run game tick slower (Chomper tile steps)
+        let now = Date.now();
+        if (now - lastTickTime < 240) return;
+        lastTickTime = now;
+
+        // Turn Chomper if requested & path is clear
+        let nextX = chomper.x + chomper.nextDirX;
+        let nextY = chomper.y + chomper.nextDirY;
+        if (maze[nextY] && maze[nextY][nextX] !== 1) {
+          chomper.dirX = chomper.nextDirX;
+          chomper.dirY = chomper.nextDirY;
+        }
+
+        // Move Chomper
+        let newX = chomper.x + chomper.dirX;
+        let newY = chomper.y + chomper.dirY;
+        if (maze[newY] && maze[newY][newX] !== 1) {
+          chomper.x = newX;
+          chomper.y = newY;
+        }
+
+        // Eat dots
+        if (maze[chomper.y] && maze[chomper.y][chomper.x] === 0) {
+          maze[chomper.y][chomper.x] = 2; // set to empty
+          score += 10;
+        }
+
+        // Move chasers
+        for (let g of chasers) {
+          let directions = [
+            { dx: 1, dy: 0 },
+            { dx: -1, dy: 0 },
+            { dx: 0, dy: 1 },
+            { dx: 0, dy: -1 }
+          ];
+
+          // Filter paths without walls
+          let validPaths = directions.filter(d => maze[g.y + d.dy] && maze[g.y + d.dy][g.x + d.dx] !== 1);
+          if (validPaths.length > 0) {
+            let choice = validPaths[Math.floor(Math.random() * validPaths.length)];
+            g.x += choice.dx;
+            g.y += choice.dy;
+          }
+
+          // Check hit
+          if (chomper.x === g.x && chomper.y === g.y) {
+            lives--;
+            resetPositions();
+            if (lives <= 0) {
+              isPlaying = false;
+            }
+          }
+        }
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        if (!isPlaying) {
+          ctx.fillStyle = "#f1fa8c";
+          ctx.font = "bold 24px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("MAZE CHOMP", canvas.width / 2, canvas.height / 2 - 20);
+          ctx.fillStyle = "#f8f8f2";
+          ctx.font = "14px sans-serif";
+          ctx.fillText("Click 'Start Game' to Begin", canvas.width / 2, canvas.height / 2 + 20);
+          drawAds();
+          return;
+        }
+
+        // Draw Maze
+        for (let r = 0; r < mapRows; r++) {
+          for (let c = 0; c < mapCols; c++) {
+            let tile = maze[r][c];
+            if (tile === 1) {
+              ctx.fillStyle = "#6272a4";
+              ctx.fillRect(c * tileSize, r * tileSize, tileSize - 1, tileSize - 1);
+            } else if (tile === 0) {
+              ctx.fillStyle = "#ffb86c";
+              ctx.beginPath();
+              ctx.arc(c * tileSize + tileSize / 2, r * tileSize + tileSize / 2, 3, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+        }
+
+        // Draw Chomper
+        ctx.fillStyle = "#f1fa8c";
+        ctx.beginPath();
+        ctx.arc(chomper.x * tileSize + tileSize / 2, chomper.y * tileSize + tileSize / 2, tileSize / 2.3, 0.2 * Math.PI, 1.8 * Math.PI);
+        ctx.lineTo(chomper.x * tileSize + tileSize / 2, chomper.y * tileSize + tileSize / 2);
+        ctx.fill();
+
+        // Draw Chasers
+        for (let g of chasers) {
+          ctx.fillStyle = g.color;
+          ctx.beginPath();
+          ctx.arc(g.x * tileSize + tileSize / 2, g.y * tileSize + tileSize / 2, tileSize / 2.3, Math.PI, 0, false);
+          ctx.lineTo(g.x * tileSize + tileSize / 2 + tileSize / 2.3, g.y * tileSize + tileSize);
+          ctx.lineTo(g.x * tileSize + tileSize / 2 - tileSize / 2.3, g.y * tileSize + tileSize);
+          ctx.fill();
+        }
+
+        // Draw Info panel at bottom of maze
+        ctx.fillStyle = "#8be9fd";
+        ctx.font = "bold 14px sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(`Score: ${score}`, 20, canvas.height - 18);
+        ctx.fillText(`Lives: ${lives}`, 150, canvas.height - 18);
+
+        if (isPaused) {
+          ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = "#ffb86c";
+          ctx.font = "bold 28px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("PAUSED", canvas.width / 2, canvas.height / 2);
+        }
+
+        drawAds();
+      }
+
+      function gameLoop() {
+        update();
+        draw();
+        if (isPlaying && !isPaused) {
+          requestAnimationFrame(gameLoop);
+        }
+      }
+
+      draw();
+    })();
+  </script>
 <script data-inline="js/app.js">
 /* =========================================================================
    BlueTEXT.in — Master Controller & Engine

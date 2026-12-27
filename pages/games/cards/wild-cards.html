@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Play Battleship Grid free in your browser: hide five ships on a 10x10 sea, take turns firing at a computer fleet, and sink every enemy ship first.">
+  <meta name="description" content="Play Wild Cards free in your browser: a colour-matching card game against a computer rival with Skip, Reverse, Draw Two and Wild cards. First to 500 wins.">
   <meta name="robots" content="index,follow">
-  <title>Battleship Grid | BlueTEXT</title>
-  <link rel="canonical" href="https://www.bluetext.in/pages/games/board/battleship-grid">
+  <title>Wild Cards | BlueTEXT</title>
+  <link rel="canonical" href="https://www.bluetext.in/pages/games/cards/wild-cards">
     <style data-inline="css/main.css">
 /* =========================================================================
    BlueTEXT.in — Master Style Sheet
@@ -1794,284 +1794,268 @@ nav[aria-label="Breadcrumb"] li:last-child {
       <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="/">Home</a></li>
         <li class="breadcrumb-item"><a href="/pages/games/">Games</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Battleship Grid</li>
+        <li class="breadcrumb-item active" aria-current="page">Wild Cards</li>
       </ol>
     </nav>
     <style>
-      .bs-boards{display:flex;flex-wrap:wrap;gap:1.25rem;justify-content:center}
-      .bs-board h2{font-size:1rem;margin:0 0 .5rem}
-      .bs-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;width:min(88vw,320px);aspect-ratio:1;background:#0b2a4a;padding:3px;border-radius:8px}
-      .bs-cell{border:0;padding:0;margin:0;background:#1d5c8f;border-radius:2px;cursor:default;position:relative;min-width:0}
-      .bs-cell.ship{background:#7c8a99}
-      .bs-cell.miss{background:#2c7ab8}
-      .bs-cell.miss::after{content:"";position:absolute;inset:38%;border-radius:50%;background:#e6f2ff}
-      .bs-cell.hit{background:#d9480f}
-      .bs-cell.sunk{background:#7a1f0a}
-      .bs-cell.hit::after,.bs-cell.sunk::after{content:"";position:absolute;inset:30%;border-radius:50%;background:#ffd43b}
-      #enemy-grid .bs-cell{cursor:crosshair}
-      #enemy-grid .bs-cell:hover:not(.hit):not(.miss):not(.sunk){background:#2f7fbf}
-      .bs-cell:focus-visible{outline:3px solid #ffd43b;outline-offset:-1px;z-index:1}
-      .bs-fleet{font-size:.85rem;margin-top:.4rem;min-height:1.2em}
-      .bs-fleet s{opacity:.6}
-      .bs-how{text-align:left}
+      .uw-wrap{max-width:760px;margin:0 auto}
+      .uw-table{background:#14532d;border-radius:16px;padding:14px;color:#fff}
+      .uw-row{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;min-height:84px}
+      .uw-card{width:54px;height:80px;border-radius:8px;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:1.05rem;color:#fff;text-shadow:0 1px 2px #000;box-shadow:0 2px 4px rgba(0,0,0,.4);padding:0;cursor:default;flex:0 0 auto}
+      button.uw-card{cursor:pointer}
+      button.uw-card:disabled{opacity:.45;cursor:not-allowed}
+      button.uw-card.uw-ok:hover,button.uw-card.uw-ok:focus-visible{transform:translateY(-6px);outline:3px solid #facc15}
+      .uw-r{background:#dc2626}.uw-y{background:#ca8a04}.uw-g{background:#16a34a}.uw-b{background:#2563eb}
+      .uw-w{background:conic-gradient(#dc2626 0 25%,#ca8a04 0 50%,#16a34a 0 75%,#2563eb 0)}
+      .uw-back{background:repeating-linear-gradient(45deg,#1e293b 0 6px,#334155 6px 12px)}
+      .uw-mid{display:flex;justify-content:center;align-items:center;gap:20px;margin:14px 0}
+      .uw-mid .uw-card{width:66px;height:96px;font-size:1.3rem}
+      .uw-badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:.85rem;border:1px solid #fff}
+      .uw-mini{width:22px;height:32px;border-width:1px;margin-left:-10px}
+      .uw-mini:first-child{margin-left:0}
+      .uw-picker{display:none;gap:8px;justify-content:center;margin:8px 0}
+      .uw-picker.show{display:flex}
+      .uw-picker button{width:48px;height:40px;border-radius:8px;border:2px solid #fff}
+      .uw-card svg{width:26px;height:26px}
     </style>
     <div class="row justify-content-center">
-      <div class="col-lg-10 text-center">
-        <h1 class="mb-2">Battleship Grid</h1>
-        <p class="text-muted mb-4">Sink the computer's hidden fleet before it sinks yours. Click (or use arrow keys and Enter on) a square of the enemy waters to fire; you and the computer take turns.</p>
+      <div class="col-lg-10 text-center uw-wrap">
+        <h1 class="mb-2">Wild Cards</h1>
+        <p class="text-muted mb-4">Shed your hand before the computer does. Match the top card by colour or symbol, use Skip, Reverse, Draw Two and Wild cards, and score points from the cards left in your rival's hand. First to 500 wins.</p>
 
         <canvas id="game-canvas" width="1" height="1" hidden aria-hidden="true"></canvas>
-        <p id="bs-status" class="fw-bold mb-1" role="status" aria-live="polite">Press Start Game to begin. Use Shuffle Fleet to reposition your ships first.</p>
-        <p id="bs-score" class="small text-muted mb-3">Shots: 0 | Hits: 0 | Accuracy: 0% | Wins: 0 | Losses: 0</p>
-
-        <div class="bs-boards mb-3">
-          <div class="bs-board">
-            <h2>Enemy waters</h2>
-            <div id="enemy-grid" class="bs-grid" role="grid" aria-label="Enemy waters, 10 by 10. Choose a square to fire at."></div>
-            <div id="enemy-fleet" class="bs-fleet"></div>
+        <div class="uw-table mb-3" aria-label="Card table">
+          <div class="d-flex justify-content-between mb-2"><span>Computer: <strong id="uw-ai-count">0</strong> cards</span><span>Score You <strong id="uw-score-p">0</strong> - <strong id="uw-score-a">0</strong> CPU</span></div>
+          <div class="uw-row" id="uw-ai-hand" aria-label="Computer hand (hidden)" style="min-height:36px"></div>
+          <div class="uw-mid">
+            <button type="button" class="uw-card uw-back" id="uw-deck" aria-label="Draw a card (D)">Draw</button>
+            <div id="uw-top" class="uw-card" aria-live="polite"></div>
+            <div><div>Colour</div><span class="uw-badge" id="uw-color">-</span></div>
           </div>
-          <div class="bs-board">
-            <h2>Your fleet</h2>
-            <div id="player-grid" class="bs-grid" role="grid" aria-label="Your fleet, 10 by 10"></div>
-            <div id="player-fleet" class="bs-fleet"></div>
+          <div class="uw-picker" id="uw-picker" role="group" aria-label="Choose a colour for your wild card">
+            <button type="button" class="uw-r" data-c="r" aria-label="Red (1)"></button>
+            <button type="button" class="uw-y" data-c="y" aria-label="Yellow (2)"></button>
+            <button type="button" class="uw-g" data-c="g" aria-label="Green (3)"></button>
+            <button type="button" class="uw-b" data-c="b" aria-label="Blue (4)"></button>
           </div>
+          <p id="uw-status" class="mb-2" role="status" aria-live="polite">Press Start Game to deal.</p>
+          <div class="uw-row" id="uw-hand" aria-label="Your hand"></div>
         </div>
 
-        <div class="d-flex justify-content-center flex-wrap gap-2 mb-4">
-          <button id="game-start" class="btn btn-success" type="button">Start Game</button>
-          <button id="bs-shuffle" class="btn btn-outline-primary" type="button">Shuffle Fleet</button>
-          <button id="game-reset" class="btn btn-outline-danger" type="button">Reset</button>
+        <div class="d-flex justify-content-center gap-2 mb-4 flex-wrap">
+          <button id="game-start" class="btn btn-success">Start Game</button>
+          <button id="uw-pass" class="btn btn-outline-light" disabled>Keep card / Pass (P)</button>
+          <button id="game-reset" class="btn btn-outline-danger">Reset</button>
         </div>
 
-        <section class="bs-how card p-3 mb-4" aria-labelledby="bs-how-title">
-          <h2 id="bs-how-title" class="h5">How to play</h2>
-          <ul class="mb-0">
-            <li>Each side hides five ships on a 10x10 grid: Carrier (5), Cruiser (4), Frigate (3), Submarine (3) and Patrol Boat (2). Ships run straight and never touch diagonally or overlap.</li>
-            <li>Before starting, press Shuffle Fleet until you like your layout, then press Start Game.</li>
-            <li>Fire at one square of the enemy waters per turn. A white dot is a miss; an orange square is a hit. When every square of a ship is hit it is sunk and turns dark red.</li>
-            <li>The computer then fires back at your fleet. It hunts at random and closes in once it scores a hit.</li>
-            <li>Sink all five enemy ships first to win. Reset clears the boards at any time.</li>
-            <li>Keyboard: Tab into the enemy grid, move with the arrow keys, fire with Enter or Space.</li>
+        <section class="text-start mb-4">
+          <h2 class="h5">How to play</h2>
+          <ul>
+            <li>Each player starts with 7 cards. On your turn, play one card that matches the top card's colour, number or symbol, or play a Wild.</li>
+            <li>If you cannot or do not want to play, draw one card. If the drawn card fits you may play it, otherwise press Pass.</li>
+            <li><strong>Skip</strong> and <strong>Reverse</strong> make your opponent miss a turn (two-player rule). <strong>Draw Two</strong> makes them draw 2 and miss a turn.</li>
+            <li><strong>Wild</strong> lets you name the colour. <strong>Wild Draw Four</strong> names the colour and makes the opponent draw 4, but is only allowed when you hold no card of the current colour.</li>
+            <li>Empty your hand to win the round. You score the cards left in the loser's hand: numbers at face value, action cards 20, wilds 50. First to 500 points wins the match.</li>
+            <li>Keyboard: Tab to a card and press Enter, D to draw, P to pass, 1-4 to pick a colour.</li>
           </ul>
         </section>
 
-        <a href="../" class="btn btn-secondary btn-sm">← Back</a>
+        <a href="../" class="btn btn-secondary btn-sm">&larr; Back</a>
       </div>
     </div>
     <script>
     (function () {
       "use strict";
-      var N = 10;
-      var FLEET = [["Carrier", 5], ["Cruiser", 4], ["Frigate", 3], ["Submarine", 3], ["Patrol Boat", 2]];
+      var COLORS = ["r", "y", "g", "b"];
+      var CNAME = { r: "Red", y: "Yellow", g: "Green", b: "Blue" };
+      var TARGET = 500;
 
-      // ---------- pure rules ----------
-      function inBounds(r, c) { return r >= 0 && r < N && c >= 0 && c < N; }
-      function emptyBoard() {
-        var shots = [];
-        for (var i = 0; i < N * N; i++) shots.push(0); // 0 unknown, 1 miss, 2 hit
-        return { ships: [], shots: shots };
-      }
-      function shipCells(r, c, len, horiz) {
-        var out = [];
-        for (var i = 0; i < len; i++) out.push(horiz ? [r, c + i] : [r + i, c]);
-        return out;
-      }
-      function canPlace(board, cells) {
-        for (var i = 0; i < cells.length; i++) {
-          var r = cells[i][0], c = cells[i][1];
-          if (!inBounds(r, c)) return false;
-          for (var s = 0; s < board.ships.length; s++) {
-            var sc = board.ships[s].cells;
-            for (var k = 0; k < sc.length; k++) {
-              if (Math.abs(sc[k][0] - r) <= 1 && Math.abs(sc[k][1] - c) <= 1) return false;
-            }
-          }
-        }
-        return true;
-      }
-      function placeFleet(rand) {
-        rand = rand || Math.random;
-        for (var attempt = 0; attempt < 200; attempt++) {
-          var b = emptyBoard(), ok = true;
-          for (var f = 0; f < FLEET.length && ok; f++) {
-            var placed = false;
-            for (var t = 0; t < 500 && !placed; t++) {
-              var horiz = rand() < 0.5;
-              var cells = shipCells(Math.floor(rand() * N), Math.floor(rand() * N), FLEET[f][1], horiz);
-              if (canPlace(b, cells)) { b.ships.push({ name: FLEET[f][0], cells: cells, hits: 0 }); placed = true; }
-            }
-            ok = placed;
-          }
-          if (ok) return b;
-        }
-        throw new Error("placement failed");
-      }
-      function shipAt(board, r, c) {
-        for (var s = 0; s < board.ships.length; s++) {
-          var sc = board.ships[s].cells;
-          for (var k = 0; k < sc.length; k++) if (sc[k][0] === r && sc[k][1] === c) return board.ships[s];
-        }
-        return null;
-      }
-      function isSunk(ship) { return ship.hits >= ship.cells.length; }
-      function allSunk(board) { return board.ships.every(isSunk); }
-      // returns {legal, result:'miss'|'hit'|'sunk', ship, win}
-      function fire(board, r, c) {
-        if (!inBounds(r, c) || board.shots[r * N + c] !== 0) return { legal: false };
-        var ship = shipAt(board, r, c);
-        if (!ship) { board.shots[r * N + c] = 1; return { legal: true, result: "miss" }; }
-        board.shots[r * N + c] = 2; ship.hits++;
-        var sunk = isSunk(ship);
-        return { legal: true, result: sunk ? "sunk" : "hit", ship: ship, win: sunk && allSunk(board) };
-      }
-      // AI: hunt/target. Knows only shots + which ships have been sunk (as is legal: sinking is announced).
-      function aiChoose(board, rand) {
-        rand = rand || Math.random;
-        var sunkCells = {};
-        board.ships.forEach(function (s) { if (isSunk(s)) s.cells.forEach(function (p) { sunkCells[p[0] * N + p[1]] = 1; }); });
-        // cells adjacent to sunk ships cannot hold ships (no-touch rule)
-        var blocked = {};
-        Object.keys(sunkCells).forEach(function (k) {
-          var r = Math.floor(k / N), c = k % N;
-          for (var dr = -1; dr <= 1; dr++) for (var dc = -1; dc <= 1; dc++) if (inBounds(r + dr, c + dc)) blocked[(r + dr) * N + c + dc] = 1;
+      function buildDeck() {
+        var d = [], id = 0;
+        COLORS.forEach(function (c) {
+          d.push({ id: id++, c: c, v: "0" });
+          for (var n = 1; n <= 9; n++) { d.push({ id: id++, c: c, v: String(n) }); d.push({ id: id++, c: c, v: String(n) }); }
+          ["skip", "rev", "d2"].forEach(function (v) { d.push({ id: id++, c: c, v: v }); d.push({ id: id++, c: c, v: v }); });
         });
-        function open(r, c) { return inBounds(r, c) && board.shots[r * N + c] === 0 && !blocked[r * N + c]; }
-        var live = [];
-        for (var i = 0; i < N * N; i++) if (board.shots[i] === 2 && !sunkCells[i]) live.push([Math.floor(i / N), i % N]);
-        var cands = [];
-        if (live.length) {
-          if (live.length >= 2) {
-            var horiz = live[0][0] === live[1][0];
-            live.forEach(function (p) {
-              var a = horiz ? [[p[0], p[1] - 1], [p[0], p[1] + 1]] : [[p[0] - 1, p[1]], [p[0] + 1, p[1]]];
-              a.forEach(function (q) { if (open(q[0], q[1])) cands.push(q); });
-            });
-          }
-          if (!cands.length) live.forEach(function (p) {
-            [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(function (d) { if (open(p[0] + d[0], p[1] + d[1])) cands.push([p[0] + d[0], p[1] + d[1]]); });
-          });
-        }
-        if (!cands.length) {
-          for (var j = 0; j < N * N; j++) {
-            var rr = Math.floor(j / N), cc = j % N;
-            if (open(rr, cc) && (rr + cc) % 2 === 0) cands.push([rr, cc]);
-          }
-        }
-        if (!cands.length) for (var m = 0; m < N * N; m++) if (board.shots[m] === 0) cands.push([Math.floor(m / N), m % N]);
-        return cands[Math.floor(rand() * cands.length)];
+        for (var i = 0; i < 4; i++) { d.push({ id: id++, c: "w", v: "wild" }); d.push({ id: id++, c: "w", v: "w4" }); }
+        return d;
       }
-      var Rules = { N: N, FLEET: FLEET, emptyBoard: emptyBoard, shipCells: shipCells, canPlace: canPlace, placeFleet: placeFleet, shipAt: shipAt, fire: fire, allSunk: allSunk, aiChoose: aiChoose };
-      if (typeof window !== "undefined") window.BattleshipRules = Rules;
-      if (typeof document === "undefined" || !document.getElementById("enemy-grid")) return;
+      function shuffle(a, rnd) {
+        rnd = rnd || Math.random;
+        for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+        return a;
+      }
+      function canPlay(card, top, color, hand) {
+        if (card.v === "wild") return true;
+        if (card.v === "w4") return !hand.some(function (h) { return h !== card && h.c === color; });
+        return card.c === color || card.v === top.v;
+      }
+      function cardPoints(card) {
+        if (card.c === "w") return 50;
+        if (/^\d$/.test(card.v)) return Number(card.v);
+        return 20;
+      }
+      function handPoints(hand) { return hand.reduce(function (s, c) { return s + cardPoints(c); }, 0); }
+      function bestColor(hand) {
+        var n = { r: 0, y: 0, g: 0, b: 0 };
+        hand.forEach(function (c) { if (n[c.c] !== undefined) n[c.c]++; });
+        return COLORS.reduce(function (a, b) { return n[b] > n[a] ? b : a; }, "r");
+      }
+      function aiChoose(hand, top, color, oppCount) {
+        var legal = hand.filter(function (c) { return canPlay(c, top, color, hand); });
+        if (!legal.length) return null;
+        function rank(c) {
+          var r = 0;
+          if (c.c === "w") r = c.v === "w4" ? (oppCount <= 2 ? 100 : -20) : -10;
+          else if (c.v === "d2" || c.v === "skip" || c.v === "rev") r = oppCount <= 2 ? 60 : 10;
+          else r = Number(c.v);
+          return r;
+        }
+        legal.sort(function (a, b) { return rank(b) - rank(a); });
+        return legal[0];
+      }
+      var Rules = { buildDeck: buildDeck, shuffle: shuffle, canPlay: canPlay, cardPoints: cardPoints, handPoints: handPoints, bestColor: bestColor, aiChoose: aiChoose };
+      if (typeof window !== "undefined") window.UnoWildRules = Rules;
+      if (typeof document === "undefined" || !document.getElementById("uw-hand")) return;
 
-      // ---------- UI ----------
-      var enemyEl = document.getElementById("enemy-grid"), playerEl = document.getElementById("player-grid");
-      var statusEl = document.getElementById("bs-status"), scoreEl = document.getElementById("bs-score");
-      var LETTERS = "ABCDEFGHIJ";
-      var st = { player: placeFleet(), enemy: placeFleet(), playing: false, over: false, busy: false, shots: 0, hits: 0, wins: 0, losses: 0, focus: 0 };
-      function name(r, c) { return LETTERS[r] + (c + 1); }
-      function build(el, enemy) {
-        el.textContent = "";
-        for (var i = 0; i < N * N; i++) {
-          var b = document.createElement("button");
-          b.type = "button"; b.className = "bs-cell"; b.dataset.idx = i;
-          b.setAttribute("role", "gridcell");
-          if (enemy) b.tabIndex = i === 0 ? 0 : -1; else { b.tabIndex = -1; b.disabled = true; }
-          el.appendChild(b);
-        }
+      var $ = function (id) { return document.getElementById(id); };
+      var S = null, score = { p: 0, a: 0 }, gen = 0;
+      function later(fn, ms) { var g = gen; setTimeout(function () { if (g === gen && S) fn(); }, ms); }
+
+      function label(v) { return v === "skip" ? "Skip" : v === "rev" ? "Reverse" : v === "d2" ? "Draw Two" : v === "wild" ? "Wild" : v === "w4" ? "Wild Draw Four" : v; }
+      function cardName(c) { return (c.c === "w" ? "" : CNAME[c.c] + " ") + label(c.v); }
+      var ICON = {
+        skip: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="#fff" stroke-width="3"/><path d="M6 18L18 6" stroke="#fff" stroke-width="3"/></svg>',
+        rev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h13l-3-3M20 15H7l3 3" fill="none" stroke="#fff" stroke-width="2.5"/></svg>',
+        wild: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z" fill="#fff"/></svg>'
+      };
+      function face(el, c) {
+        el.className = "uw-card uw-" + c.c;
+        if (c.v === "skip" || c.v === "rev" || c.v === "wild") el.innerHTML = ICON[c.v];
+        else el.textContent = c.v === "d2" ? "+2" : c.v === "w4" ? "+4" : c.v;
+        el.setAttribute("aria-label", cardName(c));
       }
-      function paint(el, board, reveal, label) {
-        var cells = el.children;
-        for (var i = 0; i < N * N; i++) {
-          var r = Math.floor(i / N), c = i % N, ship = shipAt(board, r, c), s = board.shots[i];
-          var cls = "bs-cell", txt = "water, not fired";
-          if (s === 1) { cls += " miss"; txt = "miss"; }
-          else if (s === 2) { var sunk = ship.hits >= ship.cells.length; cls += sunk ? " sunk" : " hit"; txt = sunk ? "sunk " + ship.name : "hit"; }
-          else if (ship && reveal) { cls += " ship"; txt = ship.name; }
-          cells[i].className = cls;
-          cells[i].setAttribute("aria-label", label + " " + name(r, c) + ": " + txt);
+
+      function draw(n, who) {
+        var got = [];
+        for (var i = 0; i < n; i++) {
+          if (!S.deck.length) {
+            if (S.discard.length <= 1) break;
+            var top = S.discard.pop(); S.deck = shuffle(S.discard); S.discard = [top];
+          }
+          var c = S.deck.pop(); S[who].push(c); got.push(c);
         }
+        return got;
       }
-      function fleetText(el, board) {
-        el.textContent = "";
-        board.ships.forEach(function (s, i) {
-          var span = document.createElement(s.hits >= s.cells.length ? "s" : "span");
-          span.textContent = s.name + " (" + s.cells.length + ")";
-          el.appendChild(span);
-          if (i < board.ships.length - 1) el.appendChild(document.createTextNode(" · "));
+      function deal() {
+        gen++;
+        S = { deck: shuffle(buildDeck()), discard: [], p: [], a: [], turn: "p", color: null, drawn: null, picking: null, over: false };
+        draw(7, "p"); draw(7, "a");
+        var first;
+        while (true) { first = S.deck.pop(); if (first.v !== "w4") break; S.deck.unshift(first); shuffle(S.deck); }
+        S.discard.push(first);
+        S.color = first.c === "w" ? COLORS[Math.floor(Math.random() * 4)] : first.c;
+        var msg = "New round. ";
+        if (first.v === "skip" || first.v === "rev") { S.turn = "a"; msg += "Opening " + label(first.v) + ": you miss a turn."; }
+        else if (first.v === "d2") { draw(2, "p"); S.turn = "a"; msg += "Opening Draw Two: you draw 2 and miss a turn."; }
+        else msg += "Your turn.";
+        render(msg);
+        if (S.turn === "a") later(aiTurn, 700);
+      }
+      function top() { return S.discard[S.discard.length - 1]; }
+
+      function apply(card, who, chosen) {
+        var hand = S[who]; hand.splice(hand.indexOf(card), 1);
+        S.discard.push(card); S.drawn = null;
+        S.color = card.c === "w" ? chosen : card.c;
+        var other = who === "p" ? "a" : "p", msg = (who === "p" ? "You" : "Computer") + " played " + cardName(card) + (card.c === "w" ? " (" + CNAME[chosen] + ")" : "") + ".";
+        if (!hand.length) return endRound(who, msg);
+        var again = false;
+        if (card.v === "skip" || card.v === "rev") again = true;
+        else if (card.v === "d2") { draw(2, other); again = true; msg += " " + (other === "p" ? "You draw" : "Computer draws") + " 2."; }
+        else if (card.v === "w4") { draw(4, other); again = true; msg += " " + (other === "p" ? "You draw" : "Computer draws") + " 4."; }
+        if (again) msg += " " + (who === "p" ? "Play again." : "Computer goes again.");
+        S.turn = again ? who : other;
+        render(msg);
+        if (S.turn === "a") later(aiTurn, 800);
+      }
+      function endRound(who, msg) {
+        var loser = who === "p" ? "a" : "p", pts = handPoints(S[loser]);
+        score[who] += pts; S.over = true;
+        msg += " " + (who === "p" ? "You win the round" : "Computer wins the round") + " (+" + pts + ").";
+        if (score[who] >= TARGET) msg += " " + (who === "p" ? "You win the match!" : "Computer wins the match.") + " Press Reset for a new match.";
+        else msg += " Press Start Game for the next round.";
+        render(msg);
+      }
+      function aiTurn() {
+        if (!S || S.over || S.turn !== "a") return;
+        var c = aiChoose(S.a, top(), S.color, S.p.length);
+        if (c) return apply(c, "a", bestColor(S.a.filter(function (x) { return x !== c; })));
+        var got = draw(1, "a");
+        if (got.length && canPlay(got[0], top(), S.color, S.a)) { render("Computer draws a card..."); return later(function () { if (S.over || S.turn !== "a") return; apply(got[0], "a", bestColor(S.a.filter(function (x) { return x !== got[0]; }))); }, 600); }
+        S.turn = "p"; render("Computer draws and passes. Your turn.");
+      }
+      function playerPlay(card) {
+        if (!S || S.over || S.turn !== "p" || S.picking) return;
+        if (S.drawn && card !== S.drawn) return;
+        if (!canPlay(card, top(), S.color, S.p)) return;
+        if (card.c === "w") { S.picking = card; render("Choose a colour for your " + label(card.v) + "."); $("uw-picker").querySelector("button").focus(); return; }
+        apply(card, "p");
+      }
+      function pick(c) { if (!S || !S.picking) return; var card = S.picking; S.picking = null; apply(card, "p", c); }
+      function playerDraw() {
+        if (!S || S.over || S.turn !== "p" || S.drawn || S.picking) return;
+        var got = draw(1, "p");
+        if (!got.length) { S.turn = "a"; render("No cards left to draw. You pass."); return later(aiTurn, 700); }
+        if (canPlay(got[0], top(), S.color, S.p)) { S.drawn = got[0]; render("You drew " + cardName(got[0]) + ". Play it or Pass."); }
+        else { S.turn = "a"; render("You drew " + cardName(got[0]) + " and pass."); later(aiTurn, 700); }
+      }
+      function playerPass() {
+        if (!S || S.over || S.turn !== "p" || !S.drawn) return;
+        S.drawn = null; S.turn = "a"; render("You keep the card."); later(aiTurn, 700);
+      }
+
+      function render(msg) {
+        $("uw-score-p").textContent = score.p; $("uw-score-a").textContent = score.a;
+        if (msg) $("uw-status").textContent = msg;
+        if (!S) { $("uw-hand").textContent = ""; $("uw-ai-hand").textContent = ""; $("uw-top").className = "uw-card"; $("uw-top").textContent = ""; $("uw-color").textContent = "-"; $("uw-ai-count").textContent = "0"; $("uw-pass").disabled = true; return; }
+        face($("uw-top"), top());
+        $("uw-color").textContent = CNAME[S.color]; $("uw-color").className = "uw-badge uw-" + S.color;
+        $("uw-ai-count").textContent = S.a.length;
+        var ai = $("uw-ai-hand"); ai.textContent = "";
+        S.a.forEach(function () { var d = document.createElement("div"); d.className = "uw-card uw-back uw-mini"; ai.appendChild(d); });
+        var h = $("uw-hand"); h.textContent = "";
+        var myTurn = !S.over && S.turn === "p" && !S.picking;
+        var order = { r: 0, y: 1, g: 2, b: 3, w: 4 };
+        S.p.slice().sort(function (x, y) { return order[x.c] - order[y.c] || String(x.v).localeCompare(String(y.v)); }).forEach(function (c) {
+          var b = document.createElement("button"); b.type = "button"; face(b, c);
+          var ok = myTurn && (!S.drawn || S.drawn === c) && canPlay(c, top(), S.color, S.p);
+          b.disabled = !ok; if (ok) b.classList.add("uw-ok");
+          b.addEventListener("click", function () { playerPlay(c); });
+          h.appendChild(b);
         });
+        $("uw-deck").disabled = !myTurn || !!S.drawn;
+        $("uw-pass").disabled = !(myTurn && S.drawn);
+        $("uw-picker").classList.toggle("show", !!S.picking);
       }
-      function render() {
-        paint(enemyEl, st.enemy, st.over, "Enemy");
-        paint(playerEl, st.player, true, "Yours");
-        fleetText(document.getElementById("enemy-fleet"), st.enemy);
-        fleetText(document.getElementById("player-fleet"), st.player);
-        var acc = st.shots ? Math.round(100 * st.hits / st.shots) : 0;
-        scoreEl.textContent = "Shots: " + st.shots + " | Hits: " + st.hits + " | Accuracy: " + acc + "% | Wins: " + st.wins + " | Losses: " + st.losses;
-        document.getElementById("bs-shuffle").disabled = st.playing;
-      }
-      function newGame(start) {
-        st.player = placeFleet(); st.enemy = placeFleet();
-        st.gen = (st.gen || 0) + 1; st.playing = !!start; st.over = false; st.busy = false; st.shots = 0; st.hits = 0;
-        statusEl.textContent = start ? "Your turn: fire at the enemy waters." : "Press Start Game to begin. Use Shuffle Fleet to reposition your ships first.";
-        render();
-      }
-      function end(won) {
-        st.over = true; st.playing = false;
-        if (won) st.wins++; else st.losses++;
-        statusEl.textContent = won ? "Victory! You sank the whole enemy fleet in " + st.shots + " shots. Press Start Game to play again." : "Defeat. The computer sank your fleet. Enemy ships are now revealed. Press Start Game to try again.";
-        render();
-      }
-      function playerFire(i) {
-        if (!st.playing || st.busy || st.over) { if (!st.playing && !st.over) statusEl.textContent = "Press Start Game first."; return; }
-        var r = Math.floor(i / N), c = i % N, res = fire(st.enemy, r, c);
-        if (!res.legal) { statusEl.textContent = name(r, c) + " was already fired at. Pick another square."; return; }
-        st.shots++; if (res.result !== "miss") st.hits++;
-        var msg = "You fire at " + name(r, c) + ": " + (res.result === "miss" ? "miss." : res.result === "hit" ? "hit!" : "you sank the " + res.ship.name + "!");
-        render();
-        if (res.win) return end(true);
-        st.busy = true; statusEl.textContent = msg + " Computer is aiming...";
-        var gen = st.gen;
-        setTimeout(function () {
-          if (!st.playing || gen !== st.gen) return;
-          var p = aiChoose(st.player), ar = fire(st.player, p[0], p[1]);
-          st.busy = false;
-          render();
-          if (ar.win) return end(false);
-          statusEl.textContent = msg + " Computer fires at " + name(p[0], p[1]) + ": " + (ar.result === "miss" ? "miss." : ar.result === "hit" ? "hit on your " + ar.ship.name + "!" : "sank your " + ar.ship.name + "!") + " Your turn.";
-        }, 450);
-      }
-      enemyEl.addEventListener("click", function (e) {
-        var b = e.target.closest(".bs-cell"); if (!b) return;
-        setFocus(+b.dataset.idx, false); playerFire(+b.dataset.idx);
+
+      $("game-start").addEventListener("click", function () {
+        if (S && !S.over) return;
+        if (score.p >= TARGET || score.a >= TARGET) score = { p: 0, a: 0 };
+        deal();
       });
-      function setFocus(i, move) {
-        var cells = enemyEl.children;
-        cells[st.focus].tabIndex = -1; st.focus = i; cells[i].tabIndex = 0;
-        if (move) cells[i].focus();
-      }
-      enemyEl.addEventListener("keydown", function (e) {
-        var r = Math.floor(st.focus / N), c = st.focus % N;
-        var map = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
-        if (map[e.key]) {
-          e.preventDefault();
-          var nr = Math.min(N - 1, Math.max(0, r + map[e.key][0])), nc = Math.min(N - 1, Math.max(0, c + map[e.key][1]));
-          setFocus(nr * N + nc, true);
-        }
+      $("game-reset").addEventListener("click", function () { gen++; S = null; score = { p: 0, a: 0 }; render("Scores cleared. Press Start Game to deal."); });
+      $("uw-deck").addEventListener("click", playerDraw);
+      $("uw-pass").addEventListener("click", playerPass);
+      $("uw-picker").addEventListener("click", function (e) { var b = e.target.closest("button[data-c]"); if (b) pick(b.getAttribute("data-c")); });
+      document.addEventListener("keydown", function (e) {
+        if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+        var k = e.key.toLowerCase();
+        if (S && S.picking && "1234".indexOf(k) >= 0 && k) { pick(COLORS[Number(k) - 1]); e.preventDefault(); }
+        else if (k === "d") playerDraw();
+        else if (k === "p") playerPass();
       });
-      document.getElementById("game-start").addEventListener("click", function () {
-        if (st.over || st.shots) newGame(true);
-        else { st.playing = true; statusEl.textContent = "Your turn: fire at the enemy waters."; render(); }
-        enemyEl.children[st.focus].focus();
-      });
-      document.getElementById("game-reset").addEventListener("click", function () { newGame(false); });
-      document.getElementById("bs-shuffle").addEventListener("click", function () {
-        if (st.playing) return;
-        st.player = placeFleet();
-        if (st.over) { st.enemy = placeFleet(); st.over = false; st.shots = 0; st.hits = 0; statusEl.textContent = "Fleet shuffled. Press Start Game to begin."; }
-        render();
-      });
-      build(enemyEl, true); build(playerEl, false); render();
+      render();
     })();
     </script>
   </main>

@@ -1,12 +1,12 @@
 ﻿<!DOCTYPE html>
-<html lang="en" data-bs-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Pacman Retro game on BlueTEXT.in.">
+  <meta name="description" content="Play Reversi free in your browser against a computer opponent. Flip discs, corner the board and finish with the most discs. No sign-up.">
   <meta name="robots" content="index,follow">
-  <title>Pacman Retro | BlueTEXT</title>
-  <link rel="canonical" href="https://www.bluetext.in/pages/games/arcade/pacman-retro">
+  <title>Reversi | BlueTEXT</title>
+  <link rel="canonical" href="https://www.bluetext.in/pages/games/board/reversi">
     <style data-inline="css/main.css">
 /* =========================================================================
    BlueTEXT.in — Master Style Sheet
@@ -1552,7 +1552,6 @@ nav[aria-label="Breadcrumb"] li:last-child {
   color: var(--fg);
 }
 </style>
-  <link rel="manifest" href="/manifest.json">
 </head>
 <body>
   <div id="header-component"><!-- HEADER_START -->
@@ -1791,55 +1790,234 @@ nav[aria-label="Breadcrumb"] li:last-child {
 <!-- MODALS_END -->
 
   <main class="container py-4" id="main-content">
-    <nav aria-label="Breadcrumb" class="mb-3">
+    <nav aria-label="Breadcrumb" class="mb-4">
       <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="/">Home</a></li>
         <li class="breadcrumb-item"><a href="/pages/games/">Games</a></li>
-        <li class="breadcrumb-item"><a href="/pages/games/arcade/">Arcade</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Pacman Retro</li>
+        <li class="breadcrumb-item active" aria-current="page">Reversi</li>
       </ol>
     </nav>
+    <style>
+      .rv-wrap{max-width:520px;margin:0 auto}
+      .rv-board{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;background:#0b3d20;padding:6px;border-radius:12px;aspect-ratio:1/1}
+      .rv-cell{position:relative;border:0;padding:0;background:#1f7a3f;border-radius:4px;cursor:pointer;aspect-ratio:1/1;display:flex;align-items:center;justify-content:center}
+      .rv-cell:focus-visible{outline:3px solid #f1fa8c;outline-offset:-3px}
+      .rv-cell[disabled]{cursor:default}
+      .rv-disc{width:80%;height:80%;border-radius:50%;box-shadow:inset 0 -3px 0 rgba(0,0,0,.35)}
+      .rv-disc.b{background:#111}
+      .rv-disc.w{background:#f4f4f4}
+      .rv-hint{width:28%;height:28%;border-radius:50%;background:rgba(255,255,255,.35)}
+      .rv-last{box-shadow:inset 0 0 0 3px #ff5555}
+      .rv-score{display:flex;justify-content:center;gap:1.5rem;font-weight:600}
+      .rv-score span{display:inline-flex;align-items:center;gap:.4rem}
+      .rv-chip{display:inline-block;width:1em;height:1em;border-radius:50%;border:1px solid #888}
+    </style>
+    <div class="row justify-content-center">
+      <div class="col-lg-8 text-center">
+        <h1 class="mb-2">Reversi</h1>
+        <p class="text-muted mb-4">You play Black against the computer (White). Place a disc so it traps a line of White discs between it and another Black disc; every trapped disc flips. Most discs when the board locks up wins.</p>
 
-    <div class="row g-4">
-      <div class="col-lg-8">
-        <div class="card shadow-sm border mb-4">
-          <div class="card-body p-2 bg-dark rounded text-center">
-            <canvas id="game-canvas" width="600" height="450" class="border rounded bg-black w-100" style="max-width: 600px; touch-action: none;"></canvas>
+        <div class="rv-wrap mb-3">
+          <div class="rv-score mb-2" aria-live="polite">
+            <span><i class="rv-chip" style="background:#111"></i>You: <b id="rv-black">2</b></span>
+            <span><i class="rv-chip" style="background:#f4f4f4"></i>Computer: <b id="rv-white">2</b></span>
           </div>
+          <div id="rv-board" class="rv-board" role="grid" aria-label="Reversi board, 8 by 8"></div>
+          <p id="rv-status" class="mt-2 mb-0" role="status" aria-live="polite">Your move (Black).</p>
+          <canvas id="game-canvas" width="1" height="1" hidden aria-hidden="true"></canvas>
         </div>
 
-        <div class="d-flex flex-wrap gap-2 mb-4 justify-content-center">
-          <button class="btn btn-primary" id="start-btn">Start Game</button>
-          <button class="btn btn-secondary" id="pause-btn" disabled>Pause</button>
-          <button class="btn btn-danger" id="reset-btn">Reset</button>
-          <button class="btn btn-success" id="save-btn">Save Game State</button>
-          <label class="btn btn-info mb-0 text-white" style="cursor: pointer;">
-            Import Game State
-            <input type="file" id="import-file" accept=".json" style="display: none;">
+        <div class="d-flex justify-content-center gap-2 mb-4 flex-wrap">
+          <button id="game-start" class="btn btn-success">New Game</button>
+          <button id="game-reset" class="btn btn-outline-danger">Reset</button>
+          <label class="d-flex align-items-center gap-1">
+            <input type="checkbox" id="rv-hints" checked> Show legal moves
           </label>
-          <button class="btn btn-warning" id="game-donate-btn">💖 Donate</button>
-        </div>
-      </div>
-
-      <div class="col-lg-4">
-        <div class="card shadow-sm border mb-4">
-          <div class="card-body">
-            <h2 class="h5 mb-3">Controls & Instructions</h2>
-            <ul class="list-unstyled mb-0">
-              <li class="mb-2"><strong>Up / Down / Left / Right Arrow Keys</strong>: Steer Pacman through the maze</li>
-              <li class="mb-2"><strong>Goal</strong>: Eat all the little yellow dots while dodging the red and pink ghosts!</li>
-            </ul>
-          </div>
         </div>
 
-        <div class="card shadow-sm border">
-          <div class="card-body">
-            <h2 class="h5 mb-2">Save & Continue</h2>
-            <p class="small text-body-secondary mb-0">You can save your current game score, lives, and level to a file and load it back later to continue playing right where you left off!</p>
-          </div>
-        </div>
+        <section class="text-start mb-4">
+          <h2 class="h5">How to play</h2>
+          <ul>
+            <li>Black (you) moves first. The board starts with two Black and two White discs in the centre.</li>
+            <li>A move is legal only if it outflanks at least one straight line (horizontal, vertical or diagonal) of opponent discs, ending at one of your own discs. All outflanked discs flip to your colour.</li>
+            <li>If you have no legal move, your turn passes automatically. When neither side can move, the game ends and the player with more discs wins; equal counts are a draw.</li>
+            <li>Mouse/touch: tap a square. Keyboard: arrow keys to move between squares, Enter or Space to place.</li>
+            <li>Tip: corners can never be flipped, so they are very valuable. Avoid squares next to an empty corner.</li>
+          </ul>
+        </section>
+
+        <a href="../" class="btn btn-secondary btn-sm">← Back</a>
       </div>
     </div>
+    <script>
+      (function() {
+        var N = 8, EMPTY = 0, BLACK = 1, WHITE = 2;
+        var DIRS = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+        var WEIGHTS = [
+          [100,-20,10,5,5,10,-20,100],[-20,-50,-2,-2,-2,-2,-50,-20],[10,-2,1,1,1,1,-2,10],[5,-2,1,0,0,1,-2,5],
+          [5,-2,1,0,0,1,-2,5],[10,-2,1,1,1,1,-2,10],[-20,-50,-2,-2,-2,-2,-50,-20],[100,-20,10,5,5,10,-20,100]];
+        function other(p) { return p === BLACK ? WHITE : BLACK; }
+        function newBoard() {
+          var b = [];
+          for (var r = 0; r < N; r++) { b.push([0,0,0,0,0,0,0,0]); }
+          b[3][3] = WHITE; b[4][4] = WHITE; b[3][4] = BLACK; b[4][3] = BLACK;
+          return b;
+        }
+        function flipsFor(b, r, c, p) {
+          if (b[r][c] !== EMPTY) return [];
+          var out = [], o = other(p);
+          for (var d = 0; d < 8; d++) {
+            var dr = DIRS[d][0], dc = DIRS[d][1], rr = r + dr, cc = c + dc, line = [];
+            while (rr >= 0 && rr < N && cc >= 0 && cc < N && b[rr][cc] === o) { line.push([rr, cc]); rr += dr; cc += dc; }
+            if (line.length && rr >= 0 && rr < N && cc >= 0 && cc < N && b[rr][cc] === p) out = out.concat(line);
+          }
+          return out;
+        }
+        function legalMoves(b, p) {
+          var m = [];
+          for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) { var f = flipsFor(b, r, c, p); if (f.length) m.push({ r: r, c: c, flips: f }); }
+          return m;
+        }
+        function applyMove(b, r, c, p) {
+          var f = flipsFor(b, r, c, p);
+          if (!f.length) return null;
+          var nb = b.map(function(row) { return row.slice(); });
+          nb[r][c] = p;
+          f.forEach(function(x) { nb[x[0]][x[1]] = p; });
+          return nb;
+        }
+        function count(b) {
+          var s = { black: 0, white: 0 };
+          b.forEach(function(row) { row.forEach(function(v) { if (v === BLACK) s.black++; else if (v === WHITE) s.white++; }); });
+          return s;
+        }
+        function isOver(b) { return !legalMoves(b, BLACK).length && !legalMoves(b, WHITE).length; }
+        function winner(b) { var s = count(b); return s.black > s.white ? BLACK : s.white > s.black ? WHITE : 0; }
+        function chooseAI(b, p) {
+          var moves = legalMoves(b, p), best = null, bestScore = -Infinity;
+          moves.forEach(function(m) {
+            var nb = applyMove(b, m.r, m.c, p);
+            var score = WEIGHTS[m.r][m.c] + m.flips.length - 2 * legalMoves(nb, other(p)).length;
+            if (score > bestScore) { bestScore = score; best = m; }
+          });
+          return best;
+        }
+        var Rules = { newBoard: newBoard, flipsFor: flipsFor, legalMoves: legalMoves, applyMove: applyMove, count: count, isOver: isOver, winner: winner, chooseAI: chooseAI, BLACK: BLACK, WHITE: WHITE };
+        if (typeof window !== "undefined") window.ReversiRules = Rules;
+
+        var boardEl = document.getElementById("rv-board");
+        if (!boardEl) return;
+        var statusEl = document.getElementById("rv-status");
+        var hintsEl = document.getElementById("rv-hints");
+        var board, turn, busy, last, focusR = 2, focusC = 3, timer = null, cells = [];
+
+        for (var r = 0; r < N; r++) {
+          var rowEl = document.createElement("div");
+          rowEl.setAttribute("role", "row");
+          rowEl.style.display = "contents";
+          for (var c = 0; c < N; c++) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "rv-cell";
+            btn.setAttribute("role", "gridcell");
+            btn.dataset.r = r; btn.dataset.c = c;
+            rowEl.appendChild(btn);
+            cells.push(btn);
+          }
+          boardEl.appendChild(rowEl);
+        }
+        function cell(r, c) { return cells[r * N + c]; }
+        function colName(c) { return "ABCDEFGH".charAt(c); }
+
+        function render() {
+          var legal = turn === BLACK && !busy ? legalMoves(board, BLACK) : [];
+          var legalSet = {};
+          legal.forEach(function(m) { legalSet[m.r * N + m.c] = true; });
+          for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
+            var el = cell(r, c), v = board[r][c];
+            el.textContent = "";
+            var inner = document.createElement("span");
+            if (v) inner.className = "rv-disc " + (v === BLACK ? "b" : "w");
+            else if (legalSet[r * N + c] && hintsEl.checked) inner.className = "rv-hint";
+            if (inner.className) el.appendChild(inner);
+            el.classList.toggle("rv-last", !!last && last.r === r && last.c === c);
+            el.tabIndex = (r === focusR && c === focusC) ? 0 : -1;
+            var label = colName(c) + (r + 1) + ": " + (v === BLACK ? "black disc" : v === WHITE ? "white disc" : legalSet[r * N + c] ? "empty, legal move" : "empty");
+            el.setAttribute("aria-label", label);
+          }
+          var s = count(board);
+          document.getElementById("rv-black").textContent = s.black;
+          document.getElementById("rv-white").textContent = s.white;
+        }
+        function setStatus(t) { statusEl.textContent = t; }
+
+        function finish() {
+          var s = count(board), w = winner(board);
+          turn = 0;
+          setStatus(w === BLACK ? "You win " + s.black + " to " + s.white + "!" : w === WHITE ? "Computer wins " + s.white + " to " + s.black + "." : "Draw, " + s.black + " each.");
+          render();
+        }
+        function nextTurn(justMoved) {
+          if (isOver(board)) { finish(); return; }
+          var opp = other(justMoved);
+          if (legalMoves(board, opp).length) turn = opp;
+          else { turn = justMoved; }
+          var passed = turn === justMoved;
+          if (turn === WHITE) {
+            busy = true;
+            setStatus(passed ? "You have no legal move, so you pass. Computer is thinking..." : "Computer is thinking...");
+            render();
+            timer = setTimeout(aiMove, 550);
+          } else {
+            busy = false;
+            setStatus(passed ? "Computer has no legal move and passes. Your move." : "Your move (Black).");
+            render();
+          }
+        }
+        function aiMove() {
+          timer = null;
+          var m = chooseAI(board, WHITE);
+          if (!m) { nextTurn(WHITE); return; }
+          board = applyMove(board, m.r, m.c, WHITE);
+          last = { r: m.r, c: m.c };
+          nextTurn(WHITE);
+        }
+        function play(r, c) {
+          if (turn !== BLACK || busy) return;
+          var nb = applyMove(board, r, c, BLACK);
+          if (!nb) { setStatus("Not a legal move at " + colName(c) + (r + 1) + ". Pick a square that flips at least one White disc."); return; }
+          board = nb; last = { r: r, c: c };
+          nextTurn(BLACK);
+        }
+        function reset() {
+          if (timer) { clearTimeout(timer); timer = null; }
+          board = newBoard(); turn = BLACK; busy = false; last = null;
+          setStatus("Your move (Black).");
+          render();
+        }
+
+        boardEl.addEventListener("click", function(e) {
+          var t = e.target.closest(".rv-cell");
+          if (!t) return;
+          focusR = +t.dataset.r; focusC = +t.dataset.c;
+          play(focusR, focusC);
+        });
+        boardEl.addEventListener("keydown", function(e) {
+          var k = e.key, moved = true;
+          if (k === "ArrowUp") focusR = Math.max(0, focusR - 1);
+          else if (k === "ArrowDown") focusR = Math.min(N - 1, focusR + 1);
+          else if (k === "ArrowLeft") focusC = Math.max(0, focusC - 1);
+          else if (k === "ArrowRight") focusC = Math.min(N - 1, focusC + 1);
+          else if (k === "Enter" || k === " ") { e.preventDefault(); play(focusR, focusC); return; }
+          else moved = false;
+          if (moved) { e.preventDefault(); render(); cell(focusR, focusC).focus(); }
+        });
+        hintsEl.addEventListener("change", render);
+        document.getElementById("game-start").addEventListener("click", reset);
+        document.getElementById("game-reset").addEventListener("click", reset);
+        reset();
+      })();
+    </script>
   </main>
 
   <div id="footer-component"><!-- FOOTER_START -->
@@ -1886,336 +2064,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
   </div>
 </footer>
 <!-- FOOTER_END --></div>
-
   
-  
-  <script>
-    (function() {
-      const canvas = document.getElementById("game-canvas");
-      const ctx = canvas.getContext("2d");
-
-      // Game Variables
-      let score = 0;
-      let lives = 3;
-      let isPlaying = false;
-      let isPaused = false;
-
-      const tileSize = 25;
-      const mapCols = 24;
-      const mapRows = 15;
-
-      // 1 = wall, 0 = dot, 2 = empty
-      let maze = [
-        [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
-        [1,0,0,0,0,1,0,0,0,0,0,1,1,0,0,0,0,0,1,0,0,0,0,1],
-        [1,0,1,1,0,1,0,1,1,1,0,1,1,0,1,1,1,0,1,0,1,1,0,1],
-        [1,0,1,1,0,0,0,1,1,1,0,0,0,0,1,1,1,0,0,0,1,1,0,1],
-        [1,0,0,0,0,1,0,0,0,0,0,1,1,0,0,0,0,0,1,0,0,0,0,1],
-        [1,1,1,1,0,1,1,1,0,1,1,1,1,1,1,0,1,1,1,0,1,1,1,1],
-        [1,2,2,1,0,1,2,2,0,2,2,2,2,2,2,0,2,2,1,0,1,2,2,1],
-        [1,1,1,1,0,1,1,1,0,1,1,1,1,1,1,0,1,1,1,0,1,1,1,1],
-        [1,0,0,0,0,1,0,0,0,0,0,1,1,0,0,0,0,0,1,0,0,0,0,1],
-        [1,0,1,1,0,1,0,1,1,1,0,1,1,0,1,1,1,0,1,0,1,1,0,1],
-        [1,0,1,1,0,0,0,1,1,1,0,0,0,0,1,1,1,0,0,0,1,1,0,1],
-        [1,0,0,1,1,1,0,0,0,0,0,1,1,0,0,0,0,0,1,1,1,0,0,1],
-        [1,1,0,1,1,1,0,1,1,1,0,1,1,0,1,1,1,0,1,1,1,0,1,1],
-        [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
-        [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
-      ];
-
-      let originalMaze = JSON.parse(JSON.stringify(maze));
-
-      let pacman = { x: 1, y: 1, dirX: 0, dirY: 0, nextDirX: 0, nextDirY: 0 };
-      let ghosts = [
-        { x: 10, y: 6, color: "#ff5555", dirX: 1, dirY: 0 },
-        { x: 12, y: 6, color: "#ff79c6", dirX: -1, dirY: 0 }
-      ];
-
-      function initGame() {
-        score = 0;
-        lives = 3;
-        maze = JSON.parse(JSON.stringify(originalMaze));
-        resetPositions();
-      }
-
-      function resetPositions() {
-        pacman.x = 1;
-        pacman.y = 1;
-        pacman.dirX = 0;
-        pacman.dirY = 0;
-        pacman.nextDirX = 0;
-        pacman.nextDirY = 0;
-        ghosts[0].x = 10;
-        ghosts[0].y = 6;
-        ghosts[1].x = 12;
-        ghosts[1].y = 6;
-      }
-
-      // Input Keys
-      window.addEventListener("keydown", e => {
-        if (!isPlaying || isPaused) return;
-        if (e.code === "ArrowUp")   { pacman.nextDirX = 0; pacman.nextDirY = -1; e.preventDefault(); }
-        if (e.code === "ArrowDown") { pacman.nextDirX = 0; pacman.nextDirY = 1; e.preventDefault(); }
-        if (e.code === "ArrowLeft") { pacman.nextDirX = -1; pacman.nextDirY = 0; e.preventDefault(); }
-        if (e.code === "ArrowRight"){ pacman.nextDirX = 1; pacman.nextDirY = 0; e.preventDefault(); }
-      });
-
-      // Donate trigger
-      document.getElementById("game-donate-btn").addEventListener("click", () => {
-        const modalEl = document.getElementById("donateModal");
-        if (modalEl) {
-          const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
-          modal.show();
-        }
-      });
-
-      // Save State
-      document.getElementById("save-btn").addEventListener("click", () => {
-        const state = {
-          score,
-          lives,
-          pacman: { x: pacman.x, y: pacman.y, dirX: pacman.dirX, dirY: pacman.dirY },
-          maze: maze,
-          ghosts: ghosts.map(g => ({ x: g.x, y: g.y, color: g.color }))
-        };
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `pacman-retro-state.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-      });
-
-      // Import State
-      document.getElementById("import-file").addEventListener("change", e => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = evt => {
-          try {
-            const data = JSON.parse(evt.target.result);
-            if (data.score !== undefined && data.lives !== undefined) {
-              score = data.score;
-              lives = data.lives;
-              if (data.pacman) pacman = { ...pacman, ...data.pacman };
-              if (data.maze) maze = data.maze;
-              if (data.ghosts) {
-                for (let i = 0; i < Math.min(ghosts.length, data.ghosts.length); i++) {
-                  ghosts[i].x = data.ghosts[i].x;
-                  ghosts[i].y = data.ghosts[i].y;
-                }
-              }
-              alert("Game State Loaded!");
-              if (!isPlaying) {
-                isPlaying = true;
-                requestAnimationFrame(gameLoop);
-              }
-            }
-          } catch (err) {
-            alert("Invalid save file.");
-          }
-        };
-        reader.readAsText(file);
-      });
-
-      // Buttons
-      const startBtn = document.getElementById("start-btn");
-      const pauseBtn = document.getElementById("pause-btn");
-      const resetBtn = document.getElementById("reset-btn");
-
-      startBtn.addEventListener("click", () => {
-        if (!isPlaying) {
-          initGame();
-          isPlaying = true;
-          isPaused = false;
-          startBtn.textContent = "Restart Game";
-          pauseBtn.disabled = false;
-          pauseBtn.textContent = "Pause";
-          requestAnimationFrame(gameLoop);
-        } else if (isPaused) {
-          isPaused = false;
-          pauseBtn.textContent = "Pause";
-          requestAnimationFrame(gameLoop);
-        }
-      });
-
-      pauseBtn.addEventListener("click", () => {
-        isPaused = !isPaused;
-        pauseBtn.textContent = isPaused ? "Resume" : "Pause";
-        if (!isPaused) {
-          requestAnimationFrame(gameLoop);
-        }
-      });
-
-      resetBtn.addEventListener("click", () => {
-        initGame();
-        isPaused = false;
-        pauseBtn.textContent = "Pause";
-      });
-
-      function drawAds() {
-        if (typeof ctx.drawHTML === "function") {
-          try {
-            ctx.drawHTML(`<div style="color: #f1fa8c; background: #282a36; padding: 4px; font-family: monospace; font-size: 11px;">AD: Support BlueTEXT keeping us ad-free!</div>`, 10, canvas.height - 35);
-            return;
-          } catch(e) {}
-        }
-        ctx.save();
-        ctx.fillStyle = "#1e1e2e";
-        ctx.fillRect(10, canvas.height - 40, canvas.width - 20, 30);
-        ctx.strokeStyle = "#44475a";
-        ctx.lineWidth = 1;
-        ctx.strokeRect(10, canvas.height - 40, canvas.width - 20, 30);
-        ctx.fillStyle = "#f1fa8c";
-        ctx.font = "bold 9px monospace";
-        ctx.fillText("ADVERTISEMENT", 20, canvas.height - 22);
-        ctx.fillStyle = "#f8f8f2";
-        ctx.font = "9px sans-serif";
-        ctx.fillText("Support BlueTEXT — keep our tools fast and completely ad-free!", 110, canvas.height - 22);
-        ctx.restore();
-      }
-
-      let lastTickTime = 0;
-
-      function update() {
-        if (!isPlaying || isPaused) return;
-
-        // Run game tick slower (Pacman tile steps)
-        let now = Date.now();
-        if (now - lastTickTime < 240) return;
-        lastTickTime = now;
-
-        // Turn Pacman if requested & path is clear
-        let nextX = pacman.x + pacman.nextDirX;
-        let nextY = pacman.y + pacman.nextDirY;
-        if (maze[nextY] && maze[nextY][nextX] !== 1) {
-          pacman.dirX = pacman.nextDirX;
-          pacman.dirY = pacman.nextDirY;
-        }
-
-        // Move Pacman
-        let newX = pacman.x + pacman.dirX;
-        let newY = pacman.y + pacman.dirY;
-        if (maze[newY] && maze[newY][newX] !== 1) {
-          pacman.x = newX;
-          pacman.y = newY;
-        }
-
-        // Eat dots
-        if (maze[pacman.y] && maze[pacman.y][pacman.x] === 0) {
-          maze[pacman.y][pacman.x] = 2; // set to empty
-          score += 10;
-        }
-
-        // Move ghosts
-        for (let g of ghosts) {
-          let directions = [
-            { dx: 1, dy: 0 },
-            { dx: -1, dy: 0 },
-            { dx: 0, dy: 1 },
-            { dx: 0, dy: -1 }
-          ];
-
-          // Filter paths without walls
-          let validPaths = directions.filter(d => maze[g.y + d.dy] && maze[g.y + d.dy][g.x + d.dx] !== 1);
-          if (validPaths.length > 0) {
-            let choice = validPaths[Math.floor(Math.random() * validPaths.length)];
-            g.x += choice.dx;
-            g.y += choice.dy;
-          }
-
-          // Check hit
-          if (pacman.x === g.x && pacman.y === g.y) {
-            lives--;
-            resetPositions();
-            if (lives <= 0) {
-              isPlaying = false;
-            }
-          }
-        }
-      }
-
-      function draw() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        if (!isPlaying) {
-          ctx.fillStyle = "#f1fa8c";
-          ctx.font = "bold 24px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText("PACMAN RETRO", canvas.width / 2, canvas.height / 2 - 20);
-          ctx.fillStyle = "#f8f8f2";
-          ctx.font = "14px sans-serif";
-          ctx.fillText("Click 'Start Game' to Begin", canvas.width / 2, canvas.height / 2 + 20);
-          drawAds();
-          return;
-        }
-
-        // Draw Maze
-        for (let r = 0; r < mapRows; r++) {
-          for (let c = 0; c < mapCols; c++) {
-            let tile = maze[r][c];
-            if (tile === 1) {
-              ctx.fillStyle = "#6272a4";
-              ctx.fillRect(c * tileSize, r * tileSize, tileSize - 1, tileSize - 1);
-            } else if (tile === 0) {
-              ctx.fillStyle = "#ffb86c";
-              ctx.beginPath();
-              ctx.arc(c * tileSize + tileSize / 2, r * tileSize + tileSize / 2, 3, 0, Math.PI * 2);
-              ctx.fill();
-            }
-          }
-        }
-
-        // Draw Pacman
-        ctx.fillStyle = "#f1fa8c";
-        ctx.beginPath();
-        ctx.arc(pacman.x * tileSize + tileSize / 2, pacman.y * tileSize + tileSize / 2, tileSize / 2.3, 0.2 * Math.PI, 1.8 * Math.PI);
-        ctx.lineTo(pacman.x * tileSize + tileSize / 2, pacman.y * tileSize + tileSize / 2);
-        ctx.fill();
-
-        // Draw Ghosts
-        for (let g of ghosts) {
-          ctx.fillStyle = g.color;
-          ctx.beginPath();
-          ctx.arc(g.x * tileSize + tileSize / 2, g.y * tileSize + tileSize / 2, tileSize / 2.3, Math.PI, 0, false);
-          ctx.lineTo(g.x * tileSize + tileSize / 2 + tileSize / 2.3, g.y * tileSize + tileSize);
-          ctx.lineTo(g.x * tileSize + tileSize / 2 - tileSize / 2.3, g.y * tileSize + tileSize);
-          ctx.fill();
-        }
-
-        // Draw Info panel at bottom of maze
-        ctx.fillStyle = "#8be9fd";
-        ctx.font = "bold 14px sans-serif";
-        ctx.textAlign = "left";
-        ctx.fillText(`Score: ${score}`, 20, canvas.height - 18);
-        ctx.fillText(`Lives: ${lives}`, 150, canvas.height - 18);
-
-        if (isPaused) {
-          ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-          ctx.fillStyle = "#ffb86c";
-          ctx.font = "bold 28px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText("PAUSED", canvas.width / 2, canvas.height / 2);
-        }
-
-        drawAds();
-      }
-
-      function gameLoop() {
-        update();
-        draw();
-        if (isPlaying && !isPaused) {
-          requestAnimationFrame(gameLoop);
-        }
-      }
-
-      draw();
-    })();
-  </script>
 <script data-inline="js/app.js">
 /* =========================================================================
    BlueTEXT.in — Master Controller & Engine
