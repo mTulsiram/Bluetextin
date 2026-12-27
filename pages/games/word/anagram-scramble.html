@@ -2000,6 +2000,10 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
 @media (max-width: 768px) {
   main.gx-has-bar h1.gx-h1 { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; margin: 0 !important; }
 }
+
+/* Sound toggle: muted state is dimmed with a red cross so it's obvious */
+.gx-bar .gx-snd[aria-pressed="false"] { color: #ff6b8b !important; border-color: rgba(255,107,139,.6) !important; }
+.gx-bar .gx-snd[aria-pressed="true"] { color: var(--g-cyan, #22e6ff) !important; }
 </style>
 </head>
 <body>
@@ -3235,28 +3239,42 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
   var ICON = {
     back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
     full: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
-    sound: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9a4 4 0 010 6"/></svg>'
+    sound: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9a4 4 0 010 6"/></svg>',
+    mute: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>'
   };
 
-  /* ---------- UI sounds (off by default; key shared with the games) ---------- */
+  /* ---------- Sounds (on by default; key shared with the games) ---------- */
   var SOUND_KEY = "bt_arcade_sound";
   var actx = null;
   // Sound is on by default; the speaker button stores "0" to turn it off.
   if (store(SOUND_KEY) === null) storeSet(SOUND_KEY, "1");
   function soundOn() { return store(SOUND_KEY) === "1"; }
+  var master = null, lastSfx = 0;
   function audio() {
     var AC = w.AudioContext || w.webkitAudioContext; if (!AC) return null;
-    actx = actx || new AC();
+    if (!actx) { actx = new AC(); master = actx.createGain(); master.gain.value = 2.2; master.connect(actx.destination); }
     if (actx.state === "suspended" && actx.resume) actx.resume();
     return actx;
   }
+  function out() { audio(); return master || actx.destination; }
+  // Browsers (iOS Safari above all) only start audio inside a real tap or key
+  // press, so unlock it on the first one by playing a silent buffer.
+  function unlock() {
+    if (!soundOn()) return;
+    try {
+      var a = audio(); if (!a) return;
+      var src = a.createBufferSource(); src.buffer = a.createBuffer(1, 1, 22050); src.connect(a.destination); src.start(0);
+      if (a.state === "running") { d.removeEventListener("pointerdown", unlock, true); d.removeEventListener("touchend", unlock, true); d.removeEventListener("keydown", unlock, true); }
+    } catch (e) {}
+  }
+  d.addEventListener("pointerdown", unlock, true); d.addEventListener("touchend", unlock, true); d.addEventListener("keydown", unlock, true);
   function tone(f, dur, type, vol, slideTo, delay) {
     var a = audio(); if (!a) return;
     var t = a.currentTime + (delay || 0), o = a.createOscillator(), g = a.createGain();
     o.type = type || "square"; o.frequency.setValueAtTime(f, t);
     if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
     g.gain.setValueAtTime(vol || 0.05, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + 0.02);
+    o.connect(g); g.connect(out()); o.start(t); o.stop(t + dur + 0.02);
   }
   function thud(vol) {
     var a = audio(); if (!a) return;
@@ -3264,7 +3282,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
     for (var i = 0; i < len; i++) d0[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
     var src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
     f.type = "lowpass"; f.frequency.value = 900; g.gain.value = vol || 0.25;
-    src.buffer = buf; src.connect(f); f.connect(g); g.connect(a.destination); src.start();
+    src.buffer = buf; src.connect(f); f.connect(g); g.connect(out()); src.start();
   }
   // Short retro sound effects any game can call: BTGames.sfx("rotate") etc.
   var SFX = {
@@ -3280,17 +3298,43 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
     over: function () { [392, 330, 262, 196].forEach(function (f, i) { tone(f, 0.2, "sawtooth", 0.04, null, i * 0.16); }); },
     click: function () { tone(880, 0.05, "square", 0.03); }
   };
-  function sfx(name, arg) { if (!soundOn() || !SFX[name]) return; try { SFX[name](arg); } catch (e) {} }
+  function sfx(name, arg) { lastSfx = Date.now(); if (!soundOn() || !SFX[name]) return; try { SFX[name](arg); } catch (e) {} }
+  // Games without their own sounds still get feedback: a tick on every control
+  // or board tap, and a jingle when the status line announces a win or a loss.
+  // Skipped whenever the game itself just played a sound.
+  function autoSounds() {
+    var main = d.getElementById("main-content"); if (!main) return;
+    main.addEventListener("pointerdown", function (e) {
+      var t = e.target && e.target.closest && e.target.closest("button, [role=button], [role=gridcell], td, .cell, [data-cell], [data-col], [data-idx], [data-index], .card, .key, .tile, .slot");
+      if (!t || t.closest(".gx-bar, [data-no-sfx]") || t.disabled) return;
+      var at = Date.now();
+      setTimeout(function () { if (lastSfx < at) sfx(t.matches("button, [role=button]") ? "click" : "move"); }, 40);
+    }, true);
+    var said = "";
+    function check(node) {
+      var txt = (node.textContent || "").toLowerCase(); if (txt === said) return; said = txt;
+      var at = Date.now();
+      setTimeout(function () {
+        if (lastSfx > at) return;
+        if (/\b(you win|you won|wins!|solved|complete|well done|correct|congrat)/.test(txt)) sfx("level");
+        else if (/\b(game over|you lose|you lost|wrong|out of)/.test(txt)) sfx("over");
+      }, 60);
+    }
+    var live = main.querySelectorAll("[aria-live], [role=status], [role=alert]");
+    if (!live.length || !w.MutationObserver) return;
+    var mo = new MutationObserver(function (list) { list.forEach(function (m) { var n = m.target.nodeType === 3 ? m.target.parentNode : m.target; n = n.closest ? (n.closest("[aria-live], [role=status], [role=alert]") || n) : n; check(n); }); });
+    live.forEach(function (n) { said = (n.textContent || "").toLowerCase(); mo.observe(n, { childList: true, characterData: true, subtree: true }); });
+  }
   function blip(freq) {
+    lastSfx = Date.now();
     if (!soundOn()) return;
     try {
-      var AC = w.AudioContext || w.webkitAudioContext; if (!AC) return;
-      actx = actx || new AC();
+      if (!audio()) return;
       var o = actx.createOscillator(), g = actx.createGain();
       o.type = "square"; o.frequency.value = freq || 660;
       g.gain.setValueAtTime(0.04, actx.currentTime);
       g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + 0.08);
-      o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + 0.09);
+      o.connect(g); g.connect(out()); o.start(); o.stop(actx.currentTime + 0.09);
     } catch (e) {}
   }
 
@@ -3387,13 +3431,14 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
     var cur = el("span", { "class": "gx-cur", "aria-current": "page" }); cur.textContent = title; t.appendChild(cur);
     var hi = el("span", { "class": "gx-hi", "aria-live": "polite" });
     var pad = el("span", { "class": "gx-pad", hidden: "" }); pad.textContent = "Controller connected";
-    var snd = el("button", { type: "button", "class": "gx-btn gx-ghost", "aria-pressed": soundOn() ? "true" : "false", "aria-label": "UI sounds" }, ICON.sound + "<span>Sound</span>");
+    function sndFace() { return (soundOn() ? ICON.sound : ICON.mute) + "<span>" + (soundOn() ? "Sound on" : "Sound off") + "</span>"; }
+    var snd = el("button", { type: "button", "class": "gx-btn gx-ghost gx-snd", "aria-pressed": soundOn() ? "true" : "false", "aria-label": "Game sounds", title: "Sound on / off" }, sndFace());
     var fs = el("button", { type: "button", "class": "gx-btn gx-gm-btn", "aria-pressed": "false", "aria-label": "Play in game mode (fullscreen)" }, ICON.full + "<span>Game mode</span>");
     function paintHi() { var v = readHigh(slug); hi.textContent = v === null ? "" : "HI " + v; }
     paintHi();
     w.addEventListener("storage", paintHi);
     setInterval(paintHi, 3000);
-    snd.addEventListener("click", function () { storeSet(SOUND_KEY, soundOn() ? "0" : "1"); snd.setAttribute("aria-pressed", soundOn() ? "true" : "false"); sfx("click"); });
+    snd.addEventListener("click", function () { storeSet(SOUND_KEY, soundOn() ? "0" : "1"); snd.setAttribute("aria-pressed", soundOn() ? "true" : "false"); snd.innerHTML = sndFace(); sfx("click"); });
     var target = gameModeRoot(area, main);
     markHidden(target);
     var exit = el("button", { type: "button", "class": "gx-gm-exit", "aria-label": "Exit game mode" }, ICON.back + "<span>Exit</span>");
@@ -3559,7 +3604,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
     return true;
   };
 
-  function init() { try { buildBar(); } catch (e) {} try { startPolling(); } catch (e) {} }
+  function init() { try { buildBar(); } catch (e) {} try { startPolling(); } catch (e) {} try { if (slugFromPath()) autoSounds(); } catch (e) {} }
   if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", init); else init();
 
   // ---------------------------------------------------------------------
