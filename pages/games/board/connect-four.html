@@ -1677,7 +1677,7 @@ canvas.w-100 { height: auto; max-width: 100%; }
 .alert { padding: .75rem 1rem; margin-bottom: 1rem; border: 1px solid var(--border); border-radius: var(--r); background: var(--surface-subtle); color: var(--fg); }
 .alert-info { background: color-mix(in srgb, #0891b2 12%, var(--surface)); border-color: color-mix(in srgb, #0891b2 35%, var(--surface)); }
 .alert-secondary { background: var(--surface-subtle); }
-.badge { display: inline-block; padding: .25em .6em; font-size: .75em; font-weight: 700; line-height: 1; border-radius: var(--r-full); background: var(--muted-dark); color: #fff; white-space: nowrap; vertical-align: baseline; }
+.badge { display: inline-block; padding: .25em .6em; font-size: .75em; font-weight: 700; line-height: 1; border-radius: var(--r-full); background: var(--muted-dark); color: #fff; white-space: normal; max-width: 100%; vertical-align: baseline; }
 .list-group { display: flex; flex-direction: column; padding-left: 0; margin-bottom: 0; border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; }
 .list-group-item { display: block; padding: .6rem 1rem; color: var(--fg); background: var(--surface); text-decoration: none; }
 .list-group-item + .list-group-item { border-top: 1px solid var(--border); }
@@ -1821,21 +1821,37 @@ main#main-content .card:has(#game-canvas) .card-body::after {
 [id$="-val"], #score-val, #high-val, #lives-val, #level-val { font-family: var(--g-mono); color: var(--g-lime); text-shadow: 0 0 8px rgba(157,255,63,.6); font-weight: 700; }
 #game-status { font-family: var(--g-mono); color: var(--g-gold) !important; letter-spacing: .03em; }
 
-/* Arcade buttons */
-main#main-content .btn:not(.p-0), .gx-btn {
-  font-family: var(--g-font); font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
-  border-radius: 999px !important; border: 2px solid rgba(255,255,255,.12) !important;
-  color: #0a0720 !important; background: var(--g-cyan) !important;
-  box-shadow: 0 4px 0 rgba(0,0,0,.45), 0 0 16px rgba(34,230,255,.35);
+/* Arcade buttons. Low specificity and no !important, so a game's own
+   colours (inline styles, page CSS, state classes) always win; each variant
+   keeps its meaning in the neon palette via main.css's --btn-* variables. */
+:where(main#main-content) .btn, .gx-btn {
+  font-family: var(--g-font); font-weight: 800; letter-spacing: .03em;
+  border-radius: 12px; border-width: 2px;
+  box-shadow: 0 4px 0 rgba(0,0,0,.45), 0 0 14px color-mix(in srgb, var(--btn-bg, var(--g-cyan)) 35%, transparent);
   transition: transform .08s ease, box-shadow .08s ease, filter .15s;
 }
-main#main-content .btn:not(.p-0):hover, .gx-btn:hover { filter: brightness(1.1); }
-main#main-content .btn:not(.p-0):active, .gx-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.45); }
-main#main-content .btn-success { background: var(--g-lime) !important; box-shadow: 0 4px 0 rgba(0,0,0,.45), 0 0 16px rgba(157,255,63,.35); }
-main#main-content .btn-danger { background: var(--g-pink) !important; color: #fff !important; box-shadow: 0 4px 0 rgba(0,0,0,.45), 0 0 16px rgba(255,63,180,.4); }
-main#main-content .btn-warning { background: var(--g-gold) !important; }
-main#main-content .btn-secondary, main#main-content .btn-outline-secondary, .gx-btn.gx-ghost {
-  background: transparent !important; color: var(--g-text) !important; border-color: var(--g-line) !important; box-shadow: none;
+:where(main#main-content) .btn:hover, .gx-btn:hover { filter: brightness(1.1); }
+:where(main#main-content) .btn:active, .gx-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.45); }
+.gx-btn { color: #0a0720; background: var(--g-cyan); border: 2px solid rgba(255,255,255,.12); text-transform: uppercase; }
+:where(main#main-content) .btn-primary { --btn-bg: var(--g-cyan); --btn-fg: #0a0720; --btn-bd: var(--g-cyan); }
+:where(main#main-content) .btn-info { --btn-bg: #3fb8ff; --btn-fg: #0a0720; --btn-bd: #3fb8ff; }
+:where(main#main-content) .btn-success { --btn-bg: var(--g-lime); --btn-fg: #0a0720; --btn-bd: var(--g-lime); }
+:where(main#main-content) .btn-danger { --btn-bg: var(--g-pink); --btn-fg: #fff; --btn-bd: var(--g-pink); }
+:where(main#main-content) .btn-warning { --btn-bg: var(--g-gold); --btn-fg: #1a1400; --btn-bd: var(--g-gold); }
+:where(main#main-content) .btn-secondary, :where(main#main-content) .btn-dark { --btn-bg: #2a2550; --btn-fg: var(--g-text); --btn-bd: var(--g-line); }
+:where(main#main-content) .btn-light { --btn-bg: #e8e6ff; --btn-fg: #0a0720; --btn-bd: #e8e6ff; }
+:where(main#main-content) [class*="btn-outline-"] { --btn-bg: transparent; }
+:where(main#main-content) .btn-outline-primary { --btn-fg: var(--g-cyan); --btn-bd: var(--g-cyan); }
+:where(main#main-content) .btn-outline-secondary, .gx-btn.gx-ghost { --btn-fg: var(--g-text); --btn-bd: var(--g-line); }
+.gx-btn.gx-ghost { background: transparent; color: var(--g-text); border-color: var(--g-line); box-shadow: none; }
+
+/* Phones: give game boards more room. */
+@media (max-width: 576px) {
+  body { padding-inline: .5rem; }
+  main#main-content.container, main#main-content .container { padding-inline: .25rem; }
+  main#main-content .row { --gx: .5rem; }
+  main#main-content .card-body { padding: .6rem; }
+  main#main-content .p-4, main#main-content .p-3 { padding: .6rem !important; }
 }
 main#main-content input, main#main-content select, main#main-content textarea {
   background: #0a0720 !important; color: var(--g-text) !important; border: 1px solid var(--g-line) !important; border-radius: 10px;
@@ -1873,6 +1889,17 @@ main#main-content input, main#main-content select, main#main-content textarea {
 
 /* Board-style elements (e.g. Connect Four's grid) keep a deep blue panel. */
 main#main-content .bg-primary { background-color: #2b2f9e !important; color: #fff; }
+
+/* Smallest phones (320px class) */
+@media (max-width: 340px) {
+  body { padding-inline: .25rem; }
+  main#main-content .card-body, main#main-content .p-4, main#main-content .p-3 { padding: .4rem !important; }
+}
+
+/* The site's floating scroll buttons would cover on-screen game controls. */
+@media (max-width: 768px), (pointer: coarse) {
+  #scroll-nav-dock { display: none !important; }
+}
 </style>
 </head>
 <body>

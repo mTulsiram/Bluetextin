@@ -943,13 +943,6 @@ const SECTION_THEMES = [
     prefix: "pages/games/",
     css: "theme-games.css",
     js: "theme-games.js",
-    pages: [
-      "pages/games/index.html",
-      "pages/games/arcade/index.html",
-      "pages/games/arcade/snake-canvas.html",
-      "pages/games/arcade/alien-wave-defense.html",
-      "pages/games/board/connect-four.html",
-    ],
   },
 ];
 

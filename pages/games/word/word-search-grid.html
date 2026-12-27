@@ -1677,7 +1677,7 @@ canvas.w-100 { height: auto; max-width: 100%; }
 .alert { padding: .75rem 1rem; margin-bottom: 1rem; border: 1px solid var(--border); border-radius: var(--r); background: var(--surface-subtle); color: var(--fg); }
 .alert-info { background: color-mix(in srgb, #0891b2 12%, var(--surface)); border-color: color-mix(in srgb, #0891b2 35%, var(--surface)); }
 .alert-secondary { background: var(--surface-subtle); }
-.badge { display: inline-block; padding: .25em .6em; font-size: .75em; font-weight: 700; line-height: 1; border-radius: var(--r-full); background: var(--muted-dark); color: #fff; white-space: nowrap; vertical-align: baseline; }
+.badge { display: inline-block; padding: .25em .6em; font-size: .75em; font-weight: 700; line-height: 1; border-radius: var(--r-full); background: var(--muted-dark); color: #fff; white-space: normal; max-width: 100%; vertical-align: baseline; }
 .list-group { display: flex; flex-direction: column; padding-left: 0; margin-bottom: 0; border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; }
 .list-group-item { display: block; padding: .6rem 1rem; color: var(--fg); background: var(--surface); text-decoration: none; }
 .list-group-item + .list-group-item { border-top: 1px solid var(--border); }
@@ -1719,6 +1719,187 @@ canvas.w-100 { height: auto; max-width: 100%; }
 /* body is a flex container: let <main> shrink so wide children (scrolling
    shelves, tables) scroll inside it instead of widening the page. */
 body > main { min-width: 0; width: 100%; box-sizing: border-box; }
+</style>
+<style data-inline="css/theme-games.css">
+/* =========================================================================
+   BlueTEXT.in Games theme: "neon arcade cabinet".
+   Inlined by the build after main.css on Games pages, so it overrides it.
+   Looks the same in the site's light and dark themes on purpose.
+   ========================================================================= */
+html, html[data-theme], html[data-theme="dark"], html[data-theme="light"],
+body, body.dark-theme, [data-theme="dark"], [data-theme="light"] {
+  --g-bg: #07051a;
+  --g-bg2: #0e0a2b;
+  --g-panel: #140f38;
+  --g-panel2: #1c1548;
+  --g-line: #2e2470;
+  --g-text: #eef0ff;
+  --g-muted: #a9a6d6;
+  --g-cyan: #22e6ff;
+  --g-pink: #ff3fb4;
+  --g-lime: #9dff3f;
+  --g-gold: #ffd23f;
+  --g-violet: #8b5cff;
+  --g-glow-c: 0 0 0 2px var(--g-cyan), 0 0 18px rgba(34,230,255,.65);
+  --g-font: ui-rounded, "SF Pro Rounded", "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --g-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* Map site tokens so shared components (header, footer, modals) follow. */
+  --bg: var(--g-bg);
+  --fg: var(--g-text);
+  --surface: var(--g-panel);
+  --surface-subtle: var(--g-panel2);
+  --surface-hover: #241b5c;
+  --surface-active: #2d2270;
+  --border: var(--g-line);
+  --muted: var(--g-muted);
+  --accent: var(--g-cyan);
+  color-scheme: dark;
+}
+html { background: var(--g-bg); }
+body {
+  background-color: var(--g-bg);
+  background-image:
+    radial-gradient(1200px 600px at 15% -10%, rgba(139,92,255,.28), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgba(255,63,180,.18), transparent 60%),
+    linear-gradient(rgba(34,230,255,.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34,230,255,.05) 1px, transparent 1px);
+  background-size: auto, auto, 40px 40px, 40px 40px;
+  background-attachment: fixed;
+  color: var(--g-text);
+  font-family: var(--g-font);
+}
+::selection { background: var(--g-pink); color: #fff; }
+a { color: var(--g-cyan); }
+a:hover { color: #7ff3ff; }
+:focus-visible { outline: none !important; box-shadow: var(--g-glow-c) !important; border-radius: 10px; }
+
+/* Shared header/footer: lightly restyled, still readable */
+.hdr { background: rgba(7,5,26,.85) !important; border-bottom: 1px solid var(--g-line) !important; backdrop-filter: blur(8px); }
+.ftr { background: #05031a !important; border-top: 1px solid var(--g-line) !important; color: var(--g-muted); }
+.hdr a, .ftr a { color: var(--g-text); }
+
+/* Cabinet page frame */
+main#main-content { position: relative; }
+.breadcrumb { background: transparent !important; font-family: var(--g-mono); font-size: .8rem; letter-spacing: .04em; text-transform: uppercase; }
+.breadcrumb a { color: var(--g-muted); text-decoration: none; }
+.breadcrumb a:hover { color: var(--g-cyan); }
+.breadcrumb-item.active { color: var(--g-pink); }
+main#main-content h1 {
+  font-family: var(--g-font); font-weight: 900; letter-spacing: .02em;
+  color: #fff;
+  text-shadow: 0 0 6px rgba(34,230,255,.9), 0 0 22px rgba(139,92,255,.7);
+}
+main#main-content h2 { color: var(--g-gold); letter-spacing: .03em; }
+main#main-content p, main#main-content li { color: var(--g-text); }
+main#main-content .text-muted, main#main-content .small { color: var(--g-muted) !important; }
+
+main#main-content .card {
+  background: linear-gradient(180deg, var(--g-panel2), var(--g-panel)) !important;
+  border: 1px solid var(--g-line) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 10px 30px rgba(0,0,0,.45) !important;
+  color: var(--g-text);
+}
+/* The card that holds the game screen becomes the cabinet bezel */
+main#main-content .card:has(#game-canvas) {
+  padding: 10px;
+  border: 2px solid transparent !important;
+  background:
+    linear-gradient(#0a0720, #0a0720) padding-box,
+    linear-gradient(135deg, var(--g-cyan), var(--g-violet) 45%, var(--g-pink)) border-box !important;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.04), 0 0 40px rgba(139,92,255,.35), 0 20px 50px rgba(0,0,0,.6) !important;
+}
+main#main-content .card:has(#game-canvas) .card-body { background: #000 !important; border-radius: 12px !important; position: relative; overflow: hidden; }
+main#main-content .card:has(#game-canvas) .card-body::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: 12px;
+  background: repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px);
+  box-shadow: inset 0 0 60px rgba(0,0,0,.7);
+}
+#game-canvas { border-color: #000 !important; border-radius: 8px !important; }
+
+/* Score / status lines read like an LED marquee */
+[id$="-val"], #score-val, #high-val, #lives-val, #level-val { font-family: var(--g-mono); color: var(--g-lime); text-shadow: 0 0 8px rgba(157,255,63,.6); font-weight: 700; }
+#game-status { font-family: var(--g-mono); color: var(--g-gold) !important; letter-spacing: .03em; }
+
+/* Arcade buttons. Low specificity and no !important, so a game's own
+   colours (inline styles, page CSS, state classes) always win; each variant
+   keeps its meaning in the neon palette via main.css's --btn-* variables. */
+:where(main#main-content) .btn, .gx-btn {
+  font-family: var(--g-font); font-weight: 800; letter-spacing: .03em;
+  border-radius: 12px; border-width: 2px;
+  box-shadow: 0 4px 0 rgba(0,0,0,.45), 0 0 14px color-mix(in srgb, var(--btn-bg, var(--g-cyan)) 35%, transparent);
+  transition: transform .08s ease, box-shadow .08s ease, filter .15s;
+}
+:where(main#main-content) .btn:hover, .gx-btn:hover { filter: brightness(1.1); }
+:where(main#main-content) .btn:active, .gx-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.45); }
+.gx-btn { color: #0a0720; background: var(--g-cyan); border: 2px solid rgba(255,255,255,.12); text-transform: uppercase; }
+:where(main#main-content) .btn-primary { --btn-bg: var(--g-cyan); --btn-fg: #0a0720; --btn-bd: var(--g-cyan); }
+:where(main#main-content) .btn-info { --btn-bg: #3fb8ff; --btn-fg: #0a0720; --btn-bd: #3fb8ff; }
+:where(main#main-content) .btn-success { --btn-bg: var(--g-lime); --btn-fg: #0a0720; --btn-bd: var(--g-lime); }
+:where(main#main-content) .btn-danger { --btn-bg: var(--g-pink); --btn-fg: #fff; --btn-bd: var(--g-pink); }
+:where(main#main-content) .btn-warning { --btn-bg: var(--g-gold); --btn-fg: #1a1400; --btn-bd: var(--g-gold); }
+:where(main#main-content) .btn-secondary, :where(main#main-content) .btn-dark { --btn-bg: #2a2550; --btn-fg: var(--g-text); --btn-bd: var(--g-line); }
+:where(main#main-content) .btn-light { --btn-bg: #e8e6ff; --btn-fg: #0a0720; --btn-bd: #e8e6ff; }
+:where(main#main-content) [class*="btn-outline-"] { --btn-bg: transparent; }
+:where(main#main-content) .btn-outline-primary { --btn-fg: var(--g-cyan); --btn-bd: var(--g-cyan); }
+:where(main#main-content) .btn-outline-secondary, .gx-btn.gx-ghost { --btn-fg: var(--g-text); --btn-bd: var(--g-line); }
+.gx-btn.gx-ghost { background: transparent; color: var(--g-text); border-color: var(--g-line); box-shadow: none; }
+
+/* Phones: give game boards more room. */
+@media (max-width: 576px) {
+  body { padding-inline: .5rem; }
+  main#main-content.container, main#main-content .container { padding-inline: .25rem; }
+  main#main-content .row { --gx: .5rem; }
+  main#main-content .card-body { padding: .6rem; }
+  main#main-content .p-4, main#main-content .p-3 { padding: .6rem !important; }
+}
+main#main-content input, main#main-content select, main#main-content textarea {
+  background: #0a0720 !important; color: var(--g-text) !important; border: 1px solid var(--g-line) !important; border-radius: 10px;
+}
+
+/* Cabinet bar (added by theme-games.js) */
+.gx-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+  margin: 0 0 12px; padding: 8px 10px; border-radius: 14px;
+  background: rgba(20,15,56,.85); border: 1px solid var(--g-line);
+}
+.gx-bar .gx-title { font-weight: 900; color: #fff; flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gx-bar .gx-hi { font-family: var(--g-mono); color: var(--g-gold); font-size: .85rem; }
+.gx-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; font-size: .75rem; cursor: pointer; text-decoration: none; }
+.gx-btn svg { width: 16px; height: 16px; }
+.gx-pad { font-family: var(--g-mono); font-size: .75rem; color: var(--g-lime); }
+.gx-pad[hidden] { display: none; }
+.gx-fs-fallback { position: fixed !important; inset: 0 !important; z-index: 9999; margin: 0 !important; background: #000 !important; display: flex; flex-direction: column; justify-content: center; overflow: auto; }
+:fullscreen #game-canvas, .gx-fs-fallback #game-canvas { max-width: min(100vw, calc(100vh * 4 / 3)) !important; max-height: 100vh; }
+
+/* Ad slots: collapsed until filled */
+.bt-ad-slot { display: none; margin: 24px auto; max-width: 970px; text-align: center; }
+.bt-ad-slot.is-filled, .bt-ad-slot:has(ins[data-ad-status="filled"]) { display: block; }
+.bt-ad-label { font-family: var(--g-mono); font-size: .65rem; letter-spacing: .12em; text-transform: uppercase; color: var(--g-muted); margin-bottom: 4px; }
+
+@media (max-width: 480px) {
+  main#main-content h1 { font-size: 1.6rem; }
+  .gx-bar { padding: 6px 8px; }
+  .gx-btn span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  body { background-attachment: scroll; }
+}
+
+/* Board-style elements (e.g. Connect Four's grid) keep a deep blue panel. */
+main#main-content .bg-primary { background-color: #2b2f9e !important; color: #fff; }
+
+/* Smallest phones (320px class) */
+@media (max-width: 340px) {
+  body { padding-inline: .25rem; }
+  main#main-content .card-body, main#main-content .p-4, main#main-content .p-3 { padding: .4rem !important; }
+}
+
+/* The site's floating scroll buttons would cover on-screen game controls. */
+@media (max-width: 768px), (pointer: coarse) {
+  #scroll-nav-dock { display: none !important; }
+}
 </style>
 </head>
 <body>
@@ -2977,6 +3158,184 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   } else {
     boot();
   }
+})();
+</script>
+<script data-inline="js/theme-games.js">
+/* BlueTEXT.in Games theme runtime: cabinet bar, gamepad-to-keyboard bridge,
+   optional UI sounds and a rewarded-ads hook. Defensive: every feature checks
+   that what it needs exists and never throws. Loads no external resources. */
+(function () {
+  "use strict";
+  var w = window, d = document;
+  if (!w || !d || w.__btGamesTheme) return;
+  w.__btGamesTheme = true;
+
+  function store(k) { try { return w.localStorage ? w.localStorage.getItem(k) : null; } catch (e) { return null; } }
+  function storeSet(k, v) { try { if (w.localStorage) w.localStorage.setItem(k, v); } catch (e) {} }
+  function el(tag, attrs, html) {
+    var n = d.createElement(tag);
+    if (attrs) for (var k in attrs) if (Object.prototype.hasOwnProperty.call(attrs, k)) n.setAttribute(k, attrs[k]);
+    if (html) n.innerHTML = html;
+    return n;
+  }
+  var ICON = {
+    back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>',
+    full: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+    sound: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9a4 4 0 010 6"/></svg>'
+  };
+
+  /* ---------- UI sounds (off by default; key shared with the games) ---------- */
+  var SOUND_KEY = "bt_arcade_sound";
+  var actx = null;
+  function soundOn() { return store(SOUND_KEY) === "1"; }
+  function blip(freq) {
+    if (!soundOn()) return;
+    try {
+      var AC = w.AudioContext || w.webkitAudioContext; if (!AC) return;
+      actx = actx || new AC();
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.type = "square"; o.frequency.value = freq || 660;
+      g.gain.setValueAtTime(0.04, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + 0.08);
+      o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + 0.09);
+    } catch (e) {}
+  }
+
+  /* ---------- Cabinet bar on game pages ---------- */
+  function slugFromPath() {
+    var m = (w.location && w.location.pathname || "").match(/\/pages\/games\/[^/]+\/([^/]+?)(?:\.html)?\/?$/);
+    return m && m[1] !== "index" ? m[1] : null;
+  }
+  function readHigh(slug) {
+    if (!slug) return null;
+    var keys = ["bt_arcade_hi_" + slug, "bt_arcade_hi_" + slug.split("-")[0]];
+    for (var i = 0; i < keys.length; i++) { var v = store(keys[i]); if (v !== null && v !== "" && !isNaN(+v)) return +v; }
+    return null;
+  }
+  w.BTGames = w.BTGames || {};
+  w.BTGames.readHigh = readHigh;
+  w.BTGames.blip = blip;
+
+  function toggleFullscreen(target, btn) {
+    var fsEl = d.fullscreenElement || d.webkitFullscreenElement;
+    try {
+      if (fsEl) { (d.exitFullscreen || d.webkitExitFullscreen).call(d); return; }
+      if (target.classList.contains("gx-fs-fallback")) { target.classList.remove("gx-fs-fallback"); btn.setAttribute("aria-pressed", "false"); return; }
+      var req = target.requestFullscreen || target.webkitRequestFullscreen;
+      if (req) {
+        var p = req.call(target);
+        if (p && p.catch) p.catch(function () { target.classList.add("gx-fs-fallback"); btn.setAttribute("aria-pressed", "true"); });
+      } else { target.classList.add("gx-fs-fallback"); btn.setAttribute("aria-pressed", "true"); }
+    } catch (e) { target.classList.toggle("gx-fs-fallback"); }
+  }
+
+  function buildBar() {
+    var canvas = d.getElementById("game-canvas");
+    var main = d.getElementById("main-content");
+    if (!canvas || !main || d.querySelector(".gx-bar")) return;
+    var slug = slugFromPath();
+    var h1 = main.querySelector("h1");
+    var title = h1 ? h1.textContent.trim() : (d.title || "").split("|")[0].trim();
+    var bar = el("div", { "class": "gx-bar", role: "toolbar", "aria-label": "Game cabinet controls" });
+    var back = el("a", { "class": "gx-btn gx-ghost", href: "/pages/games/" }, ICON.back + "<span>Games hub</span>");
+    back.setAttribute("aria-label", "Back to Games hub");
+    var t = el("span", { "class": "gx-title" }); t.textContent = title;
+    var hi = el("span", { "class": "gx-hi", "aria-live": "polite" });
+    var pad = el("span", { "class": "gx-pad", hidden: "" }); pad.textContent = "Controller connected";
+    var snd = el("button", { type: "button", "class": "gx-btn gx-ghost", "aria-pressed": soundOn() ? "true" : "false", "aria-label": "UI sounds" }, ICON.sound + "<span>Sound</span>");
+    var fs = el("button", { type: "button", "class": "gx-btn", "aria-pressed": "false", "aria-label": "Toggle fullscreen" }, ICON.full + "<span>Fullscreen</span>");
+    function paintHi() { var v = readHigh(slug); hi.textContent = v === null ? "" : "HI " + v; }
+    paintHi();
+    w.addEventListener("storage", paintHi);
+    setInterval(paintHi, 3000);
+    snd.addEventListener("click", function () { storeSet(SOUND_KEY, soundOn() ? "0" : "1"); snd.setAttribute("aria-pressed", soundOn() ? "true" : "false"); blip(880); });
+    var target = canvas.closest ? (canvas.closest(".card") || canvas.parentNode) : canvas.parentNode;
+    fs.addEventListener("click", function () { toggleFullscreen(target, fs); });
+    d.addEventListener("fullscreenchange", function () { fs.setAttribute("aria-pressed", d.fullscreenElement ? "true" : "false"); });
+    d.addEventListener("keydown", function (e) { if (e.key === "Escape" && target.classList.contains("gx-fs-fallback")) { target.classList.remove("gx-fs-fallback"); fs.setAttribute("aria-pressed", "false"); } });
+    bar.appendChild(back); bar.appendChild(t); bar.appendChild(hi); bar.appendChild(pad); bar.appendChild(snd); bar.appendChild(fs);
+    if (h1 && h1.parentNode) h1.parentNode.insertBefore(bar, h1.nextSibling); else main.insertBefore(bar, main.firstChild);
+    w.BTGames.padIndicator = pad;
+  }
+
+  /* ---------- Gamepad -> synthetic keyboard events ---------- */
+  var MAP = [
+    { key: "ArrowUp", code: "ArrowUp", kc: 38, test: function (p) { return btn(p, 12) || axis(p, 1) < -0.5; } },
+    { key: "ArrowDown", code: "ArrowDown", kc: 40, test: function (p) { return btn(p, 13) || axis(p, 1) > 0.5; } },
+    { key: "ArrowLeft", code: "ArrowLeft", kc: 37, test: function (p) { return btn(p, 14) || axis(p, 0) < -0.5; } },
+    { key: "ArrowRight", code: "ArrowRight", kc: 39, test: function (p) { return btn(p, 15) || axis(p, 0) > 0.5; } },
+    { key: " ", code: "Space", kc: 32, test: function (p) { return btn(p, 0); } },        // A
+    { key: "Escape", code: "Escape", kc: 27, test: function (p) { return btn(p, 1); } },  // B
+    { key: "Enter", code: "Enter", kc: 13, test: function (p) { return btn(p, 9); } }     // Start
+  ];
+  function btn(p, i) { var b = p.buttons && p.buttons[i]; return !!(b && (b.pressed || b.value > 0.5)); }
+  function axis(p, i) { return (p.axes && +p.axes[i]) || 0; }
+  var held = {}, repeatAt = {}, polling = false;
+  function fire(type, m) {
+    var ev;
+    try { ev = new KeyboardEvent(type, { key: m.key, code: m.code, bubbles: true, cancelable: true }); }
+    catch (e) { ev = d.createEvent("Event"); ev.initEvent(type, true, true); ev.key = m.key; ev.code = m.code; }
+    try { Object.defineProperty(ev, "keyCode", { get: function () { return m.kc; } }); Object.defineProperty(ev, "which", { get: function () { return m.kc; } }); } catch (e) {}
+    ev.btSynthetic = true;
+    var t = d.activeElement && d.activeElement !== d.body ? d.activeElement : d;
+    t.dispatchEvent(ev);
+    // A in the hub: also activate focused links/buttons (Space does not open links).
+    if (type === "keydown" && m.key === " " && t !== d && t.tagName === "A" && d.querySelector("[data-gx-hub]")) { try { t.click(); } catch (e) {} }
+  }
+  function release() { for (var i = 0; i < MAP.length; i++) if (held[MAP[i].key]) { held[MAP[i].key] = false; fire("keyup", MAP[i]); } }
+  function poll(now) {
+    if (!polling) return;
+    var pads = [];
+    try { pads = (navigator.getGamepads && navigator.getGamepads()) || []; } catch (e) {}
+    var p = null;
+    for (var i = 0; i < pads.length; i++) if (pads[i] && pads[i].connected !== false) { p = pads[i]; break; }
+    if (!p) { release(); polling = false; return; }
+    if (d.visibilityState === "visible") {
+      for (var j = 0; j < MAP.length; j++) {
+        var m = MAP[j], on = m.test(p);
+        if (on && !held[m.key]) { held[m.key] = true; repeatAt[m.key] = now + 380; fire("keydown", m); blip(520); }
+        else if (on && /^Arrow/.test(m.key) && now >= repeatAt[m.key]) { repeatAt[m.key] = now + 130; fire("keydown", m); }
+        else if (!on && held[m.key]) { held[m.key] = false; fire("keyup", m); }
+      }
+    }
+    w.requestAnimationFrame(poll);
+  }
+  function startPolling() {
+    if (polling || !w.requestAnimationFrame || !navigator.getGamepads) return;
+    polling = true; w.requestAnimationFrame(poll);
+  }
+  function padUI(on) { var n = w.BTGames.padIndicator; if (n) { if (on) n.removeAttribute("hidden"); else n.setAttribute("hidden", ""); } }
+  w.addEventListener("gamepadconnected", function () { padUI(true); startPolling(); });
+  w.addEventListener("gamepaddisconnected", function () { padUI(false); });
+  d.addEventListener("visibilitychange", function () { if (d.visibilityState !== "visible") release(); else startPolling(); });
+
+  /* ---------- Rewarded ads hook (H5 Games Ads Ad Placement API only) ---------- */
+  // Never loads an ad script. If the site later adds Google's adsbygoogle
+  // script with the Ad Placement API, window.adBreak appears and this works.
+  w.BTRewards = w.BTRewards || {
+    available: function () { return typeof w.adBreak === "function"; },
+    request: function (reason) {
+      return new Promise(function (resolve) {
+        if (typeof w.adBreak !== "function") { resolve(false); return; }
+        var granted = false, done = false;
+        function finish(v) { if (!done) { done = true; resolve(v); } }
+        try {
+          w.adBreak({
+            type: "reward",
+            name: String(reason || "reward").slice(0, 40),
+            beforeReward: function (showAdFn) { try { showAdFn(); } catch (e) { finish(false); } },
+            adViewed: function () { granted = true; },
+            adDismissed: function () { granted = false; },
+            adBreakDone: function () { finish(granted); }
+          });
+        } catch (e) { finish(false); }
+        setTimeout(function () { finish(granted); }, 120000);
+      });
+    }
+  };
+
+  function init() { try { buildBar(); } catch (e) {} try { startPolling(); } catch (e) {} }
+  if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", init); else init();
 })();
 </script>
 </body>
