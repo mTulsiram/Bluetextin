@@ -659,7 +659,13 @@ async function generateSearchIndex() {
       extract(html, /<meta[^>]*name=["']description["'][^>]*content=["']([\s\S]*?)["'][^>]*>/i) ||
       extract(html, /<p[^>]*>([\s\S]*?)<\/p>/i);
 
-    const bodyText = stripHtml(html).slice(0, 500);
+    // Keywords come from the page's own content only, not the shared
+    // header/footer/menus (which mention every tool and pollute search).
+    const ownHtml = html
+      .replace(/<!-- (HEADER|MODALS|FOOTER|META)_START -->[\s\S]*?<!-- \1_END -->/g, " ")
+      .replace(/<nav[\s\S]*?<\/nav>/gi, " ");
+    const slugWords = path.basename(filePath, ".html").replace(/-/g, " ");
+    const bodyText = (slugWords + " " + stripHtml(ownHtml)).slice(0, 500);
 
     index.push({
       title,

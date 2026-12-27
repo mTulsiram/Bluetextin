@@ -47,3 +47,13 @@ test('AdSense is allowed only on index.html and game pages', () => {
 test('Razorpay widget allowed on any page', () => {
   assert.deepEqual(checkHtml(F, '<script src="https://cdn.razorpay.com/static/widget/subscription-button.js"></script>'), []);
 });
+
+test("home page may use privacy-friendly YouTube embeds and thumbnails", () => {
+  const html = [
+    '<img src="https://i.ytimg.com/vi/abcdefghijk/hqdefault.jpg" loading="lazy" alt="x" width="480" height="360">',
+    '<iframe src="https://www.youtube-nocookie.com/embed/abcdefghijk?autoplay=1" title="x"></iframe>',
+    'f.src = "https://www.youtube-nocookie.com/embed/" + id + "?autoplay=1";',
+    'img.src = "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg";',
+  ].join("\n");
+  assert.deepStrictEqual(checkHtml("index.html", html), []);
+});

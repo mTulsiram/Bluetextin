@@ -1718,6 +1718,13 @@ canvas.w-100 { height: auto; max-width: 100%; }
 /* body is a flex container: let <main> shrink so wide children (scrolling
    shelves, tables) scroll inside it instead of widening the page. */
 body > main { min-width: 0; width: 100%; box-sizing: border-box; }
+
+/* Header icon buttons show a text label only inside the mobile menu. */
+.hdr-btn-label { display: none; }
+@media (max-width: 768px) {
+  .hdr-btn-label { display: inline; margin-left: .45rem; }
+  #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
+}
 </style>
 </head>
 <body>
@@ -1757,7 +1764,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Featured Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -1846,7 +1853,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
               <div class="mega-col-title"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg> Highlights</div>
               <ul class="mega-item-list">
                 <li>
-                  <a href="/pages/games/index.html" class="mega-item">
+                  <a href="/pages/games/" class="mega-item">
                     <span class="mega-item-title"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg> Retro Games Hub</span>
                     <span class="mega-item-desc">Arcade, puzzles, chess &amp; word games</span>
                   </a>
@@ -1874,6 +1881,19 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         </div>
       </div>
 
+      <!-- GAMES DROPDOWN -->
+      <div class="nav-dropdown">
+        <a href="/pages/games/" class="nav-link">Games <span class="dropdown-caret">&#9662;</span></a>
+        <div class="dropdown-menu">
+          <a href="/pages/games/">Games Hub: all consoles</a>
+          <a href="/pages/games/arcade/">Arcade: classic action &amp; reflex games</a>
+          <a href="/pages/games/board/">Board: chess, checkers &amp; strategy</a>
+          <a href="/pages/games/cards/">Cards: solitaire &amp; card classics</a>
+          <a href="/pages/games/puzzles/">Puzzles: logic &amp; brain teasers</a>
+          <a href="/pages/games/word/">Word: spelling &amp; vocabulary games</a>
+        </div>
+      </div>
+
       <!-- SOFTWARE DROPDOWN -->
       <div class="nav-dropdown">
         <a href="/pages/software/" class="nav-link">Software <span class="dropdown-caret">&#9662;</span></a>
@@ -1898,52 +1918,25 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
           <a href="/pages/tutorials/security/">Security &amp; Encryption</a>
           <a href="/pages/tutorials/design/">Design &amp; UI/UX</a>
           <a href="/pages/tutorials/programming/">Programming Languages</a>
+          <a href="/pages/education/">Lessons: math, science, finance, languages, humanities</a>
         </div>
       </div>
 
-      <!-- EDUCATION DROPDOWN -->
-      <div class="nav-dropdown">
-        <a href="/pages/education/" class="nav-link">Education <span class="dropdown-caret">&#9662;</span></a>
-        <div class="dropdown-menu">
-          <a href="/pages/education/">All Educational Modules</a>
-          <a href="/pages/education/finance/">Financial Literacy</a>
-          <a href="/pages/education/math/">Mathematics</a>
-          <a href="/pages/education/science/">Science &amp; Tech</a>
-          <a href="/pages/education/languages/">Languages</a>
-          <a href="/pages/education/humanities/">Humanities</a>
-        </div>
-      </div>
-
-      <!-- ABOUT & COMMUNITY DROPDOWN -->
-      <div class="nav-dropdown">
-        <a href="/assets/nav/about.html" class="nav-link">About <span class="dropdown-caret">&#9662;</span></a>
-        <div class="dropdown-menu">
-          <a href="/assets/nav/about.html">About BlueTEXT.in</a>
-          <a href="https://bluetextwiki.atlassian.net/wiki/company-hub/" target="_blank" rel="noopener noreferrer">Company Hub &amp; Wiki ↗</a>
-          <a href="/assets/nav/contact.html">Contact Us &amp; Form</a>
-          <a href="/support.html"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/></svg> Supporters Wall</a>
-          <a href="https://github.com/mTulsiram/Bluetextin/discussions" target="_blank" rel="noopener noreferrer">Community Discussions ↗</a>
-          <a href="https://github.com/mTulsiram/Bluetextin/issues" target="_blank" rel="noopener noreferrer">Bug Tracker &amp; Issues ↗</a>
-          <a href="/assets/nav/privacy.html">Privacy &amp; Security</a>
-        </div>
-      </div>
-
-      <a href="/pages/blog/" class="nav-link">Blog</a>
       
       <!-- 3. Action Utility Buttons -->
       <div class="hdr-actions">
         <!-- Live Search Trigger -->
-        <button class="hdr-btn" id="hdr-search-btn" aria-label="Search site tools"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg> Search</button>
+        <button class="hdr-btn" id="hdr-search-btn" aria-label="Search site tools" title="Search"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span class="hdr-btn-label" aria-hidden="true">Search</span></button>
 
         <!-- Donate / Support Trigger -->
         <a href="/support.html" class="hdr-btn hdr-btn-donate" aria-label="Support the project"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/></svg> Support</a>
 
         <!-- Clear Cache Utility Button -->
-        <button class="hdr-btn" id="clear-cache-btn" title="Clear local storage, cache, and reload" aria-label="Clear local cache"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg> Clear Cache</button>
+        <button class="hdr-btn" id="clear-cache-btn" title="Clear local storage, cache, and reload" aria-label="Clear local cache"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg><span class="hdr-btn-label" aria-hidden="true">Clear cache</span></button>
 
         <!-- Dark / Light Theme Toggle -->
         <button class="theme-toggle" id="theme-toggle-btn" aria-label="Toggle dark/light mode">
-          <span id="theme-toggle-icon" aria-hidden="true"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>
+          <span id="theme-toggle-icon" aria-hidden="true"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span><span class="hdr-btn-label" aria-hidden="true">Theme</span>
         </button>
       </div>
     </nav>
@@ -2013,6 +2006,9 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       <a href="/pages/games/" class="ftr-link"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg> Games</a>
       <a href="/assets/nav/about.html" class="ftr-link">About</a>
       <a href="/assets/nav/contact.html" class="ftr-link">Contact</a>
+      <a href="/pages/blog/" class="ftr-link">Blog</a>
+      <a href="/pages/education/" class="ftr-link">Education Lessons</a>
+      <a href="/support.html" class="ftr-link">Supporters</a>
       <a href="https://bluetextwiki.atlassian.net/wiki/company-hub/" class="ftr-link" target="_blank" rel="noopener noreferrer">Company Hub ↗</a>
       <a href="https://github.com/mTulsiram/Bluetextin/issues" class="ftr-link" target="_blank" rel="noopener noreferrer">Report Bug ↗</a>
       <a href="https://github.com/mTulsiram/Bluetextin/discussions" class="ftr-link" target="_blank" rel="noopener noreferrer">Discussions ↗</a>

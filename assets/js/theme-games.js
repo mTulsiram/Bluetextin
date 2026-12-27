@@ -146,29 +146,102 @@
   w.addEventListener("gamepaddisconnected", function () { padUI(false); });
   d.addEventListener("visibilitychange", function () { if (d.visibilityState !== "visible") release(); else startPolling(); });
 
-  /* ---------- Rewarded ads hook (H5 Games Ads Ad Placement API only) ---------- */
-  // Never loads an ad script. If the site later adds Google's adsbygoogle
-  // script with the Ad Placement API, window.adBreak appears and this works.
-  w.BTRewards = w.BTRewards || {
+  /* ---------- Rewarded ads (Google H5 Games Ads / Ad Placement API) ---------- */
+  // adsbygoogle.js is loaded by the page. adBreak only offers a reward when an
+  // ad is actually available (beforeReward); until the account is approved for
+  // H5 Games Ads it never fires, and nothing is shown.
+  w.adsbygoogle = w.adsbygoogle || [];
+  if (typeof w.adBreak !== "function") w.adBreak = function (o) { w.adsbygoogle.push(o); };
+  if (typeof w.adConfig !== "function") w.adConfig = function (o) { w.adsbygoogle.push(o); };
+  try { w.adConfig({ preloadAdBreaks: "on", sound: "on" }); } catch (e) {}
+
+  var activePrompt = null;
+  function closePrompt() {
+    if (!activePrompt) return;
+    var p = activePrompt; activePrompt = null;
+    try { d.removeEventListener("keydown", p._key, true); } catch (e) {}
+    if (p.parentNode) p.parentNode.removeChild(p);
+    if (p._prev && p._prev.focus) { try { p._prev.focus(); } catch (e) {} }
+  }
+  function showPrompt(label, onWatch, onSkip) {
+    if (activePrompt) { var prevSkip = activePrompt._skip; closePrompt(); if (prevSkip) prevSkip(); }
+    var box = d.createElement("div");
+    box.className = "bt-reward-prompt";
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-live", "polite");
+    box.setAttribute("aria-label", "Optional reward");
+    var msg = d.createElement("p"); msg.className = "bt-reward-msg";
+    msg.textContent = "Optional: watch a short ad to " + label + ".";
+    var yes = d.createElement("button"); yes.type = "button"; yes.className = "bt-reward-yes";
+    yes.textContent = "Watch an ad to " + label;
+    var no = d.createElement("button"); no.type = "button"; no.className = "bt-reward-no";
+    no.textContent = "No thanks";
+    var row = d.createElement("div"); row.className = "bt-reward-actions";
+    row.appendChild(yes); row.appendChild(no);
+    box.appendChild(msg); box.appendChild(row);
+    box._prev = d.activeElement;
+    box._skip = onSkip;
+    box._key = function (e) { if (e.key === "Escape" || e.key === "Esc") { e.preventDefault(); e.stopPropagation(); closePrompt(); onSkip(); } };
+    yes.addEventListener("click", function () { closePrompt(); onWatch(); });
+    no.addEventListener("click", function () { closePrompt(); onSkip(); });
+    d.addEventListener("keydown", box._key, true);
+    (d.body || d.documentElement).appendChild(box);
+    activePrompt = box;
+    try { yes.focus(); } catch (e) {}
+  }
+
+  // offer({ reason, label, onReward, onDone }) -> shows a prompt only if an ad is available.
+  function offer(opts) {
+    opts = opts || {};
+    var label = String(opts.label || "get a reward").slice(0, 40);
+    var rewarded = false, finished = false;
+    function done(granted) {
+      if (finished) return; finished = true; closePrompt();
+      if (typeof opts.onDone === "function") { try { opts.onDone(granted); } catch (e) {} }
+    }
+    function skip() { done(false); }
+    try {
+      w.adBreak({
+        type: "reward",
+        name: String(opts.reason || "reward").slice(0, 40),
+        beforeReward: function (showAdFn) {
+          showPrompt(label, function () { try { showAdFn(); } catch (e) { done(false); } }, skip);
+        },
+        adDismissed: function () {},
+        adViewed: function () {
+          if (rewarded) return; rewarded = true;
+          if (typeof opts.onReward === "function") { try { opts.onReward(); } catch (e) {} }
+        },
+        adBreakDone: function () { if (!activePrompt || activePrompt._skip !== skip) done(rewarded); }
+      });
+    } catch (e) { done(false); }
+  }
+
+  w.BTRewards = {
+    offer: offer,
     available: function () { return typeof w.adBreak === "function"; },
-    request: function (reason) {
+    // Legacy: resolves true if an ad was watched, false otherwise.
+    request: function (reason, label) {
       return new Promise(function (resolve) {
-        if (typeof w.adBreak !== "function") { resolve(false); return; }
-        var granted = false, done = false;
-        function finish(v) { if (!done) { done = true; resolve(v); } }
-        try {
-          w.adBreak({
-            type: "reward",
-            name: String(reason || "reward").slice(0, 40),
-            beforeReward: function (showAdFn) { try { showAdFn(); } catch (e) { finish(false); } },
-            adViewed: function () { granted = true; },
-            adDismissed: function () { granted = false; },
-            adBreakDone: function () { finish(granted); }
-          });
-        } catch (e) { finish(false); }
-        setTimeout(function () { finish(granted); }, 120000);
+        offer({ reason: reason, label: label || "get a reward", onDone: resolve });
       });
     }
+  };
+
+  // gameOver({ slug, score, runId, onContinue }) -> one optional rewarded continue per run.
+  var continueUsed = {}, runIds = {};
+  w.BTGames.newRun = function (slug) { continueUsed[slug] = false; };
+  w.BTGames.gameOver = function (opts) {
+    opts = opts || {};
+    var slug = String(opts.slug || "game");
+    if (opts.runId !== undefined && runIds[slug] !== opts.runId) { runIds[slug] = opts.runId; continueUsed[slug] = false; }
+    if (continueUsed[slug] || typeof opts.onContinue !== "function") return false;
+    var token = {}; continueUsed[slug] = token;
+    offer({
+      reason: "continue-" + slug, label: "continue",
+      onReward: function () { if (continueUsed[slug] === token) { continueUsed[slug] = true; opts.onContinue(); } }
+    });
+    return true;
   };
 
   function init() { try { buildBar(); } catch (e) {} try { startPolling(); } catch (e) {} }

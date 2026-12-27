@@ -1720,6 +1720,13 @@ canvas.w-100 { height: auto; max-width: 100%; }
 /* body is a flex container: let <main> shrink so wide children (scrolling
    shelves, tables) scroll inside it instead of widening the page. */
 body > main { min-width: 0; width: 100%; box-sizing: border-box; }
+
+/* Header icon buttons show a text label only inside the mobile menu. */
+.hdr-btn-label { display: none; }
+@media (max-width: 768px) {
+  .hdr-btn-label { display: inline; margin-left: .45rem; }
+  #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
+}
 </style>
   <style>
     /* Premium Homepage Overrides */
@@ -2162,6 +2169,72 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       width: 100%;
     }
 
+    /* ===== Home hub (page-local) ===== */
+    body { background-color: var(--bg); color: var(--fg); }
+    [data-theme="light"] body { background-color: var(--bg); color: var(--fg); }
+    #main-content { max-width: 1200px; margin: 0 auto; padding: 0 1rem 3rem; width: 100%; box-sizing: border-box; }
+    .hp-hero { padding: 3.5rem 0 1.5rem; }
+    .hp-hero .hero-title-premium { font-size: clamp(2rem, 7vw, 3.6rem); }
+    .hp-eyebrow { display: inline-block; margin: 0 0 1rem; padding: 4px 14px; border: 1px solid var(--border); border-radius: 99px; background: var(--surface); color: var(--muted); font-size: .85rem; font-weight: 600; }
+    .hp-search { position: relative; max-width: 680px; margin: 1.75rem auto 0; text-align: left; }
+    .hp-search-box { display: flex; align-items: center; gap: .6rem; padding: 0 1rem; min-height: 58px; background: var(--surface); border: 2px solid var(--border); border-radius: 16px; color: var(--muted); box-shadow: 0 10px 30px rgba(0,0,0,.12); transition: border-color .2s, box-shadow .2s; }
+    .hp-search-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-glow); }
+    .hp-search-box input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--fg); font-size: 1.05rem; padding: .9rem 0; }
+    .hp-kbd { font: 600 .75rem/1 inherit; padding: 5px 7px; border: 1px solid var(--border); border-radius: 6px; color: var(--muted); }
+    .hp-suggest { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 6px); margin: 0; padding: 6px; list-style: none; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 18px 40px rgba(0,0,0,.25); }
+    .hp-suggest li { display: flex; flex-direction: column; gap: 2px; padding: .6rem .75rem; border-radius: 10px; cursor: pointer; color: var(--fg); }
+    .hp-suggest li[aria-selected="true"], .hp-suggest li:hover { background: var(--surface-hover); }
+    .hp-suggest .s-t { font-weight: 700; font-size: .95rem; }
+    .hp-suggest .s-d { color: var(--muted); font-size: .8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hp-suggest .s-all { color: var(--accent); font-weight: 600; font-size: .9rem; }
+    .hp-hints { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 1rem auto 0; max-width: 760px; }
+    .hp-hints-label { color: var(--muted); font-size: .85rem; font-weight: 700; align-self: center; }
+    .hp-hint { padding: 6px 12px; min-height: 34px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface); color: var(--fg); font-size: .85rem; cursor: pointer; }
+    .hp-hint:hover, .hp-hint:focus-visible { border-color: var(--accent); color: var(--accent); }
+    .hp-metrics { display: grid; grid-template-columns: repeat(2, 1fr); gap: .75rem; margin: 1.5rem 0 0; }
+    .hp-metrics .metric-glass-box { padding: 1rem; text-align: center; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
+    .hp-metrics .metric-number { font-size: 1.6rem; font-weight: 800; color: var(--accent); }
+    .hp-metrics .metric-label { font-size: .85rem; color: var(--muted); font-weight: 600; }
+    .hp-section { margin-top: 3rem; }
+    .hp-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1rem; margin-bottom: 1rem; }
+    .hp-head h2 { margin: 0; font-size: clamp(1.35rem, 4vw, 1.9rem); font-weight: 800; letter-spacing: -.02em; color: var(--fg); }
+    .hp-head-links { display: flex; gap: 1rem; }
+    .hp-more { display: inline-flex; align-items: center; gap: 4px; color: var(--accent); font-weight: 600; text-decoration: none; }
+    .hp-more:hover { text-decoration: underline; }
+    .hp-tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: .75rem; }
+    .hp-tool, .hp-read { display: flex; flex-direction: column; gap: .35rem; padding: 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; color: var(--fg); text-decoration: none; transition: transform .15s, border-color .15s; }
+    .hp-tool:hover, .hp-read:hover, .hp-game:hover { transform: translateY(-2px); border-color: var(--accent); }
+    .hp-tool-ic { display: inline-flex; width: 40px; height: 40px; align-items: center; justify-content: center; border-radius: 10px; background: var(--accent-glow); color: var(--accent); }
+    .hp-tool-t, .hp-read-t { font-weight: 700; }
+    .hp-tool-d, .hp-read-d { color: var(--muted); font-size: .88rem; line-height: 1.45; }
+    .hp-game-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(200px, 72%); gap: .75rem; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: .5rem; }
+    .hp-game { scroll-snap-align: start; display: block; border-radius: 14px; overflow: hidden; background: var(--surface); border: 1px solid var(--border); color: var(--fg); text-decoration: none; transition: transform .15s, border-color .15s; }
+    .hp-game-art svg { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; }
+    .hp-game-meta { display: flex; justify-content: space-between; align-items: center; padding: .6rem .8rem; }
+    .hp-game-t { font-weight: 700; }
+    .hp-game-k { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+    .hp-read-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: .75rem; }
+    .hp-read-k { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); }
+    .hp-yt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: .75rem; }
+    .hp-yt-channel { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: 1.25rem; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; color: var(--fg); text-decoration: none; }
+    .hp-yt-text { flex: 1 1 220px; display: flex; flex-direction: column; gap: .25rem; }
+    .hp-yt-t { font-weight: 800; font-size: 1.1rem; }
+    .hp-yt-d { color: var(--muted); font-size: .9rem; }
+    .hp-yt-btn { padding: .6rem 1.2rem; border-radius: 99px; background: #ff0033; color: #fff; font-weight: 700; }
+    .hp-video { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; background: #000; border: 1px solid var(--border); }
+    .hp-video button { all: unset; cursor: pointer; position: absolute; inset: 0; display: block; }
+    .hp-video img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hp-video iframe { width: 100%; height: 100%; border: 0; display: block; }
+    #category-chips .chip-btn { min-height: 36px; }
+    @media (min-width: 768px) {
+      .hp-hero { padding-top: 5rem; }
+      .hp-metrics { grid-template-columns: repeat(4, 1fr); }
+      .hp-game-row { grid-auto-flow: row; grid-auto-columns: auto; grid-template-columns: repeat(3, 1fr); overflow: visible; }
+    }
+    @media (min-width: 1100px) { .hp-game-row { grid-template-columns: repeat(6, 1fr); } }
+    @media (max-width: 480px) { .hp-kbd { display: none; } .hp-hero .hero-sub-premium { font-size: 1rem; } }
+    @media (prefers-reduced-motion: reduce) { .hp-tool, .hp-read, .hp-game { transition: none; } }
+
   </style>
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2549187779179978"
      crossorigin="anonymous"></script>
@@ -2203,7 +2276,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       
       <!-- FEATURED TOOLS MEGA MENU -->
       <div class="nav-dropdown nav-mega-dropdown">
-        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Featured Tools <span class="dropdown-caret">&#9662;</span></a>
+        <a href="/pages/tools/" class="nav-link" aria-haspopup="true" aria-expanded="false">Tools <span class="dropdown-caret">&#9662;</span></a>
         <div class="mega-menu-panel">
           <div class="mega-menu-header">
             <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
@@ -2292,7 +2365,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
               <div class="mega-col-title"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg> Highlights</div>
               <ul class="mega-item-list">
                 <li>
-                  <a href="/pages/games/index.html" class="mega-item">
+                  <a href="/pages/games/" class="mega-item">
                     <span class="mega-item-title"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg> Retro Games Hub</span>
                     <span class="mega-item-desc">Arcade, puzzles, chess &amp; word games</span>
                   </a>
@@ -2320,6 +2393,19 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         </div>
       </div>
 
+      <!-- GAMES DROPDOWN -->
+      <div class="nav-dropdown">
+        <a href="/pages/games/" class="nav-link">Games <span class="dropdown-caret">&#9662;</span></a>
+        <div class="dropdown-menu">
+          <a href="/pages/games/">Games Hub: all consoles</a>
+          <a href="/pages/games/arcade/">Arcade: classic action &amp; reflex games</a>
+          <a href="/pages/games/board/">Board: chess, checkers &amp; strategy</a>
+          <a href="/pages/games/cards/">Cards: solitaire &amp; card classics</a>
+          <a href="/pages/games/puzzles/">Puzzles: logic &amp; brain teasers</a>
+          <a href="/pages/games/word/">Word: spelling &amp; vocabulary games</a>
+        </div>
+      </div>
+
       <!-- SOFTWARE DROPDOWN -->
       <div class="nav-dropdown">
         <a href="/pages/software/" class="nav-link">Software <span class="dropdown-caret">&#9662;</span></a>
@@ -2344,52 +2430,25 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
           <a href="/pages/tutorials/security/">Security &amp; Encryption</a>
           <a href="/pages/tutorials/design/">Design &amp; UI/UX</a>
           <a href="/pages/tutorials/programming/">Programming Languages</a>
+          <a href="/pages/education/">Lessons: math, science, finance, languages, humanities</a>
         </div>
       </div>
 
-      <!-- EDUCATION DROPDOWN -->
-      <div class="nav-dropdown">
-        <a href="/pages/education/" class="nav-link">Education <span class="dropdown-caret">&#9662;</span></a>
-        <div class="dropdown-menu">
-          <a href="/pages/education/">All Educational Modules</a>
-          <a href="/pages/education/finance/">Financial Literacy</a>
-          <a href="/pages/education/math/">Mathematics</a>
-          <a href="/pages/education/science/">Science &amp; Tech</a>
-          <a href="/pages/education/languages/">Languages</a>
-          <a href="/pages/education/humanities/">Humanities</a>
-        </div>
-      </div>
-
-      <!-- ABOUT & COMMUNITY DROPDOWN -->
-      <div class="nav-dropdown">
-        <a href="/assets/nav/about.html" class="nav-link">About <span class="dropdown-caret">&#9662;</span></a>
-        <div class="dropdown-menu">
-          <a href="/assets/nav/about.html">About BlueTEXT.in</a>
-          <a href="https://bluetextwiki.atlassian.net/wiki/company-hub/" target="_blank" rel="noopener noreferrer">Company Hub &amp; Wiki ↗</a>
-          <a href="/assets/nav/contact.html">Contact Us &amp; Form</a>
-          <a href="/support.html"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/></svg> Supporters Wall</a>
-          <a href="https://github.com/mTulsiram/Bluetextin/discussions" target="_blank" rel="noopener noreferrer">Community Discussions ↗</a>
-          <a href="https://github.com/mTulsiram/Bluetextin/issues" target="_blank" rel="noopener noreferrer">Bug Tracker &amp; Issues ↗</a>
-          <a href="/assets/nav/privacy.html">Privacy &amp; Security</a>
-        </div>
-      </div>
-
-      <a href="/pages/blog/" class="nav-link">Blog</a>
       
       <!-- 3. Action Utility Buttons -->
       <div class="hdr-actions">
         <!-- Live Search Trigger -->
-        <button class="hdr-btn" id="hdr-search-btn" aria-label="Search site tools"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg> Search</button>
+        <button class="hdr-btn" id="hdr-search-btn" aria-label="Search site tools" title="Search"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span class="hdr-btn-label" aria-hidden="true">Search</span></button>
 
         <!-- Donate / Support Trigger -->
         <a href="/support.html" class="hdr-btn hdr-btn-donate" aria-label="Support the project"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/></svg> Support</a>
 
         <!-- Clear Cache Utility Button -->
-        <button class="hdr-btn" id="clear-cache-btn" title="Clear local storage, cache, and reload" aria-label="Clear local cache"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg> Clear Cache</button>
+        <button class="hdr-btn" id="clear-cache-btn" title="Clear local storage, cache, and reload" aria-label="Clear local cache"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg><span class="hdr-btn-label" aria-hidden="true">Clear cache</span></button>
 
         <!-- Dark / Light Theme Toggle -->
         <button class="theme-toggle" id="theme-toggle-btn" aria-label="Toggle dark/light mode">
-          <span id="theme-toggle-icon" aria-hidden="true"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span>
+          <span id="theme-toggle-icon" aria-hidden="true"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span><span class="hdr-btn-label" aria-hidden="true">Theme</span>
         </button>
       </div>
     </nav>
@@ -2404,156 +2463,111 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
 
   <main id="main-content">
     
-    <!-- Premium Glassmorphic Hero Section -->
-    <section class="hero-premium">
-      <div class="hero-tag-premium">
-        <span>✦</span> Client-Side Engineering Suite
-      </div>
-      <h1 class="hero-title-premium">
-        Browser-Based Tools.<br>
-        <span class="highlight-glow">Engineered for Scale.</span>
-      </h1>
-      <p class="hero-sub-premium">
-        Multi-track 4K video editing, developer sandboxes, format converters, and interactive retro games—running inside your browser, so your files stay on your device.
-      </p>
-
-      <div class="hero-actions" style="margin-bottom: 0;">
-        <a href="/pages/tools/videos/video-canvas-engineering-studio.html" class="btn-glass-primary">
-          <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-          Launch Video Studio
-        </a>
-        <a href="/pages/tools/" class="btn-glass-secondary">
-          Explore All Tools
-          <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
-        </a>
+    <!-- Hero: search first -->
+    <section class="hero-premium hp-hero" aria-labelledby="hp-title">
+      <p class="hp-eyebrow">Free tools, games and tutorials that run in your browser</p>
+      <h1 class="hero-title-premium" id="hp-title">What do you want to do today?</h1>
+      <p class="hero-sub-premium">400+ private, no-signup tools: video, images, JSON, PDF, calculators, converters and arcade games. Your files stay on your device.</p>
+      <form class="hp-search" id="hp-search-form" role="search" action="/" onsubmit="return false">
+        <div class="hp-search-box">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input id="homepage-search-input" type="search" autocomplete="off" spellcheck="false" placeholder="Try &quot;JSON formatter&quot;" aria-label="Search tools, games and tutorials" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="hp-suggest-list">
+          <kbd class="hp-kbd" aria-hidden="true">Ctrl K</kbd>
+        </div>
+        <ul class="hp-suggest" id="hp-suggest-list" role="listbox" aria-label="Suggestions" hidden></ul>
+      </form>
+      <div class="hp-hints" aria-label="Popular searches">
+        <span class="hp-hints-label">Popular:</span>
+        <button type="button" class="hp-hint" data-q="json">JSON formatter</button>
+        <button type="button" class="hp-hint" data-q="pdf">PDF</button>
+        <button type="button" class="hp-hint" data-q="image">Image converter</button>
+        <button type="button" class="hp-hint" data-q="qr">QR code</button>
+        <button type="button" class="hp-hint" data-q="emi">Loan EMI</button>
+        <button type="button" class="hp-hint" data-q="sudoku">Sudoku</button>
+        <button type="button" class="hp-hint" data-q="snake">Snake</button>
+        <button type="button" class="hp-hint" data-q="regex">Regex</button>
+        <button type="button" class="hp-hint" data-q="converter">Converter</button>
       </div>
     </section>
 
     <!-- Glassmorphic Metrics Bento -->
-    <div class="metrics-bento">
-      <div class="metric-glass-box">
-        <div class="metric-number">400+</div>
-        <div class="metric-label" style="font-size: 1rem; font-weight: 700; margin-top: 0.5rem;">Free Pages &amp; Tools</div>
-        <div class="metric-sub" style="font-size: 0.8rem; opacity: 0.7;">Instant browser execution</div>
-      </div>
-      <div class="metric-glass-box">
-        <div class="metric-number">100%</div>
-        <div class="metric-label" style="font-size: 1rem; font-weight: 700; margin-top: 0.5rem;">Client-Side Isolation</div>
-        <div class="metric-sub" style="font-size: 0.8rem; opacity: 0.7;">Data never leaves RAM</div>
-      </div>
-      <div class="metric-glass-box">
-        <div class="metric-number">0 ms</div>
-        <div class="metric-label" style="font-size: 1rem; font-weight: 700; margin-top: 0.5rem;">Server Ingestion</div>
-        <div class="metric-sub" style="font-size: 0.8rem; opacity: 0.7;">Your files never leave your device</div>
-      </div>
-      <div class="metric-glass-box">
-        <div class="metric-number">4K 60</div>
-        <div class="metric-label" style="font-size: 1rem; font-weight: 700; margin-top: 0.5rem;">WebCodecs GPU</div>
-        <div class="metric-sub" style="font-size: 0.8rem; opacity: 0.7;">Hardware-accelerated FX</div>
-      </div>
+    <div class="metrics-bento hp-metrics">
+      <div class="metric-glass-box"><div class="metric-number">400+</div><div class="metric-label">Free pages and tools</div></div>
+      <div class="metric-glass-box"><div class="metric-number">50</div><div class="metric-label">Browser games</div></div>
+      <div class="metric-glass-box"><div class="metric-number">100%</div><div class="metric-label">Runs on your device</div></div>
+      <div class="metric-glass-box"><div class="metric-number">0</div><div class="metric-label">Sign-ups needed</div></div>
     </div>
 
-    <!-- Flagship Creative & Engineering Suites (Bento Grid) -->
-    <section class="mb-5" style="margin-top: 2rem;">
-      <div class="d-flex align-items-center justify-content-between mb-4">
-        <h2 style="font-size: 2rem; font-weight: 800; letter-spacing: -0.03em;">Flagship Suites</h2>
-        <a href="/pages/tools/" class="showcase-cta" style="font-size: 1rem;">View Directory ›</a>
-      </div>
-
-      <div class="bento-grid">
-        
-        <!-- Showcase 1: Video Canvas Studio (Large) -->
-        <div class="bento-card bento-large">
-          <div style="margin-bottom: auto;">
-            <div class="showcase-badge" style="font-size: 0.85rem; background: rgba(37,99,235,0.1); padding: 4px 12px; border-radius: 99px;">🎬 Video Creativity</div>
-            <h3 class="showcase-title" style="font-size: 2.2rem; margin-top: 1rem;">Video Canvas Studio Pro</h3>
-            <p class="showcase-desc" style="font-size: 1.1rem; max-width: 90%;">Filmora-grade multi-track video editor built on WebCodecs. Real-time rendering, keyframing, audio FX, overlays and hardware export entirely in your browser.</p>
-            <ul class="showcase-features" style="font-size: 1rem;">
-              <li>Multi-track timeline &amp; clip drag-drop</li>
-              <li>Text titles, animations &amp; transition presets</li>
-              <li>Audio voiceover, VU meters &amp; sound FX</li>
-            </ul>
-          </div>
-          <div style="margin-top: 2rem;">
-            <a href="/pages/tools/videos/video-canvas-engineering-studio.html" class="btn-glass-primary" style="padding: 0.75rem 1.5rem; font-size: 0.9rem;">Launch Workspace &rarr;</a>
-          </div>
-        </div>
-
-        <!-- Showcase 2: Developer Workbench (Medium) -->
-        <div class="bento-card bento-medium">
-          <div>
-            <div class="showcase-badge" style="font-size: 0.85rem; background: rgba(217,119,6,0.1); color: #d97706; padding: 4px 12px; border-radius: 99px;">💻 Developer Suite</div>
-            <h3 class="showcase-title" style="font-size: 1.6rem; margin-top: 1rem;">Engineering Workbench</h3>
-            <p class="showcase-desc">High-performance formatting, validation, testing, and debugging utilities.</p>
-            <ul class="showcase-features" style="margin-bottom: 0;">
-              <li>JSON Formatter &amp; Validator</li>
-              <li>Live Regex Debugger</li>
-              <li>SQL Schema Playground</li>
-            </ul>
-          </div>
-          <div style="margin-top: 2rem;">
-            <a href="/pages/tools/coding/index.html" class="showcase-cta">Open Dev Tools &rarr;</a>
-          </div>
-        </div>
-
-        <!-- Showcase 3: Universal Converters (Wide) -->
-        <div class="bento-card bento-wide">
-          <div>
-            <div class="showcase-badge" style="font-size: 0.85rem; background: rgba(16,185,129,0.1); color: #10b981; padding: 4px 12px; border-radius: 99px;">⚡ Data &amp; Formats</div>
-            <h3 class="showcase-title" style="font-size: 1.8rem; margin-top: 1rem;">Universal Converters</h3>
-            <p class="showcase-desc" style="max-width: 80%;">Instant media, unit, document, timestamp, currency, and numerical converters with zero server uploads.</p>
-          </div>
-          <div style="margin-top: auto;">
-            <a href="/pages/tools/converters/index.html" class="showcase-cta">Explore Converters &rarr;</a>
-          </div>
-        </div>
-
-        <!-- Showcase 4: Arcade & Academy (Wide) -->
-        <div class="bento-card bento-wide">
-          <div>
-            <div class="showcase-badge" style="font-size: 0.85rem; background: rgba(168,85,247,0.1); color: #a855f7; padding: 4px 12px; border-radius: 99px;">🎮 Learning Hub</div>
-            <h3 class="showcase-title" style="font-size: 1.8rem; margin-top: 1rem;">Arcade &amp; Academy</h3>
-            <p class="showcase-desc" style="max-width: 80%;">Play retro arcade classics and master web engineering, cybersecurity, and financial modeling.</p>
-          </div>
-          <div style="margin-top: auto;">
-            <a href="/pages/games/index.html" class="showcase-cta">Play &amp; Learn &rarr;</a>
-          </div>
-        </div>
-
+    <!-- Popular tools -->
+    <section class="hp-section" aria-labelledby="hp-tools-h">
+      <div class="hp-head"><h2 id="hp-tools-h">Popular tools</h2><a class="hp-more" href="/pages/tools/">Browse all tools <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+      <div class="hp-tool-grid">
+        <a class="hp-tool" href="/pages/tools/videos/video-canvas-engineering-studio.html"><span class="hp-tool-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg></span><span class="hp-tool-t">Video Canvas Studio</span><span class="hp-tool-d">Multi-track video editor with titles, transitions and export, in your browser.</span></a>
+        <a class="hp-tool" href="/pages/tools/coding/json-formatter.html"><span class="hp-tool-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 3H7a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1M16 3h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-1"/></svg></span><span class="hp-tool-t">JSON Formatter</span><span class="hp-tool-d">Validate, beautify or minify JSON and see parse errors instantly.</span></a>
+        <a class="hp-tool" href="/pages/tools/coding/regex-tester.html"><span class="hp-tool-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M17 3v10M12.7 5.5l8.6 5M12.7 10.5l8.6-5"/><rect x="3" y="15" width="6" height="6" rx="1"/></svg></span><span class="hp-tool-t">Regex Tester</span><span class="hp-tool-d">Test JavaScript regular expressions and list every match.</span></a>
+        <a class="hp-tool" href="/pages/tools/images/image-format-converter.html"><span class="hp-tool-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg></span><span class="hp-tool-t">Image Converter</span><span class="hp-tool-d">Convert images to JPEG, PNG or WEBP without uploading them.</span></a>
+        <a class="hp-tool" href="/pages/tools/images/qr-code-to-png.html"><span class="hp-tool-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></svg></span><span class="hp-tool-t">QR Code Generator</span><span class="hp-tool-d">Turn any link or text into a QR code and download it as PNG.</span></a>
+        <a class="hp-tool" href="/pages/tools/math/loan-emi-calculator.html"><span class="hp-tool-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01M8 18h8"/></svg></span><span class="hp-tool-t">Loan EMI Calculator</span><span class="hp-tool-d">Monthly EMI plus a full amortization table for any loan.</span></a>
+        <a class="hp-tool" href="/pages/tools/miscellaneous/password-strength-meter.html"><span class="hp-tool-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><span class="hp-tool-t">Password Strength</span><span class="hp-tool-d">Check how strong a password is, analysed locally.</span></a>
+        <a class="hp-tool" href="/pages/tools/converters/temperature-converter.html"><span class="hp-tool-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14 14.8V4a2 2 0 0 0-4 0v10.8a4 4 0 1 0 4 0z"/></svg></span><span class="hp-tool-t">Temperature Converter</span><span class="hp-tool-d">Celsius, Fahrenheit and Kelvin as you type.</span></a>
       </div>
     </section>
 
-    <!-- Catalog Search & Filter Section (Command Palette Style) -->
-    <section class="mb-4" style="margin-top: 4rem;">
-      
-      <!-- Instant Search Input -->
-      <div class="search-command-palette">
-        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-        <input id="homepage-search-input" type="search" placeholder="Search tools by name, tag (e.g. video, json, pdf)..." aria-label="Search tools catalog">
+    <!-- Games -->
+    <section class="hp-section hp-games" aria-labelledby="hp-games-h">
+      <div class="hp-head"><h2 id="hp-games-h">Play games</h2><a class="hp-more" href="/pages/games/">Open the arcade <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+      <div class="hp-game-row">
+        <a class="hp-game" href="/pages/games/arcade/snake-canvas.html"><span class="hp-game-art"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><defs><linearGradient id="gsnakecanva" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1a0626"/><stop offset="1" stop-color="#05101c"/></linearGradient><filter id="fsnakecanva" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="320" height="180" fill="url(#gsnakecanva)"/><path d="M40 0v180M80 0v180M120 0v180M160 0v180M200 0v180M240 0v180M280 0v180" stroke="#ff2bd6" stroke-opacity=".12"/><g filter="url(#fsnakecanva)" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M40 140h80v-40h60v-60h80" stroke="#ff2bd6"/><path d="M40 140h80v-40h60v-60h80" stroke-width="10" stroke-opacity=".5" stroke="#ff2bd6"/><circle cx="260" cy="40" r="6" stroke="#ff2bd6" fill="#ff2bd6" fill-opacity="0.8"/><circle cx="250" cy="120" r="7" stroke="#22e6ff" fill="#22e6ff" fill-opacity="0.6"/></g></svg></span><span class="hp-game-meta"><span class="hp-game-t">Snake</span><span class="hp-game-k">Arcade</span></span></a>
+        <a class="hp-game" href="/pages/games/puzzles/falling-blocks.html"><span class="hp-game-art"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><defs><linearGradient id="gfallingblo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#140626"/><stop offset="1" stop-color="#0b1a04"/></linearGradient><filter id="ffallingblo" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="320" height="180" fill="url(#gfallingblo)"/><path d="M40 0v180M80 0v180M120 0v180M160 0v180M200 0v180M240 0v180M280 0v180" stroke="#a855ff" stroke-opacity=".12"/><g filter="url(#ffallingblo)" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="140" y="20" width="20" height="20" rx="2" stroke="#a855ff" fill="#a855ff" fill-opacity="0.4"/><rect x="160" y="20" width="20" height="20" rx="2" stroke="#a855ff" fill="#a855ff" fill-opacity="0.4"/><rect x="160" y="40" width="20" height="20" rx="2" stroke="#a855ff" fill="#a855ff" fill-opacity="0.4"/><rect x="180" y="40" width="20" height="20" rx="2" stroke="#a855ff" fill="#a855ff" fill-opacity="0.4"/><rect x="100" y="140" width="20" height="20" rx="2" stroke="#a855ff" fill="#a855ff" fill-opacity="0.3"/><rect x="120" y="140" width="20" height="20" rx="2" stroke="#9dff3a" fill="#9dff3a" fill-opacity="0.3"/><rect x="140" y="140" width="20" height="20" rx="2" stroke="#a855ff" fill="#a855ff" fill-opacity="0.3"/><rect x="160" y="140" width="20" height="20" rx="2" stroke="#9dff3a" fill="#9dff3a" fill-opacity="0.3"/><rect x="180" y="140" width="20" height="20" rx="2" stroke="#a855ff" fill="#a855ff" fill-opacity="0.3"/><rect x="200" y="140" width="20" height="20" rx="2" stroke="#9dff3a" fill="#9dff3a" fill-opacity="0.3"/><rect x="100" y="120" width="20" height="20" rx="2" stroke="#a855ff" fill="#a855ff" fill-opacity="0.3"/><rect x="120" y="120" width="20" height="20" rx="2" stroke="#9dff3a" fill="#9dff3a" fill-opacity="0.3"/><rect x="200" y="120" width="20" height="20" rx="2" stroke="#a855ff" fill="#a855ff" fill-opacity="0.3"/><rect x="220" y="140" width="20" height="20" rx="2" stroke="#9dff3a" fill="#9dff3a" fill-opacity="0.3"/><rect x="180" y="120" width="20" height="20" rx="2" stroke="#a855ff" fill="#a855ff" fill-opacity="0.3"/><rect x="90" y="10" width="160" height="152" stroke="#a855ff"/></g></svg></span><span class="hp-game-meta"><span class="hp-game-t">Falling Blocks</span><span class="hp-game-k">Puzzle</span></span></a>
+        <a class="hp-game" href="/pages/games/puzzles/twenty-forty-eight.html"><span class="hp-game-art"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><defs><linearGradient id="gtwentyfort" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#140626"/><stop offset="1" stop-color="#0b1a04"/></linearGradient><filter id="ftwentyfort" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="320" height="180" fill="url(#gtwentyfort)"/><path d="M40 0v180M80 0v180M120 0v180M160 0v180M200 0v180M240 0v180M280 0v180" stroke="#a855ff" stroke-opacity=".12"/><g filter="url(#ftwentyfort)" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="90" y="10" width="160" height="160" rx="8" stroke="#a855ff" fill="#a855ff" fill-opacity="0.06"/><rect x="98" y="18" width="32" height="32" rx="5" stroke="#9dff3a" fill="#9dff3a" fill-opacity="0.15"/><rect x="136" y="18" width="32" height="32" rx="5" stroke="#a855ff" fill="#a855ff" fill-opacity="0.06"/><rect x="174" y="18" width="32" height="32" rx="5" stroke="#a855ff" fill="#a855ff" fill-opacity="0.06"/><rect x="212" y="18" width="32" height="32" rx="5" stroke="#a855ff" fill="#a855ff" fill-opacity="0.06"/><rect x="98" y="56" width="32" height="32" rx="5" stroke="#a855ff" fill="#a855ff" fill-opacity="0.06"/><rect x="136" y="56" width="32" height="32" rx="5" stroke="#9dff3a" fill="#9dff3a" fill-opacity="0.27"/><rect x="174" y="56" width="32" height="32" rx="5" stroke="#9dff3a" fill="#9dff3a" fill-opacity="0.39"/><rect x="212" y="56" width="32" height="32" rx="5" stroke="#a855ff" fill="#a855ff" fill-opacity="0.06"/><rect x="98" y="94" width="32" height="32" rx="5" stroke="#a855ff" fill="#a855ff" fill-opacity="0.06"/><rect x="136" y="94" width="32" height="32" rx="5" stroke="#a855ff" fill="#a855ff" fill-opacity="0.06"/><rect x="174" y="94" width="32" height="32" rx="5" stroke="#a855ff" fill="#a855ff" fill-opacity="0.06"/><rect x="212" y="94" width="32" height="32" rx="5" stroke="#9dff3a" fill="#9dff3a" fill-opacity="0.51"/><rect x="98" y="132" width="32" height="32" rx="5" stroke="#a855ff" fill="#a855ff" fill-opacity="0.06"/><rect x="136" y="132" width="32" height="32" rx="5" stroke="#a855ff" fill="#a855ff" fill-opacity="0.06"/><rect x="174" y="132" width="32" height="32" rx="5" stroke="#a855ff" fill="#a855ff" fill-opacity="0.06"/><rect x="212" y="132" width="32" height="32" rx="5" stroke="#9dff3a" fill="#9dff3a" fill-opacity="0.51"/><path d="M60 90h20M70 80l10 10l-10 10" stroke="#9dff3a"/></g></svg></span><span class="hp-game-meta"><span class="hp-game-t">2048</span><span class="hp-game-k">Puzzle</span></span></a>
+        <a class="hp-game" href="/pages/games/puzzles/sudoku-board.html"><span class="hp-game-art"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><defs><linearGradient id="gsudokuboar" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#140626"/><stop offset="1" stop-color="#0b1a04"/></linearGradient><filter id="fsudokuboar" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="320" height="180" fill="url(#gsudokuboar)"/><path d="M40 0v180M80 0v180M120 0v180M160 0v180M200 0v180M240 0v180M280 0v180" stroke="#a855ff" stroke-opacity=".12"/><g filter="url(#fsudokuboar)" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="80" y="10" width="160" height="160" stroke="#a855ff"/><path d="M133 10v160M187 10v160M80 63h160M80 117h160" stroke="#a855ff"/><path d="M98 10v160M116 10v160M151 10v160M169 10v160M205 10v160M222 10v160M80 28h160M80 45h160M80 81h160M80 99h160M80 135h160M80 152h160" stroke-width="1" stroke-opacity=".4" stroke="#a855ff"/><circle cx="89" cy="19" r="5" stroke="#9dff3a" fill="#9dff3a" fill-opacity="0.7"/><circle cx="161" cy="37" r="5" stroke="#9dff3a" fill="#9dff3a" fill-opacity="0.7"/><circle cx="215" cy="55" r="5" stroke="#9dff3a" fill="#9dff3a" fill-opacity="0.7"/><circle cx="125" cy="91" r="5" stroke="#9dff3a" fill="#9dff3a" fill-opacity="0.7"/><circle cx="197" cy="109" r="5" stroke="#9dff3a" fill="#9dff3a" fill-opacity="0.7"/><circle cx="107" cy="145" r="5" stroke="#9dff3a" fill="#9dff3a" fill-opacity="0.7"/><circle cx="179" cy="163" r="5" stroke="#9dff3a" fill="#9dff3a" fill-opacity="0.7"/></g></svg></span><span class="hp-game-meta"><span class="hp-game-t">Sudoku</span><span class="hp-game-k">Puzzle</span></span></a>
+        <a class="hp-game" href="/pages/games/puzzles/minesweeper-classic.html"><span class="hp-game-art"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><defs><linearGradient id="gminesweepe" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#140626"/><stop offset="1" stop-color="#0b1a04"/></linearGradient><filter id="fminesweepe" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="320" height="180" fill="url(#gminesweepe)"/><path d="M40 0v180M80 0v180M120 0v180M160 0v180M200 0v180M240 0v180M280 0v180" stroke="#a855ff" stroke-opacity=".12"/><g filter="url(#fminesweepe)" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><rect x="85" y="20" width="26" height="40" rx="3" stroke="#a855ff" fill="#a855ff" fill-opacity="0.05"/><rect x="115" y="20" width="26" height="40" rx="3" stroke="#a855ff" fill="#a855ff" fill-opacity="0.25"/><rect x="145" y="20" width="26" height="40" rx="3" stroke="#a855ff" fill="#a855ff" fill-opacity="0.25"/><rect x="175" y="20" width="26" height="40" rx="3" stroke="#a855ff" fill="#a855ff" fill-opacity="0.25"/><rect x="205" y="20" width="26" height="40" rx="3" stroke="#a855ff" fill="#a855ff" fill-opacity="0.25"/><rect x="85" y="64" width="26" height="40" rx="3" stroke="#a855ff" fill="#a855ff" fill-opacity="0.05"/><rect x="115" y="64" width="26" height="40" rx="3" stroke="#a855ff" fill="#a855ff" fill-opacity="0.25"/><rect x="145" y="64" width="26" height="40" rx="3" stroke="#a855ff" fill="#a855ff" fill-opacity="0.25"/><rect x="175" y="64" width="26" height="40" rx="3" stroke="#a855ff" fill="#a855ff" fill-opacity="0.25"/><rect x="205" y="64" width="26" height="40" rx="3" stroke="#a855ff" fill="#a855ff" fill-opacity="0.25"/><rect x="85" y="108" width="26" height="40" rx="3" stroke="#a855ff" fill="#a855ff" fill-opacity="0.05"/><rect x="115" y="108" width="26" height="40" rx="3" stroke="#a855ff" fill="#a855ff" fill-opacity="0.25"/><rect x="145" y="108" width="26" height="40" rx="3" stroke="#a855ff" fill="#a855ff" fill-opacity="0.25"/><rect x="175" y="108" width="26" height="40" rx="3" stroke="#a855ff" fill="#a855ff" fill-opacity="0.25"/><rect x="205" y="108" width="26" height="40" rx="3" stroke="#a855ff" fill="#a855ff" fill-opacity="0.25"/><circle cx="205" cy="110" r="8" stroke="#9dff3a" fill="#9dff3a" fill-opacity="0.6"/><path d="M205 96v28M191 110h28" stroke="#9dff3a"/><path d="M106 70v-20l14 6l-14 6" stroke="#9dff3a" fill="#9dff3a" fill-opacity="0.4"/></g></svg></span><span class="hp-game-meta"><span class="hp-game-t">Minesweeper</span><span class="hp-game-k">Puzzle</span></span></a>
+        <a class="hp-game" href="/pages/games/board/chess-engine.html"><span class="hp-game-art"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180"><defs><linearGradient id="gchessengin" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1c1204"/><stop offset="1" stop-color="#03171a"/></linearGradient><filter id="fchessengin" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><rect width="320" height="180" fill="url(#gchessengin)"/><path d="M40 0v180M80 0v180M120 0v180M160 0v180M200 0v180M240 0v180M280 0v180" stroke="#ffb020" stroke-opacity=".12"/><g filter="url(#fchessengin)" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M80 150h50l-6-14h-38zM92 136l4-40h18l4 40M90 96h30M98 96l-4-20l12 8l12-8l-4 20" stroke="#ffb020" fill="#ffb020" fill-opacity="0.25"/><path d="M190 150h50l-6-14h-38zM200 136l6-50h8l6 50M200 86a10 10 0 1 1 20 0" stroke="#19d3c5" fill="#19d3c5" fill-opacity="0.25"/><rect x="20" y="152" width="280" height="6" stroke="#ffb020" fill="#ffb020" fill-opacity="0.3"/></g></svg></span><span class="hp-game-meta"><span class="hp-game-t">Chess</span><span class="hp-game-k">Board</span></span></a>
       </div>
+    </section>
 
-      <!-- Quick Keyword Filter Shortcuts -->
-      <div style="display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin-bottom:2rem;font-size:0.85rem;color:#94a3b8;">
-        <span style="font-weight:700;">Popular:</span>
-        <button type="button" class="chip-btn-premium" style="padding: 4px 12px; font-size: 0.8rem;" onclick="document.getElementById('homepage-search-input').value='video';document.getElementById('homepage-search-input').dispatchEvent(new Event('input'))">🎬 Video</button>
-        <button type="button" class="chip-btn-premium" style="padding: 4px 12px; font-size: 0.8rem;" onclick="document.getElementById('homepage-search-input').value='json';document.getElementById('homepage-search-input').dispatchEvent(new Event('input'))">⚡ JSON</button>
-        <button type="button" class="chip-btn-premium" style="padding: 4px 12px; font-size: 0.8rem;" onclick="document.getElementById('homepage-search-input').value='regex';document.getElementById('homepage-search-input').dispatchEvent(new Event('input'))">🔍 Regex</button>
-        <button type="button" class="chip-btn-premium" style="padding: 4px 12px; font-size: 0.8rem;" onclick="document.getElementById('homepage-search-input').value='pdf';document.getElementById('homepage-search-input').dispatchEvent(new Event('input'))">📄 PDF</button>
-        <button type="button" class="chip-btn-premium" style="padding: 4px 12px; font-size: 0.8rem;" onclick="document.getElementById('homepage-search-input').value='game';document.getElementById('homepage-search-input').dispatchEvent(new Event('input'))">🎮 Games</button>
+    <!-- Articles -->
+    <section class="hp-section" aria-labelledby="hp-read-h">
+      <div class="hp-head"><h2 id="hp-read-h">From the blog and tutorials</h2><span class="hp-head-links"><a class="hp-more" href="/pages/blog/">Blog <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a><a class="hp-more" href="/pages/tutorials/">Tutorials <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></span></div>
+      <div class="hp-read-grid">
+        <a class="hp-read" href="/pages/blog/git-workflows-every-developer-should-know.html"><span class="hp-read-k">Blog</span><span class="hp-read-t">Git Workflows Every Developer Should Know</span><span class="hp-read-d">A practical breakdown of the most important Git workflows: feature branches, Gitflow, trunk-based development, and more.</span></a>
+        <a class="hp-read" href="/pages/blog/getting-started-with-linux-for-developers.html"><span class="hp-read-k">Blog</span><span class="hp-read-t">Getting Started with Linux for Developers</span><span class="hp-read-d">A practical guide to switching to Linux as your primary development environment, covering distro choice, tools, and workflow tips.</span></a>
+        <a class="hp-read" href="/pages/blog/self-hosting-your-own-services.html"><span class="hp-read-k">Blog</span><span class="hp-read-t">Self-Hosting Your Own Services: A Practical Guide</span><span class="hp-read-d">How to self-host email, file sync, password manager, and more using open-source software on a VPS or home server.</span></a>
+        <a class="hp-read" href="/pages/blog/best-privacy-tools-for-android.html"><span class="hp-read-k">Blog</span><span class="hp-read-t">Best Privacy Tools for Android in 2026</span><span class="hp-read-d">A curated guide to free and open-source Android apps that protect your privacy, from messaging to DNS filtering.</span></a>
+        <a class="hp-read" href="/pages/tutorials/backend/docker-containers-for-beginners.html"><span class="hp-read-k">Tutorial</span><span class="hp-read-t">Docker Containers For Beginners</span><span class="hp-read-d">Learn Docker from scratch: images vs containers, docker run, writing a Dockerfile, layer caching, volumes, and Docker Compose, with runnable examples.</span></a>
+        <a class="hp-read" href="/pages/tutorials/design/css-animations-and-transitions-guide.html"><span class="hp-read-k">Tutorial</span><span class="hp-read-t">CSS Animations and Transitions Guide</span><span class="hp-read-d">Learn CSS transitions and @keyframes animations: syntax, timing functions, fill modes, performance with transform and opacity, and reduced-motion accessibility.</span></a>
       </div>
+    </section>
+
+    <!-- YouTube -->
+    <section class="hp-section" aria-labelledby="hp-yt-h">
+      <div class="hp-head"><h2 id="hp-yt-h">Watch on YouTube</h2><a class="hp-more" href="https://www.youtube.com/@CodeOn" rel="noopener" target="_blank">Visit channel <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+      <div class="hp-yt-grid" id="hp-yt-grid">
+        <a class="hp-yt-channel" href="https://www.youtube.com/@CodeOn" rel="noopener" target="_blank">
+          <span class="hp-yt-logo" aria-hidden="true"><svg width="56" height="40" viewBox="0 0 56 40" focusable="false"><rect width="56" height="40" rx="10" fill="#ff0033"/><path d="M22 12l14 8-14 8z" fill="#fff"/></svg></span>
+          <span class="hp-yt-text"><span class="hp-yt-t">Code On on YouTube</span><span class="hp-yt-d">Coding walkthroughs and tool demos from the maker of BlueTEXT.in. Subscribe for new videos.</span></span>
+          <span class="hp-yt-btn">Subscribe</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Full catalog -->
+    <!-- Catalog Search & Filter Section (Command Palette Style) -->
+    <section class="mb-4 hp-section" style="margin-top: 3rem;">
+      
+      <div class="hp-head" id="hp-catalog"><h2>Everything on BlueTEXT.in</h2></div>
 
       <!-- Category Filter Buttons (Preserving ID 'category-chips' and 'chip-btn' for JS) -->
       <nav class="category-chips-premium" id="category-chips" aria-label="Category Filters">
-        <button class="chip-btn chip-btn-premium active" data-category="all">🔍 All Resources</button>
-        <button class="chip-btn chip-btn-premium" data-category="tools">🛠️ Tools</button>
-        <button class="chip-btn chip-btn-premium" data-category="videos">🎥 Videos</button>
-        <button class="chip-btn chip-btn-premium" data-category="coding">💻 Coding</button>
-        <button class="chip-btn chip-btn-premium" data-category="converters">⚡ Converters</button>
-        <button class="chip-btn chip-btn-premium" data-category="games">🎮 Games</button>
-        <button class="chip-btn chip-btn-premium" data-category="software">📦 Software</button>
-        <button class="chip-btn chip-btn-premium" data-category="tutorials">📚 Tutorials</button>
-        <button class="chip-btn chip-btn-premium" data-category="education">🎓 Education</button>
-        <button class="chip-btn chip-btn-premium" data-category="blog">✍️ Blog</button>
+        <button class="chip-btn chip-btn-premium active" data-category="all">All</button>
+        <button class="chip-btn chip-btn-premium" data-category="tools">Tools</button>
+        <button class="chip-btn chip-btn-premium" data-category="videos">Videos</button>
+        <button class="chip-btn chip-btn-premium" data-category="coding">Coding</button>
+        <button class="chip-btn chip-btn-premium" data-category="converters">Converters</button>
+        <button class="chip-btn chip-btn-premium" data-category="games">Games</button>
+        <button class="chip-btn chip-btn-premium" data-category="software">Software</button>
+        <button class="chip-btn chip-btn-premium" data-category="tutorials">Tutorials</button>
+        <button class="chip-btn chip-btn-premium" data-category="blog">Blog</button>
       </nav>
 
       <!-- Catalog Indicator Bar -->
@@ -2572,9 +2586,9 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
 
     <!-- Accessible Pagination Dock -->
     <nav class="pagination-dock" id="pagination-controls" aria-label="Pagination Navigation" style="display: none; justify-content: center; gap: 1rem; margin-top: 3rem;">
-      <button class="btn-glass-secondary" id="pg-prev-btn" aria-label="Previous page">← Previous</button>
+      <button class="btn-glass-secondary" id="pg-prev-btn" aria-label="Previous page">Previous</button>
       <span class="pg-status" id="pg-status-text" style="display: flex; align-items: center; font-weight: 600;">Page 1 of 1</span>
-      <button class="btn-glass-secondary" id="pg-next-btn" aria-label="Next page">Next →</button>
+      <button class="btn-glass-secondary" id="pg-next-btn" aria-label="Next page">Next</button>
     </nav>
   </main>
 
@@ -2610,6 +2624,9 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       <a href="/pages/games/" class="ftr-link"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg> Games</a>
       <a href="/assets/nav/about.html" class="ftr-link">About</a>
       <a href="/assets/nav/contact.html" class="ftr-link">Contact</a>
+      <a href="/pages/blog/" class="ftr-link">Blog</a>
+      <a href="/pages/education/" class="ftr-link">Education Lessons</a>
+      <a href="/support.html" class="ftr-link">Supporters</a>
       <a href="https://bluetextwiki.atlassian.net/wiki/company-hub/" class="ftr-link" target="_blank" rel="noopener noreferrer">Company Hub ↗</a>
       <a href="https://github.com/mTulsiram/Bluetextin/issues" class="ftr-link" target="_blank" rel="noopener noreferrer">Report Bug ↗</a>
       <a href="https://github.com/mTulsiram/Bluetextin/discussions" class="ftr-link" target="_blank" rel="noopener noreferrer">Discussions ↗</a>
@@ -2622,6 +2639,131 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   </div>
 </footer>
 <!-- FOOTER_END --></div>
+<script>
+(function () {
+  "use strict";
+  var input = document.getElementById("homepage-search-input");
+  var list = document.getElementById("hp-suggest-list");
+  if (!input || !list) return;
+  var catalog = document.getElementById("hp-catalog");
+  var items = null, matches = [], active = -1;
+
+  function rank(data, q) {
+    q = String(q || "").trim().toLowerCase();
+    if (!q) return [];
+    var words = q.split(/\s+/);
+    var out = [];
+    for (var i = 0; i < data.length; i++) {
+      var it = data[i];
+      if (!it || !it.url || it.url === "/" || it.url.indexOf("/assets") === 0) continue;
+      var u = String(it.url || "").toLowerCase().replace(/[^a-z0-9]+/g, " "), t = String(it.title || "").toLowerCase(), d = String(it.description || "").toLowerCase(), k = String(it.keywords || "").toLowerCase();
+      var s = 0, ok = true;
+      for (var w = 0; w < words.length; w++) {
+        var x = words[w];
+        var wb = new RegExp("(^|[^a-z0-9])" + x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+        if (t.indexOf(x) === 0) s += 6; else if (wb.test(t)) s += 5; else if (t.indexOf(x) > -1) s += 3; else if (wb.test(u)) s += 4; else if (wb.test(d)) s += 2; else if (wb.test(k)) s += 1; else { ok = false; break; }
+      }
+      if (ok) out.push({ it: it, s: s - (it.url.slice(-11) === "/index.html" ? 1 : 0) });
+    }
+    out.sort(function (a, b) { return b.s - a.s; });
+    return out.slice(0, 6).map(function (o) { return o.it; });
+  }
+  window.__hpRank = rank; // exposed for testing
+
+  function clean(s) { var e = document.createElement("textarea"); e.innerHTML = String(s || ""); return e.value.replace(/\s*\|\s*BlueTEXT.*$/i, ""); }
+  function load() {
+    if (items) return Promise.resolve(items);
+    return fetch("/assets/data/search-index.json").then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (d) { items = Array.isArray(d) ? d : []; return items; })
+      .catch(function () { items = []; return items; });
+  }
+  function close() { list.hidden = true; list.innerHTML = ""; input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant"); active = -1; matches = []; }
+  function setActive(i) {
+    var opts = list.querySelectorAll("[role=option]");
+    if (!opts.length) return;
+    active = (i + opts.length) % opts.length;
+    for (var n = 0; n < opts.length; n++) opts[n].setAttribute("aria-selected", n === active ? "true" : "false");
+    input.setAttribute("aria-activedescendant", opts[active].id);
+    opts[active].scrollIntoView({ block: "nearest" });
+  }
+  function show() {
+    var q = input.value;
+    if (!q.trim()) { close(); return; }
+    load().then(function (data) {
+      if (input.value !== q) return;
+      matches = rank(data, q);
+      list.innerHTML = "";
+      matches.forEach(function (it, i) {
+        var li = document.createElement("li");
+        li.id = "hp-opt-" + i; li.setAttribute("role", "option"); li.setAttribute("aria-selected", "false");
+        var t = document.createElement("span"); t.className = "s-t"; t.textContent = clean(it.title);
+        var d = document.createElement("span"); d.className = "s-d"; d.textContent = clean(it.description);
+        li.appendChild(t); li.appendChild(d);
+        li.addEventListener("mousedown", function (e) { e.preventDefault(); go(i); });
+        list.appendChild(li);
+      });
+      var all = document.createElement("li");
+      all.id = "hp-opt-" + matches.length; all.setAttribute("role", "option"); all.setAttribute("aria-selected", "false");
+      all.innerHTML = '<span class="s-all"></span>';
+      all.firstChild.textContent = matches.length ? "See all results for \u201c" + q.trim() + "\u201d" : "No quick matches. Browse the full catalog";
+      all.addEventListener("mousedown", function (e) { e.preventDefault(); go(matches.length); });
+      list.appendChild(all);
+      list.hidden = false; input.setAttribute("aria-expanded", "true"); active = -1;
+    });
+  }
+  function go(i) {
+    if (i >= 0 && i < matches.length && /^\/[^/]/.test(matches[i].url)) { window.location.href = matches[i].url; return; }
+    close();
+    if (catalog) catalog.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  var timer;
+  input.addEventListener("input", function () { clearTimeout(timer); timer = setTimeout(show, 120); });
+  input.addEventListener("focus", function () { if (input.value.trim()) show(); });
+  input.addEventListener("blur", function () { setTimeout(close, 100); });
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "ArrowDown") { e.preventDefault(); if (list.hidden) show(); else setActive(active + 1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); if (!list.hidden) setActive(active - 1); }
+    else if (e.key === "Enter") { e.preventDefault(); go(active >= 0 ? active : (matches.length ? 0 : -1)); }
+    else if (e.key === "Escape") { if (!list.hidden) { e.preventDefault(); close(); } }
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll(".hp-hint"), function (b) {
+    b.addEventListener("click", function () {
+      input.value = b.getAttribute("data-q");
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.focus();
+    });
+  });
+
+  var tips = ["JSON formatter", "compress an image", "QR code", "loan EMI", "regex tester", "Sudoku", "temperature converter", "Snake"];
+  var tip = 0;
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduce) setInterval(function () {
+    if (document.activeElement === input || input.value) return;
+    tip = (tip + 1) % tips.length;
+    input.placeholder = "Try \u201c" + tips[tip] + "\u201d";
+  }, 3000);
+
+  // Privacy-friendly click-to-play YouTube cards. Add real video ids here.
+  var VIDEOS = [];
+  var grid = document.getElementById("hp-yt-grid");
+  if (grid && VIDEOS.length) VIDEOS.forEach(function (v) {
+    if (!/^[\w-]{11}$/.test(v.id)) return;
+    var card = document.createElement("div"); card.className = "hp-video";
+    var btn = document.createElement("button"); btn.type = "button"; btn.setAttribute("aria-label", "Play video: " + v.title);
+    var img = document.createElement("img"); img.src = "https://i.ytimg.com/vi/" + v.id + "/hqdefault.jpg"; img.alt = v.title; img.loading = "lazy"; img.width = 480; img.height = 360;
+    btn.appendChild(img); card.appendChild(btn);
+    btn.addEventListener("click", function () {
+      var f = document.createElement("iframe");
+      f.src = "https://www.youtube-nocookie.com/embed/" + v.id + "?autoplay=1"; f.title = v.title;
+      f.allow = "autoplay; encrypted-media; picture-in-picture"; f.allowFullscreen = true; f.loading = "lazy";
+      card.replaceChild(f, btn);
+    });
+    grid.insertBefore(card, grid.firstChild);
+  });
+})();
+
+</script>
 <script data-inline="js/app.js">
 /* =========================================================================
    BlueTEXT.in — Master Controller & Engine
