@@ -348,11 +348,14 @@
         total += t.count;
         const row = document.createElement('div');
         row.style.cssText = 'display:flex;align-items:center;gap:0.5rem;background:#111;border-radius:6px;padding:0.5rem;';
-        row.innerHTML = '<input value="' + t.name + '" style="flex:1;background:transparent;border:none;color:#d4d4d4;font-family:monospace;font-size:0.9rem;">' +
-          '<button data-i="' + i + '" class="tally-dec ide-btn" style="padding:0.25rem 0.5rem">−</button>' +
-          '<span style="color:#61afef;font-weight:bold;min-width:40px;text-align:center">' + t.count + '</span>' +
-          '<button data-i="' + i + '" class="tally-inc ide-btn ide-btn-primary" style="padding:0.25rem 0.5rem">+</button>' +
-          '<button data-i="' + i + '" class="tally-del ide-btn" style="padding:0.25rem 0.5rem;color:#e06c75">×</button>';
+        const nameInput = document.createElement('input');
+        nameInput.value = String(t.name == null ? '' : t.name);
+        nameInput.style.cssText = 'flex:1;background:transparent;border:none;color:#d4d4d4;font-family:monospace;font-size:0.9rem;';
+        const mkBtn = (cls, txt, extra) => { const b = document.createElement('button'); b.dataset.i = i; b.className = cls; b.style.cssText = 'padding:0.25rem 0.5rem' + (extra || ''); b.textContent = txt; return b; };
+        const countSpan = document.createElement('span');
+        countSpan.style.cssText = 'color:#61afef;font-weight:bold;min-width:40px;text-align:center';
+        countSpan.textContent = t.count;
+        row.append(nameInput, mkBtn('tally-dec ide-btn', '−'), countSpan, mkBtn('tally-inc ide-btn ide-btn-primary', '+'), mkBtn('tally-del ide-btn', '×', ';color:#e06c75'));
         row.querySelector('input').addEventListener('input', e => { tallyData[i].name = e.target.value; saveTally(); });
         container.appendChild(row);
       });

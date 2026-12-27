@@ -347,10 +347,21 @@
     
     document.getElementById('lease-calc').addEventListener('click', () => {
       const price = parseFloat(document.getElementById('lease-price').value) || 0;
-      const resPct = parseFloat(document.getElementById('lease-residual').value) / 100;
+      const resPct = (parseFloat(document.getElementById('lease-residual').value) || 0) / 100;
       const mf = parseFloat(document.getElementById('lease-mf').value) || 0;
-      const term = parseInt(document.getElementById('lease-term').value) || 36;
-      if (!price) return;
+      const termRaw = document.getElementById('lease-term').value.trim();
+      const term = termRaw === '' ? 36 : parseInt(termRaw, 10);
+      const outEl = document.getElementById('lease-output');
+      let err = '';
+      if (!(price > 0)) err = 'Enter a vehicle price greater than 0.';
+      else if (!(term > 0)) err = 'Lease term must be greater than 0 months.';
+      else if (resPct < 0 || resPct > 1) err = 'Residual must be between 0 and 100%.';
+      else if (mf < 0) err = 'Money factor cannot be negative.';
+      if (err) {
+        outEl.innerHTML = '<div class="ide-error">' + err + '</div>';
+        setStatus(err, true);
+        return;
+      }
       const residual = price * resPct;
       const depreciation = (price - residual) / term;
       const finance = (price + residual) * mf;

@@ -232,8 +232,11 @@
     if (!confirmed) return;
 
     try {
-      localStorage.clear();
-      sessionStorage.clear();
+      // Only remove this site's own runtime keys; other tools' data is preserved.
+      ["bt_theme_v1", "bt_auth_user_v1", "bt_consent_v1"].forEach((k) => {
+        localStorage.removeItem(k);
+        sessionStorage.removeItem(k);
+      });
     } catch (e) {
       console.warn("Failed to clear web storage:", e);
     }
@@ -560,6 +563,15 @@
     let currentPage = 1;
     const pageSize = 12;
 
+    function escapeHtml(v) {
+      return String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function safeUrl(u) {
+      const s = String(u || "").trim();
+      return /^(\/(?![\/\\])|https?:\/\/)/i.test(s) ? s : "#";
+    }
+
     function getCategory(url) {
       if (!url) return "other";
       if (url.startsWith("/pages/tools/videos/")) return "videos";
@@ -640,14 +652,14 @@
 
         return `
           <article class="tool-card">
-            <a href="${item.url}" class="tool-card-link">
+            <a href="${escapeHtml(safeUrl(item.url))}" class="tool-card-link">
               <div class="tool-card-header">
                 <span class="tool-icon" aria-hidden="true">${icon}</span>
-                <h3 class="tool-title">${item.title}</h3>
+                <h3 class="tool-title">${escapeHtml(item.title)}</h3>
               </div>
-              <p class="tool-desc">${item.description || "Client-side utility tool."}</p>
+              <p class="tool-desc">${escapeHtml(item.description || "Client-side utility tool.")}</p>
               <div class="tool-card-footer">
-                <span class="tool-tag">${cat}</span>
+                <span class="tool-tag">${escapeHtml(cat)}</span>
                 <span class="tool-action">Launch &rarr;</span>
               </div>
             </a>
