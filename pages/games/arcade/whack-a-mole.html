@@ -1819,22 +1819,46 @@ nav[aria-label="Breadcrumb"] li:last-child {
 
     <div class="row g-4">
       <div class="col-lg-8">
-        <div class="card shadow-sm border mb-4">
-          <div class="card-body p-2 bg-dark rounded text-center">
-            <canvas id="game-canvas" width="600" height="450" class="border rounded bg-black w-100" style="max-width: 600px; touch-action: none;"></canvas>
+        <style>
+          .sc-stats{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center;font-weight:600;margin-bottom:.5rem}
+          .sc-pad{display:none;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,56px);gap:8px;justify-content:center;margin:0 auto 1rem;touch-action:none;user-select:none;-webkit-user-select:none}
+          .sc-pad button{touch-action:none;border-radius:12px;border:1px solid var(--border,#666);background:var(--surface,#222);color:var(--fg,#fff);display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+          .sc-pad button:active{filter:brightness(1.4)}
+          .sc-pad .sc-up{grid-column:2;grid-row:1}.sc-pad .sc-left{grid-column:1;grid-row:2}.sc-pad .sc-down{grid-column:2;grid-row:2}.sc-pad .sc-right{grid-column:3;grid-row:2}
+          @media (pointer:coarse),(max-width:768px){.sc-pad{display:grid}}
+          #game-canvas{display:block;margin:0 auto;height:auto;aspect-ratio:4/3}
+        </style>
+        <div class="card shadow-sm border mb-3">
+          <div class="card-body p-2 bg-dark rounded text-center" id="canvas-wrap">
+            <canvas id="game-canvas" width="600" height="450" class="border rounded bg-black w-100" style="max-width: 600px; touch-action: none;" aria-label="Snake game board" role="img"></canvas>
           </div>
+        </div>
+
+        <div class="sc-stats">
+          <span>Score: <span id="score-val">0</span></span>
+          <span>High: <span id="hi-val">0</span></span>
+          <span>Level: <span id="level-val">1</span></span>
+        </div>
+        <p id="game-status" class="text-center small mb-2" aria-live="polite">Press Start Game to play.</p>
+
+        <div class="sc-pad" id="touch-pad" aria-label="Touch direction controls">
+          <button type="button" class="sc-up" data-dir="up" aria-label="Up"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" focusable="false"><path d="M6 15l6-6 6 6"/></svg></button>
+          <button type="button" class="sc-left" data-dir="left" aria-label="Left"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <button type="button" class="sc-down" data-dir="down" aria-label="Down"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+          <button type="button" class="sc-right" data-dir="right" aria-label="Right"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button>
         </div>
 
         <div class="d-flex flex-wrap gap-2 mb-4 justify-content-center">
           <button class="btn btn-primary" id="start-btn">Start Game</button>
           <button class="btn btn-secondary" id="pause-btn" disabled>Pause</button>
           <button class="btn btn-danger" id="reset-btn">Reset</button>
+          <button class="btn btn-outline-secondary" id="sound-btn" type="button" aria-pressed="false">Sound: Off</button>
           <button class="btn btn-success" id="save-btn">Save Game State</button>
           <label class="btn btn-info mb-0 text-white" style="cursor: pointer;">
             Import Game State
             <input type="file" id="import-file" accept=".json" aria-label="Load saved game file" style="display: none;">
           </label>
-          <button class="btn btn-warning" id="game-donate-btn">💖 Donate</button>
+          <button class="btn btn-warning" id="game-donate-btn"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 21s-7-4.5-9.3-9A5 5 0 0 1 12 6a5 5 0 0 1 9.3 6c-2.3 4.5-9.3 9-9.3 9z"/></svg> Donate</button>
         </div>
       </div>
 
@@ -1843,8 +1867,11 @@ nav[aria-label="Breadcrumb"] li:last-child {
           <div class="card-body">
             <h2 class="h5 mb-3">Controls & Instructions</h2>
             <ul class="list-unstyled mb-0">
-              <li class="mb-2"><strong>Mouse Click / Touch Tap</strong>: Whack the moles as they pop up from the 9 holes!</li>
-              <li class="mb-2"><strong>Goal</strong>: Score as many hits as you can before the 30-second timer runs out!</li>
+              <li class="mb-2"><strong>Arrow keys or W / A / S / D</strong>: Steer the snake</li>
+              <li class="mb-2"><strong>P, Esc or Space</strong>: Pause / resume (the game also pauses when you switch tabs)</li>
+              <li class="mb-2"><strong>Touch</strong>: Swipe on the board or use the arrow pad under it; tap the board to start or resume</li>
+              <li class="mb-2"><strong>Goal</strong>: Eat the red apples to grow longer and score 10 points each. Every 50 points the level goes up and the snake gets faster. Do NOT run into the walls or your own tail!</li>
+              <li class="mb-2"><strong>Sound</strong>: Off by default; use the Sound button to turn on short beeps.</li>
             </ul>
           </div>
         </div>
@@ -1852,7 +1879,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
         <div class="card shadow-sm border">
           <div class="card-body">
             <h2 class="h5 mb-2">Save & Continue</h2>
-            <p class="small text-body-secondary mb-0">You can save your current game score and remaining time to a file and load it back later to continue playing right where you left off!</p>
+            <p class="small text-body-secondary mb-0">You can save your current game score, high score, and snake grid segments to a file and load it back later to continue playing right where you left off! Your best score is also remembered in this browser.</p>
           </div>
         </div>
       </div>
@@ -1908,291 +1935,391 @@ nav[aria-label="Breadcrumb"] li:last-child {
   
   <script>
     (function() {
-      const canvas = document.getElementById("game-canvas");
-      const ctx = canvas.getContext("2d");
+      "use strict";
+      // ---------- Pure game rules (no DOM) ----------
+      var W = 600, H = 450, GAME_SECONDS = 30, MAX_LEVEL = 8;
+      var HOLE_R = 35, MOLE_R = 26, HIT_R = MOLE_R + 10;
+      var HI_KEY = "bt_arcade_hi_whack-a-mole", SOUND_KEY = "bt_arcade_sound";
 
-      // Game Variables
-      let score = 0;
-      let timeLeft = 30; // 30 seconds timer
-      let isPlaying = false;
-      let isPaused = false;
-
-      // 3x3 Grid of Hole centers
-      const holes = [
-        { x: 150, y: 110, active: false, popTime: 0 },
-        { x: 300, y: 110, active: false, popTime: 0 },
-        { x: 450, y: 110, active: false, popTime: 0 },
-        { x: 150, y: 220, active: false, popTime: 0 },
-        { x: 300, y: 220, active: false, popTime: 0 },
-        { x: 450, y: 220, active: false, popTime: 0 },
-        { x: 150, y: 330, active: false, popTime: 0 },
-        { x: 300, y: 330, active: false, popTime: 0 },
-        { x: 450, y: 330, active: false, popTime: 0 }
-      ];
-
-      const holeRadius = 35;
-      const moleRadius = 26;
-
-      let lastPopTime = 0;
-      let lastTimeSec = 0;
-
-      function initGame() {
-        score = 0;
-        timeLeft = 30;
-        lastPopTime = Date.now();
-        lastTimeSec = Date.now();
-        for (let h of holes) {
-          h.active = false;
-        }
+      function makeHoles() {
+        var out = [];
+        for (var r = 0; r < 3; r++) for (var c = 0; c < 3; c++) out.push({ x: 150 + c * 150, y: 110 + r * 110, active: false, age: 0, life: 0 });
+        return out;
       }
-
-      // Handle Mouse / Touch Clicks
-      function handleWhack(clientX, clientY) {
-        if (!isPlaying || isPaused) return;
-
-        const rect = canvas.getBoundingClientRect();
-        const root = document.documentElement;
-        const clickX = clientX - rect.left - root.scrollLeft;
-        const clickY = clientY - rect.top - root.scrollTop;
-
-        // Check if clicked inside any active mole
-        for (let h of holes) {
-          if (h.active) {
-            let dist = Math.hypot(clickX - h.x, clickY - h.y);
-            if (dist < moleRadius + 10) {
-              score += 10;
-              h.active = false;
-            }
+      function levelFor(score) { return Math.max(1, Math.min(MAX_LEVEL, 1 + Math.floor(Math.max(0, score) / 50))); }
+      // seconds between pops: 0.85s at level 1 down to 0.43s at level 8
+      function spawnInterval(level) { return Math.max(0.43, 0.85 - (level - 1) * 0.06); }
+      // seconds a mole stays up: 1.1s down to 0.62s
+      function moleLife(level) { return Math.max(0.62, 1.1 - (level - 1) * 0.07); }
+      function clampDt(dt) { return (!isFinite(dt) || dt < 0) ? 0 : Math.min(dt, 0.1); }
+      function hitTest(holes, x, y) {
+        for (var i = 0; i < holes.length; i++) {
+          var h = holes[i];
+          if (Math.hypot(x - h.x, y - (h.y - 4)) < HIT_R) return i;
+        }
+        return -1;
+      }
+      // returns points delta for whacking hole i
+      function whackScore(holes, i) {
+        if (i < 0 || i >= holes.length) return 0;
+        if (holes[i].active) { holes[i].active = false; return 10; }
+        return -2;
+      }
+      function newState() {
+        return { holes: makeHoles(), score: 0, timeLeft: GAME_SECONDS, spawnAcc: 0, level: 1, over: false };
+      }
+      // advance the simulation by dt seconds; rnd() in [0,1); returns events array
+      function step(s, dt, rnd) {
+        var ev = [];
+        if (s.over) return ev;
+        dt = clampDt(dt);
+        s.timeLeft = Math.max(0, s.timeLeft - dt);
+        for (var i = 0; i < s.holes.length; i++) {
+          var h = s.holes[i];
+          if (h.active) { h.age += dt; if (h.age >= h.life) { h.active = false; ev.push("escape"); } }
+        }
+        s.level = levelFor(s.score);
+        s.spawnAcc += dt;
+        var iv = spawnInterval(s.level);
+        while (s.spawnAcc >= iv) {
+          s.spawnAcc -= iv;
+          var free = s.holes.filter(function (x) { return !x.active; });
+          if (free.length) {
+            var p = free[Math.min(free.length - 1, Math.floor(rnd() * free.length))];
+            p.active = true; p.age = 0; p.life = moleLife(s.level);
+            ev.push("pop");
           }
         }
+        if (s.timeLeft <= 0) {
+          s.over = true;
+          s.holes.forEach(function (x) { x.active = false; });
+          ev.push("over");
+        }
+        return ev;
+      }
+      function sanitizeSave(d) {
+        if (!d || typeof d !== "object") return null;
+        var sc = Number(d.score), tl = Number(d.timeLeft);
+        if (!isFinite(sc) || !isFinite(tl)) return null;
+        return { score: Math.max(0, Math.floor(sc)), timeLeft: Math.max(0, Math.min(GAME_SECONDS, tl)) };
+      }
+      var Rules = { makeHoles: makeHoles, levelFor: levelFor, spawnInterval: spawnInterval, moleLife: moleLife, clampDt: clampDt, hitTest: hitTest, whackScore: whackScore, newState: newState, step: step, sanitizeSave: sanitizeSave };
+      if (typeof window !== "undefined") window.__wamRules = Rules;
+
+      // ---------- DOM / rendering ----------
+      var canvas = document.getElementById("game-canvas");
+      if (!canvas || !canvas.getContext) return;
+      var ctx = canvas.getContext("2d");
+      var $ = function (id) { return document.getElementById(id); };
+      var startBtn = $("start-btn"), pauseBtn = $("pause-btn"), resetBtn = $("reset-btn");
+      var soundBtn = $("sound-btn"), soundLabel = $("sound-label");
+      var elScore = $("wam-score"), elHi = $("wam-hi"), elTime = $("wam-time"), elLevel = $("wam-level"), elStatus = $("wam-status");
+
+      var S = newState();
+      var isPlaying = false, isPaused = false, newHigh = false;
+      var rafId = 0, lastTs = 0, cursor = 4, flash = [];
+      var hi = 0, soundOn = false, audioCtx = null;
+
+      function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+      function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+      hi = parseInt(load(HI_KEY), 10); if (!isFinite(hi) || hi < 0) hi = 0;
+      soundOn = load(SOUND_KEY) === "on";
+
+      function beep(freq, dur) {
+        if (!soundOn) return;
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          var o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = audioCtx.currentTime;
+          o.type = "square"; o.frequency.value = freq;
+          g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + dur);
+        } catch (e) {}
+      }
+      function updateSoundBtn() {
+        if (!soundBtn) return;
+        soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+        if (soundLabel) soundLabel.textContent = "Sound: " + (soundOn ? "On" : "Off");
       }
 
-      canvas.addEventListener("mousedown", e => {
-        handleWhack(e.clientX, e.clientY);
+      // High-DPI canvas: backing store = CSS size * dpr, drawing in 600x450 logical units
+      function resize() {
+        var dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+        var cssW = canvas.clientWidth || W;
+        var bw = Math.round(cssW * dpr), bh = Math.round(cssW * dpr * H / W);
+        if (canvas.width !== bw || canvas.height !== bh) { canvas.width = bw; canvas.height = bh; }
+        draw();
+      }
+
+      var lastStatus = "";
+      function setStatus(t) { if (elStatus && t !== lastStatus) { elStatus.textContent = t; lastStatus = t; } }
+      function updateHud() {
+        if (elScore) elScore.textContent = S.score;
+        if (elHi) elHi.textContent = hi;
+        if (elTime) elTime.textContent = Math.ceil(S.timeLeft);
+        if (elLevel) elLevel.textContent = S.level;
+      }
+
+      function setButtons() {
+        startBtn.textContent = isPlaying ? "Restart Game" : "Start Game";
+        pauseBtn.disabled = !isPlaying;
+        pauseBtn.textContent = isPaused ? "Resume" : "Pause";
+      }
+
+      function stopLoop() { if (rafId) cancelAnimationFrame(rafId); rafId = 0; }
+      function startLoop() {
+        stopLoop();
+        lastTs = 0;
+        rafId = requestAnimationFrame(frame);
+      }
+      function frame(ts) {
+        rafId = 0;
+        if (!isPlaying || isPaused) { draw(); return; }
+        var dt = lastTs ? (ts - lastTs) / 1000 : 0;
+        lastTs = ts;
+        var prevLevel = S.level;
+        var ev = step(S, dt, Math.random);
+        for (var i = 0; i < ev.length; i++) {
+          if (ev[i] === "pop") beep(330, 0.05);
+          if (ev[i] === "over") endGame();
+        }
+        if (S.level > prevLevel && !S.over) { beep(880, 0.15); setStatus("Level " + S.level + "! Moles are faster."); }
+        flash = flash.filter(function (f) { f.t -= clampDt(dt); return f.t > 0; });
+        updateHud();
+        draw();
+        if (isPlaying && !isPaused) rafId = requestAnimationFrame(frame);
+      }
+
+      function beginGame(fromSave) {
+        stopLoop();
+        if (!fromSave) S = newState();
+        S.level = levelFor(S.score);
+        isPlaying = true; isPaused = false; newHigh = false; flash = [];
+        setButtons(); updateHud();
+        setStatus("Game on! Score " + S.score + ", level " + S.level + ", " + Math.ceil(S.timeLeft) + " seconds left.");
+        beep(523, 0.1);
+        startLoop();
+      }
+      function endGame() {
+        isPlaying = false; isPaused = false;
+        stopLoop();
+        if (S.score > hi) { hi = S.score; newHigh = true; store(HI_KEY, String(hi)); }
+        setButtons(); updateHud();
+        setStatus("Game over! Final score " + S.score + (newHigh ? ". New high score!" : ". Best " + hi + "."));
+        beep(newHigh ? 988 : 196, 0.35);
+      }
+      function setPaused(p) {
+        if (!isPlaying || isPaused === p) return;
+        isPaused = p;
+        setButtons();
+        setStatus(p ? "Paused. Press P, Esc or Resume to continue." : "Resumed.");
+        if (p) { stopLoop(); draw(); } else startLoop();
+      }
+      function resetGame() {
+        stopLoop();
+        S = newState();
+        isPlaying = false; isPaused = false; newHigh = false; flash = [];
+        setButtons(); updateHud();
+        setStatus("Game reset. Press Start Game to begin.");
+        draw();
+      }
+
+      function whack(i) {
+        if (!isPlaying || isPaused || i < 0) return;
+        cursor = i;
+        var pts = whackScore(S.holes, i);
+        S.score = Math.max(0, S.score + pts);
+        flash.push({ x: S.holes[i].x, y: S.holes[i].y, t: 0.35, hit: pts > 0 });
+        beep(pts > 0 ? 660 : 140, pts > 0 ? 0.08 : 0.06);
+        updateHud();
+        if (!rafId) draw();
+      }
+
+      // Pointer input on canvas (mouse, pen, touch): map CSS px -> logical 600x450
+      canvas.addEventListener("pointerdown", function (e) {
+        var rect = canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        var x = (e.clientX - rect.left) * W / rect.width;
+        var y = (e.clientY - rect.top) * H / rect.height;
+        if (isPlaying && !isPaused) { e.preventDefault(); whack(hitTest(S.holes, x, y)); }
       });
 
-      canvas.addEventListener("touchstart", e => {
-        handleWhack(e.touches[0].clientX, e.touches[0].clientY);
+      // Touch pad
+      var pad = $("wam-pad");
+      if (pad) {
+        pad.addEventListener("pointerdown", function (e) {
+          var b = e.target.closest ? e.target.closest("button[data-hole]") : null;
+          if (!b) return;
+          e.preventDefault();
+          b.classList.add("wam-down");
+          whack(parseInt(b.getAttribute("data-hole"), 10));
+        });
+        var up = function (e) { var b = e.target.closest ? e.target.closest("button[data-hole]") : null; if (b) b.classList.remove("wam-down"); };
+        pad.addEventListener("pointerup", up);
+        pad.addEventListener("pointercancel", up);
+        pad.addEventListener("pointerleave", up, true);
+        pad.addEventListener("click", function (e) { // keyboard activation of pad buttons
+          if (e.detail !== 0) return;
+          var b = e.target.closest ? e.target.closest("button[data-hole]") : null;
+          if (b) whack(parseInt(b.getAttribute("data-hole"), 10));
+        });
+      }
+
+      // Keyboard
+      function inForm(t) {
+        if (!t) return false;
+        var tag = (t.tagName || "").toLowerCase();
+        return tag === "input" || tag === "textarea" || tag === "select" || t.isContentEditable;
+      }
+      document.addEventListener("keydown", function (e) {
+        if (inForm(e.target) || e.ctrlKey || e.metaKey || e.altKey) return;
+        var k = e.key;
+        if ((k === "p" || k === "P" || k === "Escape") && isPlaying) { e.preventDefault(); setPaused(!isPaused); return; }
+        if (!isPlaying || isPaused) return; // idle: let page scroll normally
+        if (/^[1-9]$/.test(k)) { e.preventDefault(); whack(parseInt(k, 10) - 1); return; }
+        var r = Math.floor(cursor / 3), c = cursor % 3;
+        if (k === "ArrowUp") r = Math.max(0, r - 1);
+        else if (k === "ArrowDown") r = Math.min(2, r + 1);
+        else if (k === "ArrowLeft") c = Math.max(0, c - 1);
+        else if (k === "ArrowRight") c = Math.min(2, c + 1);
+        else if (k === " " || k === "Spacebar" || k === "Enter") {
+          var tag = e.target && (e.target.tagName || "").toLowerCase();
+          if (k === "Enter" && (tag === "button" || tag === "a")) return;
+          e.preventDefault(); if (!e.repeat) whack(cursor); return;
+        } else return;
         e.preventDefault();
+        cursor = r * 3 + c;
       });
 
-      // Donate trigger
-      document.getElementById("game-donate-btn").addEventListener("click", () => {
-        const modalEl = document.getElementById("donateModal");
-        if (modalEl) {
-          const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
-          modal.show();
-        }
+      // Auto pause
+      document.addEventListener("visibilitychange", function () { if (document.hidden) setPaused(true); });
+      window.addEventListener("blur", function () { setPaused(true); });
+
+      // Buttons
+      startBtn.addEventListener("click", function () { beginGame(false); });
+      pauseBtn.addEventListener("click", function () { setPaused(!isPaused); });
+      resetBtn.addEventListener("click", resetGame);
+      if (soundBtn) soundBtn.addEventListener("click", function () {
+        soundOn = !soundOn; store(SOUND_KEY, soundOn ? "on" : "off"); updateSoundBtn(); beep(660, 0.08);
       });
 
-      // Save State
-      document.getElementById("save-btn").addEventListener("click", () => {
-        const state = {
-          score,
-          timeLeft
-        };
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `whack-a-mole-state.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+      var donateBtn = $("game-donate-btn");
+      if (donateBtn) donateBtn.addEventListener("click", function () {
+        var modalEl = $("donateModal");
+        if (!modalEl) return;
+        if (window.bootstrap && window.bootstrap.Modal) window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+        else { modalEl.style.display = "block"; modalEl.classList.add("show"); }
       });
 
-      // Import State
-      document.getElementById("import-file").addEventListener("change", e => {
-        const file = e.target.files[0];
+      // Save / load to file
+      $("save-btn").addEventListener("click", function () {
+        var state = { score: S.score, timeLeft: Math.round(S.timeLeft * 10) / 10 };
+        var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url; a.download = "whack-a-mole-state.json";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      });
+      $("import-file").addEventListener("change", function (e) {
+        var input = e.target, file = input.files && input.files[0];
         if (!file) return;
-        const reader = new FileReader();
-        reader.onload = evt => {
-          try {
-            const data = JSON.parse(evt.target.result);
-            if (data.score !== undefined && data.timeLeft !== undefined) {
-              score = data.score;
-              timeLeft = data.timeLeft;
-              alert("Game State Loaded!");
-              if (!isPlaying) {
-                isPlaying = true;
-                requestAnimationFrame(gameLoop);
-              }
-            }
-          } catch (err) {
-            alert("Invalid save file.");
-          }
+        var reader = new FileReader();
+        reader.onload = function (evt) {
+          var d = null;
+          try { d = sanitizeSave(JSON.parse(evt.target.result)); } catch (err) { d = null; }
+          input.value = "";
+          if (!d || d.timeLeft <= 0) { setStatus("Invalid or finished save file."); alert("Invalid save file."); return; }
+          S = newState(); S.score = d.score; S.timeLeft = d.timeLeft;
+          beginGame(true);
+          setPaused(true);
+          setStatus("Game state loaded: score " + S.score + ", " + Math.ceil(S.timeLeft) + " seconds left. Paused; press Resume to continue.");
         };
         reader.readAsText(file);
       });
 
-      // Buttons
-      const startBtn = document.getElementById("start-btn");
-      const pauseBtn = document.getElementById("pause-btn");
-      const resetBtn = document.getElementById("reset-btn");
-
-      startBtn.addEventListener("click", () => {
-        if (!isPlaying) {
-          initGame();
-          isPlaying = true;
-          isPaused = false;
-          startBtn.textContent = "Restart Game";
-          pauseBtn.disabled = false;
-          pauseBtn.textContent = "Pause";
-          requestAnimationFrame(gameLoop);
-        } else if (isPaused) {
-          isPaused = false;
-          pauseBtn.textContent = "Pause";
-          requestAnimationFrame(gameLoop);
-        }
-      });
-
-      pauseBtn.addEventListener("click", () => {
-        isPaused = !isPaused;
-        pauseBtn.textContent = isPaused ? "Resume" : "Pause";
-        if (!isPaused) {
-          requestAnimationFrame(gameLoop);
-        }
-      });
-
-      resetBtn.addEventListener("click", () => {
-        initGame();
-        isPaused = false;
-        pauseBtn.textContent = "Pause";
-      });
-
+      // ---------- Drawing ----------
       function drawAds() {
-        if (typeof ctx.drawHTML === "function") {
-          try {
-            ctx.drawHTML(`<div style="color: #ffb86c; background: #282a36; padding: 4px; font-family: monospace; font-size: 11px;">AD: Play 100% free retro web games!</div>`, 10, canvas.height - 35);
-            return;
-          } catch(e) {}
-        }
         ctx.save();
-        ctx.fillStyle = "#1e1e2e";
-        ctx.fillRect(10, canvas.height - 40, canvas.width - 20, 30);
-        ctx.strokeStyle = "#44475a";
-        ctx.lineWidth = 1;
-        ctx.strokeRect(10, canvas.height - 40, canvas.width - 20, 30);
-        ctx.fillStyle = "#ffb86c";
-        ctx.font = "bold 9px monospace";
-        ctx.fillText("ADVERTISEMENT", 20, canvas.height - 22);
-        ctx.fillStyle = "#f8f8f2";
-        ctx.font = "9px sans-serif";
-        ctx.fillText("Support BlueTEXT — keep our tools fast and completely ad-free!", 110, canvas.height - 22);
+        ctx.fillStyle = "#1e1e2e"; ctx.fillRect(10, H - 40, W - 20, 30);
+        ctx.strokeStyle = "#44475a"; ctx.lineWidth = 1; ctx.strokeRect(10, H - 40, W - 20, 30);
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#ffb86c"; ctx.font = "bold 9px monospace"; ctx.fillText("ADVERTISEMENT", 20, H - 22);
+        ctx.fillStyle = "#f8f8f2"; ctx.font = "9px sans-serif";
+        ctx.fillText("Support BlueTEXT \u2014 keep our tools fast and completely ad-free!", 110, H - 22);
         ctx.restore();
       }
-
-      function update() {
-        if (!isPlaying || isPaused) return;
-
-        let now = Date.now();
-
-        // 1 Second Timer decrement
-        if (now - lastTimeSec >= 1000) {
-          timeLeft--;
-          lastTimeSec = now;
-          if (timeLeft <= 0) {
-            isPlaying = false;
-          }
-        }
-
-        // Randomly pop up Moles
-        if (now - lastPopTime >= 850) {
-          // Deactivate old active moles
-          for (let h of holes) {
-            if (h.active && now - h.popTime > 1000) {
-              h.active = false;
-            }
-          }
-
-          // Pick random hole to activate
-          let inactiveHoles = holes.filter(h => !h.active);
-          if (inactiveHoles.length > 0) {
-            let pick = inactiveHoles[Math.floor(Math.random() * inactiveHoles.length)];
-            pick.active = true;
-            pick.popTime = now;
-          }
-          lastPopTime = now;
-        }
+      function center(text, y, font, color) {
+        ctx.fillStyle = color; ctx.font = font; ctx.textAlign = "center"; ctx.fillText(text, W / 2, y);
       }
-
       function draw() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        var sc = canvas.width / W;
+        ctx.setTransform(sc, 0, 0, sc, 0, 0);
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
 
-        if (!isPlaying) {
-          ctx.fillStyle = "#ffb86c";
-          ctx.font = "bold 24px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText("WHACK A MOLE", canvas.width / 2, canvas.height / 2 - 20);
-          ctx.fillStyle = "#f8f8f2";
-          ctx.font = "14px sans-serif";
-          ctx.fillText("Click 'Start Game' to Begin", canvas.width / 2, canvas.height / 2 + 20);
+        var showBoard = isPlaying || S.over;
+        if (!showBoard) {
+          center("WHACK A MOLE", H / 2 - 20, "bold 24px sans-serif", "#ffb86c");
+          center("Click 'Start Game' to Begin", H / 2 + 20, "14px sans-serif", "#f8f8f2");
+          center("Best: " + hi, H / 2 + 46, "13px sans-serif", "#8be9fd");
           drawAds();
           return;
         }
-
-        // Draw Holes and active Moles
-        for (let h of holes) {
-          // Draw dark brown hole
+        for (var i = 0; i < S.holes.length; i++) {
+          var h = S.holes[i];
           ctx.fillStyle = "#44475a";
-          ctx.beginPath();
-          ctx.ellipse(h.x, h.y + 15, holeRadius, holeRadius / 2, 0, 0, Math.PI * 2);
-          ctx.fill();
-
-          // Draw popped mole
+          ctx.beginPath(); ctx.ellipse(h.x, h.y + 15, HOLE_R, HOLE_R / 2, 0, 0, Math.PI * 2); ctx.fill();
+          if (isPlaying && i === cursor) {
+            ctx.strokeStyle = "rgba(139,233,253,0.6)"; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.ellipse(h.x, h.y + 15, HOLE_R + 5, HOLE_R / 2 + 4, 0, 0, Math.PI * 2); ctx.stroke();
+          }
+          ctx.fillStyle = "#6272a4"; ctx.font = "10px sans-serif"; ctx.textAlign = "center";
+          ctx.fillText(String(i + 1), h.x, h.y + 42);
           if (h.active) {
-            ctx.fillStyle = "#ffb86c"; // mole color
-            ctx.beginPath();
-            ctx.arc(h.x, h.y, moleRadius, Math.PI, 0); // Head
-            ctx.lineTo(h.x + moleRadius, h.y + 15);
-            ctx.lineTo(h.x - moleRadius, h.y + 15);
-            ctx.closePath();
-            ctx.fill();
-
-            // Eyes
-            ctx.fillStyle = "#000000";
-            ctx.beginPath();
-            ctx.arc(h.x - 7, h.y - 10, 2, 0, Math.PI * 2);
-            ctx.arc(h.x + 7, h.y - 10, 2, 0, Math.PI * 2);
-            ctx.fill();
-
-            // Nose
+            var rise = Math.min(1, h.age / 0.08);
+            var my = h.y + (1 - rise) * 12;
+            ctx.fillStyle = "#ffb86c";
+            ctx.beginPath(); ctx.arc(h.x, my, MOLE_R, Math.PI, 0);
+            ctx.lineTo(h.x + MOLE_R, h.y + 15); ctx.lineTo(h.x - MOLE_R, h.y + 15); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = "#000";
+            ctx.beginPath(); ctx.arc(h.x - 7, my - 10, 2, 0, Math.PI * 2); ctx.arc(h.x + 7, my - 10, 2, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = "#ff5555";
-            ctx.beginPath();
-            ctx.arc(h.x, h.y - 4, 3, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.beginPath(); ctx.arc(h.x, my - 4, 3, 0, Math.PI * 2); ctx.fill();
           }
         }
-
-        // Draw Info
-        ctx.fillStyle = "#8be9fd";
-        ctx.font = "bold 14px sans-serif";
-        ctx.textAlign = "left";
-        ctx.fillText(`Score: ${score}`, 20, 30);
-        ctx.fillText(`Time Left: ${timeLeft}s`, 150, 30);
-
-        if (isPaused) {
-          ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-          ctx.fillStyle = "#ffb86c";
-          ctx.font = "bold 28px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText("PAUSED", canvas.width / 2, canvas.height / 2);
+        for (var j = 0; j < flash.length; j++) {
+          var f = flash[j];
+          ctx.fillStyle = f.hit ? "#50fa7b" : "#ff5555"; ctx.font = "bold 16px sans-serif"; ctx.textAlign = "center";
+          ctx.fillText(f.hit ? "+10" : "-2", f.x, f.y - 34 - (0.35 - f.t) * 40);
         }
+        ctx.fillStyle = "#8be9fd"; ctx.font = "bold 14px sans-serif"; ctx.textAlign = "left";
+        ctx.fillText("Score: " + S.score, 20, 30);
+        ctx.fillText("Best: " + hi, 130, 30);
+        ctx.fillText("Time: " + Math.ceil(S.timeLeft) + "s", 240, 30);
+        ctx.fillText("Level: " + S.level, 340, 30);
 
+        if (isPaused || S.over) {
+          ctx.fillStyle = "rgba(0,0,0,0.65)"; ctx.fillRect(0, 0, W, H);
+          if (isPaused) {
+            center("PAUSED", H / 2 - 6, "bold 30px sans-serif", "#ffb86c");
+            center("Press P / Esc or Resume", H / 2 + 22, "14px sans-serif", "#f8f8f2");
+          } else {
+            center("GAME OVER", H / 2 - 24, "bold 30px sans-serif", "#ff5555");
+            center("Score: " + S.score, H / 2 + 6, "bold 18px sans-serif", "#f8f8f2");
+            if (newHigh) center("New high score!", H / 2 + 32, "bold 16px sans-serif", "#50fa7b");
+            center("Press Start Game to play again", H / 2 + 56, "13px sans-serif", "#f8f8f2");
+          }
+        }
         drawAds();
       }
 
-      function gameLoop() {
-        update();
-        draw();
-        if (isPlaying && !isPaused) {
-          requestAnimationFrame(gameLoop);
-        }
-      }
-
-      draw();
+      updateSoundBtn(); updateHud();
+      window.addEventListener("resize", resize);
+      if (typeof ResizeObserver === "function") new ResizeObserver(resize).observe(canvas);
+      resize();
     })();
   </script>
 <script data-inline="js/app.js">

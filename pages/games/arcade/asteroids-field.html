@@ -1821,7 +1821,16 @@ nav[aria-label="Breadcrumb"] li:last-child {
       <div class="col-lg-8">
         <div class="card shadow-sm border mb-4">
           <div class="card-body p-2 bg-dark rounded text-center">
-            <canvas id="game-canvas" width="600" height="450" class="border rounded bg-black w-100" style="max-width: 600px; touch-action: none;"></canvas>
+            <div id="af-wrap" class="af-wrap">
+              <canvas id="game-canvas" width="600" height="450" class="border rounded bg-black w-100" style="max-width: 600px; touch-action: none;" aria-label="Asteroids Field play area" role="img"></canvas>
+            </div>
+            <div class="af-hud text-light small mt-2" id="af-status" aria-live="polite">Score 0 | High 0 | Lives 3 | Level 1 | Press Start</div>
+            <div class="af-touch" id="af-touch" role="group" aria-label="Touch controls">
+              <button type="button" class="af-tbtn" data-key="ArrowLeft" aria-label="Rotate left"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <button type="button" class="af-tbtn" data-key="ArrowUp" aria-label="Thrust"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M5 15l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <button type="button" class="af-tbtn" data-key="ArrowRight" aria-label="Rotate right"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <button type="button" class="af-tbtn af-fire" data-key="Space" aria-label="Fire"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/></svg></button>
+            </div>
           </div>
         </div>
 
@@ -1834,19 +1843,22 @@ nav[aria-label="Breadcrumb"] li:last-child {
             Import Game State
             <input type="file" id="import-file" accept=".json" aria-label="Load saved game file" style="display: none;">
           </label>
-          <button class="btn btn-warning" id="game-donate-btn">💖 Donate</button>
+          <button class="btn btn-outline-secondary" id="sound-btn" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="vertical-align:-2px"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6" fill="none" stroke="currentColor" stroke-width="2"/></svg> <span id="sound-label">Sound: Off</span></button>
+          <button class="btn btn-warning" id="game-donate-btn"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" style="vertical-align:-2px"><path d="M12 21s-7-4.5-9.5-9A5 5 0 0 1 12 6a5 5 0 0 1 9.5 6C19 16.5 12 21 12 21z" fill="currentColor"/></svg> Donate</button>
         </div>
       </div>
 
       <div class="col-lg-4">
         <div class="card shadow-sm border mb-4">
           <div class="card-body">
-            <h2 class="h5 mb-3">Controls & Instructions</h2>
+            <h2 class="h5 mb-3">How to play</h2>
             <ul class="list-unstyled mb-0">
-              <li class="mb-2"><strong>Left/Right Arrow</strong>: Rotate Ship</li>
+              <li class="mb-2"><strong>Left/Right Arrow</strong>: Rotate ship</li>
               <li class="mb-2"><strong>Up Arrow</strong>: Thrust forward</li>
-              <li class="mb-2"><strong>Spacebar</strong>: Shoot lasers</li>
-              <li class="mb-2"><strong>Goal</strong>: Destroy all incoming asteroids and survive as long as possible!</li>
+              <li class="mb-2"><strong>Space</strong>: Fire</li>
+              <li class="mb-2"><strong>P or Esc</strong>: Pause / resume (the game also pauses when you switch tabs)</li>
+              <li class="mb-2"><strong>Touch</strong>: Use the rotate, thrust and fire buttons under the play area</li>
+              <li class="mb-2"><strong>Goal</strong>: Clear every rock to advance a level. Rocks get faster and more numerous each level. You get a short shield after losing a life.</li>
             </ul>
           </div>
         </div>
@@ -1854,7 +1866,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
         <div class="card shadow-sm border">
           <div class="card-body">
             <h2 class="h5 mb-2">Save & Continue</h2>
-            <p class="small text-body-secondary mb-0">You can save your current game score, lives, and level to a file and load it back later to continue playing right where you left off!</p>
+            <p class="small text-body-secondary mb-0">You can save your current game score, lives, and level to a file and load it back later to continue playing right where you left off! Your high score is kept in this browser.</p>
           </div>
         </div>
       </div>
@@ -1908,82 +1920,283 @@ nav[aria-label="Breadcrumb"] li:last-child {
 
   
   
+  <style>
+    .af-wrap { position: relative; max-width: 600px; margin: 0 auto; }
+    .af-wrap canvas { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; }
+    .af-touch { display: none; justify-content: center; gap: 10px; margin-top: 10px; touch-action: none; user-select: none; -webkit-user-select: none; }
+    .af-tbtn { width: 64px; height: 56px; border-radius: 12px; border: 2px solid #44475a; background: #282a36; color: #f8f8f2; display: inline-flex; align-items: center; justify-content: center; touch-action: none; -webkit-tap-highlight-color: transparent; }
+    .af-tbtn.af-on { background: #44475a; border-color: #8be9fd; }
+    .af-fire { color: #ff79c6; margin-left: 14px; }
+    @media (pointer: coarse), (max-width: 768px) { .af-touch { display: flex; } }
+  </style>
   <script>
     (function() {
+      "use strict";
+      // ---------- Pure rules (no DOM) ----------
+      const W = 600, H = 450;
+      const AF = {
+        W: W, H: H,
+        circlesHit(ax, ay, ar, bx, by, br) {
+          const dx = ax - bx, dy = ay - by, rr = ar + br;
+          return dx * dx + dy * dy < rr * rr;
+        },
+        wrap(v, r, max) {
+          if (v < -r) return max + r;
+          if (v > max + r) return -r;
+          return v;
+        },
+        // points per rock: smaller rocks are worth more
+        rockPoints(r) { return r > 30 ? 20 : r > 15 ? 50 : 100; },
+        // speed range for a level, capped so it stays playable
+        levelSpeed(level) {
+          const lv = Math.max(1, level | 0);
+          return Math.min(60 + lv * 12, 180); // px/s base
+        },
+        levelRockCount(level) {
+          const lv = Math.max(1, level | 0);
+          return Math.min(4 + lv, 12);
+        },
+        fireCooldown(level) {
+          return Math.max(0.18, 0.3 - (level - 1) * 0.01); // seconds
+        },
+        clampDt(dt) {
+          if (!isFinite(dt) || dt < 0) return 0;
+          return Math.min(dt, 0.05);
+        },
+        isNum(v) { return typeof v === "number" && isFinite(v); },
+        sanitizeSave(d) {
+          if (!d || typeof d !== "object") return null;
+          if (!AF.isNum(d.score) || !AF.isNum(d.lives)) return null;
+          const out = {
+            score: Math.max(0, Math.floor(d.score)),
+            lives: Math.max(1, Math.min(9, Math.floor(d.lives))),
+            level: AF.isNum(d.level) ? Math.max(1, Math.min(99, Math.floor(d.level))) : 1,
+            ship: null, asteroids: []
+          };
+          if (d.ship && AF.isNum(d.ship.x) && AF.isNum(d.ship.y) && AF.isNum(d.ship.angle)) {
+            out.ship = { x: Math.max(0, Math.min(W, d.ship.x)), y: Math.max(0, Math.min(H, d.ship.y)), angle: d.ship.angle };
+          }
+          if (Array.isArray(d.asteroids)) {
+            for (const a of d.asteroids.slice(0, 60)) {
+              if (a && AF.isNum(a.x) && AF.isNum(a.y) && AF.isNum(a.r) && AF.isNum(a.vx) && AF.isNum(a.vy)) {
+                let vx = a.vx, vy = a.vy;
+                // old saves stored px/frame; convert to px/s
+                if (Math.hypot(vx, vy) < 10) { vx *= 60; vy *= 60; }
+                out.asteroids.push({ x: a.x, y: a.y, r: Math.max(8, Math.min(50, a.r)), vx: vx, vy: vy });
+              }
+            }
+          }
+          return out;
+        }
+      };
+      window.__AF_RULES = AF;
+
       const canvas = document.getElementById("game-canvas");
       const ctx = canvas.getContext("2d");
+      const statusEl = document.getElementById("af-status");
+      const HI_KEY = "bt_arcade_hi_asteroids-field";
+      const SOUND_KEY = "bt_arcade_sound";
+
+      function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
 
       // Game Variables
-      let score = 0;
-      let lives = 3;
-      let level = 1;
-      let isPlaying = false;
-      let isPaused = false;
-      let ship = null;
-      let lasers = [];
-      let asteroids = [];
-      let keys = {};
+      let score = 0, lives = 3, level = 1;
+      let isPlaying = false, isPaused = false, isOver = false, newHigh = false;
+      let ship = null, lasers = [], asteroids = [], keys = {};
+      let highScore = parseInt(store(HI_KEY), 10) || 0;
+      let soundOn = store(SOUND_KEY) === "1";
+      let rafId = 0, lastT = 0, fireTimer = 0, levelBanner = 0;
 
-      // Initialize Ship
+      // ---------- High-DPI scaling ----------
+      function fitCanvas() {
+        const dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+        const cssW = canvas.clientWidth || W;
+        const pw = Math.round(cssW * dpr), ph = Math.round(cssW * 0.75 * dpr);
+        if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
+        ctx.setTransform(pw / W, 0, 0, ph / H, 0, 0);
+        if (!rafId) draw();
+      }
+      window.addEventListener("resize", fitCanvas);
+
+      // ---------- Sound ----------
+      let actx = null;
+      function beep(freq, dur, type, vol) {
+        if (!soundOn) return;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!actx) actx = new AC();
+          if (actx.state === "suspended") actx.resume();
+          const o = actx.createOscillator(), g = actx.createGain();
+          o.type = type || "square"; o.frequency.value = freq;
+          g.gain.setValueAtTime(vol || 0.05, actx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + dur);
+          o.connect(g); g.connect(actx.destination);
+          o.start(); o.stop(actx.currentTime + dur);
+        } catch (e) {}
+      }
+      const soundBtn = document.getElementById("sound-btn");
+      const soundLabel = document.getElementById("sound-label");
+      function renderSound() {
+        soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+        soundLabel.textContent = soundOn ? "Sound: On" : "Sound: Off";
+      }
+      soundBtn.addEventListener("click", () => {
+        soundOn = !soundOn; store(SOUND_KEY, soundOn ? "1" : "0"); renderSound();
+        beep(660, 0.08);
+      });
+      renderSound();
+
+      // ---------- Entities ----------
       function initShip() {
-        ship = {
-          x: canvas.width / 2,
-          y: canvas.height / 2,
-          r: 15,
-          angle: -Math.PI / 2,
-          rotation: 0,
-          thrusting: false,
-          thrust: { x: 0, y: 0 }
-        };
+        ship = { x: W / 2, y: H / 2, r: 15, angle: -Math.PI / 2, thrust: { x: 0, y: 0 }, shield: 2 };
       }
 
-      // Add asteroid
       function spawnAsteroid(x, y, radius, speed) {
-        let r = radius || Math.random() * 20 + 20;
-        let ax = x !== undefined ? x : (Math.random() < 0.5 ? 0 - r : canvas.width + r);
-        let ay = y !== undefined ? y : Math.random() * canvas.height;
-        let angle = Math.random() * Math.PI * 2;
-        let s = speed || Math.random() * 1.5 + 0.5 + level * 0.2;
-        asteroids.push({
-          x: ax,
-          y: ay,
-          r: r,
-          vx: Math.cos(angle) * s,
-          vy: Math.sin(angle) * s
-        });
+        const r = radius || Math.random() * 20 + 20;
+        let ax, ay;
+        if (x !== undefined) { ax = x; ay = y; }
+        else {
+          // spawn on an edge, away from the ship
+          ax = Math.random() < 0.5 ? -r : W + r;
+          ay = Math.random() * H;
+        }
+        const angle = Math.random() * Math.PI * 2;
+        const base = AF.levelSpeed(level);
+        const s = speed || base * (0.5 + Math.random() * 0.7);
+        asteroids.push({ x: ax, y: ay, r: r, vx: Math.cos(angle) * s, vy: Math.sin(angle) * s });
+      }
+
+      function spawnWave() {
+        for (let i = 0, n = AF.levelRockCount(level); i < n; i++) spawnAsteroid();
+        levelBanner = 1.5;
       }
 
       function initGame() {
-        score = 0;
-        lives = 3;
-        level = 1;
-        lasers = [];
-        asteroids = [];
-        initShip();
-        for (let i = 0; i < 5; i++) {
-          spawnAsteroid();
-        }
+        score = 0; lives = 3; level = 1;
+        lasers = []; asteroids = []; keys = {};
+        isOver = false; newHigh = false; fireTimer = 0;
+        initShip(); spawnWave();
       }
 
-      // Input listeners
-      window.addEventListener("keydown", e => { keys[e.code] = true; });
+      // ---------- Loop control (single RAF) ----------
+      function startLoop() {
+        if (rafId) return;
+        lastT = 0;
+        rafId = requestAnimationFrame(gameLoop);
+      }
+      function stopLoop() { if (rafId) cancelAnimationFrame(rafId); rafId = 0; }
+
+      function gameLoop(t) {
+        rafId = 0;
+        const dt = lastT ? AF.clampDt((t - lastT) / 1000) : 0;
+        lastT = t;
+        update(dt);
+        draw();
+        if (isPlaying && !isPaused) rafId = requestAnimationFrame(gameLoop);
+      }
+
+      // ---------- Buttons ----------
+      const startBtn = document.getElementById("start-btn");
+      const pauseBtn = document.getElementById("pause-btn");
+      const resetBtn = document.getElementById("reset-btn");
+
+      function syncButtons() {
+        startBtn.textContent = isPlaying ? "Restart Game" : (isOver ? "Play Again" : "Start Game");
+        pauseBtn.disabled = !isPlaying;
+        pauseBtn.textContent = isPaused ? "Resume" : "Pause";
+      }
+
+      function startGame() {
+        stopLoop();
+        initGame();
+        isPlaying = true; isPaused = false;
+        syncButtons(); announce();
+        beep(440, 0.1);
+        startLoop();
+      }
+
+      function setPaused(p) {
+        if (!isPlaying || isPaused === p) return;
+        isPaused = p;
+        keys = {}; setTouchOn(null);
+        syncButtons(); announce();
+        if (p) { stopLoop(); draw(); } else startLoop();
+      }
+
+      startBtn.addEventListener("click", startGame);
+      pauseBtn.addEventListener("click", () => setPaused(!isPaused));
+      resetBtn.addEventListener("click", () => {
+        stopLoop();
+        initGame();
+        isPlaying = false; isPaused = false;
+        syncButtons(); announce("Game reset. Press Start.");
+        draw();
+      });
+
+      // ---------- Keyboard ----------
+      const GAME_KEYS = { ArrowLeft: 1, ArrowRight: 1, ArrowUp: 1, ArrowDown: 1, Space: 1 };
+      function inForm(el) {
+        if (!el) return false;
+        const tag = el.tagName;
+        return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || el.isContentEditable;
+      }
+      window.addEventListener("keydown", e => {
+        if (inForm(e.target)) return;
+        if (e.code === "KeyP" || e.code === "Escape") {
+          if (isPlaying) { e.preventDefault(); setPaused(!isPaused); }
+          return;
+        }
+        if (isPlaying && !isPaused && GAME_KEYS[e.code]) {
+          e.preventDefault();
+          keys[e.code] = true;
+        }
+      });
       window.addEventListener("keyup", e => { keys[e.code] = false; });
+      window.addEventListener("blur", () => { keys = {}; setTouchOn(null); setPaused(true); });
+      document.addEventListener("visibilitychange", () => { if (document.hidden) setPaused(true); });
+
+      // ---------- Touch controls ----------
+      const touchBtns = Array.prototype.slice.call(document.querySelectorAll("#af-touch .af-tbtn"));
+      function setTouchOn(btn, on) {
+        if (btn === null) { touchBtns.forEach(b => b.classList.remove("af-on")); return; }
+        btn.classList.toggle("af-on", on);
+      }
+      touchBtns.forEach(btn => {
+        const k = btn.getAttribute("data-key");
+        const down = e => {
+          e.preventDefault();
+          if (!isPlaying) { startGame(); }
+          else if (isPaused) { setPaused(false); }
+          keys[k] = true; setTouchOn(btn, true);
+          try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+        };
+        const up = e => { keys[k] = false; setTouchOn(btn, false); };
+        btn.addEventListener("pointerdown", down);
+        btn.addEventListener("pointerup", up);
+        btn.addEventListener("pointercancel", up);
+        btn.addEventListener("lostpointercapture", up);
+        btn.addEventListener("contextmenu", e => e.preventDefault());
+      });
+      // tap canvas: start, or resume when paused
+      canvas.addEventListener("pointerdown", e => {
+        if (!isPlaying) { e.preventDefault(); startGame(); }
+        else if (isPaused) { e.preventDefault(); setPaused(false); }
+      });
 
       // Donate trigger
       document.getElementById("game-donate-btn").addEventListener("click", () => {
         const modalEl = document.getElementById("donateModal");
-        if (modalEl) {
-          const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
-          modal.show();
+        if (modalEl && window.bootstrap && bootstrap.Modal) {
+          bootstrap.Modal.getOrCreateInstance(modalEl).show();
         }
       });
 
-      // Save State
+      // ---------- Save / Load ----------
       document.getElementById("save-btn").addEventListener("click", () => {
+        if (!ship) initShip();
         const state = {
-          score,
-          lives,
-          level,
+          score, lives, level,
           ship: { x: ship.x, y: ship.y, angle: ship.angle },
           asteroids: asteroids.map(a => ({ x: a.x, y: a.y, r: a.r, vx: a.vx, vy: a.vy }))
         };
@@ -1995,275 +2208,233 @@ nav[aria-label="Breadcrumb"] li:last-child {
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+        setTimeout(() => URL.revokeObjectURL(url), 0);
       });
 
-      // Import State
       document.getElementById("import-file").addEventListener("change", e => {
-        const file = e.target.files[0];
+        const input = e.target;
+        const file = input.files[0];
         if (!file) return;
         const reader = new FileReader();
         reader.onload = evt => {
-          try {
-            const data = JSON.parse(evt.target.result);
-            if (data.score !== undefined && data.lives !== undefined) {
-              score = data.score;
-              lives = data.lives;
-              level = data.level || 1;
-              if (data.ship) {
-                ship.x = data.ship.x;
-                ship.y = data.ship.y;
-                ship.angle = data.ship.angle;
-              }
-              if (data.asteroids) {
-                asteroids = data.asteroids;
-              }
-              alert("Game State Loaded!");
-              if (!isPlaying) {
-                isPlaying = true;
-                requestAnimationFrame(gameLoop);
-              }
-            }
-          } catch (err) {
-            alert("Invalid save file.");
-          }
+          let data = null;
+          try { data = AF.sanitizeSave(JSON.parse(evt.target.result)); } catch (err) { data = null; }
+          input.value = "";
+          if (!data) { alert("Invalid save file."); return; }
+          stopLoop();
+          score = data.score; lives = data.lives; level = data.level;
+          lasers = []; keys = {}; isOver = false; newHigh = false;
+          initShip();
+          if (data.ship) { ship.x = data.ship.x; ship.y = data.ship.y; ship.angle = data.ship.angle; }
+          asteroids = data.asteroids;
+          if (!asteroids.length) spawnWave();
+          isPlaying = true; isPaused = true; // load paused so the player can get ready
+          syncButtons(); announce("Game state loaded. Paused, press Resume.");
+          draw();
         };
         reader.readAsText(file);
       });
 
-      // Buttons
-      const startBtn = document.getElementById("start-btn");
-      const pauseBtn = document.getElementById("pause-btn");
-      const resetBtn = document.getElementById("reset-btn");
-
-      startBtn.addEventListener("click", () => {
-        if (!isPlaying) {
-          initGame();
-          isPlaying = true;
-          isPaused = false;
-          startBtn.textContent = "Restart Game";
-          pauseBtn.disabled = false;
-          pauseBtn.textContent = "Pause";
-          requestAnimationFrame(gameLoop);
-        } else if (isPaused) {
-          isPaused = false;
-          pauseBtn.textContent = "Pause";
-          requestAnimationFrame(gameLoop);
-        }
-      });
-
-      pauseBtn.addEventListener("click", () => {
-        isPaused = !isPaused;
-        pauseBtn.textContent = isPaused ? "Resume" : "Pause";
-        if (!isPaused) {
-          requestAnimationFrame(gameLoop);
-        }
-      });
-
-      resetBtn.addEventListener("click", () => {
-        initGame();
-        isPaused = false;
-        pauseBtn.textContent = "Pause";
-      });
-
-      // Ads Integration via HTML-in-Canvas Trial or Fallback
-      function drawAds() {
-        if (typeof ctx.drawHTML === "function") {
-          try {
-            ctx.drawHTML(`<div style="color: #ff5555; background: #1e1e2e; padding: 5px; font-family: sans-serif; font-size: 11px;">ADVERTISEMENT: Support BlueTEXT keeping us ad-free!</div>`, 10, canvas.height - 35);
-            return;
-          } catch(e) {}
-        }
-        // Fallback
-        ctx.save();
-        ctx.fillStyle = "#1e1e2e";
-        ctx.fillRect(10, canvas.height - 40, canvas.width - 20, 30);
-        ctx.strokeStyle = "#44475a";
-        ctx.lineWidth = 1;
-        ctx.strokeRect(10, canvas.height - 40, canvas.width - 20, 30);
-        ctx.fillStyle = "#ff5555";
-        ctx.font = "bold 9px sans-serif";
-        ctx.fillText("ADVERTISEMENT", 20, canvas.height - 22);
-        ctx.fillStyle = "#f8f8f2";
-        ctx.font = "9px sans-serif";
-        ctx.fillText("Support BlueTEXT — keep our tools fast and completely ad-free!", 110, canvas.height - 22);
-        ctx.restore();
+      // ---------- Status ----------
+      let lastAnnounce = "";
+      function announce(extra) {
+        let msg = `Score ${score} | High ${highScore} | Lives ${lives} | Level ${level}`;
+        if (extra) msg += " | " + extra;
+        else if (isOver) msg += newHigh ? " | Game over. New high score!" : " | Game over";
+        else if (isPaused) msg += " | Paused";
+        else if (!isPlaying) msg += " | Press Start";
+        if (msg !== lastAnnounce) { statusEl.textContent = msg; lastAnnounce = msg; }
       }
 
-      let lastLaserTime = 0;
+      function gameOver() {
+        isPlaying = false; isPaused = false; isOver = true; keys = {};
+        if (score > highScore) { highScore = score; newHigh = true; store(HI_KEY, String(highScore)); }
+        syncButtons(); announce();
+        beep(110, 0.5, "sawtooth", 0.07);
+      }
 
-      function update() {
-        if (!isPlaying || isPaused) return;
+      // ---------- Update ----------
+      function update(dt) {
+        if (!isPlaying || isPaused || dt <= 0) return;
+        const f = dt * 60; // frame-equivalent factor for tuned constants
 
-        // Rotate ship
-        if (keys["ArrowLeft"]) ship.angle -= 0.08;
-        if (keys["ArrowRight"]) ship.angle += 0.08;
+        if (keys["ArrowLeft"]) ship.angle -= 4.8 * dt;
+        if (keys["ArrowRight"]) ship.angle += 4.8 * dt;
 
-        // Thrust ship
         if (keys["ArrowUp"]) {
-          ship.thrust.x += Math.cos(ship.angle) * 0.15;
-          ship.thrust.y += Math.sin(ship.angle) * 0.15;
+          ship.thrust.x += Math.cos(ship.angle) * 540 * dt;
+          ship.thrust.y += Math.sin(ship.angle) * 540 * dt;
+          const sp = Math.hypot(ship.thrust.x, ship.thrust.y);
+          if (sp > 420) { ship.thrust.x *= 420 / sp; ship.thrust.y *= 420 / sp; }
         } else {
-          ship.thrust.x *= 0.98;
-          ship.thrust.y *= 0.98;
+          const fr = Math.pow(0.98, f);
+          ship.thrust.x *= fr; ship.thrust.y *= fr;
         }
+        ship.x = AF.wrap(ship.x + ship.thrust.x * dt, ship.r, W);
+        ship.y = AF.wrap(ship.y + ship.thrust.y * dt, ship.r, H);
+        if (ship.shield > 0) ship.shield = Math.max(0, ship.shield - dt);
+        if (levelBanner > 0) levelBanner = Math.max(0, levelBanner - dt);
 
-        ship.x += ship.thrust.x;
-        ship.y += ship.thrust.y;
-
-        // Wrap around borders
-        if (ship.x < -ship.r) ship.x = canvas.width + ship.r;
-        if (ship.x > canvas.width + ship.r) ship.x = -ship.r;
-        if (ship.y < -ship.r) ship.y = canvas.height + ship.r;
-        if (ship.y > canvas.height + ship.r) ship.y = -ship.r;
-
-        // Shoot lasers
-        if (keys["Space"] && Date.now() - lastLaserTime > 300) {
+        fireTimer -= dt;
+        if (keys["Space"] && fireTimer <= 0) {
           lasers.push({
             x: ship.x + Math.cos(ship.angle) * ship.r,
             y: ship.y + Math.sin(ship.angle) * ship.r,
-            vx: Math.cos(ship.angle) * 6,
-            vy: Math.sin(ship.angle) * 6,
-            dist: 0
+            vx: Math.cos(ship.angle) * 360 + ship.thrust.x * 0.5,
+            vy: Math.sin(ship.angle) * 360 + ship.thrust.y * 0.5,
+            life: 1.4
           });
-          lastLaserTime = Date.now();
+          fireTimer = AF.fireCooldown(level);
+          beep(880, 0.05, "square", 0.03);
         }
 
-        // Update lasers
         for (let i = lasers.length - 1; i >= 0; i--) {
-          let l = lasers[i];
-          l.x += l.vx;
-          l.y += l.vy;
-          l.dist += Math.sqrt(l.vx*l.vx + l.vy*l.vy);
-          if (l.dist > canvas.width || l.x < 0 || l.x > canvas.width || l.y < 0 || l.y > canvas.height) {
-            lasers.splice(i, 1);
-          }
+          const l = lasers[i];
+          l.x = AF.wrap(l.x + l.vx * dt, 0, W);
+          l.y = AF.wrap(l.y + l.vy * dt, 0, H);
+          l.life -= dt;
+          if (l.life <= 0) lasers.splice(i, 1);
         }
 
-        // Update asteroids
+        const born = [];
         for (let i = asteroids.length - 1; i >= 0; i--) {
-          let a = asteroids[i];
-          a.x += a.vx;
-          a.y += a.vy;
+          const a = asteroids[i];
+          a.x = AF.wrap(a.x + a.vx * dt, a.r, W);
+          a.y = AF.wrap(a.y + a.vy * dt, a.r, H);
 
-          if (a.x < -a.r) a.x = canvas.width + a.r;
-          if (a.x > canvas.width + a.r) a.x = -a.r;
-          if (a.y < -a.r) a.y = canvas.height + a.r;
-          if (a.y > canvas.height + a.r) a.y = -a.r;
-
-          // Check hit ship
-          let distShip = Math.hypot(ship.x - a.x, ship.y - a.y);
-          if (distShip < ship.r + a.r) {
-            lives--;
-            asteroids.splice(i, 1);
-            initShip();
-            if (lives <= 0) {
-              isPlaying = false;
-            }
-            continue;
-          }
-
-          // Check hit lasers
+          let destroyed = false;
           for (let j = lasers.length - 1; j >= 0; j--) {
-            let l = lasers[j];
-            let distLaser = Math.hypot(l.x - a.x, l.y - a.y);
-            if (distLaser < a.r) {
-              score += 10;
+            const l = lasers[j];
+            if (AF.circlesHit(l.x, l.y, 2, a.x, a.y, a.r)) {
+              score += AF.rockPoints(a.r);
               lasers.splice(j, 1);
               if (a.r > 15) {
-                spawnAsteroid(a.x, a.y, a.r / 2);
-                spawnAsteroid(a.x, a.y, a.r / 2);
+                const sp = Math.hypot(a.vx, a.vy) * 1.25;
+                for (let k = 0; k < 2; k++) {
+                  const ang = Math.random() * Math.PI * 2;
+                  born.push({ x: a.x, y: a.y, r: a.r / 2, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp });
+                }
               }
               asteroids.splice(i, 1);
+              destroyed = true;
+              beep(220, 0.08, "triangle", 0.06);
               break;
             }
           }
-        }
+          if (destroyed) continue;
 
-        // Advance level if no asteroids
-        if (asteroids.length === 0) {
-          level++;
-          for (let i = 0; i < 5 + level; i++) {
-            spawnAsteroid();
+          if (ship.shield <= 0 && AF.circlesHit(ship.x, ship.y, ship.r * 0.8, a.x, a.y, a.r)) {
+            lives--;
+            asteroids.splice(i, 1);
+            beep(150, 0.25, "sawtooth", 0.06);
+            if (lives <= 0) { lives = 0; asteroids.push.apply(asteroids, born); gameOver(); return; }
+            initShip();
+            lasers = [];
           }
         }
+        if (born.length) asteroids.push.apply(asteroids, born);
+
+        if (asteroids.length === 0) {
+          level++;
+          ship.shield = Math.max(ship.shield, 1.5);
+          spawnWave();
+          beep(523, 0.15, "triangle", 0.06);
+        }
+        if (score > highScore && !newHigh) { /* shown live in HUD */ }
+        announce();
+      }
+
+      // Ads Integration via HTML-in-Canvas Trial or Fallback
+      function drawAds() {
+        ctx.save();
+        ctx.fillStyle = "#1e1e2e";
+        ctx.fillRect(10, H - 40, W - 20, 30);
+        ctx.strokeStyle = "#44475a";
+        ctx.lineWidth = 1;
+        ctx.strokeRect(10, H - 40, W - 20, 30);
+        ctx.fillStyle = "#ff5555";
+        ctx.font = "bold 9px sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText("ADVERTISEMENT", 20, H - 22);
+        ctx.fillStyle = "#f8f8f2";
+        ctx.font = "9px sans-serif";
+        ctx.fillText("Support BlueTEXT — keep our tools fast and completely ad-free!", 110, H - 22);
+        ctx.restore();
+      }
+
+      function centerText(txt, y, font, color) {
+        ctx.fillStyle = color; ctx.font = font; ctx.textAlign = "center";
+        ctx.fillText(txt, W / 2, y);
       }
 
       function draw() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
 
-        if (!isPlaying) {
-          ctx.fillStyle = "#ff5555";
-          ctx.font = "bold 24px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText("ASTEROIDS FIELD", canvas.width / 2, canvas.height / 2 - 20);
-          ctx.fillStyle = "#f8f8f2";
-          ctx.font = "14px sans-serif";
-          ctx.fillText("Click 'Start Game' to Begin", canvas.width / 2, canvas.height / 2 + 20);
+        if (!isPlaying && !isOver) {
+          centerText("ASTEROIDS FIELD", H / 2 - 20, "bold 24px sans-serif", "#ff5555");
+          centerText("Press Start or tap here to begin", H / 2 + 20, "14px sans-serif", "#f8f8f2");
+          if (highScore) centerText("High score: " + highScore, H / 2 + 45, "13px sans-serif", "#8be9fd");
           drawAds();
           return;
         }
 
-        // Draw Ship
-        ctx.save();
-        ctx.translate(ship.x, ship.y);
-        ctx.rotate(ship.angle);
-        ctx.strokeStyle = "#50fa7b";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(ship.r, 0);
-        ctx.lineTo(-ship.r, -ship.r / 1.5);
-        ctx.lineTo(-ship.r, ship.r / 1.5);
-        ctx.closePath();
-        ctx.stroke();
-        ctx.restore();
-
-        // Draw Lasers
-        ctx.fillStyle = "#ff79c6";
-        for (let l of lasers) {
+        if (ship && !isOver) {
+          const blink = ship.shield > 0 && Math.floor(ship.shield * 10) % 2 === 0;
+          ctx.save();
+          ctx.translate(ship.x, ship.y);
+          ctx.rotate(ship.angle);
+          ctx.strokeStyle = blink ? "#8be9fd" : "#50fa7b";
+          ctx.lineWidth = 2;
           ctx.beginPath();
-          ctx.arc(l.x, l.y, 2, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.moveTo(ship.r, 0);
+          ctx.lineTo(-ship.r, -ship.r / 1.5);
+          ctx.lineTo(-ship.r, ship.r / 1.5);
+          ctx.closePath();
+          ctx.stroke();
+          if (keys["ArrowUp"] && isPlaying && !isPaused) {
+            ctx.strokeStyle = "#ffb86c";
+            ctx.beginPath(); ctx.moveTo(-ship.r, -4); ctx.lineTo(-ship.r - 9, 0); ctx.lineTo(-ship.r, 4); ctx.stroke();
+          }
+          ctx.restore();
         }
 
-        // Draw Asteroids
+        ctx.fillStyle = "#ff79c6";
+        for (const l of lasers) { ctx.beginPath(); ctx.arc(l.x, l.y, 2, 0, Math.PI * 2); ctx.fill(); }
+
         ctx.strokeStyle = "#ffb86c";
         ctx.lineWidth = 2;
-        for (let a of asteroids) {
-          ctx.beginPath();
-          ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
-          ctx.stroke();
-        }
+        for (const a of asteroids) { ctx.beginPath(); ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2); ctx.stroke(); }
 
-        // Draw Info
         ctx.fillStyle = "#8be9fd";
         ctx.font = "bold 14px sans-serif";
         ctx.textAlign = "left";
-        ctx.fillText(`Score: ${score}`, 20, 30);
+        ctx.fillText(`Score: ${score}   High: ${Math.max(highScore, score)}`, 20, 30);
         ctx.fillText(`Lives: ${lives}`, 20, 50);
         ctx.fillText(`Level: ${level}`, 20, 70);
 
-        if (isPaused) {
-          ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-          ctx.fillStyle = "#ffb86c";
-          ctx.font = "bold 28px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText("PAUSED", canvas.width / 2, canvas.height / 2);
-        }
+        if (levelBanner > 0 && isPlaying) centerText("LEVEL " + level, 110, "bold 22px sans-serif", "#f1fa8c");
 
+        if (isPaused || isOver) {
+          ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
+          ctx.fillRect(0, 0, W, H);
+          if (isPaused) {
+            centerText("PAUSED", H / 2, "bold 28px sans-serif", "#ffb86c");
+            centerText("Press P / Esc, Resume, or tap to continue", H / 2 + 30, "14px sans-serif", "#f8f8f2");
+          } else {
+            centerText("GAME OVER", H / 2 - 10, "bold 28px sans-serif", "#ff5555");
+            centerText("Score: " + score, H / 2 + 20, "16px sans-serif", "#f8f8f2");
+            if (newHigh) centerText("New high score!", H / 2 + 45, "bold 16px sans-serif", "#50fa7b");
+            centerText("Press Play Again or tap to restart", H / 2 + 70, "13px sans-serif", "#f8f8f2");
+          }
+        }
         drawAds();
       }
 
-      function gameLoop() {
-        update();
-        draw();
-        if (isPlaying && !isPaused) {
-          requestAnimationFrame(gameLoop);
-        }
-      }
-
       initShip();
+      syncButtons();
+      announce();
+      fitCanvas();
       draw();
     })();
   </script>

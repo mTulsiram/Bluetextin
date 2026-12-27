@@ -1804,6 +1804,14 @@ nav[aria-label="Breadcrumb"] li:last-child {
 
 <!-- MODALS_END -->
 
+  <style>
+    .pb-hud{color:#f1fa8c;font-family:monospace;font-size:.9rem;margin-top:.35rem}
+    .pb-touch{display:none;justify-content:center;gap:1.5rem;margin-top:.5rem}
+    .pb-touch-btn{width:72px;height:56px;border-radius:12px;border:1px solid #44475a;background:#282a36;color:#f8f8f2;display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+    .pb-touch-btn:active{background:#44475a}
+    #pb-sound-btn[aria-pressed="true"]{background:#50fa7b;color:#000}
+    @media (pointer:coarse),(max-width:768px){.pb-touch{display:flex}}
+  </style>
   <main class="container py-4" id="main-content">
     <nav aria-label="Breadcrumb" class="mb-3">
       <ol class="breadcrumb">
@@ -1821,14 +1829,21 @@ nav[aria-label="Breadcrumb"] li:last-child {
       <div class="col-lg-8">
         <div class="card shadow-sm border mb-4">
           <div class="card-body p-2 bg-dark rounded text-center">
-            <canvas id="game-canvas" width="600" height="450" class="border rounded bg-black w-100" style="max-width: 600px; touch-action: none;"></canvas>
+            <canvas id="game-canvas" width="600" height="450" class="border rounded bg-black w-100" style="max-width: 600px; touch-action: none;" aria-label="Paddle Ball game area" role="img"></canvas>
+            <div class="pb-hud" aria-hidden="true">Score <span id="pb-score">0</span> &middot; High <span id="pb-hi">0</span></div>
+            <div class="pb-touch" role="group" aria-label="Touch controls">
+              <button type="button" class="pb-touch-btn" data-pb-touch="up" aria-label="Move paddle up"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 15l6-6 6 6"/></svg></button>
+              <button type="button" class="pb-touch-btn" data-pb-touch="down" aria-label="Move paddle down"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+            </div>
           </div>
+          <p id="pb-status" class="visually-hidden" aria-live="polite" role="status"></p>
         </div>
 
         <div class="d-flex flex-wrap gap-2 mb-4 justify-content-center">
           <button class="btn btn-primary" id="start-btn">Start Game</button>
           <button class="btn btn-secondary" id="pause-btn" disabled>Pause</button>
           <button class="btn btn-danger" id="reset-btn">Reset</button>
+          <button type="button" class="btn btn-outline-light" id="pb-sound-btn" aria-pressed="false"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg> <span class="pb-sound-label">Sound: Off</span></button>
           <button class="btn btn-success" id="save-btn">Save Game State</button>
           <label class="btn btn-info mb-0 text-white" style="cursor: pointer;">
             Import Game State
@@ -1843,8 +1858,11 @@ nav[aria-label="Breadcrumb"] li:last-child {
           <div class="card-body">
             <h2 class="h5 mb-3">Controls & Instructions</h2>
             <ul class="list-unstyled mb-0">
-              <li class="mb-2"><strong>Up / Down Arrow Keys</strong>: Move your paddle up and down</li>
-              <li class="mb-2"><strong>W / S Keys</strong>: Alternative paddle movement control</li>
+              <li class="mb-2"><strong>Up / Down Arrow Keys or W / S</strong>: Move your paddle up and down</li>
+              <li class="mb-2"><strong>P, Esc or Space</strong>: Pause / resume (the game also pauses when you switch tabs or windows)</li>
+              <li class="mb-2"><strong>Enter</strong>: Start a new game when idle</li>
+              <li class="mb-2"><strong>Touch</strong>: Tap the game to start or resume, then drag on it or hold the up/down buttons under it to move</li>
+              <li class="mb-2"><strong>Scoring</strong>: Each return earns 10 &times; level points and each point you win earns 100 &times; level. The ball and computer speed up as the match goes on.</li>
               <li class="mb-2"><strong>Goal</strong>: Defeat the computer by bouncing the ball past their paddle! First to 10 points wins!</li>
             </ul>
           </div>
@@ -1909,280 +1927,404 @@ nav[aria-label="Breadcrumb"] li:last-child {
   
   <script>
     (function() {
+      "use strict";
+      // ---- Constants (logical canvas size; drawn crisp via devicePixelRatio) ----
+      const W = 600, H = 450, FLOOR = H - 40; // bottom 40px is the banner strip
+      const WIN_SCORE = 10;
+      const HI_KEY = "bt_arcade_hi_paddle-ball", SOUND_KEY = "bt_arcade_sound";
+      const MAX_LEVEL = 8;
+
+      // ---- Pure rule functions (no DOM) ----
+      function clamp(v, lo, hi) { return v < lo ? lo : (v > hi ? hi : v); }
+      function levelFor(totalPoints) { return clamp(1 + Math.floor(totalPoints / 2), 1, MAX_LEVEL); }
+      function ballSpeedFor(level) { return 240 + (level - 1) * 30; }          // px/s, capped via MAX_LEVEL
+      function compSpeedFor(level) { return Math.min(200 + (level - 1) * 22, 360); }
+      function maxBallSpeed(level) { return ballSpeedFor(level) * 1.8; }
+      function scoreForHit(level) { return 10 * level; }
+      function scoreForPoint(level) { return 100 * level; }
+      // Circle-vs-rect overlap
+      function hitsPaddle(b, p) {
+        const nx = clamp(b.x, p.x, p.x + p.w), ny = clamp(b.y, p.y, p.y + p.h);
+        const dx = b.x - nx, dy = b.y - ny;
+        return dx * dx + dy * dy <= b.r * b.r;
+      }
+      // Bounce off paddle; dirOut +1 sends right, -1 sends left. Mutates b.
+      function bounceOffPaddle(b, p, dirOut, level) {
+        const rel = clamp((b.y - (p.y + p.h / 2)) / (p.h / 2), -1, 1);
+        const speed = Math.min(Math.hypot(b.vx, b.vy) * 1.05, maxBallSpeed(level));
+        const ang = rel * (Math.PI / 3.2);
+        b.vx = dirOut * Math.abs(Math.cos(ang) * speed);
+        b.vy = Math.sin(ang) * speed;
+        b.x = dirOut > 0 ? p.x + p.w + b.r : p.x - b.r; // push out so it cannot re-collide
+      }
+      // Bounce off top/bottom. Mutates b. Returns true if bounced.
+      function bounceWalls(b, top, bottom) {
+        if (b.y - b.r < top) { b.y = top + b.r; b.vy = Math.abs(b.vy); return true; }
+        if (b.y + b.r > bottom) { b.y = bottom - b.r; b.vy = -Math.abs(b.vy); return true; }
+        return false;
+      }
+      function num(v, d) { v = Number(v); return Number.isFinite(v) ? v : d; }
+
+      // ---- DOM ----
       const canvas = document.getElementById("game-canvas");
       const ctx = canvas.getContext("2d");
+      const startBtn = document.getElementById("start-btn");
+      const pauseBtn = document.getElementById("pause-btn");
+      const resetBtn = document.getElementById("reset-btn");
+      const statusEl = document.getElementById("pb-status");
+      const scoreEl = document.getElementById("pb-score");
+      const hiEl = document.getElementById("pb-hi");
+      const soundBtn = document.getElementById("pb-sound-btn");
 
-      // Game Variables
-      let playerScore = 0;
-      let compScore = 0;
-      let isPlaying = false;
-      let isPaused = false;
+      // ---- Storage ----
+      function load(key) { try { return window.localStorage.getItem(key); } catch (e) { return null; } }
+      function store(key, v) { try { window.localStorage.setItem(key, String(v)); } catch (e) {} }
+      let hiScore = Math.max(0, Math.floor(num(load(HI_KEY), 0)));
+      let soundOn = load(SOUND_KEY) === "1";
 
-      let player = { x: 20, y: 175, w: 12, h: 80, speed: 6 };
-      let comp = { x: 568, y: 175, w: 12, h: 80, speed: 4 };
-      let ball = { x: 300, y: 225, r: 6, vx: 4, vy: 3 };
+      // ---- State ----
+      let playerScore = 0, compScore = 0, score = 0, level = 1;
+      let isPlaying = false, isPaused = false, gameOver = false, newHigh = false, winner = "";
+      let rafId = 0, lastT = 0;
+      const player = { x: 20, y: 165, w: 12, h: 80 };
+      const comp = { x: 568, y: 165, w: 12, h: 80 };
+      const ball = { x: 300, y: 205, r: 6, vx: 240, vy: 0 };
+      const keys = {};
+      const touch = { up: false, down: false };
+      let dragY = null; // canvas drag target, logical coords
 
+      function resetBall(dir) {
+        const s = ballSpeedFor(level);
+        const ang = (Math.random() - 0.5) * (Math.PI / 3);
+        ball.x = W / 2; ball.y = FLOOR / 2;
+        ball.vx = dir * Math.cos(ang) * s; ball.vy = Math.sin(ang) * s;
+      }
       function initGame() {
-        playerScore = 0;
-        compScore = 0;
+        playerScore = 0; compScore = 0; score = 0; level = 1;
+        gameOver = false; newHigh = false; winner = "";
+        player.y = comp.y = (FLOOR - player.h) / 2;
         resetBall(1);
       }
 
-      function resetBall(dir) {
-        ball.x = 300;
-        ball.y = 225;
-        ball.vx = dir * 4;
-        ball.vy = (Math.random() - 0.5) * 6;
+      // ---- Sound (Web Audio beeps, off by default) ----
+      let actx = null;
+      function beep(freq, dur) {
+        if (!soundOn) return;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!actx) actx = new AC();
+          if (actx.state === "suspended") actx.resume();
+          const o = actx.createOscillator(), g = actx.createGain();
+          o.type = "square"; o.frequency.value = freq;
+          g.gain.setValueAtTime(0.05, actx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + dur);
+          o.connect(g); g.connect(actx.destination);
+          o.start(); o.stop(actx.currentTime + dur);
+        } catch (e) {}
+      }
+      function renderSoundBtn() {
+        if (!soundBtn) return;
+        soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+        const lbl = soundBtn.querySelector(".pb-sound-label");
+        if (lbl) lbl.textContent = soundOn ? "Sound: On" : "Sound: Off";
+      }
+      if (soundBtn) soundBtn.addEventListener("click", () => {
+        soundOn = !soundOn; store(SOUND_KEY, soundOn ? "1" : "0"); renderSoundBtn(); beep(660, 0.08);
+      });
+
+      // ---- Status / HUD ----
+      let lastStatus = "";
+      function setStatus(msg) { if (statusEl && msg !== lastStatus) { statusEl.textContent = msg; } lastStatus = msg; }
+      function updateHud() {
+        if (scoreEl) scoreEl.textContent = String(score);
+        if (hiEl) hiEl.textContent = String(hiScore);
+      }
+      function announce() {
+        if (gameOver) setStatus((winner === "player" ? "You win! " : "Game over. Computer wins. ") +
+          "Final " + playerScore + " to " + compScore + ", score " + score + "." + (newHigh ? " New high score!" : ""));
+        else if (isPaused) setStatus("Paused. Score " + score + ", level " + level + ".");
+        else if (isPlaying) setStatus("You " + playerScore + ", computer " + compScore + ". Score " + score + ", level " + level + ".");
+        else setStatus("Press Start Game to play.");
       }
 
-      let keys = {};
-      window.addEventListener("keydown", e => { keys[e.code] = true; });
+      // ---- Loop control: exactly one rAF loop at a time ----
+      function startLoop() { if (!rafId) { lastT = 0; rafId = requestAnimationFrame(frame); } }
+      function stopLoop() { if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } }
+      function frame(t) {
+        rafId = 0;
+        const dt = lastT ? clamp((t - lastT) / 1000, 0, 0.05) : 1 / 60; // clamp big gaps
+        lastT = t;
+        update(dt);
+        draw();
+        if (isPlaying && !isPaused) rafId = requestAnimationFrame(frame);
+      }
+
+      function releaseInputs() { for (const k in keys) keys[k] = false; touch.up = touch.down = false; dragY = null; }
+      function setPaused(p) {
+        if (!isPlaying || gameOver || isPaused === p) return;
+        isPaused = p;
+        pauseBtn.textContent = p ? "Resume" : "Pause";
+        if (p) { stopLoop(); releaseInputs(); draw(); }
+        else startLoop();
+        announce();
+      }
+
+      function startGame() {
+        stopLoop(); releaseInputs();
+        initGame();
+        isPlaying = true; isPaused = false;
+        startBtn.textContent = "Restart Game";
+        pauseBtn.disabled = false; pauseBtn.textContent = "Pause";
+        updateHud(); announce(); beep(520, 0.1);
+        startLoop();
+      }
+
+      function endGame(who) {
+        gameOver = true; isPlaying = false; isPaused = false; winner = who;
+        if (score > hiScore) { hiScore = score; newHigh = true; store(HI_KEY, hiScore); }
+        pauseBtn.disabled = true; pauseBtn.textContent = "Pause";
+        startBtn.textContent = "Play Again";
+        stopLoop(); updateHud(); announce(); draw();
+        beep(who === "player" ? 880 : 180, 0.4);
+      }
+
+      function update(dt) {
+        if (!isPlaying || isPaused) return;
+        const pSpeed = 360;
+        let move = 0;
+        if (keys.ArrowUp || keys.KeyW || touch.up) move -= 1;
+        if (keys.ArrowDown || keys.KeyS || touch.down) move += 1;
+        if (move) { player.y += move * pSpeed * dt; dragY = null; }
+        else if (dragY !== null) {
+          const d = (dragY - player.h / 2) - player.y;
+          player.y += clamp(d, -pSpeed * 1.5 * dt, pSpeed * 1.5 * dt);
+        }
+        player.y = clamp(player.y, 10, FLOOR - player.h - 10);
+
+        // Computer follows ball with level-scaled speed
+        const cs = compSpeedFor(level) * dt;
+        const cc = comp.y + comp.h / 2;
+        if (cc < ball.y - 10) comp.y += Math.min(cs, ball.y - 10 - cc);
+        else if (cc > ball.y + 10) comp.y -= Math.min(cs, cc - ball.y - 10);
+        comp.y = clamp(comp.y, 10, FLOOR - comp.h - 10);
+
+        ball.x += ball.vx * dt;
+        ball.y += ball.vy * dt;
+        if (bounceWalls(ball, 0, FLOOR)) beep(300, 0.03);
+
+        if (ball.vx < 0 && hitsPaddle(ball, player)) {
+          bounceOffPaddle(ball, player, 1, level);
+          score += scoreForHit(level); beep(440, 0.05); updateHud();
+        } else if (ball.vx > 0 && hitsPaddle(ball, comp)) {
+          bounceOffPaddle(ball, comp, -1, level); beep(400, 0.05);
+        }
+
+        if (ball.x + ball.r < 0) {
+          compScore++; beep(200, 0.15);
+          if (compScore >= WIN_SCORE) { endGame("comp"); return; }
+          level = levelFor(playerScore + compScore); resetBall(1); announce();
+        } else if (ball.x - ball.r > W) {
+          playerScore++; score += scoreForPoint(level); beep(760, 0.12);
+          if (playerScore >= WIN_SCORE) { endGame("player"); return; }
+          level = levelFor(playerScore + compScore); resetBall(-1); updateHud(); announce();
+        }
+      }
+
+      // ---- Rendering ----
+      function resize() {
+        const dpr = clamp(window.devicePixelRatio || 1, 1, 3);
+        const cssW = canvas.clientWidth || W;
+        canvas.style.height = (cssW * H / W) + "px";
+        canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssW * H / W * dpr);
+        ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+        draw();
+      }
+
+      function drawAds() {
+        ctx.save();
+        ctx.fillStyle = "#1e1e2e";
+        ctx.fillRect(10, H - 40, W - 20, 30);
+        ctx.strokeStyle = "#44475a"; ctx.lineWidth = 1;
+        ctx.strokeRect(10, H - 40, W - 20, 30);
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#ff5555"; ctx.font = "bold 9px monospace";
+        ctx.fillText("ADVERTISEMENT", 20, H - 22);
+        ctx.fillStyle = "#f8f8f2"; ctx.font = "9px sans-serif";
+        ctx.fillText("Support BlueTEXT — keep our tools fast and completely ad-free!", 110, H - 22);
+        ctx.restore();
+      }
+
+      function overlay(title, color, lines) {
+        ctx.fillStyle = "rgba(0,0,0,0.6)"; ctx.fillRect(0, 0, W, FLOOR);
+        ctx.textAlign = "center";
+        ctx.fillStyle = color; ctx.font = "bold 28px sans-serif";
+        ctx.fillText(title, W / 2, FLOOR / 2 - 20);
+        ctx.fillStyle = "#f8f8f2"; ctx.font = "15px sans-serif";
+        lines.forEach((l, i) => ctx.fillText(l, W / 2, FLOOR / 2 + 14 + i * 22));
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+        if (!isPlaying && !gameOver) {
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#ff5555"; ctx.font = "bold 24px sans-serif";
+          ctx.fillText("PADDLE BALL", W / 2, FLOOR / 2 - 20);
+          ctx.fillStyle = "#f8f8f2"; ctx.font = "14px sans-serif";
+          ctx.fillText("Press Start Game, Enter, or tap here to begin", W / 2, FLOOR / 2 + 14);
+          ctx.fillText("High score: " + hiScore, W / 2, FLOOR / 2 + 38);
+          drawAds(); return;
+        }
+        ctx.strokeStyle = "#44475a"; ctx.lineWidth = 2; ctx.setLineDash([5, 15]);
+        ctx.beginPath(); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, FLOOR); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = "#50fa7b"; ctx.fillRect(player.x, player.y, player.w, player.h);
+        ctx.fillStyle = "#ffb86c"; ctx.fillRect(comp.x, comp.y, comp.w, comp.h);
+        ctx.fillStyle = "#ff5555"; ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#f1fa8c"; ctx.font = "bold 28px monospace"; ctx.textAlign = "center";
+        ctx.fillText(String(playerScore), W / 4, 50);
+        ctx.fillText(String(compScore), (W * 3) / 4, 50);
+        ctx.font = "12px monospace"; ctx.fillStyle = "#bd93f9";
+        ctx.fillText("SCORE " + score + "   HI " + hiScore + "   LV " + level, W / 2, 20);
+        if (isPaused) overlay("PAUSED", "#ffb86c", ["Press P, Esc, tap or Resume to continue"]);
+        else if (gameOver) overlay(winner === "player" ? "YOU WIN!" : "GAME OVER", winner === "player" ? "#50fa7b" : "#ff5555",
+          ["Final " + playerScore + " - " + compScore + "   Score " + score].concat(newHigh ? ["New high score!"] : []).concat(["Press Play Again, Enter, or tap"]));
+        drawAds();
+      }
+
+      // ---- Keyboard ----
+      function inField(el) {
+        return !!el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName || ""));
+      }
+      const GAME_KEYS = { ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1, Space: 1 };
+      window.addEventListener("keydown", e => {
+        if (inField(e.target)) return;
+        const active = isPlaying && !gameOver;
+        if (active && GAME_KEYS[e.code]) e.preventDefault(); // only block scrolling while running
+        if ((e.code === "KeyP" || e.code === "Escape" || e.code === "Space") && active) {
+          e.preventDefault(); if (!e.repeat) setPaused(!isPaused); return;
+        }
+        if (e.code === "Enter" && !active && !/^(BUTTON|A)$/.test((e.target && e.target.tagName) || "")) {
+          e.preventDefault(); startGame(); return;
+        }
+        keys[e.code] = true;
+      });
       window.addEventListener("keyup", e => { keys[e.code] = false; });
+      window.addEventListener("blur", () => setPaused(true));
+      document.addEventListener("visibilitychange", () => { if (document.hidden) setPaused(true); });
+
+      // ---- Touch buttons (pointer events) ----
+      document.querySelectorAll("[data-pb-touch]").forEach(btn => {
+        const dir = btn.getAttribute("data-pb-touch");
+        const on = e => {
+          e.preventDefault();
+          if (!isPlaying || isPaused) return;
+          touch[dir] = true;
+          try { btn.setPointerCapture(e.pointerId); } catch (x) {}
+        };
+        const off = () => { touch[dir] = false; };
+        btn.addEventListener("pointerdown", on);
+        btn.addEventListener("pointerup", off);
+        btn.addEventListener("pointercancel", off);
+        btn.addEventListener("lostpointercapture", off);
+        btn.addEventListener("contextmenu", e => e.preventDefault());
+      });
+
+      // ---- Canvas: tap to start/resume, drag to move paddle ----
+      function canvasY(e) { const r = canvas.getBoundingClientRect(); return (e.clientY - r.top) * (H / (r.height || H)); }
+      canvas.addEventListener("pointerdown", e => {
+        if (!isPlaying) { startGame(); return; }
+        if (isPaused) { setPaused(false); return; }
+        dragY = canvasY(e);
+        try { canvas.setPointerCapture(e.pointerId); } catch (x) {}
+      });
+      canvas.addEventListener("pointermove", e => { if (dragY !== null) dragY = canvasY(e); });
+      const endDrag = () => { dragY = null; };
+      canvas.addEventListener("pointerup", endDrag);
+      canvas.addEventListener("pointercancel", endDrag);
 
       // Donate trigger
-      document.getElementById("game-donate-btn").addEventListener("click", () => {
+      const donateBtn = document.getElementById("game-donate-btn");
+      if (donateBtn) donateBtn.addEventListener("click", () => {
         const modalEl = document.getElementById("donateModal");
-        if (modalEl) {
-          const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
-          modal.show();
-        }
+        if (modalEl && window.bootstrap) window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
       });
 
       // Save State
       document.getElementById("save-btn").addEventListener("click", () => {
         const state = {
-          playerScore,
-          compScore,
-          player: { y: player.y },
-          comp: { y: comp.y },
-          ball: { x: ball.x, y: ball.y, vx: ball.vx, vy: ball.vy }
+          playerScore, compScore, score, level,
+          player: { y: player.y }, comp: { y: comp.y },
+          ball: { x: ball.x, y: ball.y, vx: ball.vx, vy: ball.vy }, units: "px/s"
         };
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
-        a.href = url;
-        a.download = `paddle-ball-state.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+        a.href = url; a.download = "paddle-ball-state.json";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 0);
       });
 
-      // Import State
-      document.getElementById("import-file").addEventListener("change", e => {
+      // Import State (validated; old per-frame saves converted to px/s)
+      const importInput = document.getElementById("import-file");
+      importInput.addEventListener("change", e => {
         const file = e.target.files[0];
         if (!file) return;
         const reader = new FileReader();
         reader.onload = evt => {
+          importInput.value = "";
           try {
             const data = JSON.parse(evt.target.result);
-            if (data.playerScore !== undefined && data.compScore !== undefined) {
-              playerScore = data.playerScore;
-              compScore = data.compScore;
-              if (data.player) player.y = data.player.y;
-              if (data.comp) comp.y = data.comp.y;
-              if (data.ball) ball = { ...ball, ...data.ball };
-              alert("Game State Loaded!");
-              if (!isPlaying) {
-                isPlaying = true;
-                requestAnimationFrame(gameLoop);
-              }
+            if (!data || data.playerScore === undefined || data.compScore === undefined) throw new Error("bad");
+            stopLoop(); releaseInputs(); initGame();
+            playerScore = clamp(Math.floor(num(data.playerScore, 0)), 0, WIN_SCORE - 1);
+            compScore = clamp(Math.floor(num(data.compScore, 0)), 0, WIN_SCORE - 1);
+            level = levelFor(playerScore + compScore);
+            score = Math.max(0, Math.floor(num(data.score, playerScore * 100)));
+            if (data.player) player.y = clamp(num(data.player.y, player.y), 10, FLOOR - player.h - 10);
+            if (data.comp) comp.y = clamp(num(data.comp.y, comp.y), 10, FLOOR - comp.h - 10);
+            if (data.ball) {
+              const k = data.units === "px/s" ? 1 : 60;
+              ball.x = clamp(num(data.ball.x, W / 2), 40, W - 40);
+              ball.y = clamp(num(data.ball.y, FLOOR / 2), ball.r, FLOOR - ball.r);
+              ball.vx = num(data.ball.vx, 4) * k; ball.vy = num(data.ball.vy, 0) * k;
+              if (Math.abs(ball.vx) < 60) ball.vx = (ball.vx < 0 ? -1 : 1) * ballSpeedFor(level);
+              const sp = Math.hypot(ball.vx, ball.vy), mx = maxBallSpeed(level);
+              if (sp > mx) { ball.vx *= mx / sp; ball.vy *= mx / sp; }
             }
+            isPlaying = true; isPaused = false;
+            startBtn.textContent = "Restart Game";
+            pauseBtn.disabled = false; pauseBtn.textContent = "Pause";
+            updateHud(); announce(); setStatus("Game state loaded. " + lastStatus);
+            startLoop();
           } catch (err) {
-            alert("Invalid save file.");
+            setStatus("Invalid save file.");
           }
         };
         reader.readAsText(file);
       });
 
       // Buttons
-      const startBtn = document.getElementById("start-btn");
-      const pauseBtn = document.getElementById("pause-btn");
-      const resetBtn = document.getElementById("reset-btn");
-
       startBtn.addEventListener("click", () => {
-        if (!isPlaying) {
-          initGame();
-          isPlaying = true;
-          isPaused = false;
-          startBtn.textContent = "Restart Game";
-          pauseBtn.disabled = false;
-          pauseBtn.textContent = "Pause";
-          requestAnimationFrame(gameLoop);
-        } else if (isPaused) {
-          isPaused = false;
-          pauseBtn.textContent = "Pause";
-          requestAnimationFrame(gameLoop);
-        }
+        if (isPlaying && isPaused) setPaused(false); else startGame();
       });
-
-      pauseBtn.addEventListener("click", () => {
-        isPaused = !isPaused;
-        pauseBtn.textContent = isPaused ? "Resume" : "Pause";
-        if (!isPaused) {
-          requestAnimationFrame(gameLoop);
-        }
-      });
-
+      pauseBtn.addEventListener("click", () => setPaused(!isPaused));
       resetBtn.addEventListener("click", () => {
-        initGame();
-        isPaused = false;
-        pauseBtn.textContent = "Pause";
+        stopLoop(); releaseInputs(); initGame();
+        isPlaying = false; isPaused = false;
+        startBtn.textContent = "Start Game";
+        pauseBtn.disabled = true; pauseBtn.textContent = "Pause";
+        updateHud(); announce(); draw();
       });
 
-      function drawAds() {
-        if (typeof ctx.drawHTML === "function") {
-          try {
-            ctx.drawHTML(`<div style="color: #ff5555; background: #282a36; padding: 4px; font-family: monospace; font-size: 11px;">AD: Keep BlueTEXT fast & completely ad-free!</div>`, 10, canvas.height - 35);
-            return;
-          } catch(e) {}
-        }
-        ctx.save();
-        ctx.fillStyle = "#1e1e2e";
-        ctx.fillRect(10, canvas.height - 40, canvas.width - 20, 30);
-        ctx.strokeStyle = "#44475a";
-        ctx.lineWidth = 1;
-        ctx.strokeRect(10, canvas.height - 40, canvas.width - 20, 30);
-        ctx.fillStyle = "#ff5555";
-        ctx.font = "bold 9px monospace";
-        ctx.fillText("ADVERTISEMENT", 20, canvas.height - 22);
-        ctx.fillStyle = "#f8f8f2";
-        ctx.font = "9px sans-serif";
-        ctx.fillText("Support BlueTEXT — keep our tools fast and completely ad-free!", 110, canvas.height - 22);
-        ctx.restore();
-      }
+      window.addEventListener("resize", resize);
+      renderSoundBtn(); updateHud(); announce(); resize();
 
-      function update() {
-        if (!isPlaying || isPaused) return;
-
-        // Move Player paddle
-        if ((keys["ArrowUp"] || keys["KeyW"]) && player.y > 10) {
-          player.y -= player.speed;
-        }
-        if ((keys["ArrowDown"] || keys["KeyS"]) && player.y < canvas.height - player.h - 50) {
-          player.y += player.speed;
-        }
-
-        // Move Computer paddle (AI follow)
-        let compCenter = comp.y + comp.h / 2;
-        if (compCenter < ball.y - 10 && comp.y < canvas.height - comp.h - 50) {
-          comp.y += comp.speed;
-        } else if (compCenter > ball.y + 10 && comp.y > 10) {
-          comp.y -= comp.speed;
-        }
-
-        // Move Ball
-        ball.x += ball.vx;
-        ball.y += ball.vy;
-
-        // Top/Bottom bounce
-        if (ball.y < ball.r || ball.y > canvas.height - ball.r - 40) {
-          ball.vy = -ball.vy;
-        }
-
-        // Player paddle collision
-        if (ball.x - ball.r < player.x + player.w && ball.x + ball.r > player.x) {
-          if (ball.y > player.y && ball.y < player.y + player.h) {
-            ball.vx = -ball.vx * 1.05; // Speed up slightly on hit
-            let relativeIntersectY = (player.y + (player.h / 2)) - ball.y;
-            ball.vy = -relativeIntersectY * 0.12;
-          }
-        }
-
-        // Computer paddle collision
-        if (ball.x + ball.r > comp.x && ball.x - ball.r < comp.x + comp.w) {
-          if (ball.y > comp.y && ball.y < comp.y + comp.h) {
-            ball.vx = -ball.vx * 1.05;
-            let relativeIntersectY = (comp.y + (comp.h / 2)) - ball.y;
-            ball.vy = -relativeIntersectY * 0.12;
-          }
-        }
-
-        // Left / Right Score
-        if (ball.x < 0) {
-          compScore++;
-          if (compScore >= 10) {
-            isPlaying = false;
-          } else {
-            resetBall(1);
-          }
-        } else if (ball.x > canvas.width) {
-          playerScore++;
-          if (playerScore >= 10) {
-            isPlaying = false;
-          } else {
-            resetBall(-1);
-          }
-        }
-      }
-
-      function draw() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        if (!isPlaying) {
-          ctx.fillStyle = "#ff5555";
-          ctx.font = "bold 24px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText("PADDLE BALL", canvas.width / 2, canvas.height / 2 - 20);
-          ctx.fillStyle = "#f8f8f2";
-          ctx.font = "14px sans-serif";
-          ctx.fillText("Click 'Start Game' to Begin", canvas.width / 2, canvas.height / 2 + 20);
-          drawAds();
-          return;
-        }
-
-        // Draw Middle net line
-        ctx.strokeStyle = "#44475a";
-        ctx.lineWidth = 2;
-        ctx.setLineDash([5, 15]);
-        ctx.beginPath();
-        ctx.moveTo(canvas.width / 2, 0);
-        ctx.lineTo(canvas.width / 2, canvas.height - 40);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        // Draw Player paddle
-        ctx.fillStyle = "#50fa7b";
-        ctx.fillRect(player.x, player.y, player.w, player.h);
-
-        // Draw Computer paddle
-        ctx.fillStyle = "#ffb86c";
-        ctx.fillRect(comp.x, comp.y, comp.w, comp.h);
-
-        // Draw Ball
-        ctx.fillStyle = "#ff5555";
-        ctx.beginPath();
-        ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI*2);
-        ctx.fill();
-
-        // Draw Score
-        ctx.fillStyle = "#f1fa8c";
-        ctx.font = "bold 28px monospace";
-        ctx.textAlign = "center";
-        ctx.fillText(playerScore, canvas.width / 4, 60);
-        ctx.fillText(compScore, (canvas.width * 3) / 4, 60);
-
-        if (isPaused) {
-          ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-          ctx.fillStyle = "#ffb86c";
-          ctx.font = "bold 28px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText("PAUSED", canvas.width / 2, canvas.height / 2);
-        }
-
-        drawAds();
-      }
-
-      function gameLoop() {
-        update();
-        draw();
-        if (isPlaying && !isPaused) {
-          requestAnimationFrame(gameLoop);
-        }
-      }
-
-      draw();
+      // Test hooks for the pure rules
+      window.__paddleBall = { clamp, levelFor, ballSpeedFor, compSpeedFor, maxBallSpeed, scoreForHit, scoreForPoint,
+        hitsPaddle, bounceOffPaddle, bounceWalls,
+        _state: () => ({ playerScore, compScore, score, level, isPlaying, isPaused, gameOver, ball, rafId }),
+        _start: startGame, _setPaused: setPaused };
     })();
   </script>
 <script data-inline="js/app.js">

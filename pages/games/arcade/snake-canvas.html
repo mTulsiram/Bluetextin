@@ -1819,22 +1819,46 @@ nav[aria-label="Breadcrumb"] li:last-child {
 
     <div class="row g-4">
       <div class="col-lg-8">
-        <div class="card shadow-sm border mb-4">
-          <div class="card-body p-2 bg-dark rounded text-center">
-            <canvas id="game-canvas" width="600" height="450" class="border rounded bg-black w-100" style="max-width: 600px; touch-action: none;"></canvas>
+        <style>
+          .sc-stats{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center;font-weight:600;margin-bottom:.5rem}
+          .sc-pad{display:none;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,56px);gap:8px;justify-content:center;margin:0 auto 1rem;touch-action:none;user-select:none;-webkit-user-select:none}
+          .sc-pad button{touch-action:none;border-radius:12px;border:1px solid var(--border,#666);background:var(--surface,#222);color:var(--fg,#fff);display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+          .sc-pad button:active{filter:brightness(1.4)}
+          .sc-pad .sc-up{grid-column:2;grid-row:1}.sc-pad .sc-left{grid-column:1;grid-row:2}.sc-pad .sc-down{grid-column:2;grid-row:2}.sc-pad .sc-right{grid-column:3;grid-row:2}
+          @media (pointer:coarse),(max-width:768px){.sc-pad{display:grid}}
+          #game-canvas{display:block;margin:0 auto;height:auto;aspect-ratio:4/3}
+        </style>
+        <div class="card shadow-sm border mb-3">
+          <div class="card-body p-2 bg-dark rounded text-center" id="canvas-wrap">
+            <canvas id="game-canvas" width="600" height="450" class="border rounded bg-black w-100" style="max-width: 600px; touch-action: none;" aria-label="Snake game board" role="img"></canvas>
           </div>
+        </div>
+
+        <div class="sc-stats">
+          <span>Score: <span id="score-val">0</span></span>
+          <span>High: <span id="hi-val">0</span></span>
+          <span>Level: <span id="level-val">1</span></span>
+        </div>
+        <p id="game-status" class="text-center small mb-2" aria-live="polite">Press Start Game to play.</p>
+
+        <div class="sc-pad" id="touch-pad" aria-label="Touch direction controls">
+          <button type="button" class="sc-up" data-dir="up" aria-label="Up"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" focusable="false"><path d="M6 15l6-6 6 6"/></svg></button>
+          <button type="button" class="sc-left" data-dir="left" aria-label="Left"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" focusable="false"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <button type="button" class="sc-down" data-dir="down" aria-label="Down"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
+          <button type="button" class="sc-right" data-dir="right" aria-label="Right"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"/></svg></button>
         </div>
 
         <div class="d-flex flex-wrap gap-2 mb-4 justify-content-center">
           <button class="btn btn-primary" id="start-btn">Start Game</button>
           <button class="btn btn-secondary" id="pause-btn" disabled>Pause</button>
           <button class="btn btn-danger" id="reset-btn">Reset</button>
+          <button class="btn btn-outline-secondary" id="sound-btn" type="button" aria-pressed="false">Sound: Off</button>
           <button class="btn btn-success" id="save-btn">Save Game State</button>
           <label class="btn btn-info mb-0 text-white" style="cursor: pointer;">
             Import Game State
             <input type="file" id="import-file" accept=".json" aria-label="Load saved game file" style="display: none;">
           </label>
-          <button class="btn btn-warning" id="game-donate-btn">💖 Donate</button>
+          <button class="btn btn-warning" id="game-donate-btn"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 21s-7-4.5-9.3-9A5 5 0 0 1 12 6a5 5 0 0 1 9.3 6c-2.3 4.5-9.3 9-9.3 9z"/></svg> Donate</button>
         </div>
       </div>
 
@@ -1843,8 +1867,11 @@ nav[aria-label="Breadcrumb"] li:last-child {
           <div class="card-body">
             <h2 class="h5 mb-3">Controls & Instructions</h2>
             <ul class="list-unstyled mb-0">
-              <li class="mb-2"><strong>Up / Down / Left / Right Arrow Keys</strong>: Steer the snake</li>
-              <li class="mb-2"><strong>Goal</strong>: Eat the red apples to grow longer and score points. Do NOT run into the walls or your own tail!</li>
+              <li class="mb-2"><strong>Arrow keys or W / A / S / D</strong>: Steer the snake</li>
+              <li class="mb-2"><strong>P, Esc or Space</strong>: Pause / resume (the game also pauses when you switch tabs)</li>
+              <li class="mb-2"><strong>Touch</strong>: Swipe on the board or use the arrow pad under it; tap the board to start or resume</li>
+              <li class="mb-2"><strong>Goal</strong>: Eat the red apples to grow longer and score 10 points each. Every 50 points the level goes up and the snake gets faster. Do NOT run into the walls or your own tail!</li>
+              <li class="mb-2"><strong>Sound</strong>: Off by default; use the Sound button to turn on short beeps.</li>
             </ul>
           </div>
         </div>
@@ -1852,7 +1879,7 @@ nav[aria-label="Breadcrumb"] li:last-child {
         <div class="card shadow-sm border">
           <div class="card-body">
             <h2 class="h5 mb-2">Save & Continue</h2>
-            <p class="small text-body-secondary mb-0">You can save your current game score, high score, and snake grid segments to a file and load it back later to continue playing right where you left off!</p>
+            <p class="small text-body-secondary mb-0">You can save your current game score, high score, and snake grid segments to a file and load it back later to continue playing right where you left off! Your best score is also remembered in this browser.</p>
           </div>
         </div>
       </div>
@@ -1908,258 +1935,316 @@ nav[aria-label="Breadcrumb"] li:last-child {
   
   <script>
     (function() {
-      const canvas = document.getElementById("game-canvas");
-      const ctx = canvas.getContext("2d");
+      "use strict";
+      // ---------- Pure core rules (no DOM) ----------
+      var Core = {
+        COLS: 30, ROWS: 20, CELL: 20,
+        DIRS: { up: { x: 0, y: -1 }, down: { x: 0, y: 1 }, left: { x: -1, y: 0 }, right: { x: 1, y: 0 } },
+        initialSnake: function() { return [{ x: 8, y: 8 }, { x: 7, y: 8 }, { x: 6, y: 8 }]; },
+        levelFor: function(score) { return 1 + Math.floor(Math.max(0, score | 0) / 50); },
+        // ms per step: starts at 140, -8 per level, never faster than 60
+        stepMs: function(level) { return Math.max(60, 140 - (Math.max(1, level) - 1) * 8); },
+        isOpposite: function(a, b) { return a.x === -b.x && a.y === -b.y; },
+        hitsWall: function(p) { return p.x < 0 || p.y < 0 || p.x >= Core.COLS || p.y >= Core.ROWS; },
+        // grows: whether the tail stays this step (tail cell is vacated otherwise)
+        hitsSelf: function(p, snake, grows) {
+          var n = grows ? snake.length : snake.length - 1;
+          for (var i = 0; i < n; i++) if (snake[i].x === p.x && snake[i].y === p.y) return true;
+          return false;
+        },
+        freeCells: function(snake) {
+          var used = {}, out = [];
+          snake.forEach(function(s) { used[s.x + "," + s.y] = 1; });
+          for (var y = 0; y < Core.ROWS; y++) for (var x = 0; x < Core.COLS; x++) if (!used[x + "," + y]) out.push({ x: x, y: y });
+          return out;
+        },
+        spawnApple: function(snake, rnd) {
+          var free = Core.freeCells(snake);
+          if (!free.length) return null;
+          return free[Math.floor((rnd || Math.random)() * free.length) % free.length];
+        },
+        // One step. Returns {snake, apple, score, dead, ate}
+        step: function(state, dir, rnd) {
+          var head = { x: state.snake[0].x + dir.x, y: state.snake[0].y + dir.y };
+          var eats = !!state.apple && head.x === state.apple.x && head.y === state.apple.y;
+          if (Core.hitsWall(head) || Core.hitsSelf(head, state.snake, eats)) {
+            return { snake: state.snake, apple: state.apple, score: state.score, dead: true, ate: false };
+          }
+          var snake = [head].concat(state.snake);
+          if (!eats) snake.pop();
+          var score = state.score + (eats ? 10 : 0);
+          var apple = eats ? Core.spawnApple(snake, rnd) : state.apple;
+          return { snake: snake, apple: apple, score: score, dead: false, ate: eats };
+        },
+        validateSave: function(d) {
+          function okCell(c) { return c && Number.isInteger(c.x) && Number.isInteger(c.y) && !Core.hitsWall(c); }
+          if (!d || typeof d !== "object" || !Array.isArray(d.snake) || d.snake.length < 1) return null;
+          var cell = Core.CELL, snake = [], i;
+          // legacy saves used pixel coordinates (multiples of 20)
+          var px = d.version !== 2;
+          function conv(c) { return c && { x: px ? c.x / cell : c.x, y: px ? c.y / cell : c.y }; }
+          for (i = 0; i < d.snake.length; i++) { var c = conv(d.snake[i]); if (!okCell(c)) return null; snake.push(c); }
+          var dir = { x: Math.sign(Number(d.dx) || 0), y: Math.sign(Number(d.dy) || 0) };
+          if (Math.abs(dir.x) + Math.abs(dir.y) !== 1) dir = { x: 1, y: 0 };
+          var apple = conv(d.apple);
+          if (!okCell(apple)) apple = Core.spawnApple(snake);
+          var score = Number(d.score); if (!isFinite(score) || score < 0) score = 0;
+          var hi = Number(d.highScore); if (!isFinite(hi) || hi < 0) hi = 0;
+          return { snake: snake, apple: apple, dir: dir, score: Math.floor(score), highScore: Math.floor(hi) };
+        }
+      };
+      window.SnakeCore = Core;
 
-      // Game Variables
-      let score = 0;
-      let highScore = 0;
-      let isPlaying = false;
-      let isPaused = false;
+      // ---------- DOM / runtime ----------
+      var canvas = document.getElementById("game-canvas");
+      var ctx = canvas.getContext("2d");
+      var W = 600, H = 450, CELL = Core.CELL, PLAY_H = Core.ROWS * CELL;
+      var HI_KEY = "bt_arcade_hi_snake-canvas", SOUND_KEY = "bt_arcade_sound";
+      function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
 
-      const grid = 20;
-      let snake = [];
-      let apple = { x: 160, y: 160 };
-      let dx = grid;
-      let dy = 0;
+      var startBtn = document.getElementById("start-btn");
+      var pauseBtn = document.getElementById("pause-btn");
+      var resetBtn = document.getElementById("reset-btn");
+      var soundBtn = document.getElementById("sound-btn");
+      var statusEl = document.getElementById("game-status");
+      var scoreEl = document.getElementById("score-val"), hiEl = document.getElementById("hi-val"), levelEl = document.getElementById("level-val");
+
+      var score = 0, highScore = parseInt(store(HI_KEY), 10) || 0;
+      var isPlaying = false, isPaused = false, gameOver = false, newHigh = false;
+      var snake = Core.initialSnake(), apple = null, dir = Core.DIRS.right, dirQueue = [];
+      var acc = 0, lastTs = 0, rafId = 0;
+      var soundOn = store(SOUND_KEY) === "1", audioCtx = null;
+
+      function beep(freq, ms) {
+        if (!soundOn) return;
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+          audioCtx = audioCtx || new AC();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          var o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = audioCtx.currentTime;
+          o.type = "square"; o.frequency.value = freq;
+          g.gain.setValueAtTime(0.06, t); g.gain.exponentialRampToValueAtTime(0.0001, t + ms / 1000);
+          o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + ms / 1000);
+        } catch (e) {}
+      }
+      function renderSound() { soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false"); soundBtn.textContent = "Sound: " + (soundOn ? "On" : "Off"); }
+      soundBtn.addEventListener("click", function() { soundOn = !soundOn; store(SOUND_KEY, soundOn ? "1" : "0"); renderSound(); beep(660, 60); });
+      renderSound();
+
+      var lastStatus = "";
+      function setStatus(t) { if (t !== lastStatus) { lastStatus = t; statusEl.textContent = t; } }
+      function updateHud() {
+        scoreEl.textContent = score; hiEl.textContent = highScore; levelEl.textContent = Core.levelFor(score);
+      }
 
       function initGame() {
-        score = 0;
-        dx = grid;
-        dy = 0;
-        snake = [
-          { x: 160, y: 160 },
-          { x: 140, y: 160 },
-          { x: 120, y: 160 }
-        ];
-        spawnApple();
+        score = 0; dir = Core.DIRS.right; dirQueue = []; snake = Core.initialSnake();
+        apple = Core.spawnApple(snake); acc = 0; gameOver = false; newHigh = false; updateHud();
       }
 
-      function spawnApple() {
-        let maxCols = (canvas.width - grid) / grid;
-        let maxRows = (canvas.height - grid - 40) / grid;
-        apple.x = Math.floor(Math.random() * maxCols) * grid;
-        apple.y = Math.floor(Math.random() * maxRows) * grid;
+      function startLoop() { if (!rafId) { lastTs = 0; rafId = requestAnimationFrame(loop); } }
+      function stopLoop() { if (rafId) { cancelAnimationFrame(rafId); rafId = 0; } }
+
+      function startGame() {
+        initGame(); isPlaying = true; isPaused = false;
+        startBtn.textContent = "Restart Game"; pauseBtn.disabled = false; pauseBtn.textContent = "Pause";
+        setStatus("Game started. Level 1."); beep(520, 80);
+        stopLoop(); startLoop();
+      }
+      function setPaused(p) {
+        if (!isPlaying || isPaused === p) return;
+        isPaused = p; pauseBtn.textContent = p ? "Resume" : "Pause";
+        setStatus(p ? "Paused. Press P, Esc or Resume to continue." : "Resumed. Score " + score + ".");
+        if (p) { stopLoop(); draw(); } else startLoop();
+      }
+      function endGame() {
+        isPlaying = false; isPaused = false; gameOver = true; stopLoop();
+        if (score > highScore) { highScore = score; newHigh = true; store(HI_KEY, String(highScore)); }
+        pauseBtn.disabled = true; pauseBtn.textContent = "Pause"; startBtn.textContent = "Play Again";
+        updateHud(); beep(160, 300);
+        setStatus("Game over. Score " + score + "." + (newHigh ? " New high score!" : ""));
+        draw();
       }
 
-      // Input
-      window.addEventListener("keydown", e => {
-        if (!isPlaying || isPaused) return;
-        if (e.code === "ArrowUp" && dy === 0)   { dx = 0; dy = -grid; e.preventDefault(); }
-        if (e.code === "ArrowDown" && dy === 0) { dx = 0; dy = grid; e.preventDefault(); }
-        if (e.code === "ArrowLeft" && dx === 0) { dx = -grid; dy = 0; e.preventDefault(); }
-        if (e.code === "ArrowRight" && dx === 0){ dx = grid; dy = 0; e.preventDefault(); }
-      });
+      function queueDir(name) {
+        var d = Core.DIRS[name]; if (!d) return;
+        if (!isPlaying) return;
+        if (isPaused) setPaused(false);
+        var last = dirQueue.length ? dirQueue[dirQueue.length - 1] : dir;
+        if ((d.x === last.x && d.y === last.y) || Core.isOpposite(d, last)) return;
+        if (dirQueue.length < 3) dirQueue.push(d);
+      }
 
-      // Donate trigger
-      document.getElementById("game-donate-btn").addEventListener("click", () => {
-        const modalEl = document.getElementById("donateModal");
-        if (modalEl) {
-          const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
-          modal.show();
+      function tick() {
+        if (dirQueue.length) dir = dirQueue.shift();
+        var r = Core.step({ snake: snake, apple: apple, score: score }, dir);
+        if (r.dead) { endGame(); return; }
+        var oldLevel = Core.levelFor(score);
+        snake = r.snake; apple = r.apple; score = r.score;
+        if (r.ate) {
+          beep(880, 50);
+          var lv = Core.levelFor(score);
+          setStatus(lv > oldLevel ? "Level " + lv + "! Score " + score + "." : "Score " + score + ".");
+          updateHud();
+          if (!apple) endGame(); // board full
         }
-      });
+      }
 
-      // Save State
-      document.getElementById("save-btn").addEventListener("click", () => {
-        const state = {
-          score,
-          highScore,
-          snake: snake.map(s => ({ x: s.x, y: s.y })),
-          apple: { x: apple.x, y: apple.y },
-          dx,
-          dy
-        };
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `snake-canvas-state.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-      });
+      function loop(ts) {
+        rafId = 0;
+        if (!isPlaying || isPaused) return;
+        var dt = lastTs ? ts - lastTs : 0; lastTs = ts;
+        if (!(dt >= 0)) dt = 0;
+        dt = Math.min(dt, 250); // clamp after tab switches / hiccups
+        acc += dt;
+        var guard = 0;
+        while (isPlaying && acc >= Core.stepMs(Core.levelFor(score)) && guard++ < 5) {
+          acc -= Core.stepMs(Core.levelFor(score)); tick();
+        }
+        if (guard >= 5) acc = 0;
+        draw();
+        if (isPlaying && !isPaused) rafId = requestAnimationFrame(loop);
+      }
 
-      // Import State
-      document.getElementById("import-file").addEventListener("change", e => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = evt => {
-          try {
-            const data = JSON.parse(evt.target.result);
-            if (data.score !== undefined && data.snake !== undefined) {
-              score = data.score;
-              highScore = data.highScore || score;
-              snake = data.snake;
-              if (data.apple) apple = data.apple;
-              if (data.dx !== undefined) dx = data.dx;
-              if (data.dy !== undefined) dy = data.dy;
-              alert("Game State Loaded!");
-              if (!isPlaying) {
-                isPlaying = true;
-                requestAnimationFrame(gameLoop);
-              }
-            }
-          } catch (err) {
-            alert("Invalid save file.");
+      // ---------- Rendering ----------
+      function resize() {
+        var dpr = Math.min(window.devicePixelRatio || 1, 3);
+        var cssW = canvas.clientWidth || W;
+        var w = Math.round(cssW * dpr), h = Math.round(cssW * (H / W) * dpr);
+        if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+        ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+        draw();
+      }
+
+      function centerText(t, y, font, color) { ctx.fillStyle = color; ctx.font = font; ctx.textAlign = "center"; ctx.fillText(t, W / 2, y); }
+      function drawHud() {
+        ctx.fillStyle = "#1e1e2e"; ctx.fillRect(0, PLAY_H, W, H - PLAY_H);
+        ctx.strokeStyle = "#44475a"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, PLAY_H + 0.5); ctx.lineTo(W, PLAY_H + 0.5); ctx.stroke();
+        ctx.fillStyle = "#f1fa8c"; ctx.font = "bold 14px sans-serif"; ctx.textAlign = "left";
+        ctx.fillText("Score: " + score, 16, PLAY_H + 30);
+        ctx.fillText("High: " + highScore, 150, PLAY_H + 30);
+        ctx.fillText("Level: " + Core.levelFor(score), 280, PLAY_H + 30);
+        ctx.fillStyle = "#6272a4"; ctx.font = "11px sans-serif"; ctx.textAlign = "right";
+        ctx.fillText("P / Esc: pause", W - 16, PLAY_H + 30);
+      }
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, PLAY_H);
+        if (isPlaying || gameOver) {
+          if (apple) { ctx.fillStyle = "#ff5555"; ctx.fillRect(apple.x * CELL + 1, apple.y * CELL + 1, CELL - 2, CELL - 2); }
+          for (var i = snake.length - 1; i >= 0; i--) {
+            ctx.fillStyle = i === 0 ? "#50fa7b" : "#8be9fd";
+            ctx.fillRect(snake[i].x * CELL, snake[i].y * CELL, CELL - 1, CELL - 1);
           }
+        }
+        drawHud();
+        if (!isPlaying && !gameOver) {
+          centerText("SNAKE CANVAS", PLAY_H / 2 - 20, "bold 24px sans-serif", "#50fa7b");
+          centerText("Press Start Game (or tap here) to begin", PLAY_H / 2 + 20, "14px sans-serif", "#f8f8f2");
+        } else if (gameOver) {
+          ctx.fillStyle = "rgba(0,0,0,0.6)"; ctx.fillRect(0, 0, W, PLAY_H);
+          centerText("GAME OVER", PLAY_H / 2 - 30, "bold 28px sans-serif", "#ff5555");
+          centerText("Score: " + score, PLAY_H / 2 + 5, "16px sans-serif", "#f8f8f2");
+          if (newHigh) centerText("New high score!", PLAY_H / 2 + 32, "bold 16px sans-serif", "#f1fa8c");
+          centerText("Press Play Again or tap to restart", PLAY_H / 2 + 60, "13px sans-serif", "#bbb");
+        } else if (isPaused) {
+          ctx.fillStyle = "rgba(0,0,0,0.55)"; ctx.fillRect(0, 0, W, PLAY_H);
+          centerText("PAUSED", PLAY_H / 2, "bold 28px sans-serif", "#ffb86c");
+          centerText("Press P, Esc or tap to resume", PLAY_H / 2 + 30, "14px sans-serif", "#f8f8f2");
+        }
+      }
+
+      // ---------- Input ----------
+      var KEYMAP = { ArrowUp: "up", KeyW: "up", ArrowDown: "down", KeyS: "down", ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right" };
+      function inFormField(t) { return t && t.closest && t.closest("input, textarea, select, [contenteditable=''], [contenteditable='true']"); }
+      window.addEventListener("keydown", function(e) {
+        if (inFormField(e.target) || e.altKey || e.ctrlKey || e.metaKey) return;
+        if (!isPlaying) return; // idle: let arrows / space scroll normally
+        if (e.code === "KeyP" || e.code === "Escape" || e.code === "Space") {
+          e.preventDefault(); if (!e.repeat) setPaused(!isPaused); return;
+        }
+        var d = KEYMAP[e.code];
+        if (d) { e.preventDefault(); queueDir(d); }
+      });
+
+      Array.prototype.forEach.call(document.querySelectorAll("#touch-pad button"), function(b) {
+        b.addEventListener("pointerdown", function(e) {
+          e.preventDefault();
+          if (!isPlaying) startGame();
+          queueDir(b.getAttribute("data-dir"));
+        });
+        b.addEventListener("contextmenu", function(e) { e.preventDefault(); });
+      });
+
+      var swipe = null;
+      canvas.addEventListener("pointerdown", function(e) { swipe = { x: e.clientX, y: e.clientY }; });
+      canvas.addEventListener("pointerup", function(e) {
+        if (!swipe) return;
+        var dx = e.clientX - swipe.x, dy = e.clientY - swipe.y; swipe = null;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) { // tap
+          if (!isPlaying) startGame(); else if (isPaused) setPaused(false);
+          return;
+        }
+        if (Math.abs(dx) > Math.abs(dy)) queueDir(dx > 0 ? "right" : "left"); else queueDir(dy > 0 ? "down" : "up");
+      });
+      canvas.addEventListener("pointercancel", function() { swipe = null; });
+
+      document.addEventListener("visibilitychange", function() { if (document.hidden) setPaused(true); });
+      window.addEventListener("blur", function() { setPaused(true); });
+
+      // ---------- Buttons ----------
+      document.getElementById("game-donate-btn").addEventListener("click", function() {
+        var modalEl = document.getElementById("donateModal");
+        if (modalEl && window.bootstrap) window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+      });
+
+      startBtn.addEventListener("click", function() { startGame(); });
+      pauseBtn.addEventListener("click", function() { setPaused(!isPaused); });
+      resetBtn.addEventListener("click", function() {
+        stopLoop(); isPlaying = false; isPaused = false; gameOver = false;
+        initGame(); snake = Core.initialSnake();
+        startBtn.textContent = "Start Game"; pauseBtn.disabled = true; pauseBtn.textContent = "Pause";
+        setStatus("Game reset. Press Start Game to play."); draw();
+      });
+
+      document.getElementById("save-btn").addEventListener("click", function() {
+        var state = {
+          version: 2, score: score, highScore: highScore,
+          snake: snake.map(function(s) { return { x: s.x, y: s.y }; }),
+          apple: apple ? { x: apple.x, y: apple.y } : null,
+          dx: dir.x, dy: dir.y
+        };
+        var blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url; a.download = "snake-canvas-state.json";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+      });
+
+      document.getElementById("import-file").addEventListener("change", function(e) {
+        var input = e.target, file = input.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function(evt) {
+          var data = null;
+          try { data = Core.validateSave(JSON.parse(evt.target.result)); } catch (err) { data = null; }
+          input.value = "";
+          if (!data) { setStatus("Invalid save file."); alert("Invalid save file."); return; }
+          stopLoop();
+          snake = data.snake; apple = data.apple; dir = data.dir; dirQueue = []; score = data.score;
+          if (data.highScore > highScore) { highScore = data.highScore; store(HI_KEY, String(highScore)); }
+          acc = 0; gameOver = false; newHigh = false; isPlaying = true; isPaused = false;
+          startBtn.textContent = "Restart Game"; pauseBtn.disabled = false; updateHud();
+          setPaused(true); // let the player resume when ready
+          setStatus("Game state loaded. Press Resume, P or Esc to continue.");
         };
         reader.readAsText(file);
       });
 
-      // Buttons
-      const startBtn = document.getElementById("start-btn");
-      const pauseBtn = document.getElementById("pause-btn");
-      const resetBtn = document.getElementById("reset-btn");
-
-      startBtn.addEventListener("click", () => {
-        if (!isPlaying) {
-          initGame();
-          isPlaying = true;
-          isPaused = false;
-          startBtn.textContent = "Restart Game";
-          pauseBtn.disabled = false;
-          pauseBtn.textContent = "Pause";
-          requestAnimationFrame(gameLoop);
-        } else if (isPaused) {
-          isPaused = false;
-          pauseBtn.textContent = "Pause";
-          requestAnimationFrame(gameLoop);
-        }
-      });
-
-      pauseBtn.addEventListener("click", () => {
-        isPaused = !isPaused;
-        pauseBtn.textContent = isPaused ? "Resume" : "Pause";
-        if (!isPaused) {
-          requestAnimationFrame(gameLoop);
-        }
-      });
-
-      resetBtn.addEventListener("click", () => {
-        initGame();
-        isPaused = false;
-        pauseBtn.textContent = "Pause";
-      });
-
-      function drawAds() {
-        if (typeof ctx.drawHTML === "function") {
-          try {
-            ctx.drawHTML(`<div style="color: #50fa7b; background: #282a36; padding: 4px; font-family: monospace; font-size: 11px;">AD: Enjoy free tools & retro games on BlueTEXT!</div>`, 10, canvas.height - 35);
-            return;
-          } catch(e) {}
-        }
-        ctx.save();
-        ctx.fillStyle = "#1e1e2e";
-        ctx.fillRect(10, canvas.height - 40, canvas.width - 20, 30);
-        ctx.strokeStyle = "#44475a";
-        ctx.lineWidth = 1;
-        ctx.strokeRect(10, canvas.height - 40, canvas.width - 20, 30);
-        ctx.fillStyle = "#50fa7b";
-        ctx.font = "bold 9px monospace";
-        ctx.fillText("ADVERTISEMENT", 20, canvas.height - 22);
-        ctx.fillStyle = "#f8f8f2";
-        ctx.font = "9px sans-serif";
-        ctx.fillText("Support BlueTEXT — keep our tools fast and completely ad-free!", 110, canvas.height - 22);
-        ctx.restore();
-      }
-
-      let lastTickTime = 0;
-
-      function update() {
-        if (!isPlaying || isPaused) return;
-
-        // Slow down snake updates (tick rate)
-        let now = Date.now();
-        if (now - lastTickTime < 110) return;
-        lastTickTime = now;
-
-        // Head movement
-        let head = { x: snake[0].x + dx, y: snake[0].y + dy };
-
-        // Wall collision
-        if (head.x < 0 || head.x >= canvas.width || head.y < 0 || head.y >= canvas.height - 40) {
-          isPlaying = false;
-          if (score > highScore) highScore = score;
-          return;
-        }
-
-        // Tail collision
-        for (let segment of snake) {
-          if (head.x === segment.x && head.y === segment.y) {
-            isPlaying = false;
-            if (score > highScore) highScore = score;
-            return;
-          }
-        }
-
-        // Add new head segment
-        snake.unshift(head);
-
-        // Check apple intersection
-        if (head.x === apple.x && head.y === apple.y) {
-          score += 10;
-          spawnApple();
-        } else {
-          snake.pop(); // standard step
-        }
-      }
-
-      function draw() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        if (!isPlaying) {
-          ctx.fillStyle = "#50fa7b";
-          ctx.font = "bold 24px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText("SNAKE CANVAS", canvas.width / 2, canvas.height / 2 - 20);
-          ctx.fillStyle = "#f8f8f2";
-          ctx.font = "14px sans-serif";
-          ctx.fillText("Click 'Start Game' to Begin", canvas.width / 2, canvas.height / 2 + 20);
-          drawAds();
-          return;
-        }
-
-        // Draw Snake
-        for (let i = 0; i < snake.length; i++) {
-          ctx.fillStyle = i === 0 ? "#50fa7b" : "#8be9fd";
-          ctx.fillRect(snake[i].x, snake[i].y, grid - 1, grid - 1);
-        }
-
-        // Draw Apple
-        ctx.fillStyle = "#ff5555";
-        ctx.fillRect(apple.x, apple.y, grid - 1, grid - 1);
-
-        // Draw Info
-        ctx.fillStyle = "#f1fa8c";
-        ctx.font = "bold 14px sans-serif";
-        ctx.textAlign = "left";
-        ctx.fillText(`Score: ${score}`, 20, canvas.height - 18);
-        ctx.fillText(`High Score: ${highScore}`, 150, canvas.height - 18);
-
-        if (isPaused) {
-          ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-          ctx.fillStyle = "#ffb86c";
-          ctx.font = "bold 28px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText("PAUSED", canvas.width / 2, canvas.height / 2);
-        }
-
-        drawAds();
-      }
-
-      function gameLoop() {
-        update();
-        draw();
-        if (isPlaying && !isPaused) {
-          requestAnimationFrame(gameLoop);
-        }
-      }
-
-      draw();
+      window.addEventListener("resize", resize);
+      updateHud();
+      resize();
     })();
   </script>
 <script data-inline="js/app.js">

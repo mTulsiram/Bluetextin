@@ -1821,9 +1821,15 @@ nav[aria-label="Breadcrumb"] li:last-child {
       <div class="col-lg-8">
         <div class="card shadow-sm border mb-4">
           <div class="card-body p-2 bg-dark rounded text-center">
-            <canvas id="game-canvas" width="600" height="450" class="border rounded bg-black w-100" style="max-width: 600px; touch-action: none;"></canvas>
+            <canvas id="game-canvas" width="600" height="450" class="border rounded bg-black w-100" style="max-width: 600px; touch-action: none; aspect-ratio: 4 / 3; height: auto; display: block; margin: 0 auto;" aria-label="Alien Wave Defense game area" role="img"></canvas>
+            <div class="awd-touch" id="awd-touch" aria-label="Touch controls">
+              <button type="button" class="awd-tbtn" id="awd-left" aria-label="Move left"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button>
+              <button type="button" class="awd-tbtn awd-fire" id="awd-fire" aria-label="Fire"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 20V5M7 10l5-5 5 5"/></svg><span>Fire</span></button>
+              <button type="button" class="awd-tbtn" id="awd-right" aria-label="Move right"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></button>
+            </div>
           </div>
         </div>
+        <p id="awd-status" class="text-center small mb-3" aria-live="polite">Score 0 · Best 0 · Lives 3 · Level 1 — press Start to play.</p>
 
         <div class="d-flex flex-wrap gap-2 mb-4 justify-content-center">
           <button class="btn btn-primary" id="start-btn">Start Game</button>
@@ -1834,7 +1840,8 @@ nav[aria-label="Breadcrumb"] li:last-child {
             Import Game State
             <input type="file" id="import-file" accept=".json" aria-label="Load saved game file" style="display: none;">
           </label>
-          <button class="btn btn-warning" id="game-donate-btn">💖 Donate</button>
+          <button type="button" class="btn btn-outline-secondary" id="awd-sound-btn" aria-pressed="false"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 5L6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg> Sound: <span id="awd-sound-label">Off</span></button>
+          <button class="btn btn-warning" id="game-donate-btn"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 21s-7-4.4-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6c-2.5 4.6-9.5 9-9.5 9z"/></svg> Donate</button>
         </div>
       </div>
 
@@ -1843,9 +1850,12 @@ nav[aria-label="Breadcrumb"] li:last-child {
           <div class="card-body">
             <h2 class="h5 mb-3">Controls & Instructions</h2>
             <ul class="list-unstyled mb-0">
-              <li class="mb-2"><strong>Left / Right Arrow Keys</strong>: Move your ship left and right</li>
-              <li class="mb-2"><strong>Spacebar</strong>: Shoot lasers upwards</li>
-              <li class="mb-2"><strong>Goal</strong>: Destroy the entire grid of invading aliens before they descend to the bottom of the screen!</li>
+              <li class="mb-2"><strong>Left / Right Arrow Keys</strong> (or A / D): Move your ship left and right</li>
+              <li class="mb-2"><strong>Spacebar</strong> (or Up / W): Shoot lasers upwards</li>
+              <li class="mb-2"><strong>P or Esc</strong>: Pause / resume (the game also pauses when you switch tabs)</li>
+              <li class="mb-2"><strong>Touch</strong>: Use the Left, Fire and Right buttons under the game, or tap the game area to start</li>
+              <li class="mb-2"><strong>Lives</strong>: You have 3 ships. Dodge the falling alien bombs.</li>
+              <li class="mb-2"><strong>Goal</strong>: Destroy each alien wave before it reaches your ship. Waves get faster as levels rise. Your best score is saved in this browser.</li>
             </ul>
           </div>
         </div>
@@ -1907,304 +1917,394 @@ nav[aria-label="Breadcrumb"] li:last-child {
 
   
   
+  <style>
+    .awd-touch { display: none; justify-content: center; gap: 12px; margin-top: 10px; touch-action: none; user-select: none; -webkit-user-select: none; }
+    .awd-tbtn { flex: 1 1 0; max-width: 140px; min-height: 60px; border-radius: 12px; border: 2px solid #44475a; background: #282a36; color: #f8f8f2; display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; touch-action: none; -webkit-tap-highlight-color: transparent; }
+    .awd-tbtn.awd-fire { border-color: #ff5555; color: #ffb86c; }
+    .awd-tbtn.is-down { background: #44475a; }
+    @media (pointer: coarse), (max-width: 768px) { .awd-touch { display: flex; } }
+  </style>
   <script>
     (function() {
-      const canvas = document.getElementById("game-canvas");
-      const ctx = canvas.getContext("2d");
+      "use strict";
+      // ---------- Pure rules (no DOM) ----------
+      const W = 600, H = 450;
+      const PLAYER_Y = 380, PLAYER_W = 32, PLAYER_H = 14;
+      const INV_ROWS = 4, INV_COLS = 8, INV_W = 30, INV_H = 18, INV_PAD = 15;
+      const START_LIVES = 3;
 
-      // Game Variables
-      let score = 0;
-      let level = 1;
-      let isPlaying = false;
-      let isPaused = false;
-
-      let player = { x: 280, y: 380, w: 32, h: 14, speed: 5 };
-      let lasers = [];
-      let invaders = [];
-      let invaderDir = 1; // 1 = right, -1 = left
-      let invaderSpeed = 1;
-
-      const invRows = 4;
-      const invCols = 8;
-      const invWidth = 30;
-      const invHeight = 18;
-      const invPadding = 15;
-
-      function initInvaders() {
-        invaders = [];
-        invaderDir = 1;
-        invaderSpeed = 1 + level * 0.25;
-        for (let r = 0; r < invRows; r++) {
-          for (let c = 0; c < invCols; c++) {
-            invaders.push({
-              x: 60 + c * (invWidth + invPadding),
-              y: 50 + r * (invHeight + invPadding),
-              w: invWidth,
-              h: invHeight,
-              active: true
-            });
+      function pointInRect(px, py, r) {
+        return px > r.x && px < r.x + r.w && py > r.y && py < r.y + r.h;
+      }
+      function rectsOverlap(a, b) {
+        return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+      }
+      function scoreForKill(level) { return 20 * Math.max(1, level | 0); }
+      // Difficulty ramp: px/second horizontal speed, bomb interval, bomb speed. Capped to stay playable.
+      function levelParams(level, aliveFraction) {
+        const lv = Math.max(1, level | 0);
+        const af = Math.min(1, Math.max(0, isFinite(aliveFraction) ? aliveFraction : 1));
+        const base = Math.min(40 + (lv - 1) * 12, 130);
+        // Fewer aliens left -> slightly faster (up to +60%), still capped.
+        const speed = Math.min(base * (1 + (1 - af) * 0.6), 190);
+        return {
+          speed: speed,
+          bombInterval: Math.max(0.45, 1.8 - (lv - 1) * 0.15),
+          bombSpeed: Math.min(150 + (lv - 1) * 12, 260)
+        };
+      }
+      function makeInvaders() {
+        const out = [];
+        for (let r = 0; r < INV_ROWS; r++) for (let c = 0; c < INV_COLS; c++) {
+          out.push({ x: 60 + c * (INV_W + INV_PAD), y: 50 + r * (INV_H + INV_PAD), w: INV_W, h: INV_H, active: true });
+        }
+        return out;
+      }
+      // Moves the wave; returns { dir, reachedBottom }.
+      function stepInvaders(invaders, dir, speed, dt) {
+        let bounce = false;
+        for (const inv of invaders) {
+          if (!inv.active) continue;
+          inv.x += dir * speed * dt;
+          if ((dir > 0 && inv.x + inv.w > W - 15) || (dir < 0 && inv.x < 15)) bounce = true;
+        }
+        let reachedBottom = false;
+        if (bounce) {
+          dir = -dir;
+          for (const inv of invaders) {
+            if (!inv.active) continue;
+            inv.x = Math.min(Math.max(inv.x, 15), W - 15 - inv.w);
+            inv.y += 12;
           }
         }
+        for (const inv of invaders) if (inv.active && inv.y + inv.h >= PLAYER_Y) reachedBottom = true;
+        return { dir: dir, reachedBottom: reachedBottom };
+      }
+      // Laser vs invaders. Each laser kills at most one invader. Returns points gained and kill count.
+      function resolveLaserHits(lasers, invaders, level) {
+        let points = 0, kills = 0;
+        for (let j = lasers.length - 1; j >= 0; j--) {
+          const l = lasers[j];
+          for (const inv of invaders) {
+            if (inv.active && pointInRect(l.x, l.y, inv)) {
+              inv.active = false; lasers.splice(j, 1);
+              points += scoreForKill(level); kills++;
+              break;
+            }
+          }
+        }
+        return { points: points, kills: kills };
+      }
+      function num(v, d, lo, hi) { v = Number(v); if (!isFinite(v)) return d; return Math.min(Math.max(v, lo), hi); }
+      // Validates a loaded save; returns a clean state or null.
+      function sanitizeState(data) {
+        if (!data || typeof data !== "object" || !Array.isArray(data.invaders)) return null;
+        const invaders = data.invaders.slice(0, 200).map(i => ({
+          x: num(i && i.x, 15, 0, W - INV_W), y: num(i && i.y, 50, 0, PLAYER_Y - INV_H - 1),
+          w: INV_W, h: INV_H, active: !!(i && i.active)
+        }));
+        return {
+          score: Math.round(num(data.score, 0, 0, 1e9)),
+          level: Math.round(num(data.level, 1, 1, 999)),
+          lives: Math.round(num(data.lives, START_LIVES, 1, 9)),
+          playerX: num(data.player && data.player.x, 280, 10, W - PLAYER_W - 10),
+          invaders: invaders
+        };
+      }
+      const Rules = { W, H, pointInRect, rectsOverlap, scoreForKill, levelParams, makeInvaders, stepInvaders, resolveLaserHits, sanitizeState };
+      if (typeof globalThis !== "undefined") globalThis.AlienWaveRules = Rules;
+
+      // ---------- DOM / game ----------
+      const canvas = document.getElementById("game-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const HI_KEY = "bt_arcade_hi_alien-wave-defense", SOUND_KEY = "bt_arcade_sound";
+      function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
+
+      let score = 0, level = 1, lives = START_LIVES;
+      let hiScore = parseInt(store(HI_KEY), 10) || 0;
+      let newHigh = false, gameOver = false;
+      let isPlaying = false, isPaused = false, pauseReason = "";
+      const player = { x: 280, y: PLAYER_Y, w: PLAYER_W, h: PLAYER_H, speed: 300 };
+      let lasers = [], bombs = [], invaders = [], invaderDir = 1;
+      let laserCooldown = 0, bombTimer = 1.5, invuln = 0, rafId = 0, lastTs = 0;
+      let soundOn = store(SOUND_KEY) === "1", audioCtx = null;
+
+      const statusEl = document.getElementById("awd-status");
+      const startBtn = document.getElementById("start-btn");
+      const pauseBtn = document.getElementById("pause-btn");
+      const resetBtn = document.getElementById("reset-btn");
+      const soundBtn = document.getElementById("awd-sound-btn");
+      const soundLabel = document.getElementById("awd-sound-label");
+
+      // High-DPI canvas: keep the 600x450 logical coordinate system.
+      function fitCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 3);
+        const cssW = canvas.clientWidth || W;
+        const scale = (cssW / W) * dpr;
+        const pw = Math.round(W * scale), ph = Math.round(H * scale);
+        if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
+        ctx.setTransform(pw / W, 0, 0, ph / H, 0, 0);
+        draw();
       }
 
+      function beep(freq, dur, type) {
+        if (!soundOn) return;
+        try {
+          if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; audioCtx = new AC(); }
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const o = audioCtx.createOscillator(), g = audioCtx.createGain(), t = audioCtx.currentTime;
+          o.type = type || "square"; o.frequency.value = freq;
+          g.gain.setValueAtTime(0.06, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          o.connect(g); g.connect(audioCtx.destination); o.start(t); o.stop(t + dur + 0.02);
+        } catch (e) {}
+      }
+      function renderSound() {
+        if (!soundBtn) return;
+        soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+        if (soundLabel) soundLabel.textContent = soundOn ? "On" : "Off";
+      }
+      if (soundBtn) soundBtn.addEventListener("click", () => {
+        soundOn = !soundOn; store(SOUND_KEY, soundOn ? "1" : "0"); renderSound(); beep(660, 0.08);
+      });
+      renderSound();
+
+      function setStatus(extra) {
+        if (!statusEl) return;
+        statusEl.textContent = "Score " + score + " · Best " + hiScore + " · Lives " + lives + " · Level " + level + (extra ? " — " + extra : "");
+      }
+
+      function initInvaders() {
+        invaders = makeInvaders(); invaderDir = 1; bombs = []; lasers = [];
+        bombTimer = levelParams(level, 1).bombInterval;
+      }
       function initGame() {
-        score = 0;
-        level = 1;
-        player.x = 280;
-        lasers = [];
+        score = 0; level = 1; lives = START_LIVES; newHigh = false; gameOver = false;
+        player.x = 280; laserCooldown = 0; invuln = 0;
         initInvaders();
       }
+      function stopLoop() { if (rafId) cancelAnimationFrame(rafId); rafId = 0; }
+      function startLoop() { stopLoop(); lastTs = 0; rafId = requestAnimationFrame(gameLoop); }
 
-      let keys = {};
-      window.addEventListener("keydown", e => { keys[e.code] = true; });
+      function updateButtons() {
+        startBtn.textContent = isPlaying ? "Restart Game" : "Start Game";
+        pauseBtn.disabled = !isPlaying;
+        pauseBtn.textContent = isPaused ? "Resume" : "Pause";
+      }
+      function startGame() {
+        initGame(); isPlaying = true; isPaused = false;
+        updateButtons(); setStatus("Game started"); beep(440, 0.1); startLoop();
+      }
+      function setPaused(p, reason) {
+        if (!isPlaying || isPaused === p) return;
+        isPaused = p; pauseReason = reason || "";
+        clearInput(); updateButtons();
+        if (p) { stopLoop(); draw(); setStatus("Paused"); } else { setStatus("Resumed"); startLoop(); }
+      }
+      function endGame() {
+        isPlaying = false; isPaused = false; gameOver = true; stopLoop();
+        if (score > hiScore) { hiScore = score; newHigh = true; store(HI_KEY, String(hiScore)); }
+        updateButtons(); beep(110, 0.5, "sawtooth");
+        setStatus("Game over" + (newHigh ? ". New high score!" : "")); draw();
+      }
+
+      // Input
+      const keys = {}; const touch = { left: false, right: false, fire: false };
+      function clearInput() { for (const k in keys) keys[k] = false; touch.left = touch.right = touch.fire = false;
+        document.querySelectorAll(".awd-tbtn.is-down").forEach(b => b.classList.remove("is-down")); }
+      const GAME_KEYS = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Space"];
+      function isFormField(el) { return el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)); }
+      window.addEventListener("keydown", e => {
+        if (isFormField(e.target)) return;
+        if ((e.code === "KeyP" || e.code === "Escape") && isPlaying) { e.preventDefault(); setPaused(!isPaused, "key"); return; }
+        if (isPlaying && !isPaused && GAME_KEYS.indexOf(e.code) !== -1) e.preventDefault();
+        keys[e.code] = true;
+      });
       window.addEventListener("keyup", e => { keys[e.code] = false; });
+      window.addEventListener("blur", () => { clearInput(); setPaused(true, "blur"); });
+      document.addEventListener("visibilitychange", () => { if (document.hidden) { clearInput(); setPaused(true, "hidden"); } });
+
+      function bindTouch(id, prop) {
+        const b = document.getElementById(id); if (!b) return;
+        const down = e => { e.preventDefault(); touch[prop] = true; b.classList.add("is-down"); try { b.setPointerCapture(e.pointerId); } catch (x) {} };
+        const up = () => { touch[prop] = false; b.classList.remove("is-down"); };
+        b.addEventListener("pointerdown", down);
+        ["pointerup", "pointercancel", "lostpointercapture"].forEach(t => b.addEventListener(t, up));
+        b.addEventListener("contextmenu", e => e.preventDefault());
+      }
+      bindTouch("awd-left", "left"); bindTouch("awd-right", "right"); bindTouch("awd-fire", "fire");
+      canvas.addEventListener("pointerdown", e => {
+        if (!isPlaying) { e.preventDefault(); startGame(); }
+        else if (isPaused) { e.preventDefault(); setPaused(false); }
+      });
 
       // Donate trigger
       document.getElementById("game-donate-btn").addEventListener("click", () => {
         const modalEl = document.getElementById("donateModal");
-        if (modalEl) {
-          const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
-          modal.show();
-        }
+        if (modalEl && window.bootstrap) bootstrap.Modal.getOrCreateInstance(modalEl).show();
       });
 
-      // Save State
+      // Save State (same format as before, plus lives)
       document.getElementById("save-btn").addEventListener("click", () => {
-        const state = {
-          score,
-          level,
-          player: { x: player.x },
-          invaders: invaders.map(i => ({ x: i.x, y: i.y, active: i.active }))
-        };
+        const state = { score, level, lives, player: { x: player.x }, invaders: invaders.map(i => ({ x: i.x, y: i.y, active: i.active })) };
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
-        a.href = url;
-        a.download = `alien-wave-defense-state.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+        a.href = url; a.download = "alien-wave-defense-state.json";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
       });
 
       // Import State
       document.getElementById("import-file").addEventListener("change", e => {
-        const file = e.target.files[0];
+        const input = e.target, file = input.files[0];
         if (!file) return;
         const reader = new FileReader();
         reader.onload = evt => {
-          try {
-            const data = JSON.parse(evt.target.result);
-            if (data.score !== undefined && data.invaders !== undefined) {
-              score = data.score;
-              level = data.level || 1;
-              if (data.player) player.x = data.player.x;
-              invaders = data.invaders;
-              alert("Game State Loaded!");
-              if (!isPlaying) {
-                isPlaying = true;
-                requestAnimationFrame(gameLoop);
-              }
-            }
-          } catch (err) {
-            alert("Invalid save file.");
-          }
+          let st = null;
+          try { st = sanitizeState(JSON.parse(evt.target.result)); } catch (err) { st = null; }
+          input.value = "";
+          if (!st) { alert("Invalid save file."); return; }
+          score = st.score; level = st.level; lives = st.lives; player.x = st.playerX;
+          invaders = st.invaders; invaderDir = 1; lasers = []; bombs = [];
+          bombTimer = levelParams(level, 1).bombInterval; laserCooldown = 0; invuln = 0;
+          gameOver = false; newHigh = false;
+          if (!invaders.some(i => i.active)) initInvaders();
+          isPlaying = true; isPaused = true; updateButtons(); draw();
+          setStatus("Game state loaded. Press Resume, P or tap the game to continue.");
         };
         reader.readAsText(file);
       });
 
-      // Buttons
-      const startBtn = document.getElementById("start-btn");
-      const pauseBtn = document.getElementById("pause-btn");
-      const resetBtn = document.getElementById("reset-btn");
-
-      startBtn.addEventListener("click", () => {
-        if (!isPlaying) {
-          initGame();
-          isPlaying = true;
-          isPaused = false;
-          startBtn.textContent = "Restart Game";
-          pauseBtn.disabled = false;
-          pauseBtn.textContent = "Pause";
-          requestAnimationFrame(gameLoop);
-        } else if (isPaused) {
-          isPaused = false;
-          pauseBtn.textContent = "Pause";
-          requestAnimationFrame(gameLoop);
-        }
-      });
-
-      pauseBtn.addEventListener("click", () => {
-        isPaused = !isPaused;
-        pauseBtn.textContent = isPaused ? "Resume" : "Pause";
-        if (!isPaused) {
-          requestAnimationFrame(gameLoop);
-        }
-      });
-
+      startBtn.addEventListener("click", startGame);
+      pauseBtn.addEventListener("click", () => setPaused(!isPaused, "button"));
       resetBtn.addEventListener("click", () => {
-        initGame();
-        isPaused = false;
-        pauseBtn.textContent = "Pause";
+        stopLoop(); initGame(); isPlaying = false; isPaused = false; gameOver = false;
+        clearInput(); updateButtons(); setStatus("Reset. Press Start to play."); draw();
       });
 
       function drawAds() {
-        if (typeof ctx.drawHTML === "function") {
-          try {
-            ctx.drawHTML(`<div style="color: #ff5555; background: #282a36; padding: 4px; font-family: monospace; font-size: 11px;">AD: Support BlueTEXT! Play retro ad-free!</div>`, 10, canvas.height - 35);
-            return;
-          } catch(e) {}
-        }
         ctx.save();
-        ctx.fillStyle = "#1e1e2e";
-        ctx.fillRect(10, canvas.height - 40, canvas.width - 20, 30);
-        ctx.strokeStyle = "#44475a";
-        ctx.lineWidth = 1;
-        ctx.strokeRect(10, canvas.height - 40, canvas.width - 20, 30);
-        ctx.fillStyle = "#ff5555";
-        ctx.font = "bold 9px monospace";
-        ctx.fillText("ADVERTISEMENT", 20, canvas.height - 22);
-        ctx.fillStyle = "#f8f8f2";
-        ctx.font = "9px sans-serif";
-        ctx.fillText("Support BlueTEXT — keep our tools fast and completely ad-free!", 110, canvas.height - 22);
+        ctx.fillStyle = "#1e1e2e"; ctx.fillRect(10, H - 40, W - 20, 30);
+        ctx.strokeStyle = "#44475a"; ctx.lineWidth = 1; ctx.strokeRect(10, H - 40, W - 20, 30);
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#ff5555"; ctx.font = "bold 9px monospace"; ctx.fillText("ADVERTISEMENT", 20, H - 22);
+        ctx.fillStyle = "#f8f8f2"; ctx.font = "9px sans-serif";
+        ctx.fillText("Support BlueTEXT — keep our tools fast and completely ad-free!", 110, H - 22);
         ctx.restore();
       }
 
-      let lastLaserTime = 0;
-
-      function update() {
+      function update(dt) {
         if (!isPlaying || isPaused) return;
+        const left = keys.ArrowLeft || keys.KeyA || touch.left;
+        const right = keys.ArrowRight || keys.KeyD || touch.right;
+        const fire = keys.Space || keys.ArrowUp || keys.KeyW || touch.fire;
+        if (left) player.x -= player.speed * dt;
+        if (right) player.x += player.speed * dt;
+        player.x = Math.min(Math.max(player.x, 10), W - player.w - 10);
 
-        // Player movement
-        if (keys["ArrowLeft"] && player.x > 10) {
-          player.x -= player.speed;
+        laserCooldown -= dt;
+        if (fire && laserCooldown <= 0) {
+          lasers.push({ x: player.x + player.w / 2, y: player.y, speed: -360 });
+          laserCooldown = 0.4; beep(880, 0.05);
         }
-        if (keys["ArrowRight"] && player.x < canvas.width - player.w - 10) {
-          player.x += player.speed;
-        }
+        for (let i = lasers.length - 1; i >= 0; i--) { lasers[i].y += lasers[i].speed * dt; if (lasers[i].y < 0) lasers.splice(i, 1); }
 
-        // Shoot lasers
-        if (keys["Space"] && Date.now() - lastLaserTime > 400) {
-          lasers.push({ x: player.x + player.w / 2, y: player.y, speed: -6 });
-          lastLaserTime = Date.now();
-        }
+        const total = invaders.length || 1;
+        const alive = invaders.filter(i => i.active);
+        const p = levelParams(level, alive.length / total);
+        const st = stepInvaders(invaders, invaderDir, p.speed, dt);
+        invaderDir = st.dir;
+        if (st.reachedBottom) { lives = 0; endGame(); return; }
 
-        // Move lasers
-        for (let i = lasers.length - 1; i >= 0; i--) {
-          let l = lasers[i];
-          l.y += l.speed;
-          if (l.y < 0) {
-            lasers.splice(i, 1);
+        // Alien bombs from a random bottom-most alien in a column
+        bombTimer -= dt;
+        if (bombTimer <= 0 && alive.length) {
+          const shooter = alive[Math.floor(Math.random() * alive.length)];
+          bombs.push({ x: shooter.x + shooter.w / 2 - 2, y: shooter.y + shooter.h, w: 4, h: 10, speed: p.bombSpeed });
+          bombTimer = p.bombInterval * (0.6 + Math.random() * 0.8);
+        }
+        invuln = Math.max(0, invuln - dt);
+        for (let i = bombs.length - 1; i >= 0; i--) {
+          const b = bombs[i]; b.y += b.speed * dt;
+          if (b.y > PLAYER_Y + 30) { bombs.splice(i, 1); continue; }
+          if (invuln <= 0 && rectsOverlap(b, player)) {
+            bombs.splice(i, 1); lives--; invuln = 1.5; beep(160, 0.25, "sawtooth");
+            if (lives <= 0) { endGame(); return; }
+            setStatus("Ship hit!");
           }
         }
 
-        // Move Invaders
-        let bounce = false;
-        for (let inv of invaders) {
-          if (!inv.active) continue;
-          inv.x += invaderDir * invaderSpeed;
+        const hit = resolveLaserHits(lasers, invaders, level);
+        if (hit.kills) { score += hit.points; beep(320, 0.06, "triangle"); }
 
-          if (inv.x + inv.w > canvas.width - 15 || inv.x < 15) {
-            bounce = true;
-          }
-        }
-
-        if (bounce) {
-          invaderDir = -invaderDir;
-          for (let inv of invaders) {
-            if (!inv.active) continue;
-            inv.y += 12; // Slide down on walls
-
-            if (inv.y + inv.h > player.y) {
-              isPlaying = false;
-            }
-          }
-        }
-
-        // Laser - Invader Collision check
-        let activeCount = 0;
-        for (let inv of invaders) {
-          if (!inv.active) continue;
-          activeCount++;
-
-          for (let j = lasers.length - 1; j >= 0; j--) {
-            let l = lasers[j];
-            if (l.x > inv.x && l.x < inv.x + inv.w && l.y > inv.y && l.y < inv.y + inv.h) {
-              inv.active = false;
-              lasers.splice(j, 1);
-              score += 20 * level;
-            }
-          }
-        }
-
-        // Clear Level if all invaders destroyed
-        if (activeCount === 0) {
-          level++;
-          initInvaders();
+        if (!invaders.some(i => i.active)) {
+          level++; initInvaders(); beep(523, 0.15); beep(784, 0.2);
+          setStatus("Wave cleared! Level " + level);
         }
       }
 
       function draw() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
         if (!isPlaying) {
-          ctx.fillStyle = "#ff5555";
-          ctx.font = "bold 24px sans-serif";
           ctx.textAlign = "center";
-          ctx.fillText("ALIEN WAVE DEFENSE", canvas.width / 2, canvas.height / 2 - 20);
-          ctx.fillStyle = "#f8f8f2";
-          ctx.font = "14px sans-serif";
-          ctx.fillText("Click 'Start Game' to Begin", canvas.width / 2, canvas.height / 2 + 20);
+          ctx.fillStyle = "#ff5555"; ctx.font = "bold 24px sans-serif";
+          ctx.fillText(gameOver ? "GAME OVER" : "ALIEN WAVE DEFENSE", W / 2, H / 2 - 40);
+          ctx.fillStyle = "#f8f8f2"; ctx.font = "14px sans-serif";
+          if (gameOver) {
+            ctx.fillText("Score: " + score + "   Best: " + hiScore, W / 2, H / 2 - 8);
+            if (newHigh) { ctx.fillStyle = "#f1fa8c"; ctx.font = "bold 16px sans-serif"; ctx.fillText("New high score!", W / 2, H / 2 + 18); ctx.fillStyle = "#f8f8f2"; ctx.font = "14px sans-serif"; }
+            ctx.fillText("Press Start or tap here to play again", W / 2, H / 2 + 44);
+          } else {
+            ctx.fillText("Press Start or tap here to begin", W / 2, H / 2);
+            ctx.fillText("Best: " + hiScore, W / 2, H / 2 + 24);
+          }
           drawAds();
           return;
         }
-
-        // Draw Player Ship
-        ctx.fillStyle = "#50fa7b";
-        ctx.fillRect(player.x, player.y, player.w, player.h);
-
-        // Draw Lasers
+        // Player ship (blinks while invulnerable)
+        if (invuln <= 0 || Math.floor(invuln * 10) % 2 === 0) {
+          ctx.fillStyle = "#50fa7b";
+          ctx.fillRect(player.x, player.y, player.w, player.h);
+          ctx.fillRect(player.x + player.w / 2 - 3, player.y - 6, 6, 6);
+        }
         ctx.fillStyle = "#f1fa8c";
-        for (let l of lasers) {
-          ctx.fillRect(l.x - 1, l.y, 2, 8);
-        }
-
-        // Draw Invaders
+        for (const l of lasers) ctx.fillRect(l.x - 1, l.y, 2, 8);
+        ctx.fillStyle = "#ff5555";
+        for (const b of bombs) ctx.fillRect(b.x, b.y, b.w, b.h);
         ctx.fillStyle = "#ff79c6";
-        for (let inv of invaders) {
-          if (inv.active) {
-            ctx.fillRect(inv.x, inv.y, inv.w, inv.h);
-          }
-        }
+        for (const inv of invaders) if (inv.active) ctx.fillRect(inv.x, inv.y, inv.w, inv.h);
 
-        // Draw Info
-        ctx.fillStyle = "#8be9fd";
-        ctx.font = "bold 14px sans-serif";
-        ctx.textAlign = "left";
-        ctx.fillText(`Score: ${score}`, 20, 25);
-        ctx.fillText(`Level: ${level}`, 150, 25);
+        ctx.fillStyle = "#8be9fd"; ctx.font = "bold 14px sans-serif"; ctx.textAlign = "left";
+        ctx.fillText("Score: " + score + "  (Best: " + Math.max(hiScore, score) + ")", 20, 25);
+        ctx.fillText("Level: " + level, 300, 25);
+        ctx.fillText("Lives: " + lives, 420, 25);
 
         if (isPaused) {
-          ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-          ctx.fillStyle = "#ffb86c";
-          ctx.font = "bold 28px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText("PAUSED", canvas.width / 2, canvas.height / 2);
+          ctx.fillStyle = "rgba(0, 0, 0, 0.6)"; ctx.fillRect(0, 0, W, H);
+          ctx.textAlign = "center"; ctx.fillStyle = "#ffb86c"; ctx.font = "bold 28px sans-serif";
+          ctx.fillText("PAUSED", W / 2, H / 2 - 10);
+          ctx.fillStyle = "#f8f8f2"; ctx.font = "14px sans-serif";
+          ctx.fillText("Press P, Esc, Resume or tap to continue", W / 2, H / 2 + 20);
         }
-
         drawAds();
       }
 
-      function gameLoop() {
-        update();
+      function gameLoop(ts) {
+        rafId = 0;
+        let dt = lastTs ? (ts - lastTs) / 1000 : 1 / 60;
+        lastTs = ts;
+        if (!isFinite(dt) || dt < 0) dt = 1 / 60;
+        dt = Math.min(dt, 0.05); // clamp after tab switches / hitches
+        update(dt);
         draw();
-        if (isPlaying && !isPaused) {
-          requestAnimationFrame(gameLoop);
-        }
+        if (isPlaying && !isPaused) rafId = requestAnimationFrame(gameLoop);
       }
 
-      draw();
+      window.addEventListener("resize", fitCanvas);
+      updateButtons(); setStatus("Press Start to play.");
+      fitCanvas();
     })();
   </script>
 <script data-inline="js/app.js">

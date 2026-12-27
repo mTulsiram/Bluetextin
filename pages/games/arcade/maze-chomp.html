@@ -1821,7 +1821,18 @@ nav[aria-label="Breadcrumb"] li:last-child {
       <div class="col-lg-8">
         <div class="card shadow-sm border mb-4">
           <div class="card-body p-2 bg-dark rounded text-center">
-            <canvas id="game-canvas" width="600" height="450" class="border rounded bg-black w-100" style="max-width: 600px; touch-action: none;"></canvas>
+            <div class="mc-hud" aria-hidden="true"><span>Score <b id="mc-score">0</b></span><span>Best <b id="mc-hi">0</b></span><span>Lives <b id="mc-lives">3</b></span><span>Level <b id="mc-level">1</b></span></div>
+            <div class="mc-wrap" id="mc-wrap">
+            <canvas id="game-canvas" width="600" height="450" class="border rounded bg-black w-100" style="max-width: 600px; touch-action: none;" tabindex="0" aria-label="Maze Chomp game area. Use arrow keys, WASD, swipe or the on-screen pad to steer."></canvas>
+            </div>
+            <p id="mc-status" class="mc-status" aria-live="polite" role="status">Press Start Game to play.</p>
+            <div class="mc-touch" id="mc-touch" aria-label="Touch controls">
+              <button type="button" class="mc-pad" data-dir="up" aria-label="Up"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><path d="M12 5l7 9H5z" fill="currentColor"/></svg></button>
+              <button type="button" class="mc-pad" data-dir="left" aria-label="Left"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><path d="M5 12l9-7v14z" fill="currentColor"/></svg></button>
+              <button type="button" class="mc-pad" data-dir="pause" aria-label="Pause or resume"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" focusable="false"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg></button>
+              <button type="button" class="mc-pad" data-dir="right" aria-label="Right"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><path d="M19 12l-9 7V5z" fill="currentColor"/></svg></button>
+              <button type="button" class="mc-pad" data-dir="down" aria-label="Down"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><path d="M12 19l-7-9h14z" fill="currentColor"/></svg></button>
+            </div>
           </div>
         </div>
 
@@ -1829,12 +1840,13 @@ nav[aria-label="Breadcrumb"] li:last-child {
           <button class="btn btn-primary" id="start-btn">Start Game</button>
           <button class="btn btn-secondary" id="pause-btn" disabled>Pause</button>
           <button class="btn btn-danger" id="reset-btn">Reset</button>
+          <button class="btn btn-secondary" id="sound-btn" type="button" aria-pressed="false"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg> <span id="sound-label">Sound: Off</span></button>
           <button class="btn btn-success" id="save-btn">Save Game State</button>
           <label class="btn btn-info mb-0 text-white" style="cursor: pointer;">
             Import Game State
             <input type="file" id="import-file" accept=".json" aria-label="Load saved game file" style="display: none;">
           </label>
-          <button class="btn btn-warning" id="game-donate-btn">💖 Donate</button>
+          <button class="btn btn-warning" id="game-donate-btn"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 21s-7-4.5-9.5-9A5 5 0 0 1 12 6a5 5 0 0 1 9.5 6C19 16.5 12 21 12 21z"/></svg> Donate</button>
         </div>
       </div>
 
@@ -1843,8 +1855,11 @@ nav[aria-label="Breadcrumb"] li:last-child {
           <div class="card-body">
             <h2 class="h5 mb-3">Controls & Instructions</h2>
             <ul class="list-unstyled mb-0">
-              <li class="mb-2"><strong>Up / Down / Left / Right Arrow Keys</strong>: Steer Chomper through the maze</li>
-              <li class="mb-2"><strong>Goal</strong>: Eat all the little yellow dots while dodging the red and pink chasers!</li>
+              <li class="mb-2"><strong>Arrow keys or W A S D</strong>: Steer Chomper through the maze</li>
+              <li class="mb-2"><strong>P or Esc</strong>: Pause / resume (the game also pauses when you switch tabs)</li>
+              <li class="mb-2"><strong>Touch</strong>: Swipe on the maze or use the on-screen arrow pad below it</li>
+              <li class="mb-2"><strong>Goal</strong>: Eat every dot to clear the level while dodging the red and pink chasers. Each level is faster. You have 3 lives.</li>
+              <li class="mb-2"><strong>Sound</strong>: Off by default; use the Sound button to turn on short beeps.</li>
             </ul>
           </div>
         </div>
@@ -1906,23 +1921,25 @@ nav[aria-label="Breadcrumb"] li:last-child {
 
   
   
+  <style>
+    .mc-hud{display:flex;justify-content:center;gap:1rem;flex-wrap:wrap;color:#8be9fd;font:600 .95rem/1.4 system-ui,sans-serif;margin-bottom:.35rem}
+    .mc-hud b{color:#f8f8f2}
+    .mc-wrap{width:100%;max-width:600px;margin:0 auto}
+    .mc-wrap canvas{display:block;width:100%;height:auto;aspect-ratio:4/3}
+    .mc-status{color:#f8f8f2;margin:.4rem 0 0;font-size:.9rem;min-height:1.3em}
+    .mc-touch{display:none;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,56px);gap:6px;justify-content:center;margin:.6rem auto 0;touch-action:none;user-select:none;-webkit-user-select:none}
+    .mc-touch .mc-pad{touch-action:none;border:1px solid #44475a;border-radius:12px;background:#282a36;color:#f8f8f2;display:flex;align-items:center;justify-content:center}
+    .mc-touch .mc-pad:active,.mc-touch .mc-pad.is-down{background:#44475a}
+    .mc-touch [data-dir=up]{grid-column:2;grid-row:1}.mc-touch [data-dir=left]{grid-column:1;grid-row:2}.mc-touch [data-dir=pause]{grid-column:2;grid-row:2}.mc-touch [data-dir=right]{grid-column:3;grid-row:2}.mc-touch [data-dir=down]{grid-column:2;grid-row:3}
+    @media (pointer:coarse),(max-width:768px){.mc-touch{display:grid}}
+  </style>
   <script>
     (function() {
-      const canvas = document.getElementById("game-canvas");
-      const ctx = canvas.getContext("2d");
-
-      // Game Variables
-      let score = 0;
-      let lives = 3;
-      let isPlaying = false;
-      let isPaused = false;
-
-      const tileSize = 25;
-      const mapCols = 24;
-      const mapRows = 15;
-
-      // 1 = wall, 0 = dot, 2 = empty
-      let maze = [
+      "use strict";
+      // ---------- Pure core rules (no DOM) ----------
+      const COLS = 24, ROWS = 15, TILE = 25;
+      const WALL = 1, DOT = 0, EMPTY = 2;
+      const BASE_MAZE = [
         [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
         [1,0,0,0,0,1,0,0,0,0,0,1,1,0,0,0,0,0,1,0,0,0,0,1],
         [1,0,1,1,0,1,0,1,1,1,0,1,1,0,1,1,1,0,1,0,1,1,0,1],
@@ -1939,298 +1956,352 @@ nav[aria-label="Breadcrumb"] li:last-child {
         [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],
         [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
       ];
+      const START = { x: 1, y: 1 };
+      const CHASER_STARTS = [{ x: 10, y: 6, color: "#ff5555" }, { x: 12, y: 6, color: "#ff79c6" }];
+      const DIRS = [{ dx: 1, dy: 0 }, { dx: -1, dy: 0 }, { dx: 0, dy: 1 }, { dx: 0, dy: -1 }];
 
-      let originalMaze = JSON.parse(JSON.stringify(maze));
+      function cloneMaze(m) { return m.map(r => r.slice()); }
+      function isOpen(maze, x, y) { return !!(maze[y] && maze[y][x] !== undefined && maze[y][x] !== WALL); }
+      function countDots(maze) { let n = 0; for (const r of maze) for (const t of r) if (t === DOT) n++; return n; }
+      // Player tile step interval (ms): faster each level, capped.
+      function playerStepMs(level) { return Math.max(130, 220 - (level - 1) * 15); }
+      // Chasers are slower than the player at level 1, approach parity at cap.
+      function chaserStepMs(level) { return Math.max(150, 300 - (level - 1) * 25); }
+      // Probability chaser heads toward player instead of wandering.
+      function chaseBias(level) { return Math.min(0.6, 0.2 + (level - 1) * 0.08); }
+      function dotPoints(level) { return 10 + (level - 1) * 2; }
+      // Returns true if player and chaser share a tile, or swapped tiles this step (pass-through).
+      function collides(p, pPrev, c, cPrev) {
+        if (p.x === c.x && p.y === c.y) return true;
+        return !!(pPrev && cPrev && pPrev.x === c.x && pPrev.y === c.y && cPrev.x === p.x && cPrev.y === p.y);
+      }
+      function stepPlayer(maze, p) {
+        if ((p.nextDirX || p.nextDirY) && isOpen(maze, p.x + p.nextDirX, p.y + p.nextDirY)) { p.dirX = p.nextDirX; p.dirY = p.nextDirY; }
+        if (isOpen(maze, p.x + p.dirX, p.y + p.dirY)) { p.x += p.dirX; p.y += p.dirY; return true; }
+        p.dirX = 0; p.dirY = 0; return false;
+      }
+      function eatAt(maze, x, y) { if (maze[y] && maze[y][x] === DOT) { maze[y][x] = EMPTY; return true; } return false; }
+      function chooseChaserDir(maze, c, target, bias, rnd) {
+        let opts = DIRS.filter(d => isOpen(maze, c.x + d.dx, c.y + d.dy));
+        if (!opts.length) return null;
+        const noReverse = opts.filter(d => !(d.dx === -c.dirX && d.dy === -c.dirY));
+        if (noReverse.length) opts = noReverse;
+        if (target && rnd() < bias) {
+          let best = opts[0], bd = Infinity;
+          for (const d of opts) { const dist = Math.abs(c.x + d.dx - target.x) + Math.abs(c.y + d.dy - target.y); if (dist < bd) { bd = dist; best = d; } }
+          return best;
+        }
+        return opts[Math.floor(rnd() * opts.length)];
+      }
+      function stepChaser(maze, c, target, bias, rnd) {
+        const d = chooseChaserDir(maze, c, target, bias, rnd);
+        if (d) { c.x += d.dx; c.y += d.dy; c.dirX = d.dx; c.dirY = d.dy; }
+      }
+      function num(v, d, min, max) { v = Number(v); if (!Number.isFinite(v)) return d; return Math.min(max, Math.max(min, Math.round(v))); }
+      function validMaze(m) { return Array.isArray(m) && m.length === ROWS && m.every(r => Array.isArray(r) && r.length === COLS && r.every(t => t === 0 || t === 1 || t === 2)); }
 
-      let chomper = { x: 1, y: 1, dirX: 0, dirY: 0, nextDirX: 0, nextDirY: 0 };
-      let chasers = [
-        { x: 10, y: 6, color: "#ff5555", dirX: 1, dirY: 0 },
-        { x: 12, y: 6, color: "#ff79c6", dirX: -1, dirY: 0 }
-      ];
+      function newState() {
+        return {
+          score: 0, lives: 3, level: 1, maze: cloneMaze(BASE_MAZE),
+          chomper: { x: START.x, y: START.y, dirX: 0, dirY: 0, nextDirX: 0, nextDirY: 0, px: START.x, py: START.y },
+          chasers: CHASER_STARTS.map(c => ({ x: c.x, y: c.y, color: c.color, dirX: 0, dirY: 0, px: c.x, py: c.y })),
+          pAcc: 0, cAcc: 0, mode: "idle", invuln: 0
+        };
+      }
+      function resetPositions(s) {
+        Object.assign(s.chomper, { x: START.x, y: START.y, dirX: 0, dirY: 0, nextDirX: 0, nextDirY: 0, px: START.x, py: START.y });
+        s.chasers.forEach((c, i) => Object.assign(c, { x: CHASER_STARTS[i].x, y: CHASER_STARTS[i].y, dirX: 0, dirY: 0, px: CHASER_STARTS[i].x, py: CHASER_STARTS[i].y }));
+        s.pAcc = 0; s.cAcc = 0; s.invuln = 1000;
+      }
+      // Advance state by dt ms. Returns list of events.
+      function tick(s, dt, rnd) {
+        const ev = [];
+        if (s.mode !== "playing") return ev;
+        dt = Math.min(Math.max(0, Number(dt) || 0), 100);
+        s.invuln = Math.max(0, s.invuln - dt);
+        s.pAcc += dt; s.cAcc += dt;
+        const pMs = playerStepMs(s.level), cMs = chaserStepMs(s.level);
+        let guard = 0;
+        while ((s.pAcc >= pMs || s.cAcc >= cMs) && guard++ < 8 && s.mode === "playing") {
+          const doP = s.pAcc >= pMs && (s.pAcc / pMs >= s.cAcc / cMs);
+          const pPrev = { x: s.chomper.x, y: s.chomper.y };
+          const cPrev = s.chasers.map(c => ({ x: c.x, y: c.y }));
+          if (doP) {
+            s.pAcc -= pMs; s.chomper.px = s.chomper.x; s.chomper.py = s.chomper.y;
+            stepPlayer(s.maze, s.chomper);
+            if (eatAt(s.maze, s.chomper.x, s.chomper.y)) { s.score += dotPoints(s.level); ev.push("eat"); }
+          } else {
+            s.cAcc -= cMs;
+            for (const c of s.chasers) { c.px = c.x; c.py = c.y; stepChaser(s.maze, c, s.chomper, chaseBias(s.level), rnd); }
+          }
+          if (s.invuln <= 0 && s.chasers.some((c, i) => collides(s.chomper, pPrev, c, cPrev[i]))) {
+            s.lives--; ev.push("hit");
+            if (s.lives <= 0) { s.lives = 0; s.mode = "over"; ev.push("over"); }
+            else resetPositions(s);
+            break;
+          }
+          if (countDots(s.maze) === 0) {
+            s.score += 100 * s.level; s.level++; s.maze = cloneMaze(BASE_MAZE); resetPositions(s); ev.push("level"); break;
+          }
+        }
+        return ev;
+      }
+      const Core = { COLS, ROWS, TILE, BASE_MAZE, cloneMaze, isOpen, countDots, playerStepMs, chaserStepMs, chaseBias, dotPoints, collides, stepPlayer, eatAt, chooseChaserDir, stepChaser, newState, resetPositions, tick, validMaze, num };
+      if (typeof window !== "undefined") window.MazeChompCore = Core;
 
-      function initGame() {
-        score = 0;
-        lives = 3;
-        maze = JSON.parse(JSON.stringify(originalMaze));
-        resetPositions();
+      // ---------- DOM / rendering ----------
+      const canvas = document.getElementById("game-canvas");
+      if (!canvas || !canvas.getContext) return;
+      const ctx = canvas.getContext("2d");
+      const W = 600, H = 450;
+      const $ = id => document.getElementById(id);
+      const startBtn = $("start-btn"), pauseBtn = $("pause-btn"), resetBtn = $("reset-btn");
+      const soundBtn = $("sound-btn"), soundLabel = $("sound-label"), statusEl = $("mc-status");
+      const HI_KEY = "bt_arcade_hi_maze-chomp", SOUND_KEY = "bt_arcade_sound";
+      function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+
+      let S = newState();
+      let paused = false, rafId = 0, lastT = 0, hi = num(store(HI_KEY), 0, 0, 1e9), newHi = false;
+      let soundOn = store(SOUND_KEY) === "1", actx = null;
+
+      function beep(freq, ms, type) {
+        if (!soundOn) return;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+          actx = actx || new AC(); if (actx.state === "suspended") actx.resume();
+          const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+          o.type = type || "square"; o.frequency.value = freq;
+          g.gain.setValueAtTime(0.05, t); g.gain.exponentialRampToValueAtTime(0.0001, t + ms / 1000);
+          o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + ms / 1000 + 0.02);
+        } catch (e) {}
+      }
+      function syncSound() { if (soundBtn) { soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false"); } if (soundLabel) soundLabel.textContent = "Sound: " + (soundOn ? "On" : "Off"); }
+      if (soundBtn) soundBtn.addEventListener("click", () => { soundOn = !soundOn; store(SOUND_KEY, soundOn ? "1" : "0"); syncSound(); beep(660, 60); });
+      syncSound();
+
+      function setupHiDPI() {
+        const dpr = Math.min(3, window.devicePixelRatio || 1);
+        const cssW = canvas.clientWidth || W;
+        const scale = Math.max(1, Math.round(cssW / W * dpr * 100) / 100);
+        canvas.width = Math.round(W * scale); canvas.height = Math.round(H * scale);
+        ctx.setTransform(scale, 0, 0, scale, 0, 0);
+        draw(1);
+      }
+      window.addEventListener("resize", setupHiDPI);
+
+      let lastStatus = "";
+      function say(msg) { if (statusEl && msg !== lastStatus) { statusEl.textContent = msg; lastStatus = msg; } }
+      function hud() {
+        const set = (id, v) => { const e = $(id); if (e) e.textContent = v; };
+        set("mc-score", S.score); set("mc-hi", hi); set("mc-lives", S.lives); set("mc-level", S.level);
+      }
+      function statusText() {
+        if (S.mode === "over") return "Game over. Final score " + S.score + (newHi ? ". New high score!" : ".") + " Press Start Game to play again.";
+        if (S.mode === "idle") return "Press Start Game to play.";
+        return (paused ? "Paused. " : "") + "Score " + S.score + ", lives " + S.lives + ", level " + S.level + ".";
       }
 
-      function resetPositions() {
-        chomper.x = 1;
-        chomper.y = 1;
-        chomper.dirX = 0;
-        chomper.dirY = 0;
-        chomper.nextDirX = 0;
-        chomper.nextDirY = 0;
-        chasers[0].x = 10;
-        chasers[0].y = 6;
-        chasers[1].x = 12;
-        chasers[1].y = 6;
+      function running() { return S.mode === "playing" && !paused; }
+      function stopLoop() { if (rafId) cancelAnimationFrame(rafId); rafId = 0; }
+      function startLoop() { stopLoop(); lastT = 0; rafId = requestAnimationFrame(loop); }
+      function loop(t) {
+        rafId = 0;
+        const dt = lastT ? t - lastT : 0; lastT = t;
+        if (running()) {
+          const ev = tick(S, dt, Math.random);
+          for (const e of ev) {
+            if (e === "eat") beep(880, 30);
+            else if (e === "hit") { beep(160, 250, "sawtooth"); say("Caught! Lives left: " + S.lives); }
+            else if (e === "level") { beep(1046, 200, "triangle"); say("Level " + S.level + "!"); }
+          }
+          if (S.score > hi) { hi = S.score; newHi = true; }
+          if (S.mode === "over") gameOver();
+          else if (!ev.includes("hit") && !ev.includes("level")) say(statusText());
+          hud();
+        }
+        draw(Math.min(1, S.chomper ? S.pAcc / playerStepMs(S.level) : 1));
+        if (running()) rafId = requestAnimationFrame(loop);
+      }
+      function gameOver() {
+        stopLoop(); paused = false;
+        if (newHi) store(HI_KEY, String(hi));
+        beep(220, 400, "triangle");
+        pauseBtn.disabled = true; pauseBtn.textContent = "Pause";
+        startBtn.textContent = "Start Game";
+        say(statusText()); hud();
+      }
+      function begin(state) {
+        S = state || newState(); S.mode = "playing"; paused = false; newHi = false;
+        if (!state) S.invuln = 0;
+        startBtn.textContent = "Restart Game"; pauseBtn.disabled = false; pauseBtn.textContent = "Pause";
+        hud(); say(statusText()); startLoop();
+        try { canvas.focus({ preventScroll: true }); } catch (e) {}
+      }
+      function setPaused(p) {
+        if (S.mode !== "playing" || paused === p) return;
+        paused = p; pauseBtn.textContent = p ? "Resume" : "Pause";
+        if (p) { stopLoop(); if (newHi) store(HI_KEY, String(hi)); draw(1); } else startLoop();
+        say(statusText());
       }
 
-      // Input Keys
+      startBtn.addEventListener("click", () => begin());
+      pauseBtn.addEventListener("click", () => setPaused(!paused));
+      resetBtn.addEventListener("click", () => {
+        stopLoop(); if (newHi) store(HI_KEY, String(hi));
+        S = newState(); paused = false; newHi = false;
+        startBtn.textContent = "Start Game"; pauseBtn.disabled = true; pauseBtn.textContent = "Pause";
+        hud(); say(statusText()); draw(1);
+      });
+      document.addEventListener("visibilitychange", () => { if (document.hidden) setPaused(true); });
+      window.addEventListener("blur", () => setPaused(true));
+
+      function steer(dx, dy) { if (S.mode !== "playing") return; if (paused) setPaused(false); S.chomper.nextDirX = dx; S.chomper.nextDirY = dy; }
+      const KEYMAP = { ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1], ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0] };
       window.addEventListener("keydown", e => {
-        if (!isPlaying || isPaused) return;
-        if (e.code === "ArrowUp")   { chomper.nextDirX = 0; chomper.nextDirY = -1; e.preventDefault(); }
-        if (e.code === "ArrowDown") { chomper.nextDirX = 0; chomper.nextDirY = 1; e.preventDefault(); }
-        if (e.code === "ArrowLeft") { chomper.nextDirX = -1; chomper.nextDirY = 0; e.preventDefault(); }
-        if (e.code === "ArrowRight"){ chomper.nextDirX = 1; chomper.nextDirY = 0; e.preventDefault(); }
+        const tg = e.target, tag = tg && tg.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (tg && tg.isContentEditable)) return;
+        if (S.mode !== "playing") return;
+        if (e.code === "KeyP" || e.code === "Escape") { setPaused(!paused); e.preventDefault(); return; }
+        const d = KEYMAP[e.code];
+        if (d) { e.preventDefault(); if (!paused) steer(d[0], d[1]); }
+        else if (e.code === "Space") e.preventDefault();
       });
 
+      // Touch pad
+      document.querySelectorAll("#mc-touch .mc-pad").forEach(b => {
+        b.addEventListener("pointerdown", e => {
+          e.preventDefault(); b.classList.add("is-down");
+          const d = b.dataset.dir;
+          if (d === "pause") { if (S.mode === "playing") setPaused(!paused); else begin(); return; }
+          if (S.mode !== "playing") begin();
+          steer(d === "left" ? -1 : d === "right" ? 1 : 0, d === "up" ? -1 : d === "down" ? 1 : 0);
+        });
+        ["pointerup", "pointercancel", "pointerleave"].forEach(t => b.addEventListener(t, () => b.classList.remove("is-down")));
+        b.addEventListener("contextmenu", e => e.preventDefault());
+      });
+      // Swipe / tap on canvas
+      let sw = null;
+      canvas.addEventListener("pointerdown", e => { sw = { x: e.clientX, y: e.clientY }; if (e.pointerType !== "mouse") e.preventDefault(); });
+      canvas.addEventListener("pointerup", e => {
+        if (!sw) return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y; sw = null;
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 20) { if (S.mode !== "playing") begin(); else if (paused) setPaused(false); return; }
+        if (Math.abs(dx) > Math.abs(dy)) steer(Math.sign(dx), 0); else steer(0, Math.sign(dy));
+      });
+      canvas.addEventListener("pointercancel", () => { sw = null; });
+
       // Donate trigger
-      document.getElementById("game-donate-btn").addEventListener("click", () => {
+      const donateBtn = $("game-donate-btn");
+      if (donateBtn) donateBtn.addEventListener("click", () => {
         const modalEl = document.getElementById("donateModal");
-        if (modalEl) {
-          const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
-          modal.show();
-        }
+        if (modalEl && window.bootstrap && bootstrap.Modal) bootstrap.Modal.getOrCreateInstance(modalEl).show();
       });
 
       // Save State
-      document.getElementById("save-btn").addEventListener("click", () => {
+      $("save-btn").addEventListener("click", () => {
         const state = {
-          score,
-          lives,
-          chomper: { x: chomper.x, y: chomper.y, dirX: chomper.dirX, dirY: chomper.dirY },
-          maze: maze,
-          chasers: chasers.map(g => ({ x: g.x, y: g.y, color: g.color }))
+          score: S.score, lives: S.lives, level: S.level,
+          chomper: { x: S.chomper.x, y: S.chomper.y, dirX: S.chomper.dirX, dirY: S.chomper.dirY },
+          maze: S.maze,
+          chasers: S.chasers.map(g => ({ x: g.x, y: g.y, color: g.color }))
         };
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
-        a.href = url;
-        a.download = `maze-chomp-state.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+        a.href = url; a.download = "maze-chomp-state.json";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
       });
 
       // Import State
-      document.getElementById("import-file").addEventListener("change", e => {
-        const file = e.target.files[0];
+      $("import-file").addEventListener("change", e => {
+        const input = e.target, file = input.files[0];
         if (!file) return;
         const reader = new FileReader();
         reader.onload = evt => {
+          input.value = "";
           try {
             const data = JSON.parse(evt.target.result);
-            if (data.score !== undefined && data.lives !== undefined) {
-              score = data.score;
-              lives = data.lives;
-              if (data.chomper) chomper = { ...chomper, ...data.chomper };
-              if (data.maze) maze = data.maze;
-              if (data.chasers) {
-                for (let i = 0; i < Math.min(chasers.length, data.chasers.length); i++) {
-                  chasers[i].x = data.chasers[i].x;
-                  chasers[i].y = data.chasers[i].y;
-                }
-              }
-              alert("Game State Loaded!");
-              if (!isPlaying) {
-                isPlaying = true;
-                requestAnimationFrame(gameLoop);
-              }
-            }
+            if (!data || data.score === undefined || data.lives === undefined) throw new Error("bad");
+            const s = newState();
+            s.score = num(data.score, 0, 0, 1e9); s.lives = num(data.lives, 3, 1, 9); s.level = num(data.level, 1, 1, 99);
+            if (validMaze(data.maze)) s.maze = cloneMaze(data.maze);
+            if (countDots(s.maze) === 0) s.maze = cloneMaze(BASE_MAZE);
+            const cx = num(data.chomper && data.chomper.x, START.x, 0, COLS - 1), cy = num(data.chomper && data.chomper.y, START.y, 0, ROWS - 1);
+            if (isOpen(s.maze, cx, cy)) Object.assign(s.chomper, { x: cx, y: cy, px: cx, py: cy });
+            if (Array.isArray(data.chasers)) s.chasers.forEach((c, i) => {
+              const g = data.chasers[i]; if (!g) return;
+              const gx = num(g.x, c.x, 0, COLS - 1), gy = num(g.y, c.y, 0, ROWS - 1);
+              if (isOpen(s.maze, gx, gy)) Object.assign(c, { x: gx, y: gy, px: gx, py: gy });
+            });
+            s.invuln = 1500;
+            begin(s);
+            say("Game state loaded. " + statusText());
           } catch (err) {
-            alert("Invalid save file.");
+            say("Could not load that file: it is not a valid Maze Chomp save.");
           }
         };
         reader.readAsText(file);
       });
 
-      // Buttons
-      const startBtn = document.getElementById("start-btn");
-      const pauseBtn = document.getElementById("pause-btn");
-      const resetBtn = document.getElementById("reset-btn");
-
-      startBtn.addEventListener("click", () => {
-        if (!isPlaying) {
-          initGame();
-          isPlaying = true;
-          isPaused = false;
-          startBtn.textContent = "Restart Game";
-          pauseBtn.disabled = false;
-          pauseBtn.textContent = "Pause";
-          requestAnimationFrame(gameLoop);
-        } else if (isPaused) {
-          isPaused = false;
-          pauseBtn.textContent = "Pause";
-          requestAnimationFrame(gameLoop);
-        }
-      });
-
-      pauseBtn.addEventListener("click", () => {
-        isPaused = !isPaused;
-        pauseBtn.textContent = isPaused ? "Resume" : "Pause";
-        if (!isPaused) {
-          requestAnimationFrame(gameLoop);
-        }
-      });
-
-      resetBtn.addEventListener("click", () => {
-        initGame();
-        isPaused = false;
-        pauseBtn.textContent = "Pause";
-      });
-
       function drawAds() {
-        if (typeof ctx.drawHTML === "function") {
-          try {
-            ctx.drawHTML(`<div style="color: #f1fa8c; background: #282a36; padding: 4px; font-family: monospace; font-size: 11px;">AD: Support BlueTEXT keeping us ad-free!</div>`, 10, canvas.height - 35);
-            return;
-          } catch(e) {}
-        }
         ctx.save();
-        ctx.fillStyle = "#1e1e2e";
-        ctx.fillRect(10, canvas.height - 40, canvas.width - 20, 30);
-        ctx.strokeStyle = "#44475a";
-        ctx.lineWidth = 1;
-        ctx.strokeRect(10, canvas.height - 40, canvas.width - 20, 30);
-        ctx.fillStyle = "#f1fa8c";
-        ctx.font = "bold 9px monospace";
-        ctx.fillText("ADVERTISEMENT", 20, canvas.height - 22);
-        ctx.fillStyle = "#f8f8f2";
-        ctx.font = "9px sans-serif";
-        ctx.fillText("Support BlueTEXT — keep our tools fast and completely ad-free!", 110, canvas.height - 22);
+        ctx.fillStyle = "#1e1e2e"; ctx.fillRect(10, H - 40, W - 20, 30);
+        ctx.strokeStyle = "#44475a"; ctx.lineWidth = 1; ctx.strokeRect(10, H - 40, W - 20, 30);
+        ctx.fillStyle = "#f1fa8c"; ctx.font = "bold 9px monospace"; ctx.textAlign = "left";
+        ctx.fillText("ADVERTISEMENT", 20, H - 22);
+        ctx.fillStyle = "#f8f8f2"; ctx.font = "9px sans-serif";
+        ctx.fillText("Support BlueTEXT — keep our tools fast and completely ad-free!", 110, H - 22);
         ctx.restore();
       }
-
-      let lastTickTime = 0;
-
-      function update() {
-        if (!isPlaying || isPaused) return;
-
-        // Run game tick slower (Chomper tile steps)
-        let now = Date.now();
-        if (now - lastTickTime < 240) return;
-        lastTickTime = now;
-
-        // Turn Chomper if requested & path is clear
-        let nextX = chomper.x + chomper.nextDirX;
-        let nextY = chomper.y + chomper.nextDirY;
-        if (maze[nextY] && maze[nextY][nextX] !== 1) {
-          chomper.dirX = chomper.nextDirX;
-          chomper.dirY = chomper.nextDirY;
-        }
-
-        // Move Chomper
-        let newX = chomper.x + chomper.dirX;
-        let newY = chomper.y + chomper.dirY;
-        if (maze[newY] && maze[newY][newX] !== 1) {
-          chomper.x = newX;
-          chomper.y = newY;
-        }
-
-        // Eat dots
-        if (maze[chomper.y] && maze[chomper.y][chomper.x] === 0) {
-          maze[chomper.y][chomper.x] = 2; // set to empty
-          score += 10;
-        }
-
-        // Move chasers
-        for (let g of chasers) {
-          let directions = [
-            { dx: 1, dy: 0 },
-            { dx: -1, dy: 0 },
-            { dx: 0, dy: 1 },
-            { dx: 0, dy: -1 }
-          ];
-
-          // Filter paths without walls
-          let validPaths = directions.filter(d => maze[g.y + d.dy] && maze[g.y + d.dy][g.x + d.dx] !== 1);
-          if (validPaths.length > 0) {
-            let choice = validPaths[Math.floor(Math.random() * validPaths.length)];
-            g.x += choice.dx;
-            g.y += choice.dy;
-          }
-
-          // Check hit
-          if (chomper.x === g.x && chomper.y === g.y) {
-            lives--;
-            resetPositions();
-            if (lives <= 0) {
-              isPlaying = false;
-            }
-          }
-        }
+      function lerp(a, b, t) { return a + (b - a) * t; }
+      function overlay(title, sub) {
+        ctx.fillStyle = "rgba(0,0,0,0.6)"; ctx.fillRect(0, 0, W, ROWS * TILE);
+        ctx.textAlign = "center"; ctx.fillStyle = "#ffb86c"; ctx.font = "bold 28px sans-serif";
+        ctx.fillText(title, W / 2, ROWS * TILE / 2 - 6);
+        if (sub) { ctx.fillStyle = "#f8f8f2"; ctx.font = "14px sans-serif"; ctx.fillText(sub, W / 2, ROWS * TILE / 2 + 22); }
       }
-
-      function draw() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        if (!isPlaying) {
-          ctx.fillStyle = "#f1fa8c";
-          ctx.font = "bold 24px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText("MAZE CHOMP", canvas.width / 2, canvas.height / 2 - 20);
-          ctx.fillStyle = "#f8f8f2";
-          ctx.font = "14px sans-serif";
-          ctx.fillText("Click 'Start Game' to Begin", canvas.width / 2, canvas.height / 2 + 20);
-          drawAds();
-          return;
+      function draw(t) {
+        t = Number.isFinite(t) ? Math.max(0, Math.min(1, t)) : 1;
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+        if (S.mode === "idle") {
+          ctx.fillStyle = "#f1fa8c"; ctx.font = "bold 24px sans-serif"; ctx.textAlign = "center";
+          ctx.fillText("MAZE CHOMP", W / 2, H / 2 - 20);
+          ctx.fillStyle = "#f8f8f2"; ctx.font = "14px sans-serif";
+          ctx.fillText("Press Start Game, or tap here to begin", W / 2, H / 2 + 20);
+          drawAds(); return;
         }
-
-        // Draw Maze
-        for (let r = 0; r < mapRows; r++) {
-          for (let c = 0; c < mapCols; c++) {
-            let tile = maze[r][c];
-            if (tile === 1) {
-              ctx.fillStyle = "#6272a4";
-              ctx.fillRect(c * tileSize, r * tileSize, tileSize - 1, tileSize - 1);
-            } else if (tile === 0) {
-              ctx.fillStyle = "#ffb86c";
-              ctx.beginPath();
-              ctx.arc(c * tileSize + tileSize / 2, r * tileSize + tileSize / 2, 3, 0, Math.PI * 2);
-              ctx.fill();
-            }
-          }
+        for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+          const tile = S.maze[r][c];
+          if (tile === WALL) { ctx.fillStyle = "#6272a4"; ctx.fillRect(c * TILE, r * TILE, TILE - 1, TILE - 1); }
+          else if (tile === DOT) { ctx.fillStyle = "#ffb86c"; ctx.beginPath(); ctx.arc(c * TILE + TILE / 2, r * TILE + TILE / 2, 3, 0, Math.PI * 2); ctx.fill(); }
         }
-
-        // Draw Chomper
-        ctx.fillStyle = "#f1fa8c";
-        ctx.beginPath();
-        ctx.arc(chomper.x * tileSize + tileSize / 2, chomper.y * tileSize + tileSize / 2, tileSize / 2.3, 0.2 * Math.PI, 1.8 * Math.PI);
-        ctx.lineTo(chomper.x * tileSize + tileSize / 2, chomper.y * tileSize + tileSize / 2);
-        ctx.fill();
-
-        // Draw Chasers
-        for (let g of chasers) {
-          ctx.fillStyle = g.color;
-          ctx.beginPath();
-          ctx.arc(g.x * tileSize + tileSize / 2, g.y * tileSize + tileSize / 2, tileSize / 2.3, Math.PI, 0, false);
-          ctx.lineTo(g.x * tileSize + tileSize / 2 + tileSize / 2.3, g.y * tileSize + tileSize);
-          ctx.lineTo(g.x * tileSize + tileSize / 2 - tileSize / 2.3, g.y * tileSize + tileSize);
-          ctx.fill();
+        const p = S.chomper, ptx = lerp(p.px, p.x, t), pty = lerp(p.py, p.y, t);
+        const cx = ptx * TILE + TILE / 2, cy = pty * TILE + TILE / 2;
+        const ang = p.dirX === -1 ? Math.PI : p.dirY === 1 ? Math.PI / 2 : p.dirY === -1 ? -Math.PI / 2 : 0;
+        const mouth = 0.08 + 0.12 * Math.abs(Math.sin(t * Math.PI)) * (p.dirX || p.dirY ? 1 : 0.5);
+        const blink = S.invuln > 0 && Math.floor(S.invuln / 120) % 2 === 0;
+        if (!blink) {
+          ctx.fillStyle = "#f1fa8c"; ctx.beginPath();
+          ctx.arc(cx, cy, TILE / 2.3, ang + mouth * Math.PI * 2, ang + (2 - mouth * 2) * Math.PI);
+          ctx.lineTo(cx, cy); ctx.fill();
         }
-
-        // Draw Info panel at bottom of maze
-        ctx.fillStyle = "#8be9fd";
-        ctx.font = "bold 14px sans-serif";
-        ctx.textAlign = "left";
-        ctx.fillText(`Score: ${score}`, 20, canvas.height - 18);
-        ctx.fillText(`Lives: ${lives}`, 150, canvas.height - 18);
-
-        if (isPaused) {
-          ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-          ctx.fillStyle = "#ffb86c";
-          ctx.font = "bold 28px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText("PAUSED", canvas.width / 2, canvas.height / 2);
+        const ct = Math.min(1, S.cAcc / chaserStepMs(S.level));
+        for (const g of S.chasers) {
+          const gx = lerp(g.px, g.x, ct) * TILE, gy = lerp(g.py, g.y, ct) * TILE;
+          ctx.fillStyle = g.color; ctx.beginPath();
+          ctx.arc(gx + TILE / 2, gy + TILE / 2, TILE / 2.3, Math.PI, 0, false);
+          ctx.lineTo(gx + TILE / 2 + TILE / 2.3, gy + TILE); ctx.lineTo(gx + TILE / 2 - TILE / 2.3, gy + TILE); ctx.fill();
+          ctx.fillStyle = "#fff"; ctx.fillRect(gx + 8, gy + 9, 3, 4); ctx.fillRect(gx + 14, gy + 9, 3, 4);
         }
-
+        ctx.fillStyle = "#8be9fd"; ctx.font = "bold 14px sans-serif"; ctx.textAlign = "left";
+        ctx.fillText("Score: " + S.score + "   Best: " + hi + "   Lives: " + S.lives + "   Level: " + S.level, 14, ROWS * TILE + 22);
+        if (S.mode === "over") overlay("GAME OVER", newHi ? "New high score! " + S.score : "Score " + S.score + " - press Start Game");
+        else if (paused) overlay("PAUSED", "Press P, Esc, tap or Resume to continue");
         drawAds();
       }
 
-      function gameLoop() {
-        update();
-        draw();
-        if (isPlaying && !isPaused) {
-          requestAnimationFrame(gameLoop);
-        }
-      }
-
-      draw();
+      hud(); setupHiDPI(); say(statusText());
     })();
   </script>
 <script data-inline="js/app.js">

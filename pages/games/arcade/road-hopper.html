@@ -1821,20 +1821,39 @@ nav[aria-label="Breadcrumb"] li:last-child {
       <div class="col-lg-8">
         <div class="card shadow-sm border mb-4">
           <div class="card-body p-2 bg-dark rounded text-center">
+            <div class="rh-stats" id="rh-stats" aria-live="polite" role="status">Score: 0 &middot; Hi: 0 &middot; Lives: 3 &middot; Level: 1</div>
             <canvas id="game-canvas" width="600" height="450" class="border rounded bg-black w-100" style="max-width: 600px; touch-action: none;"></canvas>
+            <div class="rh-touch" id="rh-touch" role="group" aria-label="Touch controls">
+              <button type="button" class="rh-pad" data-dir="left" aria-label="Hop left"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              <div class="rh-pad-col">
+                <button type="button" class="rh-pad" data-dir="up" aria-label="Hop up"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><path d="M5 15l7-7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                <button type="button" class="rh-pad" data-dir="down" aria-label="Hop down"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><path d="M5 9l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              </div>
+              <button type="button" class="rh-pad" data-dir="right" aria-label="Hop right"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+            </div>
           </div>
+          <style>
+            .rh-stats{color:#8be9fd;font:600 0.95rem/1.4 system-ui,sans-serif;padding:4px 0 6px}
+            #game-canvas{display:block;margin:0 auto;height:auto;aspect-ratio:4/3}
+            .rh-touch{display:none;justify-content:center;align-items:center;gap:12px;padding:10px 0 4px;touch-action:none;user-select:none;-webkit-user-select:none}
+            .rh-pad-col{display:flex;flex-direction:column;gap:10px}
+            .rh-pad{width:64px;height:56px;border-radius:12px;border:1px solid #6272a4;background:#282a36;color:#f8f8f2;display:flex;align-items:center;justify-content:center;touch-action:none;-webkit-tap-highlight-color:transparent}
+            .rh-pad:active,.rh-pad.is-down{background:#44475a}
+            @media (pointer:coarse),(max-width:576px){.rh-touch{display:flex}}
+          </style>
         </div>
 
         <div class="d-flex flex-wrap gap-2 mb-4 justify-content-center">
           <button class="btn btn-primary" id="start-btn">Start Game</button>
           <button class="btn btn-secondary" id="pause-btn" disabled>Pause</button>
           <button class="btn btn-danger" id="reset-btn">Reset</button>
+          <button class="btn btn-outline-light" id="sound-btn" type="button" aria-pressed="false">Sound: Off</button>
           <button class="btn btn-success" id="save-btn">Save Game State</button>
           <label class="btn btn-info mb-0 text-white" style="cursor: pointer;">
             Import Game State
             <input type="file" id="import-file" accept=".json" aria-label="Load saved game file" style="display: none;">
           </label>
-          <button class="btn btn-warning" id="game-donate-btn">💖 Donate</button>
+          <button class="btn btn-warning" id="game-donate-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21l-1.5-1.3C5 15 2 12.2 2 8.5 2 5.5 4.5 3 7.5 3c1.7 0 3.4.8 4.5 2.1C13.1 3.8 14.8 3 16.5 3 19.5 3 22 5.5 22 8.5c0 3.7-3 6.5-8.5 11.2z"/></svg> Donate</button>
         </div>
       </div>
 
@@ -1843,8 +1862,11 @@ nav[aria-label="Breadcrumb"] li:last-child {
           <div class="card-body">
             <h2 class="h5 mb-3">Controls & Instructions</h2>
             <ul class="list-unstyled mb-0">
-              <li class="mb-2"><strong>Up / Down / Left / Right Arrow Keys</strong>: Move frog</li>
-              <li class="mb-2"><strong>Goal</strong>: Cross the highway dodging cars, and then cross the river by hopping on the floating wooden logs to reach the lilypad!</li>
+              <li class="mb-2"><strong>Arrow keys</strong>: Hop up, down, left or right</li>
+              <li class="mb-2"><strong>Touch</strong>: Use the on-screen arrow pad, swipe on the game, or tap it to hop up</li>
+              <li class="mb-2"><strong>P or Esc</strong> (or the Pause button): Pause / resume. The game also pauses when you switch tabs.</li>
+              <li class="mb-2"><strong>Goal</strong>: Cross the highway dodging cars, then cross the river by riding the floating logs to reach the grass at the top. Each crossing raises the level and the traffic gets faster.</li>
+              <li class="mb-2"><strong>Sound</strong>: Off by default; use the Sound button to turn on short beeps.</li>
             </ul>
           </div>
         </div>
@@ -1908,320 +1930,358 @@ nav[aria-label="Breadcrumb"] li:last-child {
   
   <script>
     (function() {
+      "use strict";
+      // ---------- Pure core rules (no DOM) ----------
+      const W = 600, H = 450, GRID = 30;
+      const START_X = 300, START_Y = 390, GOAL_Y = 60, TOP_Y = 60;
+      const WATER_MIN = 120, WATER_MAX = 180;
+      const FROG_W = 22, FROG_H = 22;
+      const MAX_DT = 0.05; // seconds; clamps big gaps after tab switches
+
+      function overlaps(fx, fw, ox, ow) { return fx + fw > ox && fx < ox + ow; }
+      function carSpeedMult(level) { return Math.min(1 + level * 0.15, 2.8); }
+      function logSpeedMult(level) { return Math.min(1 + level * 0.1, 2.2); }
+      function crossingScore(level) { return 100 * level; }
+      function clampDt(dt) { return (!isFinite(dt) || dt < 0) ? 0 : Math.min(dt, MAX_DT); }
+      function wrapX(o) {
+        if (o.speed > 0 && o.x > W) o.x = -o.w;
+        else if (o.speed < 0 && o.x < -o.w) o.x = W;
+      }
+      function hop(frog, dir) {
+        if (dir === "up" && frog.y > TOP_Y) frog.y -= GRID;
+        else if (dir === "down" && frog.y < START_Y) frog.y += GRID;
+        else if (dir === "left" && frog.x - GRID >= 0) frog.x -= GRID;
+        else if (dir === "right" && frog.x + GRID <= W - FROG_W) frog.x += GRID;
+        else return false;
+        return true;
+      }
+      function makeObstacles() {
+        return {
+          cars: [
+            { y: 330, x: 0, w: 50, speed: 2, color: "#ff5555" },
+            { y: 330, x: 250, w: 50, speed: 2, color: "#ff5555" },
+            { y: 300, x: 100, w: 60, speed: -1.5, color: "#ffb86c" },
+            { y: 300, x: 400, w: 60, speed: -1.5, color: "#ffb86c" },
+            { y: 270, x: 150, w: 45, speed: 3, color: "#f1fa8c" }
+          ],
+          logs: [
+            { y: 180, x: 0, w: 80, speed: 1.2 },
+            { y: 180, x: 300, w: 80, speed: 1.2 },
+            { y: 150, x: 100, w: 100, speed: -1.8 },
+            { y: 150, x: 450, w: 100, speed: -1.8 },
+            { y: 120, x: 200, w: 70, speed: 1.5 }
+          ]
+        };
+      }
+      function newState() {
+        const o = makeObstacles();
+        return { score: 0, lives: 3, level: 1, frog: { x: START_X, y: START_Y, w: FROG_W, h: FROG_H }, cars: o.cars, logs: o.logs, over: false };
+      }
+      // Advance the world by dt seconds. Returns event: null | "hit" | "splash" | "goal" | "over".
+      function step(st, dt) {
+        if (st.over) return null;
+        const k = dt * 60; // original speeds were px per 60fps frame
+        const cm = carSpeedMult(st.level), lm = logSpeedMult(st.level);
+        const f = st.frog;
+        for (const c of st.cars) { c.x += c.speed * cm * k; wrapX(c); }
+        let onLog = false;
+        for (const l of st.logs) {
+          l.x += l.speed * lm * k; wrapX(l);
+          if (!onLog && f.y === l.y && overlaps(f.x, f.w, l.x, l.w)) { f.x += l.speed * lm * k; onLog = true; }
+        }
+        let dead = null;
+        for (const c of st.cars) { if (f.y === c.y && overlaps(f.x, f.w, c.x, c.w)) { dead = "hit"; break; } }
+        if (!dead && f.y >= WATER_MIN && f.y <= WATER_MAX && !onLog) dead = "splash";
+        if (!dead && (f.x < 0 || f.x > W - f.w)) dead = "splash";
+        if (dead) {
+          st.lives = Math.max(0, st.lives - 1);
+          f.x = START_X; f.y = START_Y;
+          if (st.lives <= 0) { st.over = true; return "over"; }
+          return dead;
+        }
+        if (f.y === GOAL_Y) {
+          st.score += crossingScore(st.level);
+          st.level++;
+          f.x = START_X; f.y = START_Y;
+          return "goal";
+        }
+        return null;
+      }
+      function sanitizeLoad(d) {
+        const num = (v, def, min, max) => { v = Number(v); return isFinite(v) ? Math.min(max, Math.max(min, Math.floor(v))) : def; };
+        if (!d || typeof d !== "object" || d.score === undefined || d.lives === undefined) return null;
+        const st = newState();
+        st.score = num(d.score, 0, 0, 1e9);
+        st.lives = num(d.lives, 3, 1, 99);
+        st.level = num(d.level, 1, 1, 999);
+        if (d.frog) {
+          // snap to the hop grid so lane checks (exact y match) keep working
+          const y = num(d.frog.y, START_Y, TOP_Y + GRID, START_Y);
+          st.frog.y = START_Y - Math.round((START_Y - y) / GRID) * GRID;
+          const x = Number(d.frog.x);
+          st.frog.x = isFinite(x) ? Math.min(W - FROG_W, Math.max(0, x)) : START_X;
+        }
+        return st;
+      }
+      window.__roadHopperCore = { overlaps, carSpeedMult, logSpeedMult, crossingScore, clampDt, hop, newState, step, sanitizeLoad, W, H };
+
+      // ---------- DOM / runtime ----------
       const canvas = document.getElementById("game-canvas");
       const ctx = canvas.getContext("2d");
+      const statsEl = document.getElementById("rh-stats");
+      const startBtn = document.getElementById("start-btn");
+      const pauseBtn = document.getElementById("pause-btn");
+      const resetBtn = document.getElementById("reset-btn");
+      const soundBtn = document.getElementById("sound-btn");
+      const HI_KEY = "bt_arcade_hi_road-hopper", SOUND_KEY = "bt_arcade_sound";
 
-      // Game Variables
-      let score = 0;
-      let lives = 3;
-      let level = 1;
-      let isPlaying = false;
-      let isPaused = false;
+      function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
+      let hiScore = parseInt(store(HI_KEY), 10) || 0;
+      let soundOn = store(SOUND_KEY) === "1";
 
-      const grid = 30;
-      let frog = { x: 300, y: 390, w: 22, h: 22 };
-      let logs = [];
-      let cars = [];
+      let st = newState();
+      let isPlaying = false, isPaused = false, gameOver = false, newHi = false;
+      let rafId = 0, lastT = 0;
 
-      function initObstacles() {
-        cars = [
-          // Row 1 (y: 330)
-          { y: 330, x: 0, w: 50, speed: 2, color: "#ff5555" },
-          { y: 330, x: 250, w: 50, speed: 2, color: "#ff5555" },
-          // Row 2 (y: 300)
-          { y: 300, x: 100, w: 60, speed: -1.5, color: "#ffb86c" },
-          { y: 300, x: 400, w: 60, speed: -1.5, color: "#ffb86c" },
-          // Row 3 (y: 270)
-          { y: 270, x: 150, w: 45, speed: 3, color: "#f1fa8c" }
-        ];
-
-        logs = [
-          // Row 1 (y: 180)
-          { y: 180, x: 0, w: 80, speed: 1.2, color: "#ffb86c" },
-          { y: 180, x: 300, w: 80, speed: 1.2, color: "#ffb86c" },
-          // Row 2 (y: 150)
-          { y: 150, x: 100, w: 100, speed: -1.8, color: "#ffb86c" },
-          { y: 150, x: 450, w: 100, speed: -1.8, color: "#ffb86c" },
-          // Row 3 (y: 120)
-          { y: 120, x: 200, w: 70, speed: 1.5, color: "#ffb86c" }
-        ];
+      // High-DPI canvas: backing store at devicePixelRatio, drawn in 600x450 logical units
+      function fitCanvas() {
+        const dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+        if (canvas.width !== W * dpr) { canvas.width = W * dpr; canvas.height = H * dpr; }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        draw();
       }
 
-      function initFrog() {
-        frog.x = 300;
-        frog.y = 390;
+      // Sound
+      let actx = null;
+      function beep(freq, dur, type) {
+        if (!soundOn) return;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!actx) actx = new AC();
+          if (actx.state === "suspended") actx.resume();
+          const o = actx.createOscillator(), g = actx.createGain();
+          o.type = type || "square"; o.frequency.value = freq;
+          g.gain.setValueAtTime(0.06, actx.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + dur);
+          o.connect(g); g.connect(actx.destination);
+          o.start(); o.stop(actx.currentTime + dur);
+        } catch (e) {}
       }
-
-      function initGame() {
-        score = 0;
-        lives = 3;
-        level = 1;
-        initFrog();
-        initObstacles();
+      function renderSoundBtn() {
+        if (!soundBtn) return;
+        soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+        soundBtn.textContent = soundOn ? "Sound: On" : "Sound: Off";
       }
-
-      // Input
-      window.addEventListener("keydown", e => {
-        if (!isPlaying || isPaused) return;
-        if (e.code === "ArrowUp" && frog.y > 60) frog.y -= grid;
-        if (e.code === "ArrowDown" && frog.y < 390) frog.y += grid;
-        if (e.code === "ArrowLeft" && frog.x > 10) frog.x -= grid;
-        if (e.code === "ArrowRight" && frog.x < canvas.width - 30) frog.x += grid;
-        if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) {
-          e.preventDefault();
-        }
+      if (soundBtn) soundBtn.addEventListener("click", () => {
+        soundOn = !soundOn; store(SOUND_KEY, soundOn ? "1" : "0"); renderSoundBtn(); beep(660, 0.08);
       });
 
+      let lastStatus = "";
+      function updateStatus() {
+        let t = "Score: " + st.score + " \u00b7 Hi: " + hiScore + " \u00b7 Lives: " + st.lives + " \u00b7 Level: " + st.level;
+        if (gameOver) t = "Game over! Final score " + st.score + "." + (newHi ? " New high score!" : "") + " Press Start to play again.";
+        else if (isPaused) t += " \u00b7 Paused";
+        if (t !== lastStatus && statsEl) { statsEl.textContent = t; lastStatus = t; }
+      }
+
+      function stopLoop() { if (rafId) cancelAnimationFrame(rafId); rafId = 0; }
+      function startLoop() { stopLoop(); lastT = 0; rafId = requestAnimationFrame(gameLoop); }
+
+      function endGame() {
+        isPlaying = false; isPaused = false; gameOver = true; stopLoop();
+        newHi = st.score > hiScore;
+        if (newHi) { hiScore = st.score; store(HI_KEY, String(hiScore)); }
+        pauseBtn.disabled = true; pauseBtn.textContent = "Pause";
+        startBtn.textContent = "Start Game";
+        beep(140, 0.5, "sawtooth");
+        updateStatus(); draw();
+      }
+
+      function startGame() {
+        st = newState(); gameOver = false; newHi = false;
+        isPlaying = true; isPaused = false;
+        startBtn.textContent = "Restart Game";
+        pauseBtn.disabled = false; pauseBtn.textContent = "Pause";
+        updateStatus(); startLoop();
+      }
+      function setPaused(p) {
+        if (!isPlaying || isPaused === p) return;
+        isPaused = p;
+        pauseBtn.textContent = p ? "Resume" : "Pause";
+        if (p) stopLoop(); else startLoop();
+        updateStatus(); draw();
+      }
+
+      function doHop(dir) {
+        if (!isPlaying || isPaused) return;
+        if (hop(st.frog, dir)) beep(dir === "up" ? 520 : 440, 0.04);
+      }
+
+      // Keyboard
+      const KEY_DIR = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right" };
+      function inFormField(t) {
+        return t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+      }
+      window.addEventListener("keydown", e => {
+        if (inFormField(e.target) || !isPlaying) return;
+        if (e.code === "KeyP" || e.key === "Escape") { setPaused(!isPaused); e.preventDefault(); return; }
+        const dir = KEY_DIR[e.code];
+        if (dir || e.code === "Space") e.preventDefault();
+        if (dir && !e.repeat) doHop(dir);
+      });
+
+      // Touch pad (pointer events)
+      document.querySelectorAll("#rh-touch .rh-pad").forEach(btn => {
+        btn.addEventListener("pointerdown", e => {
+          e.preventDefault(); btn.classList.add("is-down"); doHop(btn.getAttribute("data-dir"));
+        });
+        const up = () => btn.classList.remove("is-down");
+        btn.addEventListener("pointerup", up); btn.addEventListener("pointercancel", up); btn.addEventListener("pointerleave", up);
+        btn.addEventListener("click", e => { if (e.detail === 0) doHop(btn.getAttribute("data-dir")); }); // keyboard activation
+      });
+      // Swipe / tap on canvas
+      let swipe = null;
+      canvas.addEventListener("pointerdown", e => { if (isPlaying) { swipe = { x: e.clientX, y: e.clientY }; e.preventDefault(); } });
+      canvas.addEventListener("pointerup", e => {
+        if (!swipe) return;
+        const dx = e.clientX - swipe.x, dy = e.clientY - swipe.y; swipe = null;
+        if (isPaused) { setPaused(false); return; }
+        if (Math.abs(dx) < 20 && Math.abs(dy) < 20) doHop("up");
+        else if (Math.abs(dx) > Math.abs(dy)) doHop(dx > 0 ? "right" : "left");
+        else doHop(dy > 0 ? "down" : "up");
+      });
+      canvas.addEventListener("pointercancel", () => { swipe = null; });
+
+      // Auto-pause
+      document.addEventListener("visibilitychange", () => { if (document.hidden) setPaused(true); });
+      window.addEventListener("blur", () => setPaused(true));
+      window.addEventListener("resize", fitCanvas);
+
       // Donate trigger
-      document.getElementById("game-donate-btn").addEventListener("click", () => {
+      const donateBtn = document.getElementById("game-donate-btn");
+      if (donateBtn) donateBtn.addEventListener("click", () => {
         const modalEl = document.getElementById("donateModal");
-        if (modalEl) {
-          const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
-          modal.show();
-        }
+        if (modalEl && window.bootstrap) window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
       });
 
       // Save State
       document.getElementById("save-btn").addEventListener("click", () => {
-        const state = {
-          score,
-          lives,
-          level,
-          frog: { x: frog.x, y: frog.y }
-        };
+        const state = { score: st.score, lives: st.lives, level: st.level, frog: { x: st.frog.x, y: st.frog.y } };
         const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
-        a.href = url;
-        a.download = `road-hopper-state.json`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
+        a.href = url; a.download = "road-hopper-state.json";
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
         URL.revokeObjectURL(url);
       });
 
       // Import State
       document.getElementById("import-file").addEventListener("change", e => {
-        const file = e.target.files[0];
+        const input = e.target, file = input.files[0];
         if (!file) return;
         const reader = new FileReader();
         reader.onload = evt => {
-          try {
-            const data = JSON.parse(evt.target.result);
-            if (data.score !== undefined && data.lives !== undefined) {
-              score = data.score;
-              lives = data.lives;
-              level = data.level || 1;
-              if (data.frog) {
-                frog.x = data.frog.x;
-                frog.y = data.frog.y;
-              }
-              alert("Game State Loaded!");
-              if (!isPlaying) {
-                isPlaying = true;
-                requestAnimationFrame(gameLoop);
-              }
-            }
-          } catch (err) {
-            alert("Invalid save file.");
-          }
+          input.value = ""; // allow loading the same file again
+          let loaded = null;
+          try { loaded = sanitizeLoad(JSON.parse(evt.target.result)); } catch (err) { loaded = null; }
+          if (!loaded) { alert("Invalid save file."); return; }
+          st = loaded; gameOver = false; newHi = false;
+          isPlaying = true; isPaused = false;
+          startBtn.textContent = "Restart Game";
+          pauseBtn.disabled = false; pauseBtn.textContent = "Pause";
+          updateStatus(); startLoop();
+          alert("Game State Loaded!");
         };
         reader.readAsText(file);
       });
 
-      // Buttons
-      const startBtn = document.getElementById("start-btn");
-      const pauseBtn = document.getElementById("pause-btn");
-      const resetBtn = document.getElementById("reset-btn");
-
-      startBtn.addEventListener("click", () => {
-        if (!isPlaying) {
-          initGame();
-          isPlaying = true;
-          isPaused = false;
-          startBtn.textContent = "Restart Game";
-          pauseBtn.disabled = false;
-          pauseBtn.textContent = "Pause";
-          requestAnimationFrame(gameLoop);
-        } else if (isPaused) {
-          isPaused = false;
-          pauseBtn.textContent = "Pause";
-          requestAnimationFrame(gameLoop);
-        }
-      });
-
-      pauseBtn.addEventListener("click", () => {
-        isPaused = !isPaused;
-        pauseBtn.textContent = isPaused ? "Resume" : "Pause";
-        if (!isPaused) {
-          requestAnimationFrame(gameLoop);
-        }
-      });
-
+      startBtn.addEventListener("click", () => { beep(600, 0.06); startGame(); });
+      pauseBtn.addEventListener("click", () => setPaused(!isPaused));
       resetBtn.addEventListener("click", () => {
-        initGame();
-        isPaused = false;
-        pauseBtn.textContent = "Pause";
+        stopLoop(); st = newState(); isPlaying = false; isPaused = false; gameOver = false; newHi = false;
+        startBtn.textContent = "Start Game"; pauseBtn.disabled = true; pauseBtn.textContent = "Pause";
+        updateStatus(); draw();
       });
 
       function drawAds() {
-        if (typeof ctx.drawHTML === "function") {
-          try {
-            ctx.drawHTML(`<div style="color: #50fa7b; background: #282a36; padding: 4px; font-family: monospace; font-size: 11px;">AD: Play completely tracker-free on BlueTEXT!</div>`, 10, canvas.height - 35);
-            return;
-          } catch(e) {}
-        }
         ctx.save();
         ctx.fillStyle = "#1e1e2e";
-        ctx.fillRect(10, canvas.height - 40, canvas.width - 20, 30);
-        ctx.strokeStyle = "#44475a";
-        ctx.lineWidth = 1;
-        ctx.strokeRect(10, canvas.height - 40, canvas.width - 20, 30);
-        ctx.fillStyle = "#50fa7b";
-        ctx.font = "bold 9px monospace";
-        ctx.fillText("ADVERTISEMENT", 20, canvas.height - 22);
-        ctx.fillStyle = "#f8f8f2";
-        ctx.font = "9px sans-serif";
-        ctx.fillText("Support BlueTEXT — keep our tools fast and completely ad-free!", 110, canvas.height - 22);
+        ctx.fillRect(10, H - 40, W - 20, 30);
+        ctx.strokeStyle = "#44475a"; ctx.lineWidth = 1;
+        ctx.strokeRect(10, H - 40, W - 20, 30);
+        ctx.fillStyle = "#50fa7b"; ctx.font = "bold 9px monospace"; ctx.textAlign = "left";
+        ctx.fillText("ADVERTISEMENT", 20, H - 22);
+        ctx.fillStyle = "#f8f8f2"; ctx.font = "9px sans-serif";
+        ctx.fillText("Support BlueTEXT — keep our tools fast and completely ad-free!", 110, H - 22);
         ctx.restore();
       }
 
-      function update() {
-        if (!isPlaying || isPaused) return;
-
-        // Move cars
-        for (let car of cars) {
-          car.x += car.speed * (1 + level * 0.15);
-          if (car.speed > 0 && car.x > canvas.width) car.x = -car.w;
-          if (car.speed < 0 && car.x < -car.w) car.x = canvas.width;
-
-          // Check hit
-          if (frog.y === car.y && frog.x + frog.w > car.x && frog.x < car.x + car.w) {
-            lives--;
-            initFrog();
-            if (lives <= 0) isPlaying = false;
-          }
-        }
-
-        // Move logs & check riding
-        let onLog = false;
-        for (let log of logs) {
-          log.x += log.speed * (1 + level * 0.1);
-          if (log.speed > 0 && log.x > canvas.width) log.x = -log.w;
-          if (log.speed < 0 && log.x < -log.w) log.x = canvas.width;
-
-          if (frog.y === log.y && frog.x + frog.w > log.x && frog.x < log.x + log.w) {
-            frog.x += log.speed * (1 + level * 0.1);
-            onLog = true;
-          }
-        }
-
-        // Check water drop
-        if (frog.y >= 120 && frog.y <= 180 && !onLog) {
-          lives--;
-          initFrog();
-          if (lives <= 0) isPlaying = false;
-        }
-
-        // Check boundary limits
-        if (frog.x < 0 || frog.x > canvas.width - frog.w) {
-          lives--;
-          initFrog();
-          if (lives <= 0) isPlaying = false;
-        }
-
-        // Check lilypad goal reach (y: 60)
-        if (frog.y === 60) {
-          score += 100 * level;
-          level++;
-          initFrog();
-        }
+      function drawCenter(title, color, sub) {
+        ctx.fillStyle = "rgba(0, 0, 0, 0.6)";
+        ctx.fillRect(0, 0, W, H);
+        ctx.textAlign = "center";
+        ctx.fillStyle = color; ctx.font = "bold 28px sans-serif";
+        ctx.fillText(title, W / 2, H / 2 - 16);
+        ctx.fillStyle = "#f8f8f2"; ctx.font = "14px sans-serif";
+        sub.forEach((line, i) => ctx.fillText(line, W / 2, H / 2 + 18 + i * 22));
+        ctx.textAlign = "left";
       }
 
       function draw() {
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        if (!isPlaying) {
-          ctx.fillStyle = "#50fa7b";
-          ctx.font = "bold 24px sans-serif";
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+        if (!isPlaying && !gameOver) {
           ctx.textAlign = "center";
-          ctx.fillText("ROAD HOPPER", canvas.width / 2, canvas.height / 2 - 20);
-          ctx.fillStyle = "#f8f8f2";
-          ctx.font = "14px sans-serif";
-          ctx.fillText("Click 'Start Game' to Begin", canvas.width / 2, canvas.height / 2 + 20);
+          ctx.fillStyle = "#50fa7b"; ctx.font = "bold 24px sans-serif";
+          ctx.fillText("ROAD HOPPER", W / 2, H / 2 - 20);
+          ctx.fillStyle = "#f8f8f2"; ctx.font = "14px sans-serif";
+          ctx.fillText("Press 'Start Game' to begin", W / 2, H / 2 + 20);
+          ctx.fillText("High score: " + hiScore, W / 2, H / 2 + 44);
+          ctx.textAlign = "left";
           drawAds();
           return;
         }
-
-        // Lanes drawing
-        // Water river (y: 120-200)
-        ctx.fillStyle = "#282a36";
-        ctx.fillRect(0, 110, canvas.width, 100);
-
-        // Safe zone grass (y: 210-240)
-        ctx.fillStyle = "#44475a";
-        ctx.fillRect(0, 210, canvas.width, 30);
-
-        // Highway (y: 260-350)
-        ctx.fillStyle = "#1e1e2e";
-        ctx.fillRect(0, 260, canvas.width, 100);
-
-        // Top Grass lilypad lane (y: 60-90)
-        ctx.fillStyle = "#44475a";
-        ctx.fillRect(0, 50, canvas.width, 50);
-
-        // Draw goal spots
+        ctx.fillStyle = "#282a36"; ctx.fillRect(0, 110, W, 100);   // river
+        ctx.fillStyle = "#44475a"; ctx.fillRect(0, 210, W, 30);    // middle grass
+        ctx.fillStyle = "#1e1e2e"; ctx.fillRect(0, 260, W, 100);   // highway
+        ctx.fillStyle = "#44475a"; ctx.fillRect(0, 50, W, 50);     // top grass
         ctx.fillStyle = "#50fa7b";
-        ctx.fillRect(100, 55, 40, 20);
-        ctx.fillRect(280, 55, 40, 20);
-        ctx.fillRect(460, 55, 40, 20);
-
-        // Draw Logs
-        for (let log of logs) {
-          ctx.fillStyle = "#ffb86c";
-          ctx.fillRect(log.x, log.y + 4, log.w, log.speed > 0 ? 14 : 12);
-        }
-
-        // Draw Cars
-        for (let car of cars) {
-          ctx.fillStyle = car.color;
-          ctx.fillRect(car.x, car.y + 4, car.w, 18);
-        }
-
-        // Draw Frog
+        ctx.fillRect(100, 55, 40, 20); ctx.fillRect(280, 55, 40, 20); ctx.fillRect(460, 55, 40, 20);
+        ctx.fillStyle = "#ffb86c";
+        for (const l of st.logs) ctx.fillRect(l.x, l.y + 4, l.w, l.speed > 0 ? 14 : 12);
+        for (const c of st.cars) { ctx.fillStyle = c.color; ctx.fillRect(c.x, c.y + 4, c.w, 18); }
         ctx.fillStyle = "#50fa7b";
-        ctx.fillRect(frog.x, frog.y + 4, frog.w, frog.h);
+        ctx.fillRect(st.frog.x, st.frog.y + 4, st.frog.w, st.frog.h);
 
-        // Draw Info
-        ctx.fillStyle = "#8be9fd";
-        ctx.font = "bold 14px sans-serif";
-        ctx.textAlign = "left";
-        ctx.fillText(`Score: ${score}`, 20, 30);
-        ctx.fillText(`Lives: ${lives}`, 150, 30);
-        ctx.fillText(`Level: ${level}`, 280, 30);
+        ctx.fillStyle = "#8be9fd"; ctx.font = "bold 14px sans-serif"; ctx.textAlign = "left";
+        ctx.fillText("Score: " + st.score, 20, 30);
+        ctx.fillText("Hi: " + hiScore, 140, 30);
+        ctx.fillText("Lives: " + st.lives, 260, 30);
+        ctx.fillText("Level: " + st.level, 370, 30);
 
-        if (isPaused) {
-          ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-          ctx.fillStyle = "#ffb86c";
-          ctx.font = "bold 28px sans-serif";
-          ctx.textAlign = "center";
-          ctx.fillText("PAUSED", canvas.width / 2, canvas.height / 2);
-        }
-
+        if (isPaused) drawCenter("PAUSED", "#ffb86c", ["Press P, Esc or Resume (tap to resume on touch)"]);
+        else if (gameOver) drawCenter("GAME OVER", "#ff5555", ["Final score: " + st.score + (newHi ? "  -  New high score!" : ""), "Press 'Start Game' to play again"]);
         drawAds();
       }
 
-      function gameLoop() {
-        update();
+      function gameLoop(t) {
+        rafId = 0;
+        if (!isPlaying || isPaused) return;
+        const dt = lastT ? clampDt((t - lastT) / 1000) : 0;
+        lastT = t;
+        const ev = step(st, dt);
+        if (ev === "hit" || ev === "splash") beep(ev === "hit" ? 180 : 240, 0.2, "sawtooth");
+        else if (ev === "goal") beep(880, 0.15, "triangle");
+        if (ev === "over") { endGame(); return; }
+        updateStatus();
         draw();
-        if (isPlaying && !isPaused) {
-          requestAnimationFrame(gameLoop);
-        }
+        rafId = requestAnimationFrame(gameLoop);
       }
 
-      initObstacles();
-      draw();
+      renderSoundBtn();
+      updateStatus();
+      fitCanvas();
     })();
   </script>
 <script data-inline="js/app.js">
