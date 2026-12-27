@@ -859,6 +859,87 @@ async function generateTranslationCatalog() {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
+// Self-contained pages: inline shared CSS/JS into every page
+// ─────────────────────────────────────────────────────────────────────────────
+//
+// assets/css/*.css and assets/js/*.js are SOURCE files only; browsers never
+// request them. This step replaces each <link rel="stylesheet" href="/assets/css/X">
+// with <style data-inline="css/X"> and each <script src="/assets/js/X"> with an
+// inline <script data-inline="js/X"> placed just before </body> (same order and
+// timing as the old "defer" tags). Re-running refreshes existing inline blocks,
+// so edit the source file and rebuild to update every page.
+
+const INLINE_EXTRA_JS = [
+  // [path prefix, script] — scripts app.js used to load at runtime.
+  ["pages/tools/coding/", "tools-handler.js"],
+];
+
+async function inlineSharedAssets() {
+  const cache = new Map();
+  async function source(kind, name) {
+    const key = kind + "/" + name;
+    if (!cache.has(key)) {
+      const file = path.join(ROOT, "assets", kind, name);
+      let text = await fs.readFile(file, "utf8");
+      // Never let inlined code close its own tag early.
+      text = kind === "js" ? text.replace(/<\/script/gi, "<\\/script") : text.replace(/<\/style/gi, "<\\/style");
+      cache.set(key, text.trim());
+    }
+    return cache.get(key);
+  }
+
+  const htmlFiles = await walkHtmlFiles(ROOT);
+  let updated = 0;
+  await runPool(htmlFiles, async (filePath) => {
+    const rel = toPosix(path.relative(ROOT, filePath));
+    let html = await fs.readFile(filePath, "utf8");
+    const original = html;
+
+    // CSS: <link> -> <style data-inline>
+    const cssLinks = [...html.matchAll(/<link\b[^>]*rel=["']stylesheet["'][^>]*href=["']\/assets\/css\/([\w.-]+\.css)["'][^>]*>/gi)];
+    for (const m of cssLinks) {
+      html = html.replace(m[0], `<style data-inline="css/${m[1]}">\n${await source("css", m[1])}\n</style>`);
+    }
+    // Refresh existing inline CSS
+    html = await replaceAsync(html, /<style data-inline="css\/([\w.-]+)">[\s\S]*?<\/style>/g,
+      async (_, name) => `<style data-inline="css/${name}">\n${await source("css", name)}\n</style>`);
+
+    // JS: collect script names in order (existing inline blocks first, then <script src>)
+    const names = [];
+    for (const m of html.matchAll(/<script data-inline="js\/([\w.-]+)">/g)) if (!names.includes(m[1])) names.push(m[1]);
+    html = html.replace(/[ \t]*<script\b[^>]*\bsrc=["']\/assets\/js\/([\w.-]+\.js)["'][^>]*>\s*<\/script>[ \t]*\n?/gi, (_, name) => {
+      if (!names.includes(name)) names.push(name);
+      return "";
+    });
+    for (const [prefix, name] of INLINE_EXTRA_JS) {
+      if (rel.startsWith(prefix) && names.includes("app.js") && !names.includes(name)) names.push(name);
+    }
+    if (names.length) {
+      html = html.replace(/[ \t]*<script data-inline="js\/[\w.-]+">[\s\S]*?<\/script>[ \t]*\n?/g, "");
+      const blocks = [];
+      for (const name of names) blocks.push(`<script data-inline="js/${name}">\n${await source("js", name)}\n</script>`);
+      const idx = html.toLowerCase().lastIndexOf("</body>");
+      const bundle = blocks.join("\n") + "\n";
+      html = idx === -1 ? html + "\n" + bundle : html.slice(0, idx) + bundle + html.slice(idx);
+    }
+
+    if (html !== original) { await fs.writeFile(filePath, html, "utf8"); updated++; }
+  }, { concurrency: 25 });
+  console.log(`Inlined shared CSS/JS: ${updated} file(s) updated of ${htmlFiles.length}`);
+}
+
+async function replaceAsync(str, re, fn) {
+  const parts = [];
+  let last = 0;
+  for (const m of str.matchAll(re)) {
+    parts.push(str.slice(last, m.index), await fn(...m));
+    last = m.index + m[0].length;
+  }
+  parts.push(str.slice(last));
+  return parts.join("");
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 // Canonical link tags
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -1058,6 +1139,7 @@ Usage:
   node scripts/build.js --css           Bundle CSS styles to bust cache
   node scripts/build.js --search        Generate search index
   node scripts/build.js --canonical     Inject/refresh <link rel="canonical"> tags
+  node scripts/build.js --inline        Inline assets/css + assets/js into every page
   node scripts/build.js --i18n          Generate translation catalog (opt-in, needs network)
   node scripts/build.js --sitemap       Generate sitemap
   node scripts/build.js --help
@@ -1081,6 +1163,7 @@ async function main() {
     "--indexes": { name: "Generate Index Pages",         fn: generateIndexPages },
     "--inject":  { name: "Inject Header & Footer",       fn: injectHeaderFooter },
     "--canonical": { name: "Inject Canonical Links",     fn: injectCanonicalLinks },
+    "--inline":  { name: "Inline Shared CSS/JS",         fn: inlineSharedAssets },
     "--search":  { name: "Generate Search Index",        fn: generateSearchIndex },
     "--i18n":    { name: "Generate Translation Catalog", fn: generateTranslationCatalog },
     "--sitemap": { name: "Generate Sitemap",             fn: generateSitemap },

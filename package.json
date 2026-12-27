@@ -6,7 +6,7 @@
     "build": "node scripts/build.js",
     "test": "node --test tests/*.test.js",
     "test:e2e": "python3 tests/run_local_health_checks.py",
-    "lint": "node --check scripts/build.js && python3 -m py_compile server.py tests/run_health_checks.py tests/run_local_health_checks.py tests/run_enterprise_suite.py tests/selenium_test_suite.py"
+    "lint": "node --check scripts/build.js && node scripts/check-pages.js && python3 -m py_compile server.py tests/run_health_checks.py tests/run_local_health_checks.py tests/run_enterprise_suite.py tests/selenium_test_suite.py"
   },
   "devDependencies": {
     "tailwindcss": "^3.4.1"

@@ -4,14 +4,30 @@
    1. Theme Management (Dark/Light Mode)
    2. Mobile Navigation Drawer
    3. Clear Cache Utility
-   4. Auth Session & Modal Management
-   5. Zero-Dependency Donate Modal Manager
+   4. Zero-Dependency Donate Modal Manager
    6. Catalog Engine (Pagination, Search & Filtering)
    ========================================================================= */
 
 (function () {
   const THEME_KEY = "bt_theme_v1";
-  const AUTH_KEY = "bt_auth_user_v1";
+
+  // Inline SVG icons (no emoji, no external files).
+  const svg = (body) => '<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + body + '</svg>';
+  const ICONS = {
+    sun: svg('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'),
+    moon: svg('<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>'),
+    file: svg('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>'),
+    tool: svg('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>'),
+    game: svg('<rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/>'),
+    video: svg('<rect x="2" y="6" width="14" height="12" rx="2"/><path d="M22 8l-6 4 6 4z"/>'),
+    laptop: svg('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/>'),
+    book: svg('<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/>'),
+    cap: svg('<path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>'),
+    heart: svg('<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/>'),
+    card: svg('<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>'),
+    phone: svg('<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>'),
+    check: svg('<path d="M20 6L9 17l-5-5"/>')
+  };
 
   // -------------------------------------------------------------------------
   // 1. Theme Management
@@ -23,7 +39,7 @@
   function applyTheme(theme) {
     document.documentElement.setAttribute("data-theme", theme);
     const icon = document.getElementById("theme-toggle-icon");
-    if (icon) icon.textContent = theme === "dark" ? "☀️" : "🌙";
+    if (icon) icon.innerHTML = theme === "dark" ? ICONS.sun : ICONS.moon;
   }
 
   function initTheme() {
@@ -326,25 +342,30 @@
   function openDonateModal(e) {
     if (e) e.preventDefault();
 
+    // Razorpay's widget is a third-party script, so it only loads on the support page.
+    const onSupportPage = /^\/support(\.html)?\/?$/.test(window.location.pathname);
     const bodyHtml = `
       <p class="modal-subtext">Your support keeps BlueTEXT.in 100% free, fast, and ad-free.</p>
       
       <div class="donate-options">
         <a href="https://www.patreon.com/cw/BlueTEXTin?utm_source=search&vanity=BlueTEXTin" target="_blank" rel="noopener noreferrer" class="donate-card">
-          <strong>🧡 Patreon (International Support)</strong>
+          <strong>${ICONS.heart} Patreon (International Support)</strong>
           <span>Support via credit/debit cards, PayPal, and monthly tiers</span>
         </a>
 
-        <div class="donate-card">
-          <strong>💳 Secure Razorpay Subscription</strong>
+        ${onSupportPage ? `<div class="donate-card">
+          <strong>${ICONS.card} Secure Razorpay Subscription</strong>
           <span style="margin-bottom: 0.5rem;">Indian cards, Net Banking, UPI & Wallets</span>
           <div class="razorpay-widget-wrapper" style="padding: 0.5rem 0;">
             <form id="razorpay-form-container"></form>
           </div>
-        </div>
+        </div>` : `<a href="/support.html" class="donate-card" data-no-donate-modal>
+          <strong>${ICONS.card} Razorpay Subscription</strong>
+          <span>Indian cards, Net Banking, UPI & Wallets, on the Support page</span>
+        </a>`}
 
         <div class="donate-card upi-card">
-          <strong>🇮🇳 Direct Indian UPI (Zero Fees)</strong>
+          <strong>${ICONS.phone} Direct Indian UPI (Zero Fees)</strong>
           <span class="upi-id">UPI ID: <code>bluetextin@slc</code></span>
           <div class="upi-actions">
             <a href="upi://pay?pa=bluetextin@slc&pn=BlueTEXT.in&cu=INR" class="donate-btn-primary">Pay via UPI App</a>
@@ -358,21 +379,21 @@
       </div>
     `;
 
-    createModal("donate-modal-popup", "💖 Support BlueTEXT.in", bodyHtml);
+    createModal("donate-modal-popup", "Support BlueTEXT.in", bodyHtml);
 
     setTimeout(() => {
       const copyBtn = document.getElementById("copy-upi-btn");
       if (copyBtn) {
         copyBtn.addEventListener("click", () => {
           navigator.clipboard.writeText("bluetextin@slc");
-          copyBtn.textContent = "Copied! ✓";
+          copyBtn.textContent = "Copied!";
           setTimeout(() => { copyBtn.textContent = "Copy UPI ID"; }, 2000);
         });
       }
 
       // Inject Razorpay script dynamically into modal
       const formContainer = document.getElementById("razorpay-form-container");
-      if (formContainer && !formContainer.querySelector("script")) {
+      if (onSupportPage && formContainer && !formContainer.querySelector("script")) {
         const rzpScript = document.createElement("script");
         rzpScript.src = "https://cdn.razorpay.com/static/widget/subscription-button.js";
         rzpScript.setAttribute("data-subscription_button_id", "pl_T4XGfSg6ladpyP");
@@ -384,164 +405,13 @@
   }
 
   function initDonate() {
-    const donateBtns = document.querySelectorAll(".hdr-btn-donate, .ftr-link-highlight, [href='/support.html']");
+    const donateBtns = document.querySelectorAll(".hdr-btn-donate, .ftr-link-highlight, [href='/support.html']:not([data-no-donate-modal])");
     donateBtns.forEach(btn => {
       btn.addEventListener("click", (e) => {
         if (e.ctrlKey || e.metaKey || e.shiftKey) return;
         openDonateModal(e);
       });
     });
-  }
-
-  // -------------------------------------------------------------------------
-  // 5. Auth Session & Sign In / Sign Up Modal Framework
-  // -------------------------------------------------------------------------
-  function getCurrentUser() {
-    try {
-      return localStorage.getItem(AUTH_KEY);
-    } catch (e) {
-      console.warn("Failed to read auth key from localStorage:", e);
-      return null;
-    }
-  }
-
-  function updateAuthUI() {
-    const btn = document.getElementById("auth-toggle-btn");
-    if (!btn) return;
-
-    const user = getCurrentUser();
-    if (user) {
-      btn.textContent = `Account (${user.split("@")[0]})`;
-      btn.title = `Signed in as ${user}. Click to view account.`;
-    } else {
-      btn.textContent = "Sign In";
-      btn.title = "Sign in to account";
-    }
-  }
-
-  function openAuthModal() {
-    const currentUser = getCurrentUser();
-
-    if (currentUser) {
-      const bodyHtml = `
-        <p class="modal-subtext">You are currently signed in as <strong>${currentUser}</strong></p>
-        <div style="display: flex; gap: 0.8rem; margin-top: 1rem;">
-          <button type="button" class="auth-submit-btn" id="auth-signout-btn" style="background: #d9381e;">Sign Out</button>
-        </div>
-      `;
-      const closeModal = createModal("auth-modal-popup", "Account Status", bodyHtml);
-      setTimeout(() => {
-        const signoutBtn = document.getElementById("auth-signout-btn");
-        if (signoutBtn) {
-          signoutBtn.addEventListener("click", () => {
-            try {
-              localStorage.removeItem(AUTH_KEY);
-            } catch (e) {
-              console.warn("Failed to remove auth key from localStorage:", e);
-            }
-            updateAuthUI();
-            closeModal();
-          });
-        }
-      }, 50);
-      return;
-    }
-
-    const bodyHtml = `
-      <div class="auth-tabs">
-        <button class="auth-tab-btn active" id="tab-signin-btn">Sign In</button>
-        <button class="auth-tab-btn" id="tab-signup-btn">Sign Up</button>
-      </div>
-
-      <!-- Sign In Form -->
-      <form class="auth-form" id="signin-form">
-        <div class="auth-form-group">
-          <label for="auth-email">Email Address</label>
-          <input type="email" id="auth-email" required placeholder="user@example.com">
-        </div>
-        <div class="auth-form-group">
-          <label for="auth-password">Password</label>
-          <input type="password" id="auth-password" required placeholder="••••••••">
-        </div>
-        <button type="submit" class="auth-submit-btn">Sign In</button>
-      </form>
-
-      <!-- Sign Up Form (Hidden by default) -->
-      <form class="auth-form" id="signup-form" style="display: none;">
-        <div class="auth-form-group">
-          <label for="signup-name">Full Name</label>
-          <input type="text" id="signup-name" required placeholder="John Doe">
-        </div>
-        <div class="auth-form-group">
-          <label for="signup-email">Email Address</label>
-          <input type="email" id="signup-email" required placeholder="user@example.com">
-        </div>
-        <div class="auth-form-group">
-          <label for="signup-password">Create Password</label>
-          <input type="password" id="signup-password" required placeholder="••••••••">
-        </div>
-        <button type="submit" class="auth-submit-btn">Create Free Account</button>
-      </form>
-    `;
-
-    const closeModal = createModal("auth-modal-popup", "Welcome to BlueTEXT.in", bodyHtml);
-
-    setTimeout(() => {
-      const tabSignIn = document.getElementById("tab-signin-btn");
-      const tabSignUp = document.getElementById("tab-signup-btn");
-      const formSignIn = document.getElementById("signin-form");
-      const formSignUp = document.getElementById("signup-form");
-
-      tabSignIn.addEventListener("click", () => {
-        tabSignIn.classList.add("active");
-        tabSignUp.classList.remove("active");
-        formSignIn.style.display = "flex";
-        formSignUp.style.display = "none";
-      });
-
-      tabSignUp.addEventListener("click", () => {
-        tabSignUp.classList.add("active");
-        tabSignIn.classList.remove("active");
-        formSignUp.style.display = "flex";
-        formSignIn.style.display = "none";
-      });
-
-      formSignIn.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const email = document.getElementById("auth-email").value.trim();
-        if (email) {
-          try {
-            localStorage.setItem(AUTH_KEY, email);
-          } catch (err) {
-            console.warn("Failed to save auth key to localStorage:", err);
-          }
-          updateAuthUI();
-          closeModal();
-        }
-      });
-
-      formSignUp.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const email = document.getElementById("signup-email").value.trim();
-        if (email) {
-          try {
-            localStorage.setItem(AUTH_KEY, email);
-          } catch (err) {
-            console.warn("Failed to save auth key to localStorage:", err);
-          }
-          updateAuthUI();
-          closeModal();
-        }
-      });
-    }, 50);
-  }
-
-  function initAuth() {
-    updateAuthUI();
-    const btn = document.getElementById("auth-toggle-btn");
-    if (btn) {
-      btn.addEventListener("click", openAuthModal);
-    }
   }
 
   // -------------------------------------------------------------------------
@@ -642,13 +512,13 @@
 
       viewport.innerHTML = pageItems.map(item => {
         const cat = getCategory(item.url);
-        let icon = "📄";
-        if (cat === "tools") icon = "🛠️";
-        else if (cat === "games") icon = "🎮";
-        else if (cat === "videos") icon = "🎥";
-        else if (cat === "software") icon = "💻";
-        else if (cat === "tutorials") icon = "📚";
-        else if (cat === "education") icon = "🎓";
+        let icon = ICONS.file;
+        if (cat === "tools") icon = ICONS.tool;
+        else if (cat === "games") icon = ICONS.game;
+        else if (cat === "videos") icon = ICONS.video;
+        else if (cat === "software") icon = ICONS.laptop;
+        else if (cat === "tutorials") icon = ICONS.book;
+        else if (cat === "education") icon = ICONS.cap;
 
         return `
           <article class="tool-card">
@@ -771,7 +641,7 @@
     banner.innerHTML = `
       <div class="consent-content">
         <div class="consent-title">
-          <span>🛡️</span> <strong>Privacy &amp; Local Storage Preferences</strong>
+          <span>${ICONS.check}</span> <strong>Privacy &amp; Local Storage Preferences</strong>
         </div>
         <p class="consent-desc">
           BlueTEXT.in operates with a strict <strong>zero-tracking</strong> policy. We do not sell personal data or track you across third-party websites. Local storage is strictly used for client-side tool state, themes, and offline execution in compliance with EU GDPR, US CCPA/CPRA, India DPDP Act 2023, and China PIPL.
@@ -812,21 +682,12 @@
   function boot() {
     initMobileNav();
     initClearCache();
-    initAuth();
     initDonate();
     initCatalogEngine();
     initConsentBanner();
 
     const themeBtn = document.getElementById("theme-toggle-btn");
     if (themeBtn) themeBtn.addEventListener("click", toggleTheme);
-
-    // Dynamically load tools-handler.js on coding pages
-    if (window.location.pathname.includes("/pages/tools/coding/")) {
-      const script = document.createElement("script");
-      script.src = "/assets/js/tools-handler.js";
-      script.defer = true;
-      document.body.appendChild(script);
-    }
   }
 
   if (document.readyState === "loading") {
