@@ -15,7 +15,7 @@
  *   node scripts/build.js --indexes  # only regenerate index pages
  *   node scripts/build.js --legal    # only normalize legal pages
  *   node scripts/build.js --search   # only generate search index
- *   node scripts/build.js --i18n     # only generate translation catalog
+ *   node scripts/build.js --i18n     # only generate translation catalog (network; never part of the default build)
  *   node scripts/build.js --sitemap  # only generate sitemap
  */
 
@@ -736,6 +736,7 @@ async function generateTranslationCatalog() {
   }
 
   // Process all languages in parallel
+  const failures = [];
   await Promise.all(TARGET_LANGS.map(async (lang) => {
     const dictPath = path.join(OUT_DIR, `${lang}-dictionary.json`);
     let dict = {};
@@ -769,8 +770,10 @@ async function generateTranslationCatalog() {
       }
 
       let updated = false;
+      let failed = 0;
       for (const batch of batches) {
         const trans = await translateBatchWithRetry(batch, lang);
+        failed += batch.filter(t => !(t in trans)).length;
         for (const orig in trans) {
           dict[orig] = trans[orig];
           updated = true;
@@ -785,10 +788,17 @@ async function generateTranslationCatalog() {
       } else {
         console.log(`  ✓ ${lang}: ${Object.keys(dict).length} translations verified (unchanged).`);
       }
+      if (failed > 0) {
+        failures.push(`${lang}: ${failed}/${missingTexts.length}`);
+      }
     } else {
       console.log(`  ✓ ${lang}: ${Object.keys(dict).length} translations verified (unchanged).`);
     }
   }));
+
+  if (failures.length > 0) {
+    throw new Error(`Translation incomplete (failed/missing): ${failures.join(", ")}`);
+  }
 
   // Generate zh-TW by converting Simplified Chinese translations offline.
   // Fallback keeps build fully green when optional converter isn't installed.
@@ -997,7 +1007,7 @@ Usage:
   node scripts/build.js --inject        Inject header & footer into pages
   node scripts/build.js --css           Bundle CSS styles to bust cache
   node scripts/build.js --search        Generate search index
-  node scripts/build.js --i18n          Generate translation catalog
+  node scripts/build.js --i18n          Generate translation catalog (opt-in, needs network)
   node scripts/build.js --sitemap       Generate sitemap
   node scripts/build.js --help
 You can combine flags, e.g.:
@@ -1027,12 +1037,15 @@ async function main() {
   // Determine active steps
   const activeKeys = Object.keys(steps).filter(k => has(k));
   const runFullPipeline = activeKeys.length === 0;
+  // Steps that hit the network only run when requested explicitly.
+  const OPT_IN_STEPS = new Set(["--i18n"]);
 
   const pipeline = [];
   const pipelineNames = [];
 
   if (runFullPipeline) {
     for (const key in steps) {
+      if (OPT_IN_STEPS.has(key)) continue;
       pipeline.push(steps[key].fn);
       pipelineNames.push(steps[key].name);
     }
