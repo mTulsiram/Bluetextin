@@ -1,0 +1,152 @@
+/* =========================================================================
+   BlueTEXT.in Games theme: "neon arcade cabinet".
+   Inlined by the build after main.css on Games pages, so it overrides it.
+   Looks the same in the site's light and dark themes on purpose.
+   ========================================================================= */
+html, html[data-theme], html[data-theme="dark"], html[data-theme="light"],
+body, body.dark-theme, [data-theme="dark"], [data-theme="light"] {
+  --g-bg: #07051a;
+  --g-bg2: #0e0a2b;
+  --g-panel: #140f38;
+  --g-panel2: #1c1548;
+  --g-line: #2e2470;
+  --g-text: #eef0ff;
+  --g-muted: #a9a6d6;
+  --g-cyan: #22e6ff;
+  --g-pink: #ff3fb4;
+  --g-lime: #9dff3f;
+  --g-gold: #ffd23f;
+  --g-violet: #8b5cff;
+  --g-glow-c: 0 0 0 2px var(--g-cyan), 0 0 18px rgba(34,230,255,.65);
+  --g-font: ui-rounded, "SF Pro Rounded", "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --g-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  /* Map site tokens so shared components (header, footer, modals) follow. */
+  --bg: var(--g-bg);
+  --fg: var(--g-text);
+  --surface: var(--g-panel);
+  --surface-subtle: var(--g-panel2);
+  --surface-hover: #241b5c;
+  --surface-active: #2d2270;
+  --border: var(--g-line);
+  --muted: var(--g-muted);
+  --accent: var(--g-cyan);
+  color-scheme: dark;
+}
+html { background: var(--g-bg); }
+body {
+  background-color: var(--g-bg);
+  background-image:
+    radial-gradient(1200px 600px at 15% -10%, rgba(139,92,255,.28), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgba(255,63,180,.18), transparent 60%),
+    linear-gradient(rgba(34,230,255,.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34,230,255,.05) 1px, transparent 1px);
+  background-size: auto, auto, 40px 40px, 40px 40px;
+  background-attachment: fixed;
+  color: var(--g-text);
+  font-family: var(--g-font);
+}
+::selection { background: var(--g-pink); color: #fff; }
+a { color: var(--g-cyan); }
+a:hover { color: #7ff3ff; }
+:focus-visible { outline: none !important; box-shadow: var(--g-glow-c) !important; border-radius: 10px; }
+
+/* Shared header/footer: lightly restyled, still readable */
+.hdr { background: rgba(7,5,26,.85) !important; border-bottom: 1px solid var(--g-line) !important; backdrop-filter: blur(8px); }
+.ftr { background: #05031a !important; border-top: 1px solid var(--g-line) !important; color: var(--g-muted); }
+.hdr a, .ftr a { color: var(--g-text); }
+
+/* Cabinet page frame */
+main#main-content { position: relative; }
+.breadcrumb { background: transparent !important; font-family: var(--g-mono); font-size: .8rem; letter-spacing: .04em; text-transform: uppercase; }
+.breadcrumb a { color: var(--g-muted); text-decoration: none; }
+.breadcrumb a:hover { color: var(--g-cyan); }
+.breadcrumb-item.active { color: var(--g-pink); }
+main#main-content h1 {
+  font-family: var(--g-font); font-weight: 900; letter-spacing: .02em;
+  color: #fff;
+  text-shadow: 0 0 6px rgba(34,230,255,.9), 0 0 22px rgba(139,92,255,.7);
+}
+main#main-content h2 { color: var(--g-gold); letter-spacing: .03em; }
+main#main-content p, main#main-content li { color: var(--g-text); }
+main#main-content .text-muted, main#main-content .small { color: var(--g-muted) !important; }
+
+main#main-content .card {
+  background: linear-gradient(180deg, var(--g-panel2), var(--g-panel)) !important;
+  border: 1px solid var(--g-line) !important;
+  border-radius: 18px !important;
+  box-shadow: 0 10px 30px rgba(0,0,0,.45) !important;
+  color: var(--g-text);
+}
+/* The card that holds the game screen becomes the cabinet bezel */
+main#main-content .card:has(#game-canvas) {
+  padding: 10px;
+  border: 2px solid transparent !important;
+  background:
+    linear-gradient(#0a0720, #0a0720) padding-box,
+    linear-gradient(135deg, var(--g-cyan), var(--g-violet) 45%, var(--g-pink)) border-box !important;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.04), 0 0 40px rgba(139,92,255,.35), 0 20px 50px rgba(0,0,0,.6) !important;
+}
+main#main-content .card:has(#game-canvas) .card-body { background: #000 !important; border-radius: 12px !important; position: relative; overflow: hidden; }
+main#main-content .card:has(#game-canvas) .card-body::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: 12px;
+  background: repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px);
+  box-shadow: inset 0 0 60px rgba(0,0,0,.7);
+}
+#game-canvas { border-color: #000 !important; border-radius: 8px !important; }
+
+/* Score / status lines read like an LED marquee */
+[id$="-val"], #score-val, #high-val, #lives-val, #level-val { font-family: var(--g-mono); color: var(--g-lime); text-shadow: 0 0 8px rgba(157,255,63,.6); font-weight: 700; }
+#game-status { font-family: var(--g-mono); color: var(--g-gold) !important; letter-spacing: .03em; }
+
+/* Arcade buttons */
+main#main-content .btn:not(.p-0), .gx-btn {
+  font-family: var(--g-font); font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+  border-radius: 999px !important; border: 2px solid rgba(255,255,255,.12) !important;
+  color: #0a0720 !important; background: var(--g-cyan) !important;
+  box-shadow: 0 4px 0 rgba(0,0,0,.45), 0 0 16px rgba(34,230,255,.35);
+  transition: transform .08s ease, box-shadow .08s ease, filter .15s;
+}
+main#main-content .btn:not(.p-0):hover, .gx-btn:hover { filter: brightness(1.1); }
+main#main-content .btn:not(.p-0):active, .gx-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.45); }
+main#main-content .btn-success { background: var(--g-lime) !important; box-shadow: 0 4px 0 rgba(0,0,0,.45), 0 0 16px rgba(157,255,63,.35); }
+main#main-content .btn-danger { background: var(--g-pink) !important; color: #fff !important; box-shadow: 0 4px 0 rgba(0,0,0,.45), 0 0 16px rgba(255,63,180,.4); }
+main#main-content .btn-warning { background: var(--g-gold) !important; }
+main#main-content .btn-secondary, main#main-content .btn-outline-secondary, .gx-btn.gx-ghost {
+  background: transparent !important; color: var(--g-text) !important; border-color: var(--g-line) !important; box-shadow: none;
+}
+main#main-content input, main#main-content select, main#main-content textarea {
+  background: #0a0720 !important; color: var(--g-text) !important; border: 1px solid var(--g-line) !important; border-radius: 10px;
+}
+
+/* Cabinet bar (added by theme-games.js) */
+.gx-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px;
+  margin: 0 0 12px; padding: 8px 10px; border-radius: 14px;
+  background: rgba(20,15,56,.85); border: 1px solid var(--g-line);
+}
+.gx-bar .gx-title { font-weight: 900; color: #fff; flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gx-bar .gx-hi { font-family: var(--g-mono); color: var(--g-gold); font-size: .85rem; }
+.gx-btn { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; font-size: .75rem; cursor: pointer; text-decoration: none; }
+.gx-btn svg { width: 16px; height: 16px; }
+.gx-pad { font-family: var(--g-mono); font-size: .75rem; color: var(--g-lime); }
+.gx-pad[hidden] { display: none; }
+.gx-fs-fallback { position: fixed !important; inset: 0 !important; z-index: 9999; margin: 0 !important; background: #000 !important; display: flex; flex-direction: column; justify-content: center; overflow: auto; }
+:fullscreen #game-canvas, .gx-fs-fallback #game-canvas { max-width: min(100vw, calc(100vh * 4 / 3)) !important; max-height: 100vh; }
+
+/* Ad slots: collapsed until filled */
+.bt-ad-slot { display: none; margin: 24px auto; max-width: 970px; text-align: center; }
+.bt-ad-slot.is-filled, .bt-ad-slot:has(ins[data-ad-status="filled"]) { display: block; }
+.bt-ad-label { font-family: var(--g-mono); font-size: .65rem; letter-spacing: .12em; text-transform: uppercase; color: var(--g-muted); margin-bottom: 4px; }
+
+@media (max-width: 480px) {
+  main#main-content h1 { font-size: 1.6rem; }
+  .gx-bar { padding: 6px 8px; }
+  .gx-btn span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  body { background-attachment: scroll; }
+}
+
+/* Board-style elements (e.g. Connect Four's grid) keep a deep blue panel. */
+main#main-content .bg-primary { background-color: #2b2f9e !important; color: #fff; }

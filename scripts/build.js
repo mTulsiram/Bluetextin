@@ -523,6 +523,7 @@ ${cards}
 
     const isStatic = STATIC_PAGES.some(p => path.resolve(ROOT, p.file) === path.resolve(outPath));
     if (isStatic) return;
+    if ((await fs.readFile(outPath, "utf8").catch(() => "")).includes("data-custom-page")) return;
 
     const changed = await writeIfChanged(outPath, html);
     if (changed) {
@@ -586,6 +587,9 @@ ${cards}
       });
 
       await fs.mkdir(dir, { recursive: true });
+      // Hand-designed pages (e.g. the Games hub) opt out with data-custom-page.
+      const existing = await fs.readFile(filePath, "utf8").catch(() => "");
+      if (existing.includes("data-custom-page")) return 0;
       const changed = await writeIfChanged(filePath, html);
       if (changed) {
         console.log(`  Seeded: ${page.file} (${children.length} links)`);
@@ -931,6 +935,28 @@ const INLINE_EXTRA_JS = [
   ["pages/tools/coding/", "tools-handler.js"],
 ];
 
+// Section themes: extra CSS/JS inlined after main.css/app.js for a section.
+// "pages" limits a theme to listed pages while it is a prototype; remove the
+// list to apply it to every page under the prefix.
+const SECTION_THEMES = [
+  {
+    prefix: "pages/games/",
+    css: "theme-games.css",
+    js: "theme-games.js",
+    pages: [
+      "pages/games/index.html",
+      "pages/games/arcade/index.html",
+      "pages/games/arcade/snake-canvas.html",
+      "pages/games/arcade/alien-wave-defense.html",
+      "pages/games/board/connect-four.html",
+    ],
+  },
+];
+
+function sectionThemeFor(rel) {
+  return SECTION_THEMES.find((t) => rel.startsWith(t.prefix) && (!t.pages || t.pages.includes(rel))) || null;
+}
+
 // Never let inlined code close its own tag early.
 function escapeInlineSource(kind, text) {
   text = kind === "js" ? text.replace(/<\/script/gi, "<\\/script") : text.replace(/<\/style/gi, "<\\/style");
@@ -940,6 +966,16 @@ function escapeInlineSource(kind, text) {
 // Pure per-page transformation. source(kind, name) resolves to the escaped
 // contents of assets/<kind>/<name>.
 async function inlineHtml(html, rel, source) {
+  const theme = sectionThemeFor(rel);
+  // Drop theme blocks that no longer apply (page left the theme list).
+  html = html.replace(/\n?<style data-inline="css\/theme-[\w.-]+">[\s\S]*?<\/style>/g, (m) =>
+    theme && m.includes(`css/${theme.css}"`) ? m : "");
+  if (theme && !html.includes(`data-inline="css/${theme.css}"`)) {
+    // Theme CSS goes right after the main stylesheet so it can override it.
+    const mainCss = /(<style data-inline="css\/main\.css">[\s\S]*?<\/style>|<link\b[^>]*href=["']\/assets\/css\/main\.css["'][^>]*>)/;
+    const tag = `<style data-inline="css/${theme.css}"></style>`;
+    html = mainCss.test(html) ? html.replace(mainCss, (m) => `${m}\n${tag}`) : html.replace(/<\/head>/i, `${tag}\n</head>`);
+  }
   // CSS: <link> -> <style data-inline>
   const cssLinks = [...html.matchAll(/<link\b[^>]*rel=["']stylesheet["'][^>]*href=["']\/assets\/css\/([\w.-]+\.css)["'][^>]*>/gi)];
   for (const m of cssLinks) {
@@ -958,6 +994,13 @@ async function inlineHtml(html, rel, source) {
   });
   for (const [prefix, name] of INLINE_EXTRA_JS) {
     if (rel.startsWith(prefix) && names.includes("app.js") && !names.includes(name)) names.push(name);
+  }
+  for (let i = names.length - 1; i >= 0; i--) {
+    if (/^theme-/.test(names[i]) && !(theme && names[i] === theme.js)) names.splice(i, 1);
+  }
+  if (theme && theme.js && !names.includes(theme.js)) names.push(theme.js);
+  if (!names.length && html.includes('<script data-inline="js/')) {
+    html = html.replace(/[ \t]*<script data-inline="js\/[\w.-]+">[\s\S]*?<\/script>[ \t]*\n?/g, "");
   }
   if (names.length) {
     html = html.replace(/[ \t]*<script data-inline="js\/[\w.-]+">[\s\S]*?<\/script>[ \t]*\n?/g, "");
@@ -1001,6 +1044,37 @@ async function replaceAsync(str, re, fn) {
   }
   parts.push(str.slice(last));
   return parts.join("");
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Games hub data
+// ─────────────────────────────────────────────────────────────────────────────
+//
+// Fills <script type="application/json" id="bt-games-data"> in the Games hub
+// with every game page (title, description, category, url, cover art from
+// assets/data/game-covers.json), so the hub stays one self-contained file and
+// new games appear automatically.
+
+async function generateGamesData() {
+  const HUB = path.join(ROOT, "pages", "games", "index.html");
+  const hub = await fs.readFile(HUB, "utf8").catch(() => "");
+  if (!hub.includes('id="bt-games-data"')) { console.log("Games data: hub has no bt-games-data block, skipped"); return; }
+  const covers = JSON.parse(await fs.readFile(path.join(ROOT, "assets", "data", "game-covers.json"), "utf8").catch(() => "{}"));
+  const gamesDir = path.join(ROOT, "pages", "games");
+  const games = [];
+  for (const cat of (await fs.readdir(gamesDir, { withFileTypes: true })).filter((e) => e.isDirectory()).map((e) => e.name).sort()) {
+    for (const file of (await fs.readdir(path.join(gamesDir, cat))).filter((f) => f.endsWith(".html") && f !== "index.html").sort()) {
+      const html = await fs.readFile(path.join(gamesDir, cat, file), "utf8");
+      const slug = file.replace(/\.html$/, "");
+      const title = decodeEntities(((html.match(/<title>([^<]*)<\/title>/i) || [])[1] || slug).replace(/\s*\|\s*BlueTEXT(\.in)?\s*$/i, "").trim());
+      const desc = decodeEntities(((html.match(/<meta\s+name=["']description["']\s+content=(["'])([\s\S]*?)\1/i) || [])[2] || "").trim());
+      games.push({ slug, title, desc, category: cat, url: `/pages/games/${cat}/${file}`, cover: covers[slug] || null });
+    }
+  }
+  const json = JSON.stringify({ games }).replace(/</g, "\\u003c");
+  const next = hub.replace(/(<script type="application\/json" id="bt-games-data">)[\s\S]*?(<\/script>)/, `$1${json}$2`);
+  const changed = await writeIfChanged(HUB, next);
+  console.log(`Games data: ${games.length} games, ${games.filter((g) => g.cover).length} with cover art${changed ? "" : " (unchanged)"}`);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1312,6 +1386,7 @@ async function main() {
     "--indexes": { name: "Generate Index Pages",         fn: generateIndexPages },
     "--inject":  { name: "Inject Header & Footer",       fn: injectHeaderFooter },
     "--canonical": { name: "Inject Canonical Links",     fn: injectCanonicalLinks },
+    "--games":   { name: "Generate Games Hub Data",      fn: generateGamesData },
     "--meta":    { name: "Inject Social/Structured Meta", fn: injectSocialMeta },
     "--inline":  { name: "Inline Shared CSS/JS",         fn: inlineSharedAssets },
     "--search":  { name: "Generate Search Index",        fn: generateSearchIndex },
@@ -1406,4 +1481,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { toCanonicalPath, escapeHtml, escapeXml, decodeEntities, escapeInlineSource, inlineHtml, ROOT };
+module.exports = { sectionThemeFor, SECTION_THEMES, toCanonicalPath, escapeHtml, escapeXml, decodeEntities, escapeInlineSource, inlineHtml, ROOT };

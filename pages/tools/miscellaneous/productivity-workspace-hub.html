@@ -1639,7 +1639,7 @@ canvas.w-100 { height: auto; max-width: 100%; }
 .border-2 { border-width: 2px !important; } .border-4 { border-width: 4px !important; }
 .border-primary { border-color: var(--accent) !important; } .border-secondary { border-color: var(--border-bright) !important; }
 .border-opacity-25 { border-color: color-mix(in srgb, currentColor 25%, transparent) !important; }
-.rounded { border-radius: var(--r) !important; } .rounded-3 { border-radius: var(--r-lg) !important; } .rounded-4 { border-radius: 16px !important; } .rounded-pill { border-radius: var(--r-full) !important; }
+.rounded { border-radius: var(--r) !important; } .rounded-3 { border-radius: var(--r-lg) !important; } .rounded-4 { border-radius: 16px !important; } .rounded-pill { border-radius: var(--r-full) !important; } .rounded-circle { border-radius: 50% !important; }
 .shadow-sm { box-shadow: 0 1px 2px rgba(15, 23, 42, .08) !important; } .shadow { box-shadow: 0 4px 12px rgba(15, 23, 42, .12) !important; } .shadow-lg { box-shadow: 0 12px 32px rgba(15, 23, 42, .18) !important; }
 
 /* --- Buttons --- */
@@ -1672,7 +1672,7 @@ canvas.w-100 { height: auto; max-width: 100%; }
 .btn-group { display: inline-flex; } .btn-group > .btn:not(:last-child) { border-top-right-radius: 0; border-bottom-right-radius: 0; } .btn-group > .btn:not(:first-child) { border-top-left-radius: 0; border-bottom-left-radius: 0; margin-left: -1px; }
 
 /* --- Cards, alerts, badges, list groups --- */
-.card { display: flex; flex-direction: column; min-width: 0; background: var(--surface); color: var(--fg); border: 1px solid var(--border); border-radius: var(--r-lg); overflow-wrap: anywhere; }
+.card { display: flex; flex-direction: column; min-width: 0; background: var(--surface); color: var(--fg); border: 1px solid var(--border); border-radius: var(--r-lg); overflow-wrap: break-word; }
 .card-header { padding: .75rem 1rem; background: var(--surface-subtle); border-bottom: 1px solid var(--border); border-radius: var(--r-lg) var(--r-lg) 0 0; font-weight: 600; }
 .card-body { flex: 1 1 auto; padding: 1rem; }
 .alert { padding: .75rem 1rem; margin-bottom: 1rem; border: 1px solid var(--border); border-radius: var(--r); background: var(--surface-subtle); color: var(--fg); }
@@ -1716,6 +1716,10 @@ canvas.w-100 { height: auto; max-width: 100%; }
 .blog-post :not(pre) > code { padding: .1em .35em; border-radius: var(--r-sm); background: var(--surface-subtle); }
 .blog-post table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; display: block; overflow-x: auto; }
 .blog-post th, .blog-post td { padding: .5rem .7rem; border: 1px solid var(--border); text-align: left; }
+
+/* body is a flex container: let <main> shrink so wide children (scrolling
+   shelves, tables) scroll inside it instead of widening the page. */
+body > main { min-width: 0; width: 100%; box-sizing: border-box; }
 </style>
   <style>
     
