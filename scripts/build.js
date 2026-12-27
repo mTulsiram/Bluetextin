@@ -223,26 +223,69 @@ ${body}
 // ─────────────────────────────────────────────────────────────────────────────
 
 async function generateIndexPages() {
+  // Card data comes from the pages themselves: their <title>, meta description,
+  // section (for icon/tag), or for folders a count of the pages inside.
+  const svgIcon = (body) => `<svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${body}</svg>`;
+  const INDEX_ICONS = {
+    folder: svgIcon('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>'),
+    tool: svgIcon('<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/>'),
+    game: svgIcon('<rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/>'),
+    book: svgIcon('<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/>'),
+    cap: svgIcon('<path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>'),
+    app: svgIcon('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/>'),
+    article: svgIcon('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>'),
+  };
+  const SECTION_CARD = {
+    tools: { icon: "tool", tag: "Tool", noun: "tools" },
+    games: { icon: "game", tag: "Game", noun: "games" },
+    tutorials: { icon: "book", tag: "Tutorial", noun: "tutorials" },
+    education: { icon: "cap", tag: "Lesson", noun: "lessons" },
+    software: { icon: "app", tag: "Software", noun: "apps" },
+    blog: { icon: "article", tag: "Article", noun: "articles" },
+  };
+
+  async function countPages(dir) {
+    let n = 0;
+    for (const e of await fs.readdir(dir, { withFileTypes: true }).catch(() => [])) {
+      if (e.name.startsWith(".")) continue;
+      if (e.isDirectory()) n += await countPages(path.join(dir, e.name));
+      else if (e.name.endsWith(".html") && e.name !== "index.html") n++;
+    }
+    return n;
+  }
+
+  async function enrichChildren(dir, children) {
+    return Promise.all(children.map(async (c) => {
+      const target = path.join(dir, c.href);
+      const rel = toPosix(path.relative(path.join(ROOT, "pages"), target));
+      const section = SECTION_CARD[rel.split("/")[0]] || {};
+      if (c.href.endsWith("/")) {
+        const n = await countPages(target);
+        const noun = section.noun || "pages";
+        return { ...c, icon: "folder", tag: "Category",
+          desc: c.desc || (n ? `${n} free ${n === 1 ? noun.replace(/s$/, "") : noun} in ${c.label}.` : `Browse ${c.label}.`) };
+      }
+      const html = await fs.readFile(target, "utf8").catch(() => "");
+      const title = decodeEntities(((html.match(/<title>([^<]*)<\/title>/i) || [])[1] || "").replace(/\s*\|\s*BlueTEXT(\.in)?\s*$/i, "").trim());
+      const desc = decodeEntities(((html.match(/<meta\s+name=["']description["']\s+content=(["'])([\s\S]*?)\1/i) || [])[2] || "").trim());
+      const sub = rel.split("/")[0] === "software" ? section.tag : (rel.split("/").length > 2 ? titleCase(rel.split("/")[1]) : section.tag);
+      return { ...c, label: title || c.label, desc, icon: section.icon || "article", tag: sub || "Page" };
+    }));
+  }
+
   function buildIndexHtml({ title, description, breadcrumb, children, relDepth }) {
-    const cards = children.map(({ href, label }) => {
+    const cards = children.map(({ href, label, desc, tag, icon }) => {
       const isSubdir = href.endsWith("/");
-      let icon = "🛠️";
-      if (isSubdir) icon = "📁";
-      else if (href.includes("video")) icon = "🎥";
-      else if (href.includes("code") || href.includes("json") || href.includes("sql") || href.includes("regex")) icon = "💻";
-      else if (href.includes("game")) icon = "🎮";
-      else if (href.includes("convert")) icon = "⚡";
-      
       return `
       <article class="tool-card">
         <a href="${escapeHtml(href)}" class="tool-card-link">
           <div class="tool-card-header">
-            <span class="tool-icon" aria-hidden="true">${icon}</span>
+            <span class="tool-icon" aria-hidden="true">${INDEX_ICONS[icon] || INDEX_ICONS[isSubdir ? "folder" : "tool"]}</span>
             <h3 class="tool-title">${escapeHtml(label)}</h3>
           </div>
-          <p class="tool-desc">${isSubdir ? "Browse all specialized tools in this section." : "Client-side utility with instant in-browser processing."}</p>
+          <p class="tool-desc">${escapeHtml(desc || (isSubdir ? "Browse everything in this section." : ""))}</p>
           <div class="tool-card-footer">
-            <span class="tool-tag">${isSubdir ? "Category" : "Utility"}</span>
+            <span class="tool-tag">${escapeHtml(tag || (isSubdir ? "Category" : "Page"))}</span>
             <span class="tool-action">Open &rarr;</span>
           </div>
         </a>
@@ -475,7 +518,7 @@ ${cards}
       ? `Browse ${n}hand-picked free and open-source ${title.replace(/^Free /, "")} on BlueTEXT.in, with what each one does and where to download it safely.`
       : `Browse ${n}free ${title} on BlueTEXT.in. Everything runs in your browser, with nothing to install or sign up for.`;
 
-    const html = buildIndexHtml({ title, description, breadcrumb, children, relDepth });
+    const html = buildIndexHtml({ title, description, breadcrumb, children: await enrichChildren(dir, children), relDepth });
     const outPath = path.join(dir, "index.html");
 
     const isStatic = STATIC_PAGES.some(p => path.resolve(ROOT, p.file) === path.resolve(outPath));
@@ -538,7 +581,7 @@ ${cards}
         title: page.title,
         description: page.description,
         breadcrumb: page.breadcrumb,
-        children,
+        children: await enrichChildren(dir, children),
         relDepth: page.relDepth
       });
 
