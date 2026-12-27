@@ -246,4 +246,58 @@
 
   function init() { try { buildBar(); } catch (e) {} try { startPolling(); } catch (e) {} }
   if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", init); else init();
+
+  // ---------------------------------------------------------------------
+  // Phones: compact intro and bring the game area into view on first play
+  // ---------------------------------------------------------------------
+  (function phoneFit() {
+    var d = document, w = window;
+    var main = d.getElementById("main-content");
+    if (!main || !w.matchMedia || d.body.hasAttribute("data-custom-page")) return;
+    var small = function () { return w.matchMedia("(max-width: 768px)").matches; };
+    var h1 = main.querySelector("h1");
+    if (!h1) return;
+    // The intro paragraph: first <p> after the h1 (or the cabinet bar) in the same block.
+    var intro = null, n = h1.nextElementSibling;
+    for (var i = 0; n && i < 3; i++, n = n.nextElementSibling) {
+      if (n.tagName === "P") { intro = n; break; }
+    }
+    if (intro && intro.textContent.length > 90) {
+      intro.classList.add("gx-intro");
+      var more = d.createElement("button");
+      more.type = "button"; more.className = "gx-more"; more.textContent = "More";
+      more.setAttribute("aria-expanded", "false");
+      more.addEventListener("click", function () {
+        var open = intro.classList.toggle("is-open");
+        more.textContent = open ? "Less" : "More";
+        more.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+      intro.insertAdjacentElement("afterend", more);
+    }
+    // Game area: the card around the canvas, else the first card after the intro.
+    var canvas = d.getElementById("game-canvas");
+    var area = (canvas && canvas.closest(".card")) || null;
+    if (!area) {
+      var cards = main.querySelectorAll(".card");
+      for (var c = 0; c < cards.length; c++) {
+        if (!/how to play|controls|instructions|scoreboard/i.test((cards[c].querySelector("h2,h3") || {}).textContent || "")) { area = cards[c]; break; }
+      }
+    }
+    if (!area) return;
+    var done = false;
+    main.addEventListener("click", function (e) {
+      if (done || !small()) return;
+      var b = e.target.closest && e.target.closest("button, .btn");
+      if (!b || b.closest(".gx-bar") || b.classList.contains("gx-more")) return;
+      var label = (b.id || "") + " " + (b.textContent || "");
+      if (!/start|deal|new game|new round|new puzzle|play|begin|restart/i.test(label)) return;
+      done = true;
+      setTimeout(function () {
+        var hdr = d.querySelector(".hdr");
+        var off = hdr && getComputedStyle(hdr).position === "sticky" ? hdr.getBoundingClientRect().height : 0;
+        var top = area.getBoundingClientRect().top + w.scrollY - off - 6;
+        if (Math.abs(area.getBoundingClientRect().top - off) > 40) w.scrollTo({ top: top, behavior: "smooth" });
+      }, 60);
+    }, true);
+  })();
 })();
