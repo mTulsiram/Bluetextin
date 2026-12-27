@@ -72,7 +72,7 @@ async function walkHtmlFiles(rootDir, { exclude = DEFAULT_EXCLUDE_DIRS } = {}) {
   return out;
 }
 
-const SITE_BASE_URL = (process.env.SITE_URL || "https://bluetext.in").replace(/\/$/, "");
+const SITE_BASE_URL = (process.env.SITE_URL || "https://www.bluetext.in").replace(/\/$/, "");
 
 // Pages that exist only as internal directory listings; never canonical/sitemap targets.
 const NON_PUBLIC_PAGES = new Set(["assets/index.html", "assets/nav/index.html"]);
