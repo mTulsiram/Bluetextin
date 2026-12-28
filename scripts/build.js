@@ -979,7 +979,7 @@ async function inlineHtml(html, rel, source) {
   const theme = sectionThemeFor(rel);
   // AdSense Auto ads tag for themed sections that enable it (managed tag only).
   html = html.replace(/\n?[ \t]*<script async data-bt-adsense [^>]*><\/script>/g, "");
-  if (theme && theme.adsense && !/adsbygoogle\.js/.test(html)) {
+  if (theme && theme.adsense && !/<script\b[^>]*src=["'][^"']*adsbygoogle\.js/i.test(html)) {
     html = html.replace(/<\/head>/i, `  ${ADSENSE_TAG}\n</head>`);
   }
   // Drop theme blocks that no longer apply (page left the theme list).
