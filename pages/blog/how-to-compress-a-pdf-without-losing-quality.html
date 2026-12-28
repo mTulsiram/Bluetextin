@@ -16,7 +16,7 @@
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="How to Make a PDF Smaller Without Ruining It | BlueTEXT Blog">
   <meta name="twitter:description" content="Practical steps to reduce PDF file size without wrecking quality, what compression really does, its limits, and how to do it privately in your browser.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"How to Make a PDF Smaller Without Ruining It | BlueTEXT Blog","description":"Practical steps to reduce PDF file size without wrecking quality, what compression really does, its limits, and how to do it privately in your browser.","url":"https://www.bluetext.in/pages/blog/how-to-compress-a-pdf-without-losing-quality","inLanguage":"en","publisher":{"@type":"Organization","name":"BlueTEXT.in","url":"https://www.bluetext.in/"}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"How to Make a PDF Smaller Without Ruining It | BlueTEXT Blog","description":"Practical steps to reduce PDF file size without wrecking quality, what compression really does, its limits, and how to do it privately in your browser.","url":"https://www.bluetext.in/pages/blog/how-to-compress-a-pdf-without-losing-quality","inLanguage":"en","publisher":{"@type":"Organization","name":"BlueTEXT.in","url":"https://www.bluetext.in/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.bluetext.in/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://www.bluetext.in/pages/blog/"},{"@type":"ListItem","position":3,"name":"How to Make a PDF Smaller Without Ruining It","item":"https://www.bluetext.in/pages/blog/how-to-compress-a-pdf-without-losing-quality"}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -1843,7 +1851,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1964,7 +1972,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       </ol>
     </nav>
 
-    <article>
+    <article class="blog-post">
       <header>
         <h1>How to Make a PDF Smaller Without Ruining It</h1>
         <p><time datetime="2026-12-28">2026-12-28</time> &middot; BlueTEXT Blog</p>
@@ -1973,7 +1981,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
 
       <section>
   <h2>Why PDFs get big in the first place</h2>
-  <p>A PDF is a container. Inside it is a numbered collection of objects: page descriptions, fonts, images, a table that says where everything is, and a small block of metadata such as the title and author. Text and vector drawings are usually tiny. A page of plain text might take a few kilobytes.</p>
+  <p>A PDF is a container. Inside it is a numbered collection of objects: page descriptions, fonts, images, a table that says where everything is, and a small block of metadata such as the title and author. Text and vector drawings are usually tiny. A page of plain text might take a few kilobytes. Our guide <a href="/pages/blog/what-is-a-pdf">What is a PDF?</a> explains these parts in more detail.</p>
   <p>Images are the usual culprit. A photo from a phone can be several megabytes, and a scanned document is often one big picture per page. If your PDF was made from slides, a scan, or a photo-heavy report, the images make up most of the file. If it is mostly text, there is little to remove, and no tool can change that honestly.</p>
   <p>Knowing this saves time. Before you try to shrink a file, ask what is inside it. The <a href="/pages/tools/pdf/pdf-info-inspector">PDF Info Inspector</a> shows the page count, page sizes, fonts and image count, so you can see whether images are likely to be the problem.</p>
 </section>
@@ -2029,22 +2037,23 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <ul>
     <li><strong>Remove pages you do not need.</strong> If a 60-page file only needs 10 pages, use <a href="/pages/tools/pdf/extract-pdf-pages">Extract PDF Pages</a> to copy those pages into a new file, or <a href="/pages/tools/pdf/delete-pdf-pages">Delete PDF Pages</a> to drop the rest. Pages that are gone take their images with them.</li>
     <li><strong>Split a big file.</strong> If an email limit is the real problem, <a href="/pages/tools/pdf/split-pdf">Split PDF</a> can divide the file by page ranges, so you can send it in parts.</li>
-    <li><strong>Start from a smaller source.</strong> If you are building a PDF from photos with <a href="/pages/tools/pdf/images-to-pdf">Images to PDF</a>, resize or crop the photos first so you are not adding huge pictures to begin with.</li>
+    <li><strong>Start from a smaller source.</strong> If you are building a PDF from photos with <a href="/pages/tools/pdf/images-to-pdf">JPG to PDF</a>, resize or crop the photos first so you are not adding huge pictures to begin with.</li>
     <li><strong>Check the metadata.</strong> Metadata (title, author, keywords and dates) is tiny, so editing it will not reduce size meaningfully. But it is worth a look with the <a href="/pages/tools/pdf/pdf-metadata-editor">PDF Metadata Editor</a> before you share a file publicly.</li>
   </ul>
+  <p>One common mix-up: <a href="/pages/tools/pdf/resize-pdf">Resize PDF</a> changes the page size, for example from US Letter to A4, not the file size. When the goal is a smaller file, use Compress PDF.</p>
 </section>
 
 <section>
   <h2>Your files stay on your device</h2>
   <p>Many online compressors work by uploading your document to a server, processing it there, and sending it back. That means a copy of your contract, invoice or ID scan travels over the internet and sits on someone else's machine, at least for a while.</p>
-  <p>Our PDF tools take a different approach. Everything runs in your browser using JavaScript on your own device. The file is read locally, processed locally, and the result is handed back as a download. Nothing is uploaded. This is the main reason we built them this way: for private documents, the safest copy is the one that never leaves your computer.</p>
+  <p>Our PDF tools take a different approach. Everything runs in your browser using JavaScript on your own device. The file is read locally, processed locally, and the result is handed back as a download. Nothing is uploaded. This is the main reason we built them this way: for private documents, the safest copy is the one that never leaves your computer. To check any PDF website yourself, see <a href="/pages/blog/free-pdf-tools-that-never-upload-your-files">Free PDF tools that never upload your files</a>.</p>
   <p>There is a trade-off. Your own device does the work, so very large files take longer on a slow phone, and there is a size limit. If a browser tab runs out of memory on a huge file, try closing other tabs or using a desktop computer.</p>
 </section>
 
 <section>
   <h2>Honest limitations</h2>
   <ul>
-    <li><strong>Password-protected (encrypted) PDFs are not supported.</strong> They cannot be rewritten in the browser, so the tool rejects them. Remove the password in the app that created the file, then try again.</li>
+    <li><strong>Password-protected (encrypted) PDFs must be unlocked first.</strong> Compress PDF cannot open an encrypted file, so it rejects it. If you know the password, remove it with <a href="/pages/tools/pdf/unlock-pdf">Unlock PDF</a>, then try again.</li>
     <li><strong>Compression works on images.</strong> A text-only PDF, or one that was already optimised, will barely shrink.</li>
     <li><strong>Image loss is permanent.</strong> Lower quality and smaller dimensions cannot be reversed. Keep your original.</li>
     <li><strong>Some images are skipped.</strong> Images with special entries that a JPEG replacement would break are left as they are, so a few large images may remain.</li>
@@ -2072,7 +2081,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <h3>Will the compressed file look worse?</h3>
   <p>Possibly, depending on your settings. Higher quality and larger sizes keep more detail. Strong and Maximum settings can cause visible loss, so check the result.</p>
   <h3>Can I compress a password-protected PDF?</h3>
-  <p>No. Encrypted PDFs are rejected. Remove the password first, then try again.</p>
+  <p>Not directly, because Compress PDF rejects encrypted files. If you know the password, remove it with <a href="/pages/tools/pdf/unlock-pdf">Unlock PDF</a>, compress the unlocked copy, then add a password again with <a href="/pages/tools/pdf/protect-pdf">Protect PDF</a> if you need one.</p>
   <h3>Can the output be larger than the original?</h3>
   <p>No. If the result would not be smaller, the tool says so and does not offer a download.</p>
 </section>
@@ -2089,6 +2098,9 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     <li><a href="/pages/tools/pdf/watermark-pdf">Watermark PDF</a></li>
     <li><a href="/pages/tools/pdf/sign-pdf">Sign PDF</a></li>
     <li><a href="/pages/tools/pdf/pdf-info-inspector">PDF Info Inspector</a></li>
+    <li><a href="/pages/tools/pdf/resize-pdf">Resize PDF</a></li>
+    <li><a href="/pages/tools/pdf/unlock-pdf">Unlock PDF</a></li>
+    <li><a href="/pages/tools/pdf/protect-pdf">Protect PDF</a></li>
   </ul>
 </section>
     </article>

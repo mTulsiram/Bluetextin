@@ -16,7 +16,7 @@
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="What Your PDF Metadata Reveals and How to Clean It | BlueTEXT Blog">
   <meta name="twitter:description" content="Learn what hidden information a PDF carries, from author names to software details, and how to inspect and clean it in your browser without uploading anything.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"What Your PDF Metadata Reveals and How to Clean It | BlueTEXT Blog","description":"Learn what hidden information a PDF carries, from author names to software details, and how to inspect and clean it in your browser without uploading anything.","url":"https://www.bluetext.in/pages/blog/what-pdf-metadata-reveals-and-how-to-remove-it","inLanguage":"en","publisher":{"@type":"Organization","name":"BlueTEXT.in","url":"https://www.bluetext.in/"}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"What Your PDF Metadata Reveals and How to Clean It | BlueTEXT Blog","description":"Learn what hidden information a PDF carries, from author names to software details, and how to inspect and clean it in your browser without uploading anything.","url":"https://www.bluetext.in/pages/blog/what-pdf-metadata-reveals-and-how-to-remove-it","inLanguage":"en","publisher":{"@type":"Organization","name":"BlueTEXT.in","url":"https://www.bluetext.in/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.bluetext.in/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://www.bluetext.in/pages/blog/"},{"@type":"ListItem","position":3,"name":"What Your PDF Metadata Reveals and How to Clean It","item":"https://www.bluetext.in/pages/blog/what-pdf-metadata-reveals-and-how-to-remove-it"}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -1843,7 +1851,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1964,7 +1972,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       </ol>
     </nav>
 
-    <article>
+    <article class="blog-post">
       <header>
         <h1>What Your PDF Metadata Reveals and How to Clean It</h1>
         <p><time datetime="2026-12-28">2026-12-28</time> &middot; BlueTEXT Blog</p>
@@ -1980,7 +1988,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
 
 <section>
   <h2>How a PDF Is Built</h2>
-  <p>A PDF is a collection of numbered objects. Some objects are pages. Some are fonts. Some hold images, and some hold plain text strings. A table at the end of the file lists where each object lives, and a small block called the trailer points to the starting object, the catalog. From the catalog the viewer finds the page tree, and from the page tree it finds every page.</p>
+  <p>A PDF is a collection of numbered objects. Some objects are pages. Some are fonts. Some hold images, and some hold plain text strings. A table at the end of the file lists where each object lives, and a small block called the trailer points to the starting object, the catalog. From the catalog the viewer finds the page tree, and from the page tree it finds every page. For a broader introduction, see <a href="/pages/blog/what-is-a-pdf">What is a PDF?</a></p>
   <p>Each page is its own object. It has a size (the media box, measured in points, where 72 points make one inch), an optional rotation, and references to the fonts, images and drawing instructions it uses. An image shared by several pages is stored once and referenced many times, which is why an image count and an image-per-page count can differ.</p>
   <p>The trailer can also point to the document information dictionary. This is where the classic metadata lives. Because it is just another object, any program that can read and write PDF objects can view it, change it or remove it.</p>
 </section>
@@ -2009,7 +2017,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     <li><strong>Shared drafts.</strong> A document passed between teams can accumulate titles and subjects that no longer fit.</li>
     <li><strong>Accuracy.</strong> Even if privacy is not a concern, a clear Title makes a file easier to find and nicer to read in a viewer's tab.</li>
   </ul>
-  <p>Editing metadata is different from redacting content. It changes the descriptive fields, not what is printed on the pages. If a page itself contains something sensitive, metadata cleaning will not hide it.</p>
+  <p>Editing metadata is different from redacting content. It changes the descriptive fields, not what is printed on the pages. If a page itself contains something sensitive, metadata cleaning will not hide it. Covering it with a white or black box, for example with whiteout in a <a href="/pages/tools/pdf/pdf-editor">PDF editor</a>, hides it on screen but leaves the text in the file.</p>
 </section>
 
 <section>
@@ -2041,14 +2049,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
 <section>
   <h2>Why Doing This in the Browser Matters</h2>
   <p>Many online PDF services ask you to upload the file to a server. For a document whose metadata you are trying to protect, that is a strange trade: you share the whole file to hide a few fields.</p>
-  <p>The BlueTEXT tools work differently. The file is read and rewritten by code running inside your browser tab. It is not sent to a server, and you can confirm this by watching your browser's network panel while you use the tool. Once the page has loaded, you can even disconnect from the internet and the tools will still do their work. That makes them a reasonable fit for contracts, medical letters, invoices and anything else you would rather keep on your own device.</p>
+  <p>The BlueTEXT tools work differently. The file is read and rewritten by code running inside your browser tab. It is not sent to a server, and you can confirm this by watching your browser's network panel while you use the tool. Once the page has loaded, you can even disconnect from the internet and the tools will still do their work. That makes them a reasonable fit for contracts, medical letters, invoices and anything else you would rather keep on your own device. Our guide to <a href="/pages/blog/free-pdf-tools-that-never-upload-your-files">free PDF tools that never upload your files</a> explains how to check any tool.</p>
 </section>
 
 <section>
   <h2>Honest Limitations</h2>
   <p>No tool does everything, so here is what to expect:</p>
   <ul>
-    <li><strong>Encrypted PDFs are not supported.</strong> If a file is password-protected or has owner restrictions, the inspector reports only the encryption flag, and the editor will tell you it cannot edit the file. Remove the protection in the program that created it, then try again.</li>
+    <li><strong>Encrypted PDFs must be unlocked first.</strong> If a file is password-protected or has owner restrictions, the inspector reports only the encryption flag, and the editor will tell you it cannot edit the file. If you know the password, remove it with <a href="/pages/tools/pdf/unlock-pdf">Unlock PDF</a>, then try again.</li>
     <li><strong>Only the information fields are edited.</strong> A separate XMP metadata block, embedded attachments or text in the pages themselves are not part of this cleanup.</li>
     <li><strong>The output is a new file.</strong> Size and internal layout may change a little, and tagged-PDF structure is dropped.</li>
     <li><strong>Very large files depend on your device.</strong> Everything happens in your browser's memory, so a huge PDF on a low-memory phone may be slow.</li>
@@ -2061,7 +2069,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     <li>Set a meaningful Title even if you clear everything else. It helps people find and recognise your file.</li>
     <li>Check Creator and Producer as well as Author. People often clear the name and forget the software fields.</li>
     <li>Use the date fields carefully. Changing a date to something false is not a good idea for official documents. Clearing the date is usually the honest option.</li>
-    <li>Do the metadata step last. Merging, splitting, rotating or compressing a PDF can write new values, so clean the file after your other edits.</li>
+    <li>Do the metadata step last. Merging, splitting, rotating or compressing a PDF can write new values, so clean the file after your other edits. If you also want a password, add it with <a href="/pages/tools/pdf/protect-pdf">Protect PDF</a> after cleaning, because the Metadata Editor cannot open a locked file.</li>
     <li>Keep the original. Label your cleaned copy clearly, for example by adding "-clean" to the file name.</li>
   </ul>
 </section>
@@ -2084,7 +2092,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <h3>Does clearing metadata change the pages?</h3>
   <p>No. The page content is kept as it is. The file is saved as a fresh PDF, so its size and internal structure may differ slightly.</p>
   <h3>Why can't I open my password-protected PDF?</h3>
-  <p>Encrypted PDFs cannot be read or edited by these tools. Remove the password in the app that created the file first.</p>
+  <p>Encrypted PDFs cannot be read or edited by these two tools. If you know the password, remove it first with <a href="/pages/tools/pdf/unlock-pdf">Unlock PDF</a>, then try again.</p>
   <h3>Why are some fields empty?</h3>
   <p>Many programs do not write a title, author or similar values. An empty field means the file does not contain it.</p>
   <h3>Will this remove sensitive text from my pages?</h3>
@@ -2101,6 +2109,9 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     <li><a href="/pages/tools/pdf/rotate-pdf">Rotate PDF Pages</a>: turn all or selected pages by 90, 180 or 270 degrees.</li>
     <li><a href="/pages/tools/pdf/delete-pdf-pages">Delete PDF Pages</a>: remove chosen pages from a file.</li>
     <li><a href="/pages/tools/pdf/watermark-pdf">Watermark PDF</a>: stamp a text watermark on all or selected pages.</li>
+    <li><a href="/pages/tools/pdf/pdf-editor">PDF Editor</a>: add text, shapes, highlights, images and drawings.</li>
+    <li><a href="/pages/tools/pdf/protect-pdf">Protect PDF</a>: add a password to a PDF.</li>
+    <li><a href="/pages/tools/pdf/unlock-pdf">Unlock PDF</a>: remove a password you know.</li>
     <li><a href="/pages/tools/pdf/">All PDF tools</a></li>
   </ul>
 </section>

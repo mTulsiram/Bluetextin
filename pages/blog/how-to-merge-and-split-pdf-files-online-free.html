@@ -16,7 +16,7 @@
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="How to Merge and Split PDF Files for Free (Without Uploading Them) | BlueTEXT Blog">
   <meta name="twitter:description" content="Learn how to merge, split and extract pages from PDF files for free, right in your browser. Your files are never uploaded. Includes tips, limits and a short FAQ.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"How to Merge and Split PDF Files for Free (Without Uploading Them) | BlueTEXT Blog","description":"Learn how to merge, split and extract pages from PDF files for free, right in your browser. Your files are never uploaded. Includes tips, limits and a short FAQ.","url":"https://www.bluetext.in/pages/blog/how-to-merge-and-split-pdf-files-online-free","inLanguage":"en","publisher":{"@type":"Organization","name":"BlueTEXT.in","url":"https://www.bluetext.in/"}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"How to Merge and Split PDF Files for Free (Without Uploading Them) | BlueTEXT Blog","description":"Learn how to merge, split and extract pages from PDF files for free, right in your browser. Your files are never uploaded. Includes tips, limits and a short FAQ.","url":"https://www.bluetext.in/pages/blog/how-to-merge-and-split-pdf-files-online-free","inLanguage":"en","publisher":{"@type":"Organization","name":"BlueTEXT.in","url":"https://www.bluetext.in/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.bluetext.in/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://www.bluetext.in/pages/blog/"},{"@type":"ListItem","position":3,"name":"How to Merge and Split PDF Files for Free","item":"https://www.bluetext.in/pages/blog/how-to-merge-and-split-pdf-files-online-free"}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -1843,7 +1851,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1964,7 +1972,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       </ol>
     </nav>
 
-    <article>
+    <article class="blog-post">
       <header>
         <h1>How to Merge and Split PDF Files for Free (Without Uploading Them)</h1>
         <p><time datetime="2026-12-28">2026-12-28</time> &middot; BlueTEXT Blog</p>
@@ -1979,7 +1987,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
 
 <section>
   <h2>A quick look at what a PDF really is</h2>
-  <p>It helps to know a little about the file you are handling, because it explains why some things are easy and others are not.</p>
+  <p>It helps to know a little about the file you are handling, because it explains why some things are easy and others are not. For the bigger picture, read <a href="/pages/blog/what-is-a-pdf">What is a PDF?</a></p>
   <p>A PDF is not a stack of pictures. It is a container of numbered objects. There is a catalog object that points to a page tree, and the tree points to individual page objects. Each page object describes its size, lists the fonts and images it uses, and points to a content stream, which is a list of drawing instructions such as "place this text here" or "draw this image there". At the end of the file sits a cross-reference table, which works like an index telling a viewer where each object starts.</p>
   <p>Two details matter for our tools:</p>
   <ul>
@@ -1993,7 +2001,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <h2>Why "without uploading" matters</h2>
   <p>Most PDFs people merge are personal or work documents: payslips, contracts, medical reports, identity papers. Many online PDF services work by sending your file to their server, processing it there, and sending the result back. That may be fine for a menu or a flyer, but for sensitive papers you are trusting a stranger with a copy.</p>
   <p>The tools described here do the work with JavaScript inside your own browser. Your file is read from your disk into the page's memory, the new PDF is built there, and the download comes from the same tab. The file does not travel anywhere. A practical bonus: once the page has loaded, the work does not depend on your connection speed, and large files do not wait for an upload.</p>
-  <p>If you want to check this yourself, open your browser's developer tools, switch to the Network tab, and run a merge. You will not see your document being sent out.</p>
+  <p>If you want to check this yourself, open your browser's developer tools, switch to the Network tab, and run a merge. You will not see your document being sent out. Our guide to <a href="/pages/blog/free-pdf-tools-that-never-upload-your-files">free PDF tools that never upload your files</a> walks through this check step by step.</p>
 </section>
 
 <section>
@@ -2037,7 +2045,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <h2>A practical workflow: assembling one application pack</h2>
   <p>Here is a realistic example that uses several tools together. You are applying for something and need one PDF made of a cover letter, two pages of a long certificate, and a photo ID taken with your phone.</p>
   <ol>
-    <li>Use <a href="/pages/tools/pdf/images-to-pdf">Images to PDF</a> to turn the ID photo into a PDF.</li>
+    <li>Use <a href="/pages/tools/pdf/images-to-pdf">JPG to PDF</a> to turn the ID photo into a PDF. If the cover letter is a Word file, convert it with <a href="/pages/tools/pdf/word-to-pdf">Word to PDF</a>.</li>
     <li>Use Extract PDF Pages on the certificate to keep only the two pages you need.</li>
     <li>Use Merge PDF to put the cover letter, certificate pages and ID in the right order.</li>
     <li>If the result is too large for the upload form, run it through <a href="/pages/tools/pdf/compress-pdf">Compress PDF</a>.</li>
@@ -2049,7 +2057,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <h2>Honest limitations</h2>
   <p>These tools are practical, but they are not magic. Here is what to expect.</p>
   <ul>
-    <li><strong>Password-protected PDFs are not supported.</strong> An encrypted file cannot be read until it is unlocked. If you know the password, remove it in the app that made the file, then try again. The tools will show a clear message rather than produce a broken file.</li>
+    <li><strong>Password-protected PDFs must be unlocked first.</strong> An encrypted file cannot be read until it is unlocked. If you know the password, remove it with <a href="/pages/tools/pdf/unlock-pdf">Unlock PDF</a>, then try again. The tools will show a clear message rather than produce a broken file.</li>
     <li><strong>Very large files depend on your device.</strong> There is no fixed size limit, but everything is held in your browser's memory. A big file may be slow on an older phone, and a progress message will show while it works.</li>
     <li><strong>Interactive extras can behave differently.</strong> Features that depend on the whole document, such as form fields, bookmarks and links between pages, are not guaranteed to survive when you cut pages out or combine files. Always open the result and test anything that matters.</li>
     <li><strong>Compression works on images.</strong> Compress PDF recompresses embedded JPEG images at a quality and size you choose, compresses raw streams and removes unused objects. A document that is mostly text will not shrink much, and it will never hand back a file larger than the original.</li>
@@ -2079,7 +2087,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <h3>Can I merge PDFs on my phone?</h3>
   <p>Yes, the pages work on phones and tablets. For very large files, a laptop will be faster because of memory.</p>
   <h3>What if a file will not open in the tool?</h3>
-  <p>Check whether it is password-protected or damaged. Remove the password or re-export the file from the original application and try again.</p>
+  <p>Check whether it is password-protected or damaged. If you know the password, remove it with <a href="/pages/tools/pdf/unlock-pdf">Unlock PDF</a>. If the file is damaged, re-export it from the original application and try again.</p>
 </section>
 
 <section>
@@ -2093,14 +2101,22 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     <li><a href="/pages/tools/pdf/organize-pdf-pages">Organize PDF Pages</a>: reorder, duplicate and insert blank pages</li>
     <li><a href="/pages/tools/pdf/rotate-pdf">Rotate PDF Pages</a>: turn pages by 90, 180 or 270 degrees</li>
     <li><a href="/pages/tools/pdf/compress-pdf">Compress PDF</a>: shrink image-heavy files</li>
-    <li><a href="/pages/tools/pdf/images-to-pdf">Images to PDF</a>: turn JPG, PNG or WebP images into a PDF</li>
+    <li><a href="/pages/tools/pdf/resize-pdf">Resize PDF</a>: change the page size, for example US Letter to A4</li>
+    <li><a href="/pages/tools/pdf/images-to-pdf">JPG to PDF</a>: turn JPG, PNG or WebP images into a PDF</li>
+    <li><a href="/pages/tools/pdf/pdf-to-jpg">PDF to JPG</a>: save pages as JPG or PNG images</li>
+    <li><a href="/pages/tools/pdf/word-to-pdf">Word to PDF</a> and <a href="/pages/tools/pdf/pdf-to-word">PDF to Word</a>: convert to and from Word documents</li>
+    <li><a href="/pages/tools/pdf/excel-to-pdf">Excel to PDF</a> and <a href="/pages/tools/pdf/pdf-to-excel">PDF to Excel</a>: convert to and from spreadsheets</li>
+    <li><a href="/pages/tools/pdf/powerpoint-to-pdf">PowerPoint to PDF</a> and <a href="/pages/tools/pdf/pdf-to-powerpoint">PDF to PowerPoint</a>: convert to and from slides</li>
     <li><a href="/pages/tools/pdf/text-to-pdf">Text to PDF</a>: make a PDF from typed or .txt text</li>
     <li><a href="/pages/tools/pdf/add-page-numbers-to-pdf">Add Page Numbers to PDF</a>: stamp numbers on every page</li>
     <li><a href="/pages/tools/pdf/watermark-pdf">Watermark PDF</a>: add a text watermark</li>
+    <li><a href="/pages/tools/pdf/pdf-editor">PDF Editor</a>: add text, shapes, highlights, images and drawings</li>
     <li><a href="/pages/tools/pdf/sign-pdf">Sign PDF</a>: draw, type or upload a signature and place it</li>
     <li><a href="/pages/tools/pdf/pdf-metadata-editor">PDF Metadata Editor</a>: view, edit or clear document details</li>
     <li><a href="/pages/tools/pdf/pdf-info-inspector">PDF Info Inspector</a>: page sizes, fonts, images and encryption flag</li>
     <li><a href="/pages/tools/pdf/extract-images-from-pdf">Extract Images from PDF</a>: download embedded images</li>
+    <li><a href="/pages/tools/pdf/protect-pdf">Protect PDF</a> and <a href="/pages/tools/pdf/unlock-pdf">Unlock PDF</a>: add a password, or remove one you know</li>
+    <li><a href="/pages/tools/pdf/pdf-reader">PDF Reader</a>: read a PDF in your browser</li>
   </ul>
 </section>
     </article>

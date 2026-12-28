@@ -16,7 +16,7 @@
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="How to Sign, Watermark and Number PDF Pages | BlueTEXT Blog">
   <meta name="twitter:description" content="A practical guide to adding a signature, a text watermark and page numbers to a PDF in your browser, with no uploads, plus how PDF pages work and what to watch out for.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"How to Sign, Watermark and Number PDF Pages | BlueTEXT Blog","description":"A practical guide to adding a signature, a text watermark and page numbers to a PDF in your browser, with no uploads, plus how PDF pages work and what to watch out for.","url":"https://www.bluetext.in/pages/blog/how-to-sign-watermark-and-number-pdf-pages","inLanguage":"en","publisher":{"@type":"Organization","name":"BlueTEXT.in","url":"https://www.bluetext.in/"}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"How to Sign, Watermark and Number PDF Pages | BlueTEXT Blog","description":"A practical guide to adding a signature, a text watermark and page numbers to a PDF in your browser, with no uploads, plus how PDF pages work and what to watch out for.","url":"https://www.bluetext.in/pages/blog/how-to-sign-watermark-and-number-pdf-pages","inLanguage":"en","publisher":{"@type":"Organization","name":"BlueTEXT.in","url":"https://www.bluetext.in/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.bluetext.in/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://www.bluetext.in/pages/blog/"},{"@type":"ListItem","position":3,"name":"How to Sign, Watermark and Number PDF Pages","item":"https://www.bluetext.in/pages/blog/how-to-sign-watermark-and-number-pdf-pages"}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -1843,7 +1851,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1964,7 +1972,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       </ol>
     </nav>
 
-    <article>
+    <article class="blog-post">
       <header>
         <h1>How to Sign, Watermark and Number PDF Pages</h1>
         <p><time datetime="2026-12-28">2026-12-28</time> &middot; BlueTEXT Blog</p>
@@ -1979,7 +1987,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
 
 <section>
   <h2>A quick tour of how a PDF is put together</h2>
-  <p>A PDF is not a picture of a document. It is a container of numbered <em>objects</em>: a catalog that points to a tree of pages, and each page points to its own content, which is a small stream of drawing instructions such as "move here, draw this text in this font, place that image". Fonts, images and other resources are separate objects that pages refer to. A table near the end of the file records where every object lives, which is what lets a viewer jump straight to page 40 without reading the first 39.</p>
+  <p>A PDF is not a picture of a document. It is a container of numbered <em>objects</em>: a catalog that points to a tree of pages, and each page points to its own content, which is a small stream of drawing instructions such as "move here, draw this text in this font, place that image". Fonts, images and other resources are separate objects that pages refer to. A table near the end of the file records where every object lives, which is what lets a viewer jump straight to page 40 without reading the first 39. Our guide <a href="/pages/blog/what-is-a-pdf">What is a PDF?</a> covers the basics in plain English.</p>
   <p>This matters for stamping. When a tool adds a signature, a watermark or a page number, it does not repaint your page. It appends a few more drawing instructions to the page, and for a signature image it adds one more image object. Your original text and graphics stay exactly where they were, and the new marks sit on top of them. That is why the results look crisp at any zoom level, and also why a stamp is something you add to a page rather than something that rewrites it.</p>
   <p>Two other details are worth knowing. First, pages can carry a rotation setting, so a page that looks sideways may simply be flagged as rotated; a good tool takes that into account when placing marks. Second, a PDF also holds metadata such as title, author and creation date. Stamping a page does not require you to change that, but you can inspect or edit it separately with the <a href="/pages/tools/pdf/pdf-metadata-editor">PDF Metadata Editor</a>.</p>
 </section>
@@ -1987,7 +1995,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
 <section>
   <h2>Why in-browser processing is the safer default</h2>
   <p>Contracts, ID scans, invoices and medical letters are exactly the files people want to sign or mark. With an upload-based service, a copy of that file travels to someone else's server, and you are trusting their storage and deletion practices. The BlueTEXT.in PDF tools work differently: your browser reads the file from your device, the page's own JavaScript edits it in memory, and the finished PDF is handed back to you as a download. The file is not sent to us or anyone else, and closing the tab discards it.</p>
-  <p>You do not have to take that on faith. Load the tool page, then switch off your internet connection and run the job; it will still work, because nothing in the process needs a server.</p>
+  <p>You do not have to take that on faith. Load the tool page, then switch off your internet connection and run the job; it will still work, because nothing in the process needs a server. For more ways to check, see <a href="/pages/blog/free-pdf-tools-that-never-upload-your-files">Free PDF tools that never upload your files</a>.</p>
 </section>
 
 <section>
@@ -2001,7 +2009,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     <li><strong>Press Sign PDF, then download.</strong> You get a new file; the original is untouched.</li>
   </ol>
   <p><strong>An honest limit:</strong> this is an image signature, like signing a printout and scanning it. It is not a certificate-based digital signature, so it does not cryptographically lock the document or prove who signed it. Many everyday situations accept a signature image, but some contracts and official processes require a specific kind of electronic signature. If in doubt, ask the person or office who sent you the document what they require.</p>
-  <p><strong>Tips for a good result.</strong> Draw slowly on a big screen if you can, since the preview is only a diagram of the page and not a rendering of it. Keep the signature roughly 20 to 30 percent of the page width so it looks natural. If the document is long and only needs a signature on the last page, use "Last page" rather than signing everything.</p>
+  <p><strong>Tips for a good result.</strong> Draw slowly on a big screen if you can, since the preview is only a diagram of the page and not a rendering of it. Keep the signature roughly 20 to 30 percent of the page width so it looks natural. If the document is long and only needs a signature on the last page, use "Last page" rather than signing everything. If a form also needs a date or your printed name next to the signature, add it as text with the <a href="/pages/tools/pdf/pdf-editor">PDF Editor</a>.</p>
 </section>
 
 <section>
@@ -2036,11 +2044,12 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <h2>Putting the tools together: a sensible order</h2>
   <p>When a document needs several touches, the order matters a little. A workflow that avoids most surprises looks like this:</p>
   <ol>
-    <li><strong>Assemble first.</strong> Combine files with <a href="/pages/tools/pdf/merge-pdf">Merge PDF</a>, remove pages with <a href="/pages/tools/pdf/delete-pdf-pages">Delete PDF Pages</a>, reorder with <a href="/pages/tools/pdf/organize-pdf-pages">Organize PDF Pages</a>, and straighten sideways pages with <a href="/pages/tools/pdf/rotate-pdf">Rotate PDF</a>. Page numbers should come after the page count is final, or the numbers and the "of N" total will be wrong.</li>
+    <li><strong>Assemble first.</strong> Turn any Word files into PDFs with <a href="/pages/tools/pdf/word-to-pdf">Word to PDF</a>, combine files with <a href="/pages/tools/pdf/merge-pdf">Merge PDF</a>, remove pages with <a href="/pages/tools/pdf/delete-pdf-pages">Delete PDF Pages</a>, reorder with <a href="/pages/tools/pdf/organize-pdf-pages">Organize PDF Pages</a>, and straighten sideways pages with <a href="/pages/tools/pdf/rotate-pdf">Rotate PDF</a>. Page numbers should come after the page count is final, or the numbers and the "of N" total will be wrong.</li>
     <li><strong>Number the pages.</strong> Add page numbers once the document is in its final shape.</li>
     <li><strong>Watermark if needed.</strong> A "DRAFT" mark is applied to the version you are circulating.</li>
     <li><strong>Sign last.</strong> A signature should be the final change, because anything you add or rearrange after signing makes the signed pages less trustworthy to the reader.</li>
     <li><strong>Shrink if needed.</strong> If the file is too big to email, try <a href="/pages/tools/pdf/compress-pdf">Compress PDF</a>. It works on the images inside the PDF, so a scan-heavy or photo-heavy file can shrink noticeably, while a mostly-text file has little to gain. The tool is designed never to hand back a larger file than you started with.</li>
+    <li><strong>Lock it if needed.</strong> For a sensitive file, add a password with <a href="/pages/tools/pdf/protect-pdf">Protect PDF</a> once everything else is done, because the other tools cannot open a password-protected PDF. Send the password separately from the file.</li>
   </ol>
   <p>Because every step downloads a new file and leaves the original alone, you can try something, look at the result in your PDF viewer, and go back a step if it is not right.</p>
 </section>
@@ -2065,6 +2074,9 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     <li><a href="/pages/tools/pdf/compress-pdf">Compress PDF</a>: reduce file size by recompressing images</li>
     <li><a href="/pages/tools/pdf/pdf-metadata-editor">PDF Metadata Editor</a>: view, edit or clear title, author and dates</li>
     <li><a href="/pages/tools/pdf/pdf-info-inspector">PDF Info Inspector</a>: see page sizes, fonts and image counts</li>
+    <li><a href="/pages/tools/pdf/pdf-editor">PDF Editor</a>: add text, shapes, highlights, images and drawings</li>
+    <li><a href="/pages/tools/pdf/word-to-pdf">Word to PDF</a>: turn a Word document into a PDF</li>
+    <li><a href="/pages/tools/pdf/protect-pdf">Protect PDF</a>: add a password to a PDF</li>
   </ul>
   <p>Or start with the three from this article: <a href="/pages/tools/pdf/sign-pdf">Sign PDF</a>, <a href="/pages/tools/pdf/watermark-pdf">Watermark PDF</a> and <a href="/pages/tools/pdf/add-page-numbers-to-pdf">Add Page Numbers to PDF</a>.</p>
 </section>

@@ -16,7 +16,7 @@
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="How to Rotate, Delete and Reorder PDF Pages | BlueTEXT Blog">
   <meta name="twitter:description" content="Fix sideways scans, remove unwanted pages and rearrange a PDF right in your browser. Step-by-step guide with tips, limits and a short FAQ.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"How to Rotate, Delete and Reorder PDF Pages | BlueTEXT Blog","description":"Fix sideways scans, remove unwanted pages and rearrange a PDF right in your browser. Step-by-step guide with tips, limits and a short FAQ.","url":"https://www.bluetext.in/pages/blog/how-to-rotate-delete-and-reorder-pdf-pages","inLanguage":"en","publisher":{"@type":"Organization","name":"BlueTEXT.in","url":"https://www.bluetext.in/"}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"How to Rotate, Delete and Reorder PDF Pages | BlueTEXT Blog","description":"Fix sideways scans, remove unwanted pages and rearrange a PDF right in your browser. Step-by-step guide with tips, limits and a short FAQ.","url":"https://www.bluetext.in/pages/blog/how-to-rotate-delete-and-reorder-pdf-pages","inLanguage":"en","publisher":{"@type":"Organization","name":"BlueTEXT.in","url":"https://www.bluetext.in/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.bluetext.in/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://www.bluetext.in/pages/blog/"},{"@type":"ListItem","position":3,"name":"How to Rotate, Delete and Reorder PDF Pages","item":"https://www.bluetext.in/pages/blog/how-to-rotate-delete-and-reorder-pdf-pages"}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -1843,7 +1851,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1964,7 +1972,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       </ol>
     </nav>
 
-    <article>
+    <article class="blog-post">
       <header>
         <h1>How to Rotate, Delete and Reorder PDF Pages</h1>
         <p><time datetime="2026-12-28">2026-12-28</time> &middot; BlueTEXT Blog</p>
@@ -1979,7 +1987,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
 
 <section>
   <h2>A quick look at how a PDF is built</h2>
-  <p>A PDF is a collection of numbered objects. One object is the document catalog, which points to a page tree. Each leaf of that tree is a page object that holds a size, a reference to its content, and a few settings, including a rotation value. The content itself, meaning the text, vector drawings and images, lives in separate streams that the page refers to. Fonts, images and document details such as title and author are objects too.</p>
+  <p>A PDF is a collection of numbered objects. One object is the document catalog, which points to a page tree. Each leaf of that tree is a page object that holds a size, a reference to its content, and a few settings, including a rotation value. The content itself, meaning the text, vector drawings and images, lives in separate streams that the page refers to. Fonts, images and document details such as title and author are objects too. For a gentler introduction, see <a href="/pages/blog/what-is-a-pdf">What is a PDF?</a></p>
   <p>This design explains why page fixes are fast and lossless. Turning a page means changing one number on the page object. Removing a page means leaving it out of the page tree. Reordering means listing the same pages in a different sequence. None of these needs to touch the pictures or text, so nothing is re-rendered or recompressed.</p>
 </section>
 
@@ -2029,17 +2037,17 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
 <section>
   <h2>Why in-browser processing matters</h2>
   <p>Scanned PDFs often contain contracts, ID copies, invoices or medical letters. With these tools the file is read and rewritten inside your browser tab. It is not sent to BlueTEXT.in or to any other server, so there is nothing to upload, no waiting in a queue, and no copy left somewhere you cannot see.</p>
-  <p>You can check this yourself. Open your browser's network panel while you process a file and watch that no upload request appears.</p>
+  <p>You can check this yourself. Open your browser's network panel while you process a file and watch that no upload request appears. Our guide to <a href="/pages/blog/free-pdf-tools-that-never-upload-your-files">PDF tools that never upload your files</a> explains this and other checks.</p>
 </section>
 
 <section>
   <h2>Limits to know about</h2>
   <ul>
-    <li><strong>Encrypted PDFs are not supported.</strong> If a file is password-protected, remove the password in the app that created it or in your PDF viewer, then try again.</li>
+    <li><strong>Encrypted PDFs must be unlocked first.</strong> If a file is password-protected and you know the password, remove it with <a href="/pages/tools/pdf/unlock-pdf">Unlock PDF</a>, then try again.</li>
     <li><strong>Bookmarks and outlines are not carried over</strong> when you reorganize. Links between pages you keep are preserved, but duplicated pages lose their link annotations.</li>
     <li><strong>Accessibility tags are dropped</strong> because the result is saved as a new file.</li>
     <li><strong>Very large files</strong> depend on your device's memory, since everything happens locally. A phone will cope with less than a laptop.</li>
-    <li>These tools change page structure only. They do not edit text inside a page, and they are not a redaction tool. Deleting a page removes it, but anything left on a kept page stays there.</li>
+    <li>These tools change page structure only. They do not edit text inside a page, and they are not a redaction tool. Deleting a page removes it, but anything left on a kept page stays there. To add text, highlights or shapes to a page, use the <a href="/pages/tools/pdf/pdf-editor">PDF Editor</a>.</li>
   </ul>
 </section>
 
@@ -2077,8 +2085,11 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     <li><a href="/pages/tools/pdf/compress-pdf">Compress PDF</a></li>
     <li><a href="/pages/tools/pdf/watermark-pdf">Watermark PDF</a></li>
     <li><a href="/pages/tools/pdf/sign-pdf">Sign PDF</a></li>
-    <li><a href="/pages/tools/pdf/images-to-pdf">Images to PDF</a></li>
+    <li><a href="/pages/tools/pdf/images-to-pdf">JPG to PDF</a></li>
     <li><a href="/pages/tools/pdf/pdf-info-inspector">PDF Info Inspector</a></li>
+    <li><a href="/pages/tools/pdf/pdf-editor">PDF Editor</a></li>
+    <li><a href="/pages/tools/pdf/resize-pdf">Resize PDF</a></li>
+    <li><a href="/pages/tools/pdf/unlock-pdf">Unlock PDF</a></li>
     <li><a href="/pages/tools/pdf/">All PDF tools</a></li>
   </ul>
 </section>

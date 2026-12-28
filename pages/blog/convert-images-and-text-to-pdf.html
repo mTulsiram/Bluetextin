@@ -16,7 +16,7 @@
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="How to Turn Photos, Scans and Text into a PDF | BlueTEXT Blog">
   <meta name="twitter:description" content="A friendly, practical guide to turning photos, scans and plain text into a PDF in your browser: page order, sizes, margins, file size and privacy.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"How to Turn Photos, Scans and Text into a PDF | BlueTEXT Blog","description":"A friendly, practical guide to turning photos, scans and plain text into a PDF in your browser: page order, sizes, margins, file size and privacy.","url":"https://www.bluetext.in/pages/blog/convert-images-and-text-to-pdf","inLanguage":"en","publisher":{"@type":"Organization","name":"BlueTEXT.in","url":"https://www.bluetext.in/"}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"How to Turn Photos, Scans and Text into a PDF | BlueTEXT Blog","description":"A friendly, practical guide to turning photos, scans and plain text into a PDF in your browser: page order, sizes, margins, file size and privacy.","url":"https://www.bluetext.in/pages/blog/convert-images-and-text-to-pdf","inLanguage":"en","publisher":{"@type":"Organization","name":"BlueTEXT.in","url":"https://www.bluetext.in/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.bluetext.in/"},{"@type":"ListItem","position":2,"name":"Blog","item":"https://www.bluetext.in/pages/blog/"},{"@type":"ListItem","position":3,"name":"How to Turn Photos, Scans and Text into a PDF","item":"https://www.bluetext.in/pages/blog/convert-images-and-text-to-pdf"}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -1843,7 +1851,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1964,7 +1972,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       </ol>
     </nav>
 
-    <article>
+    <article class="blog-post">
       <header>
         <h1>How to Turn Photos, Scans and Text into a PDF</h1>
         <p><time datetime="2026-12-28">2026-12-28</time> &middot; BlueTEXT Blog</p>
@@ -1974,19 +1982,19 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
 <section>
   <h2>Why a PDF at all?</h2>
   <p>You have six photos of a signed form, a folder of receipts, or a block of notes you want to send to someone. You could attach everything separately, but the other person then has to open each file, guess the order and hope nothing looks different on their device. A PDF solves that. It is one file, the pages stay in the order you chose, and the layout looks the same on a phone, a laptop or a printer.</p>
-  <p>This guide covers two common jobs: turning images (photos or scans) into a PDF with our <a href="/pages/tools/pdf/images-to-pdf">Images to PDF</a> tool, and turning plain text into a PDF with our <a href="/pages/tools/pdf/text-to-pdf">Text to PDF</a> tool. Along the way we explain what is actually inside a PDF, so the options make sense instead of feeling like guesswork.</p>
+  <p>This guide covers two common jobs: turning images (photos or scans) into a PDF with our <a href="/pages/tools/pdf/images-to-pdf">JPG to PDF</a> tool, and turning plain text into a PDF with our <a href="/pages/tools/pdf/text-to-pdf">Text to PDF</a> tool. Along the way we explain what is actually inside a PDF, so the options make sense instead of feeling like guesswork. If your document is already a Word, Excel or PowerPoint file, use <a href="/pages/tools/pdf/word-to-pdf">Word to PDF</a>, <a href="/pages/tools/pdf/excel-to-pdf">Excel to PDF</a> or <a href="/pages/tools/pdf/powerpoint-to-pdf">PowerPoint to PDF</a> instead.</p>
 </section>
 
 <section>
   <h2>What is inside a PDF, in plain words</h2>
   <p>A PDF is a container made of numbered objects. There is a catalog that points to the list of pages, and each page is an object with a size (its "media box"), a description of what to draw, and a list of resources such as fonts and images. An image is stored as its own object, a stream of bytes with a note saying how it is encoded and how many pixels wide and tall it is. The page then says "draw that image here, at this size".</p>
   <p>Two things follow from this. First, a page has a fixed physical size measured in points, where one point is 1/72 of an inch. An A4 page is about 595 by 842 points. Second, an image has pixels, not inches. When you place a photo on a page, you decide how large it appears, and that decision is what the page size, margin and "fit" options control.</p>
-  <p>A PDF can also carry metadata such as a title and author, which you can view or clear with the <a href="/pages/tools/pdf/pdf-metadata-editor">PDF Metadata Editor</a> before sharing.</p>
+  <p>A PDF can also carry metadata such as a title and author, which you can view or clear with the <a href="/pages/tools/pdf/pdf-metadata-editor">PDF Metadata Editor</a> before sharing. For a wider introduction to the format, see <a href="/pages/blog/what-is-a-pdf">What is a PDF?</a></p>
 </section>
 
 <section>
   <h2>Turning photos and scans into a PDF</h2>
-  <p>The <a href="/pages/tools/pdf/images-to-pdf">Images to PDF</a> tool accepts JPG, PNG and WebP, and it can also convert other formats your browser is able to display, such as GIF or BMP. Here is the routine:</p>
+  <p>The <a href="/pages/tools/pdf/images-to-pdf">JPG to PDF</a> tool accepts JPG, PNG and WebP, and it can also convert other formats your browser is able to display, such as GIF or BMP. Here is the routine:</p>
   <ol>
     <li>Open the tool and add your images, either by clicking the box or by dragging files onto it. You can add them in several batches.</li>
     <li>Look at the list. The first image becomes page 1. Use the Up and Down buttons next to each image to fix the order, and the remove button to drop a wrong one.</li>
@@ -2013,7 +2021,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     <li><strong>Use even light.</strong> Shadows from your hand or phone make text hard to read and make the file bigger, because noisy images compress poorly.</li>
     <li><strong>One subject per PDF.</strong> A separate PDF for each form or receipt batch is easier for the recipient than one giant mixed file. You can always combine files later with <a href="/pages/tools/pdf/merge-pdf">Merge PDF</a>.</li>
   </ul>
-  <p>One honest note: a PDF made from photos is a set of pictures. The text in it is pixels, not real text, so you cannot select, copy or search it. Our tools do not do optical character recognition (OCR). If you need searchable text, you will need an OCR program for that step.</p>
+  <p>One honest note: a PDF made from photos is a set of pictures. The text in it is pixels, not real text, so you cannot select, copy or search it. Our tools do not do optical character recognition (OCR), so <a href="/pages/tools/pdf/pdf-to-word">PDF to Word</a> cannot turn a photo-based PDF into editable text either. If you need searchable text, you will need an OCR program for that step.</p>
 </section>
 
 <section>
@@ -2028,7 +2036,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <p>Long lines are wrapped to fit the width of the page, and the text flows onto new pages when one is full. If you change any setting after creating the PDF, the old download is switched off, so you cannot accidentally save a file that no longer matches your settings. Press Create PDF again to refresh it.</p>
 
   <h3>Fonts and special characters</h3>
-  <p>The tool uses the three standard PDF font families: Helvetica, Times and Courier. They are built into every PDF viewer, so nothing needs to be embedded and the file stays tiny. The catch is that these fonts cover Western European characters. Letters outside that range, such as Chinese, Japanese, Arabic or Devanagari, are replaced with a question mark. If your document is in one of those scripts, the better route is to print it to PDF from a word processor that can embed the font, or to photograph or screenshot it and use Images to PDF.</p>
+  <p>The tool uses the three standard PDF font families: Helvetica, Times and Courier. They are built into every PDF viewer, so nothing needs to be embedded and the file stays tiny. The catch is that these fonts cover Western European characters. Letters outside that range, such as Chinese, Japanese, Arabic or Devanagari, are replaced with a question mark. If your document is in one of those scripts, the better route is to print it to PDF from a word processor that can embed the font, or to photograph or screenshot it and use JPG to PDF.</p>
 </section>
 
 <section>
@@ -2040,13 +2048,13 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
 <section>
   <h2>Why running in your browser matters</h2>
   <p>Photos and scans are often personal: ID cards, bank letters, medical forms, signed contracts. With many online converters, the file is uploaded to someone else's server, processed there and sent back, and you have to trust what happens in between.</p>
-  <p>Our PDF tools work differently. The PDF is built in your browser, using code that runs on your own device. Your images and text are never sent to a server, because there is nothing for a server to do. A simple way to check for yourself is to open your browser's network panel while using the tool and watch that no file upload happens.  The trade-off is that very large jobs use your device's memory, so a phone may struggle with a huge batch of full-size photos; if that happens, convert in smaller batches and merge them.</p>
+  <p>Our PDF tools work differently. The PDF is built in your browser, using code that runs on your own device. Your images and text are never sent to a server, because there is nothing for a server to do. A simple way to check for yourself is to open your browser's network panel while using the tool and watch that no file upload happens. Our guide to <a href="/pages/blog/free-pdf-tools-that-never-upload-your-files">PDF tools that never upload your files</a> shows how, step by step. The trade-off is that very large jobs use your device's memory, so a phone may struggle with a huge batch of full-size photos; if that happens, convert in smaller batches and merge them.</p>
 </section>
 
 <section>
   <h2>Honest limitations</h2>
   <ul>
-    <li><strong>Encrypted PDFs are not supported.</strong> Tools that rewrite an existing PDF, such as Compress PDF, reject password-protected files. Remove the password first with the program that set it, then try again.</li>
+    <li><strong>Encrypted PDFs must be unlocked first.</strong> Tools that rewrite an existing PDF, such as Compress PDF, reject password-protected files. If you know the password, remove it with <a href="/pages/tools/pdf/unlock-pdf">Unlock PDF</a>, then try again.</li>
     <li><strong>Compression is about images.</strong> It will not shrink a PDF that is mostly text by much.</li>
     <li><strong>No OCR.</strong> Photos stay pictures, so their text is not selectable or searchable.</li>
     <li><strong>Standard fonts only in Text to PDF.</strong> Characters outside the Western European range become question marks.</li>
@@ -2073,8 +2081,12 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
 <section>
   <h2>More PDF tools</h2>
   <ul>
-    <li><a href="/pages/tools/pdf/images-to-pdf">Images to PDF</a></li>
+    <li><a href="/pages/tools/pdf/images-to-pdf">JPG to PDF</a></li>
     <li><a href="/pages/tools/pdf/text-to-pdf">Text to PDF</a></li>
+    <li><a href="/pages/tools/pdf/word-to-pdf">Word to PDF</a></li>
+    <li><a href="/pages/tools/pdf/excel-to-pdf">Excel to PDF</a></li>
+    <li><a href="/pages/tools/pdf/powerpoint-to-pdf">PowerPoint to PDF</a></li>
+    <li><a href="/pages/tools/pdf/pdf-to-jpg">PDF to JPG</a></li>
     <li><a href="/pages/tools/pdf/merge-pdf">Merge PDF</a></li>
     <li><a href="/pages/tools/pdf/split-pdf">Split PDF</a></li>
     <li><a href="/pages/tools/pdf/compress-pdf">Compress PDF</a></li>
@@ -2088,6 +2100,8 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     <li><a href="/pages/tools/pdf/pdf-metadata-editor">PDF Metadata Editor</a></li>
     <li><a href="/pages/tools/pdf/pdf-info-inspector">PDF Info Inspector</a></li>
     <li><a href="/pages/tools/pdf/extract-images-from-pdf">Extract Images from PDF</a></li>
+    <li><a href="/pages/tools/pdf/pdf-editor">PDF Editor</a></li>
+    <li><a href="/pages/tools/pdf/unlock-pdf">Unlock PDF</a></li>
   </ul>
 </section>
     </article>
