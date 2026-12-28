@@ -2267,6 +2267,21 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       .rs-status.lose { color: #ff7b72; }
       .rs-controls { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem; align-items: center; }
       .rs-howto { text-align: left; }
+      .rs-boost { position: relative; width: 52px; height: 52px; min-width: 44px; min-height: 44px; padding: 0; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; border: 3px solid #1b1030; background: linear-gradient(180deg, #7fd4ff, #2f80ed); color: #fff; cursor: pointer; box-shadow: 0 3px 0 #1b1030; }
+      .rs-boost.hint { background: linear-gradient(180deg, #ffe27a, #ff9f1c); }
+      .rs-boost svg { width: 26px; height: 26px; }
+      .rs-boost:disabled { opacity: .45; cursor: not-allowed; }
+      .rs-boost:focus-visible { outline: 3px solid #4cc2ff; outline-offset: 2px; }
+      .rs-badge { position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; background: #ff4d6d; color: #fff; font: 800 .75rem/22px system-ui, sans-serif; border: 2px solid #1b1030; text-align: center; }
+      .rs-pole.hint { border-color: #4cc2ff; box-shadow: 0 0 0 3px rgba(76, 194, 255, .55), 0 0 18px rgba(76, 194, 255, .6); animation: rs-pulse .6s ease-in-out 3; }
+      @keyframes rs-pulse { 50% { transform: translateY(-4px); } }
+      .rs-conf { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 9999; }
+      .rs-conf i { position: absolute; top: -12px; width: 10px; height: 14px; border-radius: 2px; animation: rs-fall 1.6s ease-in forwards; }
+      @keyframes rs-fall { to { transform: translate(var(--dx), 105vh) rotate(720deg); opacity: .9; } }
+      .rs-pop { position: fixed; left: 50%; top: 38%; transform: translate(-50%, 0); font: 900 2rem system-ui, sans-serif; color: #ffd84d; text-shadow: 0 3px 0 #1b1030, 0 0 12px rgba(255, 216, 77, .8); pointer-events: none; z-index: 10000; animation: rs-pop 1.2s ease-out forwards; }
+      @keyframes rs-pop { 0% { opacity: 0; transform: translate(-50%, 10px) scale(.6); } 20% { opacity: 1; transform: translate(-50%, 0) scale(1.15); } 100% { opacity: 0; transform: translate(-50%, -50px) scale(1); } }
+      .rs-board.glow { box-shadow: 0 0 24px rgba(46, 160, 67, .8); }
+      @media (prefers-reduced-motion: reduce) { .rs-conf { display: none; } .rs-pole.hint, .rs-pop { animation: none; } .rs-pole { transition: none; } }
     </style>
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
@@ -2287,7 +2302,8 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         <div class="rs-controls mb-4">
           <button id="game-start" class="btn btn-success" type="button">New Level</button>
           <button id="game-reset" class="btn btn-outline-danger" type="button">Restart</button>
-          <button id="rs-undo" class="btn btn-outline-info" type="button">Undo</button>
+          <button id="rs-undo" class="rs-boost" type="button" aria-label="Undo last move"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg><span class="rs-badge" id="rs-undo-n">3</span></button>
+          <button id="rs-hint" class="rs-boost hint" type="button" aria-label="Hint: highlight a good move"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.600 1-2.100A6 6 0 0012 3z"/></svg><span class="rs-badge" id="rs-hint-n">3</span></button>
           <button id="rs-prev" class="btn btn-outline-secondary" type="button">Previous Level</button>
           <button id="rs-next" class="btn btn-primary" type="button" hidden>Next Level</button>
         </div>
@@ -2386,7 +2402,11 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
   var boardEl = document.getElementById("rs-board"), statusEl = document.getElementById("rs-status"),
       lvlEl = document.getElementById("rs-level"), movesEl = document.getElementById("rs-moves"), bestEl = document.getElementById("rs-best"),
       undoBtn = document.getElementById("rs-undo"), nextBtn = document.getElementById("rs-next");
-  var level = load(KEY_LVL, 1), best = load(KEY_HI, 0), start, poles, history, moves, sel = -1, cur = 0, over = false, buttons = [];
+  var KEY_BL = "bt_level_ring-stack-sort", KEY_BO = "bt_boost_ring-stack-sort";
+  var boost = { undo: 3, hint: 3 };
+  try { var bo = JSON.parse(localStorage.getItem(KEY_BO)); if (bo) { boost.undo = Math.max(0, bo.undo | 0); boost.hint = Math.max(0, bo.hint | 0); } } catch (e) {}
+  function saveBoost() { try { localStorage.setItem(KEY_BO, JSON.stringify(boost)); } catch (e) {} }
+  var hintBtn = document.getElementById("rs-hint"), hintTimer = 0, level = load(KEY_BL, 0) || load(KEY_LVL, 1), best = load(KEY_HI, 0), start, poles, history, moves, sel = -1, cur = 0, over = false, buttons = [];
 
   function ringSvg(c, x, y) {
     var col = COLORS[c];
@@ -2422,10 +2442,13 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
     });
     lvlEl.textContent = level; movesEl.textContent = moves; bestEl.textContent = best || "-";
     undoBtn.disabled = !history.length || over;
+    hintBtn.disabled = over;
+    document.getElementById("rs-undo-n").textContent = boost.undo; document.getElementById("rs-hint-n").textContent = boost.hint;
+    undoBtn.setAttribute("aria-label", "Undo last move, " + boost.undo + " left"); hintBtn.setAttribute("aria-label", "Hint, " + boost.hint + " left");
   }
   function setStatus(t, cls) { statusEl.textContent = t; statusEl.className = "rs-status mt-2 mb-0" + (cls ? " " + cls : ""); }
   function begin(lv, keepStart) {
-    level = lv; save(KEY_LVL, level);
+    level = lv; save(KEY_LVL, level); save(KEY_BL, level);
     if (!keepStart) start = generate(level);
     poles = clone(start); history = []; moves = 0; sel = -1; cur = 0; over = false;
     nextBtn.hidden = true;
@@ -2450,7 +2473,8 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
     if (isSolved(poles)) {
       over = true; sfx("level");
       if (level > best) { best = level; save(KEY_HI, best); }
-      save(KEY_LVL, level + 1);
+      save(KEY_LVL, level + 1); save(KEY_BL, level + 1);
+      celebrate();
       setStatus("Level " + level + " cleared in " + moves + " moves!", "win"); nextBtn.hidden = false;
     } else if (!hasMoves(poles)) {
       over = true; sfx("over");
@@ -2458,8 +2482,53 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
     } else setStatus("Moved " + r.count + " ring" + (r.count > 1 ? "s" : "") + ".");
     render();
   }
+  function celebrate() {
+    boardEl.classList.add("glow"); setTimeout(function () { boardEl.classList.remove("glow"); }, 1800);
+    var pop = document.createElement("div"); pop.className = "rs-pop"; pop.textContent = "Level " + level + " clear!";
+    document.body.appendChild(pop); setTimeout(function () { pop.remove(); }, 1300);
+    if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var c = document.createElement("div"); c.className = "rs-conf"; c.setAttribute("aria-hidden", "true");
+    for (var i = 0; i < 40; i++) {
+      var p = document.createElement("i");
+      p.style.left = (Math.random() * 100) + "%"; p.style.background = COLORS[i % COLORS.length];
+      p.style.setProperty("--dx", (Math.random() * 120 - 60) + "px"); p.style.animationDelay = (Math.random() * .4) + "s";
+      c.appendChild(p);
+    }
+    document.body.appendChild(c); setTimeout(function () { c.remove(); }, 2400);
+  }
+  function offerMore(kind) {
+    var ok = window.BTRewards && BTRewards.offer;
+    if (!ok) { setStatus("No " + kind + " boosters left."); return; }
+    BTRewards.offer({ reason: "boost-" + kind + "-" + SLUG, label: "get 3 more " + kind + " boosts", onReward: function () { boost[kind] += 3; saveBoost(); render(); } });
+  }
+  function findHint() {
+    var best = null, a, b;
+    for (a = 0; a < poles.length; a++) for (b = 0; b < poles.length; b++) {
+      if (!canMove(poles, a, b)) continue;
+      var A = poles[a], pure = runLen(A) === A.length;
+      if (pure && !poles[b].length) continue;
+      if (pure && A.length === CAP) continue;
+      var sc = (poles[b].length ? 2 : 0) + (pure ? 1 : 0) + (runLen(A) === A.length ? 1 : 0);
+      if (!best || sc > best.sc) best = { a: a, b: b, sc: sc };
+    }
+    return best;
+  }
+  function hint() {
+    if (over) return;
+    if (boost.hint <= 0) { sfx("click"); offerMore("hint"); return; }
+    var h = findHint();
+    if (!h) { setStatus("No helpful move found. Try undo or restart."); return; }
+    boost.hint--; saveBoost(); sfx("click");
+    sel = -1; render();
+    buttons[h.a].classList.add("hint"); buttons[h.b].classList.add("hint");
+    setStatus("Hint: move from pole " + (h.a + 1) + " to pole " + (h.b + 1) + ".");
+    clearTimeout(hintTimer);
+    hintTimer = setTimeout(function () { buttons.forEach(function (x) { x.classList.remove("hint"); }); }, 3000);
+  }
   function undo() {
     if (!history.length) return;
+    if (boost.undo <= 0) { sfx("click"); offerMore("undo"); return; }
+    boost.undo--; saveBoost(); sfx("click");
     poles = history.pop(); moves = Math.max(0, moves - 1); sel = -1; over = false; nextBtn.hidden = true;
     sfx("move"); setStatus("Move undone."); render();
   }
@@ -2477,6 +2546,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
     else if (k === "ArrowRight" || k === "ArrowDown") { cur = (cur + 1) % n; render(); focusCur(); e.preventDefault(); }
     else if (/^[0-9]$/.test(k)) { var i = k === "0" ? 9 : parseInt(k, 10) - 1; if (i < n) { pick(i); focusCur(); } }
     else if (k === "u" || k === "U") undo();
+    else if (k === "h" || k === "H") hint();
     else if (k === "r" || k === "R") begin(level, true);
     else if (k === "Escape") { sel = -1; setStatus("Selection cleared."); render(); }
     else if ((k === "Enter" || k === " ") && tag !== "BUTTON") { pick(cur); e.preventDefault(); }
@@ -2484,6 +2554,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
   document.getElementById("game-start").addEventListener("click", function () { sfx("start"); begin(over && isSolved(poles) ? level + 1 : level, false); });
   document.getElementById("game-reset").addEventListener("click", function () { sfx("click"); begin(level, true); });
   undoBtn.addEventListener("click", undo);
+  hintBtn.addEventListener("click", hint);
   nextBtn.addEventListener("click", function () { sfx("start"); begin(level + 1, false); });
   document.getElementById("rs-prev").addEventListener("click", function () { if (level > 1) { sfx("click"); begin(level - 1, false); } });
   begin(level, false);

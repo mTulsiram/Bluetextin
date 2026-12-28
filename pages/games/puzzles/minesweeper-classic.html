@@ -2019,6 +2019,19 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
 #minesweeper-board { --ms-cell: clamp(24px, calc((100vw - 96px) / 9), 36px); max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 #minesweeper-board > div { grid-template-columns: repeat(9, var(--ms-cell)) !important; grid-template-rows: repeat(9, var(--ms-cell)) !important; }
 #minesweeper-board > div > button { width: var(--ms-cell) !important; height: var(--ms-cell) !important; font-size: calc(var(--ms-cell) * .45); touch-action: manipulation; }
+#ms-level { font-weight: 800; }
+.ms-boost { position: relative; width: 48px; height: 48px; min-width: 48px; border-radius: 50%; border: 2px solid #1b1030; background: linear-gradient(160deg,#ffd166,#ff8a3d); color: #1b1030; display: inline-flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; touch-action: manipulation; }
+.ms-boost:disabled { opacity: .45; cursor: not-allowed; }
+.ms-boost:focus-visible { outline: 3px solid #0d6efd; outline-offset: 2px; }
+.ms-boost svg { width: 24px; height: 24px; }
+.ms-boost .ms-badge { position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; border-radius: 11px; background: #dc3545; color: #fff; font-size: 12px; font-weight: 800; line-height: 22px; text-align: center; border: 2px solid #fff; }
+#minesweeper-board > div > button.ms-hint { outline: 3px solid #ffd166; outline-offset: -3px; box-shadow: 0 0 12px 3px #ffd166; }
+#ms-confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1050; }
+#ms-confetti i { position: absolute; top: -12px; width: 9px; height: 14px; border-radius: 2px; animation: ms-fall 1.8s ease-in forwards; }
+@keyframes ms-fall { to { transform: translateY(105vh) rotate(720deg); opacity: .9; } }
+@keyframes ms-pop { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
+.ms-win-pop { animation: ms-pop .6s ease-out; box-shadow: 0 0 14px 4px #7bd88f; }
+@media (prefers-reduced-motion: reduce) { #ms-confetti { display: none; } .ms-win-pop { animation: none; } }
 @media (max-width: 576px) {
   #minesweeper-board { padding: 6px !important; }
   #minesweeper-board > div { gap: 4px !important; }
@@ -2273,6 +2286,13 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
             <div class="badge bg-primary fs-6" id="status-badge" aria-live="polite">Mines: 10</div>
           </div>
           <div class="card-body p-4 text-center">
+            <div class="d-flex justify-content-center align-items-center gap-3 mb-3">
+              <span class="badge bg-dark fs-6" id="ms-level" aria-live="polite">Level 1</span>
+              <button type="button" class="ms-boost" id="ms-hint-btn" aria-label="Hint: highlight a safe square (3 left)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>
+                <span class="ms-badge" id="ms-hint-count">3</span>
+              </button>
+            </div>
             <div class="d-flex justify-content-center mb-3">
               <div id="minesweeper-board" class="p-3 bg-secondary rounded-3 shadow d-inline-block" style="background-color: #2b3e50 !important;">
                 <div class="d-grid gap-1" style="grid-template-columns: repeat(9, 36px); grid-template-rows: repeat(9, 36px);">
@@ -2283,6 +2303,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
 
             <div class="d-flex flex-wrap gap-2 justify-content-center mt-4">
               <button class="btn btn-primary" id="reset-btn">New Game</button>
+              <button class="btn btn-warning" id="ms-next-btn" style="display:none;min-height:44px;" aria-label="Start next level">Next Level</button>
               <button class="btn btn-success" id="save-btn">Save Game</button>
               <label class="btn btn-info text-white mb-0" style="cursor:pointer;">
                 Import Game
@@ -2325,7 +2346,25 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
     (function() {
       const ROWS = 9;
       const COLS = 9;
-      const MINES = 10;
+      let MINES = 10;
+      const SLUG = "minesweeper-classic";
+      let level = 1, hintCell = null, boosts = 3;
+      try { level = Math.max(1, parseInt(localStorage.getItem("bt_level_" + SLUG), 10) || 1); } catch (e) {}
+      try { const b = localStorage.getItem("bt_boost_" + SLUG); if (b !== null) boosts = Math.max(0, parseInt(b, 10) || 0); } catch (e) {}
+      function minesForLevel(l) { return Math.min(10 + (l - 1) * 2, 30); }
+      MINES = minesForLevel(level);
+      const levelEl = document.getElementById("ms-level");
+      const hintBtn = document.getElementById("ms-hint-btn");
+      const hintCount = document.getElementById("ms-hint-count");
+      const nextBtn = document.getElementById("ms-next-btn");
+      function sfx(n) { try { window.BTGames && BTGames.sfx && BTGames.sfx(n); } catch (e) {} }
+      function updateMeta() {
+        levelEl.textContent = "Level " + level;
+        hintCount.textContent = boosts;
+        hintBtn.setAttribute("aria-label", "Hint: highlight a safe square (" + boosts + " left)");
+        hintBtn.disabled = false;
+        if (boosts <= 0 && !(window.BTRewards && BTRewards.offer)) hintBtn.disabled = true;
+      }
 
       let board = [];
       let revealedCount = 0;
@@ -2347,8 +2386,11 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         flagsCount = 0;
         gameActive = true;
         firstClick = true;
-        statusBadge.textContent = "Mines: 10";
+        statusBadge.textContent = "Mines: " + MINES;
         statusBadge.className = "badge bg-primary fs-6";
+        hintCell = null;
+        nextBtn.style.display = "none";
+        updateMeta();
 
         for (let r = 0; r < ROWS; r++) {
           board[r] = [];
@@ -2413,7 +2455,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           for (let c = 0; c < COLS; c++) {
             const cell = board[r][c];
             const btn = document.createElement("button");
-            btn.className = "btn p-0 d-flex align-items-center justify-content-center fw-bold border shadow-sm";
+            btn.className = (hintCell && hintCell[0] === r && hintCell[1] === c && !cell.revealed ? "ms-hint " : "") + "btn p-0 d-flex align-items-center justify-content-center fw-bold border shadow-sm";
             btn.style.width = "36px";
             btn.style.height = "36px";
 
@@ -2489,10 +2531,11 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           }
         }
 
-        if (revealedCount === ROWS * COLS - MINES) {
+        if (gameActive && revealedCount === ROWS * COLS - MINES) {
           gameActive = false;
           statusBadge.textContent = "Victory! All cleared!";
           statusBadge.className = "badge bg-success fs-6";
+          if (revealedCount === ROWS * COLS - MINES) celebrate();
         }
         render();
       }
@@ -2504,9 +2547,67 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         render();
       }
 
-      resetBtn.addEventListener("click", initBoard);
+      function celebrate() {
+        sfx("win");
+        try { localStorage.setItem("bt_level_" + SLUG, String(level + 1)); } catch (e) {}
+        nextBtn.style.display = "";
+        statusBadge.classList.add("ms-win-pop");
+        statusBadge.textContent = "Level " + level + " cleared!";
+        if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        let box = document.getElementById("ms-confetti");
+        if (!box) { box = document.createElement("div"); box.id = "ms-confetti"; box.setAttribute("aria-hidden", "true"); document.body.appendChild(box); }
+        box.innerHTML = "";
+        const cols = ["#ff5d73", "#ffd166", "#4cc9f0", "#7bd88f", "#b388ff"];
+        for (let i = 0; i < 40; i++) {
+          const p = document.createElement("i");
+          p.style.left = Math.random() * 100 + "%";
+          p.style.background = cols[i % cols.length];
+          p.style.animationDelay = (Math.random() * 0.5) + "s";
+          box.appendChild(p);
+        }
+        setTimeout(() => { box.innerHTML = ""; }, 2600);
+      }
+      function giveHint() {
+        if (!gameActive) return;
+        if (firstClick) return;
+        if (boosts <= 0) {
+          if (window.BTRewards && BTRewards.offer) {
+            BTRewards.offer({ reason: "minesweeper-hint", label: "get 3 hints", onReward: () => { boosts = 3; try { localStorage.setItem("bt_boost_" + SLUG, "3"); } catch (e) {} updateMeta(); } });
+          }
+          return;
+        }
+        const safe = [];
+        for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+          const x = board[r][c];
+          if (!x.mine && !x.revealed && !x.flagged) safe.push([r, c]);
+        }
+        if (!safe.length) return;
+        const near = safe.filter(([r, c]) => {
+          for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+            const nr = r + dr, nc = c + dc;
+            if (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS && board[nr][nc].revealed) return true;
+          }
+          return false;
+        });
+        const pool = near.length ? near : safe;
+        hintCell = pool[Math.floor(Math.random() * pool.length)];
+        boosts--;
+        try { localStorage.setItem("bt_boost_" + SLUG, String(boosts)); } catch (e) {}
+        sfx("click");
+        updateMeta();
+        render();
+      }
+      hintBtn.addEventListener("click", giveHint);
+      nextBtn.addEventListener("click", () => {
+        level++;
+        MINES = minesForLevel(level);
+        try { localStorage.setItem("bt_level_" + SLUG, String(level)); } catch (e) {}
+        statusBadge.classList.remove("ms-win-pop");
+        initBoard();
+      });
+      resetBtn.addEventListener("click", () => { statusBadge.classList.remove("ms-win-pop"); initBoard(); });
       saveBtn.addEventListener("click", () => {
-        const data = JSON.stringify({ board, revealedCount, flagsCount, gameActive }, null, 2);
+        const data = JSON.stringify({ board, revealedCount, flagsCount, gameActive, mines: MINES, level }, null, 2);
         const blob = new Blob([data], { type: "application/json" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
@@ -2529,6 +2630,10 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
               flagsCount = data.flagsCount || 0;
               gameActive = data.gameActive !== undefined ? data.gameActive : true;
               firstClick = false;
+              if (data.mines) MINES = data.mines;
+              if (data.level) level = data.level;
+              hintCell = null; nextBtn.style.display = "none";
+              updateMeta();
               render();
               statusBadge.textContent = gameActive ? "Game Loaded" : "Game Ended";
             }

@@ -2270,6 +2270,21 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       .nb-controls { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem; align-items: center; }
       .nb-controls .btn { min-height: 44px; min-width: 44px; }
       .nb-howto { text-align: left; }
+      .nb-wrap { position: relative; overflow: hidden; }
+      .nb-boost { display: flex; justify-content: center; gap: 1rem; margin: .6rem 0 0; }
+      .nb-bst { position: relative; width: 48px; height: 48px; border-radius: 50%; border: 2px solid #1b1030; background: linear-gradient(160deg,#ffd84d,#ff9f1c); color: #1b1030; display: inline-flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; box-shadow: 0 3px 0 #1b1030; }
+      .nb-bst svg { width: 24px; height: 24px; }
+      .nb-bst:disabled { opacity: .45; cursor: not-allowed; }
+      .nb-bst:focus-visible { outline: 3px solid #4cc2ff; outline-offset: 2px; }
+      .nb-badge { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #ef4444; color: #fff; font-size: 12px; font-weight: 800; line-height: 20px; text-align: center; border: 2px solid #fff; box-sizing: content-box; }
+      .nb-bolt.hint { border-color: #2ed573; box-shadow: 0 0 14px rgba(46,213,115,.6); animation: nb-pulse 1s ease-in-out infinite; }
+      @keyframes nb-pulse { 50% { background: rgba(46,213,115,.25); } }
+      .nb-confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+      .nb-confetti i { position: absolute; top: -12px; width: 8px; height: 12px; border-radius: 2px; animation: nb-fall 1.6s ease-in forwards; }
+      @keyframes nb-fall { to { transform: translateY(460px) rotate(540deg); opacity: 0; } }
+      .nb-pop { position: absolute; left: 50%; top: 40%; transform: translate(-50%,-50%); font-weight: 900; font-size: 1.8rem; color: #ffd84d; text-shadow: 0 2px 0 #1b1030, 0 0 12px rgba(255,216,77,.7); pointer-events: none; animation: nb-popup 1.2s ease-out forwards; }
+      @keyframes nb-popup { 0% { transform: translate(-50%,-30%) scale(.5); opacity: 0; } 25% { transform: translate(-50%,-50%) scale(1.15); opacity: 1; } 100% { transform: translate(-50%,-90%) scale(1); opacity: 0; } }
+      @media (prefers-reduced-motion: reduce) { .nb-confetti { display: none; } .nb-bolt.hint { animation: none; } .nb-pop { animation: none; opacity: 1; } }
     </style>
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
@@ -2286,6 +2301,11 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           </div>
           <div id="nb-board" class="nb-board" role="group" aria-label="Bolts"></div>
           <p id="nb-status" class="nb-status mt-2 mb-0" role="status" aria-live="polite">Press Start Game to begin.</p>
+          <div class="nb-boost">
+            <button id="nb-hint" class="nb-bst" type="button" aria-label="Hint: highlight a good move"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span class="nb-badge" id="nb-hint-n">3</span></button>
+            <button id="nb-xbolt" class="nb-bst" type="button" aria-label="Add one extra empty bolt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="nb-badge" id="nb-xbolt-n">3</span></button>
+          </div>
+          <div id="nb-fx" class="nb-confetti" aria-hidden="true"></div>
         </div>
 
         <div class="nb-controls mb-4">
@@ -2451,6 +2471,12 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         var prevBtn = document.getElementById("nb-prev");
         var nextBtn = document.getElementById("nb-next");
 
+        var hintBtn = document.getElementById("nb-hint"), xBtn = document.getElementById("nb-xbolt"), fxEl = document.getElementById("nb-fx");
+        var offerOk = !!(window.BTRewards && window.BTRewards.offer);
+        var K_BOOST = "bt_boost_nut-bolt-sort", K_LVL = "bt_level_nut-bolt-sort";
+        var boost = { hint: 3, xbolt: 3 }, extraUsed = false, hintPair = null;
+        try { var bs = JSON.parse(window.localStorage.getItem(K_BOOST) || "null"); if (bs) { boost.hint = Math.max(0, bs.hint | 0); boost.xbolt = Math.max(0, bs.xbolt | 0); } } catch (e) {}
+        function saveBoost() { try { window.localStorage.setItem(K_BOOST, JSON.stringify(boost)); } catch (e) {} }
         var K_UNLOCK = "bt_arcade_nutbolt_level", K_CUR = "bt_arcade_nutbolt_cur", K_HI = "bt_arcade_hi_nut-bolt-sort", K_BEST = "bt_arcade_nutbolt_best_";
         function lsGet(k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } }
         function lsSet(k, v) { try { window.localStorage.setItem(k, String(v)); } catch (e) {} }
@@ -2501,17 +2527,22 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           undoBtn.disabled = !history.length || won;
           prevBtn.disabled = level <= 1;
           nextBtn.disabled = level >= unlocked;
+          if (hintPair) { [hintPair[0], hintPair[1]].forEach(function (x) { var el = boardEl.children[x]; if (el) el.classList.add("hint"); }); }
+          document.getElementById("nb-hint-n").textContent = boost.hint;
+          document.getElementById("nb-xbolt-n").textContent = boost.xbolt;
+          hintBtn.disabled = won || (boost.hint <= 0 && !offerOk);
+          xBtn.disabled = won || extraUsed || (boost.xbolt <= 0 && !offerOk);
         }
         function loadLevel(L, announce) {
           level = Math.max(1, Math.min(L, unlocked));
-          lsSet(K_CUR, level);
-          init = generate(level);
+          lsSet(K_CUR, level); lsSet(K_LVL, level);
+          init = generate(level); extraUsed = false; hintPair = null;
           bolts = clone(init); history = []; sel = -1; cur = 0; moves = 0; won = false; stuck = false;
           render();
           say(announce || ("Level " + level + ": sort " + colorsFor(level) + " colours."));
         }
         function restart() {
-          bolts = clone(init); history = []; sel = -1; moves = 0; won = false; stuck = false;
+          bolts = clone(init); history = []; sel = -1; moves = 0; won = false; stuck = false; extraUsed = false; hintPair = null;
           render(); say("Level restarted."); sfx("click");
         }
         function finish() {
@@ -2522,8 +2553,39 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           if (level > lsInt(K_HI, 0)) lsSet(K_HI, level);
           render();
           say("Level " + level + " cleared in " + moves + " moves. Press Next level to continue.", "win");
-          sfx("level");
+          sfx("level"); celebrate();
         }
+        function celebrate() {
+          var pop = document.createElement("div"); pop.className = "nb-pop"; pop.textContent = "Level " + level + " clear!";
+          fxEl.appendChild(pop); setTimeout(function () { if (pop.parentNode) pop.parentNode.removeChild(pop); }, 1300);
+          if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          var h = "";
+          for (var i = 0; i < 36; i++) h += '<i style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + COLORS[i % COLORS.length] + ';animation-delay:' + (Math.random() * .5).toFixed(2) + 's"></i>';
+          var box = document.createElement("div"); box.innerHTML = h; box.style.cssText = "position:absolute;inset:0";
+          fxEl.appendChild(box); setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 2400);
+        }
+        function useBoost(kind, fn) {
+          if (won) return;
+          sfx("click");
+          if (boost[kind] <= 0) {
+            if (offerOk) { window.BTRewards.offer({ reason: "nut-bolt-sort-" + kind, label: "get 3 more", onReward: function () { boost[kind] = 3; saveBoost(); render(); say("Booster refilled."); } }); }
+            return;
+          }
+          if (fn()) { boost[kind]--; saveBoost(); render(); }
+        }
+        function doHint() {
+          var p = solve(bolts, 20000);
+          if (p && p.length) hintPair = p[0];
+          else { hintPair = null; for (var a = 0; a < bolts.length && !hintPair; a++) for (var b = 0; b < bolts.length; b++) if (useful(bolts, a, b)) { hintPair = [a, b]; break; } }
+          if (!hintPair) { say("No move to suggest. Try Undo or Restart Level."); return false; }
+          sel = -1; say("Hint: move bolt " + (hintPair[0] + 1) + " to bolt " + (hintPair[1] + 1) + "."); return true;
+        }
+        function doExtra() {
+          if (extraUsed || bolts.length >= 12) { say("Only one extra bolt per level."); return false; }
+          bolts.push([]); extraUsed = true; hintPair = null; stuck = false; say("Extra empty bolt added."); return true;
+        }
+        hintBtn.addEventListener("click", function () { useBoost("hint", doHint); });
+        xBtn.addEventListener("click", function () { useBoost("xbolt", doExtra); });
         function shake(i) {
           var el = boardEl.children[i];
           if (el) { el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake"); }
@@ -2541,7 +2603,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
             var was = sel; sel = -1; render(); shake(i); say("Can't drop there: needs an empty bolt, free space and a matching top colour."); sfx("click");
             void was; return;
           }
-          var from = sel, wasFull = complete(bolts[i]);
+          var from = sel, wasFull = complete(bolts[i]); hintPair = null;
           history.push(clone(bolts));
           var k = applyMove(bolts, from, i);
           moves++; sel = -1;
@@ -2554,7 +2616,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         }
         function undo() {
           if (won || !history.length) return;
-          bolts = history.pop(); sel = -1; moves = Math.max(0, moves - 1); stuck = false;
+          bolts = history.pop(); extraUsed = bolts.length > init.length; sel = -1; hintPair = null; moves = Math.max(0, moves - 1); stuck = false;
           render(); say("Move undone."); sfx("move");
         }
 

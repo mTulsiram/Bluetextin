@@ -2267,6 +2267,18 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       .hz-hand button.hz-card:focus-visible{outline:3px solid #0dcaf0}
       .hz-scores{width:100%;font-size:.9rem}
       .hz-scores td,.hz-scores th{padding:2px 6px;border-bottom:1px solid #ccc3}
+      .hz-boost{position:relative;width:48px;height:48px;border-radius:50%;border:2px solid #1b1030;background:#ffc107;color:#1b1030;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+      .hz-boost svg{width:26px;height:26px}
+      .hz-boost:disabled{opacity:.5;cursor:not-allowed}
+      .hz-boost:focus-visible{outline:3px solid #0dcaf0;outline-offset:2px}
+      .hz-badge{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:11px;background:#dc3545;color:#fff;font-size:.75rem;font-weight:800;line-height:22px;text-align:center;border:2px solid #fff}
+      .hz-hand button.hz-card.hint{box-shadow:0 0 0 4px #0dcaf0,0 0 14px 4px #0dcaf0;transform:translateY(-8px)}
+      .hz-conf{position:fixed;left:0;top:0;width:100%;height:0;pointer-events:none;z-index:2000}
+      .hz-conf i{position:absolute;top:0;width:10px;height:14px;border-radius:2px;animation:hzfall 1.8s ease-in forwards}
+      @keyframes hzfall{to{transform:translateY(100vh) rotate(540deg);opacity:0}}
+      .hz-pop{animation:hzpop .5s ease-out}
+      @keyframes hzpop{0%{transform:scale(1)}40%{transform:scale(1.15)}100%{transform:scale(1)}}
+      @media (prefers-reduced-motion:reduce){.hz-conf{display:none}.hz-pop{animation:none}}
       @media (max-width:480px){.hz-card{width:44px;height:62px;font-size:.9rem}.hz-trick{grid-template-columns:repeat(3,50px);grid-template-rows:repeat(3,66px)}}
     </style>
     <div class="row justify-content-center">
@@ -2290,6 +2302,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         <div class="d-flex justify-content-center gap-2 mb-4">
           <button id="game-start" class="btn btn-success">Start Game</button>
           <button id="game-reset" class="btn btn-outline-danger">Reset</button>
+          <button id="hz-hint" class="hz-boost" type="button" aria-label="Hint: highlight a suggested card (3 left)" title="Hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span class="hz-badge" id="hz-hint-n">3</span></button>
         </div>
 
         <section class="text-start mb-4">
@@ -2384,6 +2397,27 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       }
       var $ = function (id) { return document.getElementById(id); };
       var G = null, busy = false, timer = null;
+      var BKEY = "bt_boost_hearts-card-game", hints = 3;
+      try { var bs0 = JSON.parse(localStorage.getItem(BKEY) || "{}"); if (typeof bs0.hint === "number" && bs0.hint >= 0) hints = bs0.hint; } catch (e) {}
+      function saveHints() { try { localStorage.setItem(BKEY, JSON.stringify({ hint: hints })); } catch (e) {} }
+      function sfx(n) { try { window.BTGames && BTGames.sfx && BTGames.sfx(n); } catch (e) {} }
+      function showHints() {
+        $("hz-hint-n").textContent = hints;
+        $("hz-hint").setAttribute("aria-label", "Hint: highlight a suggested card (" + hints + " left)" + (hints ? "" : ", watch an ad for more"));
+      }
+      function hintCard() {
+        if (!G) return null;
+        if (G.phase === "pass") return null;
+        if (G.phase !== "play" || G.turn !== 0 || busy) return null;
+        return R.aiPlay(G.hands[0], G.trick, G.first, G.broken);
+      }
+      function confetti() {
+        if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        var box = document.createElement("div"); box.className = "hz-conf"; box.setAttribute("aria-hidden", "true");
+        var cols = ["#dc3545", "#ffc107", "#0dcaf0", "#20c997", "#fff"];
+        for (var i = 0; i < 50; i++) { var p = document.createElement("i"); p.style.left = Math.random() * 100 + "%"; p.style.background = cols[i % cols.length]; p.style.animationDelay = (Math.random() * 0.5) + "s"; box.appendChild(p); }
+        document.body.appendChild(box); setTimeout(function () { box.remove(); }, 2800);
+      }
 
       function newGame() { clearTimeout(timer); G = { totals: [0, 0, 0, 0], handNo: 0 }; deal(); }
       function deal() {
@@ -2435,7 +2469,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       function endHand() {
         var s = R.handScores(G.taken);
         G.last = s; s.forEach(function (v, i) { G.totals[i] += v; });
-        if (R.gameOver(G.totals)) { G.over = true; G.phase = "over"; }
+        if (R.gameOver(G.totals)) { G.over = true; G.phase = "over"; if (R.winners(G.totals).indexOf(0) >= 0) { confetti(); sfx("win"); $("hz-status").classList.add("hz-pop"); } }
         else { G.phase = "between"; }
       }
       function status() {
@@ -2448,6 +2482,8 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       }
       function render() {
         $("hz-status").textContent = status();
+        if (G && G.hint && !(G.phase === "play" && G.turn === 0 && !busy)) G.hint = null;
+        showHints();
         var tr = $("hz-trick"); tr.textContent = "";
         var areas = ["s", "w", "n", "e"];
         if (G) G.trick.forEach(function (t) { var el = cardEl(t.card); el.style.gridArea = areas[t.p]; el.setAttribute("aria-label", NAMES[t.p] + " played " + label(t.card)); tr.appendChild(el); });
@@ -2464,6 +2500,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
             var b = cardEl(c, "button"); b.type = "button";
             var sel = G.sel.some(function (x) { return same(x, c); });
             if (sel) b.classList.add("sel");
+            if (G.hint && same(G.hint, c)) b.classList.add("hint");
             b.setAttribute("aria-pressed", sel ? "true" : "false");
             if (G.phase === "pass") b.disabled = false;
             else b.disabled = !legal.some(function (x) { return same(x, c); });
@@ -2491,6 +2528,15 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         if (!R.legal(G.hands[0], G.trick, G.first, G.broken).some(function (x) { return same(x, c); })) return;
         play(0, c);
       }
+      $("hz-hint").addEventListener("click", function () {
+        var c = hintCard();
+        if (!c) { $("hz-status").textContent = "Hints work on your turn while playing a trick."; return; }
+        if (hints <= 0) {
+          if (window.BTRewards && BTRewards.offer) BTRewards.offer({ reason: "hearts-hint", label: "get 3 more hints", onReward: function () { hints = 3; saveHints(); showHints(); } });
+          return;
+        }
+        hints--; saveHints(); sfx("click"); G.hint = c; render();
+      });
       $("hz-pass").addEventListener("click", function () { if (G && G.sel.length === 3) doPass(); });
       $("game-start").addEventListener("click", function () {
         if (!G || G.phase === "over") newGame();

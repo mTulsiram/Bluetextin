@@ -2263,7 +2263,13 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         <div class="card shadow-sm border mb-4">
           <div class="card-body p-2 bg-dark rounded text-center">
             <div class="rh-stats" id="rh-stats" aria-live="polite" role="status">Score: 0 &middot; Hi: 0 &middot; Lives: 3 &middot; Level: 1</div>
+            <div class="rh-stage" id="rh-stage">
             <canvas id="game-canvas" width="600" height="450" class="border rounded bg-black w-100" style="max-width: 600px; touch-action: none;"></canvas>
+            <div class="rh-confetti" id="rh-confetti" aria-hidden="true"></div>
+            </div>
+            <div class="rh-boost-row" id="rh-boost-row">
+              <button type="button" class="rh-boost" id="rh-slow-btn" aria-label="Slow traffic for 6 seconds. 3 left"><svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" focusable="false"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M12 8v5l3 2M9 2.5h6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="rh-boost-badge" id="rh-slow-badge">3</span></button>
+            </div>
             <div class="rh-touch" id="rh-touch" role="group" aria-label="Touch controls">
               <button type="button" class="rh-pad" data-dir="left" aria-label="Hop left"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
               <div class="rh-pad-col">
@@ -2274,6 +2280,19 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
             </div>
           </div>
           <style>
+            .rh-stage{position:relative}
+            .rh-boost-row{display:flex;justify-content:center;gap:12px;padding:8px 0 2px}
+            .rh-boost{position:relative;width:52px;height:52px;min-width:44px;min-height:44px;border-radius:50%;border:2px solid #8be9fd;background:#282a36;color:#8be9fd;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+            .rh-boost:disabled{opacity:.5;cursor:not-allowed}
+            .rh-boost:focus-visible{outline:3px solid #f1fa8c;outline-offset:2px}
+            .rh-boost.is-active{background:#8be9fd;color:#1b1030}
+            .rh-boost-badge{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#ff5555;color:#fff;font:800 12px/22px system-ui,sans-serif;text-align:center}
+            .rh-pop{position:absolute;left:50%;top:40%;transform:translate(-50%,0);color:#f1fa8c;font:900 2rem/1 system-ui,sans-serif;text-shadow:0 2px 0 #1b1030;pointer-events:none;animation:rhPop .9s ease-out forwards}
+            @keyframes rhPop{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}25%{opacity:1;transform:translate(-50%,-10px) scale(1.2)}100%{opacity:0;transform:translate(-50%,-70px) scale(1)}}
+            .rh-confetti{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden;pointer-events:none}
+            .rh-confetti i{position:absolute;top:30%;width:9px;height:14px;border-radius:2px;animation:rhConf 1s ease-out forwards}
+            @keyframes rhConf{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--r))}}
+            @media (prefers-reduced-motion:reduce){.rh-pop{animation:none;opacity:1;transform:translate(-50%,0)}.rh-confetti{display:none}}
             .rh-stats{color:#8be9fd;font:600 0.95rem/1.4 system-ui,sans-serif;padding:4px 0 6px}
             #game-canvas{display:block;margin:0 auto;height:auto;aspect-ratio:4/3}
             .rh-touch{display:none;justify-content:center;align-items:center;gap:12px;padding:10px 0 4px;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -2483,6 +2502,50 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       let hiScore = parseInt(store(HI_KEY), 10) || 0;
       let soundOn = store(SOUND_KEY) === "1";
 
+      const LVL_KEY = "bt_level_road-hopper", BOOST_KEY = "bt_boost_road-hopper";
+      const savedLevel = () => Math.min(10, Math.max(1, parseInt(store(LVL_KEY), 10) || 1));
+      let boost = parseInt(store(BOOST_KEY), 10);
+      if (!isFinite(boost) || boost < 0) boost = 3;
+      let slowUntil = 0;
+      const slowBtn = document.getElementById("rh-slow-btn"), slowBadge = document.getElementById("rh-slow-badge");
+      const reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      function renderBoost() {
+        if (!slowBtn) return;
+        slowBadge.textContent = String(boost);
+        slowBtn.setAttribute("aria-label", "Slow traffic for 6 seconds. " + boost + " left" + (boost ? "" : ". Watch an ad to get more"));
+        slowBtn.classList.toggle("is-active", performance.now() < slowUntil);
+      }
+      function useSlow() {
+        if (window.BTGames && BTGames.sfx) { try { BTGames.sfx("click"); } catch (e) {} }
+        if (boost <= 0) {
+          if (window.BTRewards && BTRewards.offer) {
+            try { BTRewards.offer({ reason: "boost-road-hopper", label: "get 3 slow-traffic boosters", onReward: () => { boost = 3; store(BOOST_KEY, String(boost)); renderBoost(); } }); } catch (e) {}
+          }
+          return;
+        }
+        if (!isPlaying || isPaused || performance.now() < slowUntil) return;
+        boost--; store(BOOST_KEY, String(boost));
+        slowUntil = performance.now() + 6000; renderBoost();
+        setTimeout(renderBoost, 6050);
+      }
+      if (slowBtn) slowBtn.addEventListener("click", useSlow);
+      function celebrate(pts) {
+        const stage = document.getElementById("rh-stage"); if (!stage) return;
+        const pop = document.createElement("div"); pop.className = "rh-pop"; pop.textContent = "+" + pts;
+        stage.appendChild(pop); setTimeout(() => pop.remove(), 1000);
+        const box = document.getElementById("rh-confetti");
+        if (reduceMotion || !box) return;
+        const cols = ["#ff5555", "#f1fa8c", "#50fa7b", "#8be9fd", "#ffb86c"];
+        for (let i = 0; i < 24; i++) {
+          const c = document.createElement("i");
+          c.style.left = (35 + Math.random() * 30) + "%"; c.style.background = cols[i % 5];
+          c.style.setProperty("--dx", ((Math.random() - 0.5) * 320) + "px");
+          c.style.setProperty("--dy", (60 + Math.random() * 200) + "px");
+          c.style.setProperty("--r", (Math.random() * 720) + "deg");
+          box.appendChild(c); setTimeout(() => c.remove(), 1100);
+        }
+      }
+
       let st = newState();
       let isPlaying = false, isPaused = false, gameOver = false, newHi = false;
       let rafId = 0, lastT = 0;
@@ -2566,7 +2629,8 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       }
 
       function startGame() {
-        st = newState(); gameOver = false; newHi = false; runId++; continueMsg = "";
+        st = newState(); st.level = savedLevel(); slowUntil = 0; renderBoost();
+        gameOver = false; newHi = false; runId++; continueMsg = "";
         isPlaying = true; isPaused = false;
         startBtn.textContent = "Restart Game";
         pauseBtn.disabled = false; pauseBtn.textContent = "Pause";
@@ -2735,18 +2799,19 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       function gameLoop(t) {
         rafId = 0;
         if (!isPlaying || isPaused) return;
-        const dt = lastT ? clampDt((t - lastT) / 1000) : 0;
+        let dt = lastT ? clampDt((t - lastT) / 1000) : 0;
+        if (performance.now() < slowUntil) dt *= 0.45;
         lastT = t;
         const ev = step(st, dt);
         if (ev === "hit" || ev === "splash") beep(ev === "hit" ? 180 : 240, 0.2, "sawtooth");
-        else if (ev === "goal") beep(880, 0.15, "triangle");
+        else if (ev === "goal") { beep(880, 0.15, "triangle"); store(LVL_KEY, String(Math.max(savedLevel(), Math.min(10, st.level)))); celebrate(crossingScore(st.level - 1)); }
         if (ev === "over") { endGame(); return; }
         updateStatus();
         draw();
         rafId = requestAnimationFrame(gameLoop);
       }
 
-      renderSoundBtn();
+      renderSoundBtn(); renderBoost();
       updateStatus();
       fitCanvas();
     })();

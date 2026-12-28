@@ -2272,6 +2272,13 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         </div>
         <p id="awd-status" class="text-center small mb-3" aria-live="polite">Score 0 · Best 0 · Lives 3 · Level 1 — press Start to play.</p>
 
+        <div class="awd-juice-row" id="awd-juice-row">
+          <span class="awd-lvl" id="awd-level-chip" aria-live="polite">Level 1</span>
+          <button type="button" class="awd-boost" id="awd-boost-shield" aria-label="Shield booster: 4 seconds of protection. 3 left"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg><span class="awd-badge" id="awd-boost-count">3</span></button>
+          <span class="awd-pop" id="awd-pop" aria-hidden="true"></span>
+        </div>
+        <div class="awd-confetti" id="awd-confetti" aria-hidden="true"></div>
+
         <div class="d-flex flex-wrap gap-2 mb-4 justify-content-center">
           <button class="btn btn-primary" id="start-btn">Start Game</button>
           <button class="btn btn-secondary" id="pause-btn" disabled>Pause</button>
@@ -2362,6 +2369,18 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
   
   
   <style>
+    .awd-juice-row { position: relative; display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 14px; }
+    .awd-lvl { background: linear-gradient(135deg,#7c3aed,#2563eb); color: #fff; font-weight: 900; padding: 8px 18px; border-radius: 999px; min-height: 44px; display: inline-flex; align-items: center; }
+    .awd-boost { position: relative; width: 48px; height: 48px; border-radius: 50%; border: 2px solid #60a5fa; background: #1e293b; color: #93c5fd; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    .awd-boost.is-on { box-shadow: 0 0 14px #60a5fa; background: #1d4ed8; color: #fff; }
+    .awd-badge { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; border-radius: 10px; background: #ef4444; color: #fff; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center; padding: 0 4px; }
+    .awd-pop { position: absolute; left: 50%; top: -6px; transform: translateX(-50%); font-weight: 900; color: #fbbf24; pointer-events: none; opacity: 0; }
+    .awd-pop.go { animation: awd-pop .9s ease-out; }
+    @keyframes awd-pop { 0% { opacity: 1; transform: translate(-50%,0) scale(.8); } 100% { opacity: 0; transform: translate(-50%,-34px) scale(1.4); } }
+    .awd-confetti { position: relative; height: 0; overflow: visible; pointer-events: none; }
+    .awd-confetti i { position: absolute; top: -90px; width: 8px; height: 12px; border-radius: 2px; animation: awd-fall 1.3s ease-out forwards; }
+    @keyframes awd-fall { 0% { opacity: 1; transform: translate(0,0) rotate(0); } 100% { opacity: 0; transform: translate(var(--dx),150px) rotate(540deg); } }
+    @media (prefers-reduced-motion: reduce) { .awd-pop.go, .awd-confetti i { animation: none; } .awd-confetti i { display: none; } }
     .awd-touch { display: none; justify-content: center; gap: 12px; margin-top: 10px; touch-action: none; user-select: none; -webkit-user-select: none; }
     .awd-tbtn { flex: 1 1 0; max-width: 140px; min-height: 60px; border-radius: 12px; border: 2px solid #44475a; background: #282a36; color: #f8f8f2; display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; touch-action: none; -webkit-tap-highlight-color: transparent; }
     .awd-tbtn.awd-fire { border-color: #ff5555; color: #ffb86c; }
@@ -2474,6 +2493,44 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       let lasers = [], bombs = [], invaders = [], invaderDir = 1;
       let laserCooldown = 0, bombTimer = 1.5, invuln = 0, rafId = 0, lastTs = 0;
       let soundOn = store(SOUND_KEY) === "1", audioCtx = null;
+      // Level progress + shield booster (extras)
+      const LVL_KEY = "bt_level_alien-wave-defense", BOOST_KEY = "bt_boost_alien-wave-defense";
+      let bestLevel = parseInt(store(LVL_KEY), 10) || 1;
+      let boosts = parseInt(store(BOOST_KEY), 10); if (!isFinite(boosts) || boosts < 0) boosts = 3;
+      const reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      function renderExtras() {
+        const chip = document.getElementById("awd-level-chip"), b = document.getElementById("awd-boost-shield"), c = document.getElementById("awd-boost-count");
+        if (chip) chip.textContent = "Level " + level + " · Best " + Math.max(bestLevel, level);
+        if (c) c.textContent = String(boosts);
+        if (b) { b.setAttribute("aria-label", "Shield booster: 4 seconds of protection. " + boosts + " left"); b.classList.toggle("is-on", invuln > 0); }
+      }
+      function scorePop(text) {
+        const p = document.getElementById("awd-pop"); if (!p || reduceMotion) return;
+        p.textContent = text; p.classList.remove("go"); void p.offsetWidth; p.classList.add("go");
+      }
+      function celebrate() {
+        const box = document.getElementById("awd-confetti"); if (!box || reduceMotion) return;
+        box.textContent = "";
+        const cols = ["#f87171", "#fbbf24", "#34d399", "#60a5fa", "#c084fc"];
+        for (let i = 0; i < 28; i++) {
+          const e = document.createElement("i");
+          e.style.left = (30 + Math.random() * 40) + "%"; e.style.background = cols[i % 5];
+          e.style.setProperty("--dx", (Math.random() * 240 - 120) + "px"); e.style.animationDelay = (Math.random() * 0.15) + "s";
+          box.appendChild(e);
+        }
+        setTimeout(() => { box.textContent = ""; }, 1700);
+      }
+      function useShield() {
+        if (!isPlaying || isPaused) return;
+        if (window.BTGames && BTGames.sfx) { try { BTGames.sfx("click"); } catch (e) {} }
+        if (boosts <= 0) {
+          if (window.BTRewards && BTRewards.offer) {
+            BTRewards.offer({ reason: "alien-wave-shield", label: "get 3 shield boosters", onReward: () => { boosts = 3; store(BOOST_KEY, String(boosts)); renderExtras(); } });
+          }
+          return;
+        }
+        boosts--; store(BOOST_KEY, String(boosts)); invuln = Math.max(invuln, 4); renderExtras();
+      }
 
       const statusEl = document.getElementById("awd-status");
       const startBtn = document.getElementById("start-btn");
@@ -2516,6 +2573,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
 
       function setStatus(extra) {
         if (!statusEl) return;
+        renderExtras();
         statusEl.textContent = "Score " + score + " · Best " + hiScore + " · Lives " + lives + " · Level " + level + (extra ? " — " + extra : "");
       }
 
@@ -2703,7 +2761,9 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           bombs.push({ x: shooter.x + shooter.w / 2 - 2, y: shooter.y + shooter.h, w: 4, h: 10, speed: p.bombSpeed });
           bombTimer = p.bombInterval * (0.6 + Math.random() * 0.8);
         }
+        const wasInv = invuln > 0;
         invuln = Math.max(0, invuln - dt);
+        if (wasInv && invuln <= 0) renderExtras();
         for (let i = bombs.length - 1; i >= 0; i--) {
           const b = bombs[i]; b.y += b.speed * dt;
           if (b.y > PLAYER_Y + 30) { bombs.splice(i, 1); continue; }
@@ -2715,10 +2775,12 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         }
 
         const hit = resolveLaserHits(lasers, invaders, level);
-        if (hit.kills) { score += hit.points; beep(320, 0.06, "triangle"); }
+        if (hit.kills) { score += hit.points; scorePop("+" + hit.points); beep(320, 0.06, "triangle"); }
 
         if (!invaders.some(i => i.active)) {
           level++; initInvaders(); beep(523, 0.15); beep(784, 0.2);
+          if (level > bestLevel) { bestLevel = level; store(LVL_KEY, String(bestLevel)); }
+          celebrate(); scorePop("Wave cleared!");
           setStatus("Wave cleared! Level " + level);
         }
       }
@@ -2782,6 +2844,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       }
 
       window.addEventListener("resize", fitCanvas);
+      (function () { const b = document.getElementById("awd-boost-shield"); if (b) b.addEventListener("click", useShield); })();
       updateButtons(); setStatus("Press Start to play.");
       fitCanvas();
     })();

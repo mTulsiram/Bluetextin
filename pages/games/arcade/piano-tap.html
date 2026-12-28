@@ -2266,6 +2266,22 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       .pt-keys { display: flex; justify-content: center; gap: 6px; margin-top: .5rem; }
       .pt-keys kbd { background: #1c1548; border: 1px solid #2e2470; border-radius: 6px; padding: 1px 8px; font-family: ui-monospace, Menlo, Consolas, monospace; }
       .pt-howto { text-align: left; }
+      .pt-wrap { position: relative; overflow: hidden; }
+      .pt-level { display: flex; justify-content: center; align-items: center; gap: .6rem; margin-bottom: .5rem; font-weight: 800; }
+      .pt-level .pt-pill { background: linear-gradient(135deg,#8b5cff,#22e6ff); color: #1b1030; border-radius: 999px; padding: 2px 14px; }
+      .pt-level .pt-goal { font-size: .85rem; font-weight: 700; opacity: .8; }
+      .pt-boost { display: flex; justify-content: center; gap: 14px; margin-top: .6rem; }
+      .pt-bbtn { position: relative; width: 48px; height: 48px; min-width: 44px; min-height: 44px; border-radius: 50%; border: 3px solid #1b1030; background: linear-gradient(135deg,#ffd23f,#ff8a3d); color: #1b1030; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+      .pt-bbtn svg { width: 24px; height: 24px; }
+      .pt-bbtn:focus-visible { outline: 3px solid #22e6ff; outline-offset: 2px; }
+      .pt-bbtn[disabled] { opacity: .45; cursor: not-allowed; }
+      .pt-bbtn .pt-badge { position: absolute; top: -8px; right: -8px; min-width: 22px; height: 22px; border-radius: 11px; background: #ff526a; color: #fff; border: 2px solid #1b1030; font-size: .75rem; font-weight: 800; line-height: 18px; text-align: center; padding: 0 4px; }
+      .pt-pop { position: absolute; left: 50%; top: 38%; transform: translate(-50%,0); font-weight: 900; font-size: 1.6rem; color: #fff; text-shadow: 0 2px 0 #1b1030, 0 0 10px #8b5cff; pointer-events: none; animation: pt-pop .9s ease-out forwards; }
+      @keyframes pt-pop { from { opacity: 1; transform: translate(-50%,0) scale(.8); } to { opacity: 0; transform: translate(-50%,-60px) scale(1.2); } }
+      .pt-confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+      .pt-confetti i { position: absolute; top: 45%; left: 50%; width: 9px; height: 14px; border-radius: 2px; animation: pt-conf 1s ease-out forwards; }
+      @keyframes pt-conf { to { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0; } }
+      @media (prefers-reduced-motion: reduce) { .pt-pop, .pt-confetti i { animation: none; opacity: 0; } }
     </style>
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
@@ -2274,6 +2290,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
 
         <div class="card p-3 border rounded-4 mb-3 pt-wrap" data-no-sfx>
           <canvas id="game-canvas" width="600" height="400" hidden aria-hidden="true"></canvas>
+          <div class="pt-level"><span class="pt-pill">Level <b id="pt-level">1</b></span><span class="pt-goal" id="pt-goal">Goal 18</span></div>
           <div class="pt-stats" aria-label="Scoreboard">
             <span>Score <b id="pt-score">0</b></span>
             <span>Speed <b id="pt-speed">1.0x</b></span>
@@ -2281,7 +2298,12 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           </div>
           <canvas id="pt-canvas" width="360" height="540" tabindex="0" role="application" aria-label="Piano Tap play area, four lanes. Use keys D F J K or tap a lane."></canvas>
           <div class="pt-keys" aria-hidden="true"><kbd>D</kbd><kbd>F</kbd><kbd>J</kbd><kbd>K</kbd></div>
+          <div class="pt-boost">
+            <button id="pt-hint" class="pt-bbtn" type="button" aria-label="Hint: highlight the next tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span class="pt-badge" id="pt-hint-n">3</span></button>
+            <button id="pt-slow" class="pt-bbtn" type="button" aria-label="Slow down tiles for a few seconds"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg><span class="pt-badge" id="pt-slow-n">3</span></button>
+          </div>
           <p id="pt-status" class="pt-status" role="status" aria-live="polite">Press Start, then tap the first dark tile.</p>
+          <div class="pt-confetti" id="pt-confetti" aria-hidden="true"></div>
         </div>
 
         <div class="pt-controls mb-4">
@@ -2347,6 +2369,12 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         var $ = function (id) { return document.getElementById(id); };
         var cv = $("pt-canvas"), ctx = cv.getContext("2d");
         var elScore = $("pt-score"), elSpeed = $("pt-speed"), elBest = $("pt-best"), elStatus = $("pt-status");
+        var KEY_LV = "bt_level_piano-tap", KEY_BO = "bt_boost_piano-tap";
+        var level = 1, boost = { hint: 3, slow: 3 }, hintUntil = 0, slowLeft = 0;
+        try { level = Math.max(1, Math.min(99, parseInt(localStorage.getItem(KEY_LV), 10) || 1)); } catch (e) {}
+        try { var bo = JSON.parse(localStorage.getItem(KEY_BO) || "null"); if (bo && typeof bo.hint === "number" && typeof bo.slow === "number") boost = { hint: Math.max(0, bo.hint | 0), slow: Math.max(0, bo.slow | 0) }; } catch (e) {}
+        function goal() { return 10 + 8 * level; }
+        function lvMul() { return Math.min(2, 1 + 0.08 * (level - 1)); }
         var g = createGame(), best = 0, last = 0, flash = [0, 0, 0, 0], newBest = false;
         try { best = parseInt(localStorage.getItem(KEY_HI), 10) || 0; } catch (e) {}
         elBest.textContent = best;
@@ -2379,10 +2407,51 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           elScore.textContent = g.score;
           elSpeed.textContent = (speed(g) / 230).toFixed(1) + "x";
           elBest.textContent = best;
+          $("pt-level").textContent = level;
+          $("pt-goal").textContent = "Goal " + goal();
+          $("pt-hint-n").textContent = boost.hint; $("pt-slow-n").textContent = boost.slow;
+          $("pt-hint").setAttribute("aria-label", "Hint: highlight the next tile, " + boost.hint + " left");
+          $("pt-slow").setAttribute("aria-label", "Slow down tiles for a few seconds, " + boost.slow + " left");
         }
+        function saveBoost() { try { localStorage.setItem(KEY_BO, JSON.stringify(boost)); } catch (e) {} }
+        var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+        function pop(text) {
+          if (reduce) return;
+          var box = document.querySelector(".pt-wrap"), n = document.createElement("div");
+          n.className = "pt-pop"; n.setAttribute("aria-hidden", "true"); n.textContent = text; box.appendChild(n);
+          setTimeout(function () { if (n.parentNode) n.parentNode.removeChild(n); }, 950);
+        }
+        function confetti() {
+          if (reduce) return;
+          var box = $("pt-confetti"), cols = ["#ff526a", "#ffd23f", "#22e6ff", "#9dff3f", "#8b5cff"];
+          for (var i = 0; i < 28; i++) {
+            var c = document.createElement("i"), a = Math.random() * 6.283, d = 80 + Math.random() * 120;
+            c.style.background = cols[i % cols.length];
+            c.style.setProperty("--dx", Math.round(Math.cos(a) * d) + "px");
+            c.style.setProperty("--dy", Math.round(Math.sin(a) * d + 60) + "px");
+            c.style.setProperty("--rot", Math.round(Math.random() * 720) + "deg");
+            box.appendChild(c);
+          }
+          setTimeout(function () { box.textContent = ""; }, 1100);
+        }
+        function useBoost(kind) {
+          if (g.state !== "ready" && g.state !== "playing") return;
+          if (boost[kind] <= 0) {
+            if (window.BTRewards && BTRewards.offer) {
+              BTRewards.offer({ reason: "piano-tap-" + kind, label: "get 2 more boosters", onReward: function () { boost[kind] += 2; saveBoost(); hud(); setStatus("Two more boosters added."); } });
+            }
+            return;
+          }
+          boost[kind]--; saveBoost(); sfx("click");
+          if (kind === "hint") { hintUntil = performance.now() + 1800; setStatus("Hint: the glowing tile is next."); }
+          else { slowLeft = 5; setStatus("Slow tiles for 5 seconds."); }
+          hud(); draw();
+        }
+        $("pt-hint").addEventListener("click", function () { useBoost("hint"); });
+        $("pt-slow").addEventListener("click", function () { useBoost("slow"); });
 
         function newRun() {
-          g = createGame(); newBest = false; flash = [0, 0, 0, 0];
+          g = createGame(); newBest = false; hintUntil = 0; slowLeft = 0; flash = [0, 0, 0, 0];
           hud(); setStatus("Tap the lowest dark tile to begin. Keys: D F J K.");
           sfx("start"); audio(); draw();
         }
@@ -2392,7 +2461,13 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           if (res === "hit") {
             flash[lane] = 1;
             tone(NOTES[(g.score - 1) % NOTES.length], 0.22, "triangle", 0.15);
-            if (g.score % 20 === 0) sfx("level");
+            if (g.score >= goal() && g.state === "playing") {
+              level = Math.min(99, level + 1);
+              try { localStorage.setItem(KEY_LV, String(level)); } catch (e) {}
+              boost.hint++; saveBoost();
+              sfx("level"); confetti(); pop("Level " + level + "!");
+              setStatus("Level " + level + "! Tiles are faster. Goal " + goal() + ".", "good");
+            } else if (g.score % 5 === 0) pop("+" + g.score);
             if (g.score === 1) setStatus("Go! Keep tapping the lowest dark tile.");
             hud();
           } else if (res === "wrong") {
@@ -2441,6 +2516,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
             else if (g.state === "over" && g.reason === "miss" && k === g.failRow) { ctx.fillStyle = "#ff526a"; }
             else { ctx.fillStyle = "#0c0a24"; }
             rr(x, y, w, h, 8); ctx.fill();
+            if (!row.hit && k === g.next && performance.now() < hintUntil) { ctx.fillStyle = "rgba(255,210,63,.9)"; rr(x - 2, y - 2, w + 4, h + 4, 10); ctx.fill(); ctx.fillStyle = "#0c0a24"; rr(x + 3, y + 3, w - 6, h - 6, 6); ctx.fill(); }
             if (!row.hit) { ctx.strokeStyle = "#8b5cff"; ctx.lineWidth = 3; rr(x + 3, y + 3, w - 6, h - 6, 6); ctx.stroke(); }
           }
           if (g.state === "over" && g.reason === "wrong") {
@@ -2465,8 +2541,11 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           var dt = last ? (ts - last) / 1000 : 0; last = ts;
           var was = g.state, active = was === "playing";
           for (var i = 0; i < LANES; i++) if (flash[i] > 0) { flash[i] = Math.max(0, flash[i] - dt * 4); active = true; }
+          if (hintUntil) { active = true; if (performance.now() >= hintUntil) hintUntil = 0; }
           if (was === "playing") {
-            step(g, dt);
+            var m = lvMul();
+            if (slowLeft > 0) { m *= 0.5; slowLeft = Math.max(0, slowLeft - dt); }
+            step(g, dt * m);
             if (g.state === "over") endRun();
             hud();
           }

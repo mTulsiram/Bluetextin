@@ -2019,6 +2019,17 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
 #chess-board { width: min(100%, 420px); max-width: 100%; box-sizing: border-box; }
 #chess-board > .d-grid { width: 100%; aspect-ratio: 1 / 1; grid-template-columns: repeat(8, minmax(0, 1fr)) !important; grid-template-rows: repeat(8, minmax(0, 1fr)) !important; container-type: inline-size; }
 #chess-board > .d-grid > .btn { width: 100% !important; height: 100% !important; min-width: 0; min-height: 0; line-height: 1; font-size: 2rem !important; font-size: min(2rem, 7.5cqi) !important; }
+
+.bt-boosts { display:flex; gap:10px; justify-content:center; width:100%; }
+.bt-boost { position:relative; width:48px; height:48px; min-width:44px; min-height:44px; border-radius:50%; border:2px solid #1b1030; background:linear-gradient(#ffd54a,#ff9f1c); color:#1b1030; display:inline-flex; align-items:center; justify-content:center; cursor:pointer; padding:0; }
+.bt-boost:disabled { opacity:.5; cursor:not-allowed; }
+.bt-boost:focus-visible { outline:3px solid #0d6efd; outline-offset:2px; }
+.bt-boost svg { width:24px; height:24px; }
+.bt-boost .bt-count { position:absolute; top:-6px; right:-6px; min-width:20px; height:20px; border-radius:10px; background:#e8264a; color:#fff; font:800 12px/20px system-ui,sans-serif; text-align:center; border:2px solid #fff; box-sizing:content-box; padding:0 2px; }
+#chess-board > .d-grid > .btn.bt-hint { box-shadow: inset 0 0 0 4px #ffd54a; }
+#status-badge.bt-win { animation: btWin 1s ease-out 2; }
+@keyframes btWin { 0%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,193,7,.8)} 50%{transform:scale(1.12);box-shadow:0 0 18px 8px rgba(255,193,7,.8)} 100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,193,7,0)} }
+@media (prefers-reduced-motion: reduce) { #status-badge.bt-win { animation:none; box-shadow:0 0 12px 4px rgba(255,193,7,.8); } }
 </style>
   <script async data-bt-adsense src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2549187779179978" crossorigin="anonymous"></script>
 </head>
@@ -2276,6 +2287,10 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
               </div>
             </div>
 
+            <div class="bt-boosts mb-3">
+              <button type="button" class="bt-boost" id="undo-btn" aria-label="Undo last move"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg><span class="bt-count" id="undo-count">3</span></button>
+              <button type="button" class="bt-boost" id="hint-btn" aria-label="Show a hint move"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-4 10.5c.7.7 1 1.500 1 2.500h6c0-1 .3-1.800 1-2.500A6 6 0 0012 3z"/></svg><span class="bt-count" id="hint-count">3</span></button>
+            </div>
             <div class="d-flex flex-wrap gap-2 justify-content-center mt-4">
               <button class="btn btn-primary" id="reset-btn">New Game</button>
               <button class="btn btn-success" id="save-btn">Save Game</button>
@@ -2330,6 +2345,11 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       let turn = "white"; // "white" or "black"
       let selected = null;
       let moveLog = [];
+      let hint = null, history = [];
+      let boost = { undo: 3, hint: 3 };
+      try { const b = JSON.parse(localStorage.getItem("bt_boost_chess-engine")); if (b) { boost.undo = Math.max(0, b.undo | 0); boost.hint = Math.max(0, b.hint | 0); } } catch (e) {}
+      function saveBoost() { try { localStorage.setItem("bt_boost_chess-engine", JSON.stringify(boost)); } catch (e) {} }
+      function sfxClick() { try { window.BTGames && BTGames.sfx && BTGames.sfx("click"); } catch (e) {} }
 
       const boardEl = document.querySelector("#chess-board > div");
       const statusBadge = document.getElementById("status-badge");
@@ -2365,6 +2385,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
             } else if (targets.some(m => m[0] === r && m[1] === c)) {
               sq.style.backgroundColor = piece ? "#e08a7a" : "#cfe38a";
             }
+            if (hint && hint.some(h => h[0] === r && h[1] === c)) sq.classList.add("bt-hint");
             sq.setAttribute("aria-label", (piece ? pieceSymbols[piece] + " " : "empty ") + "abcdefgh"[c] + (8 - r));
 
             sq.addEventListener("click", () => handleSquareClick(r, c));
@@ -2373,6 +2394,8 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         }
         const chk = inCheck(board, turn), any = hasAnyMove(turn);
         gameOver = !any;
+        statusBadge.classList.toggle("bt-win", !any && chk);
+        updateBoosts();
         const nm = turn === "white" ? "White" : "Black";
         if (!any) statusBadge.textContent = chk ? "Checkmate: " + (turn === "white" ? "Black" : "White") + " wins" : "Stalemate: draw";
         else statusBadge.textContent = "Turn: " + nm + " to move" + (chk ? " (check)" : "");
@@ -2455,6 +2478,8 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           }
           if (!legalMoves(selected.r, selected.c).some(m => m[0] === r && m[1] === c)) return;
           // Execute Move
+          history.push({ board: JSON.parse(JSON.stringify(board)), turn, moveLog: moveLog.slice() });
+          hint = null;
           if (srcPiece === "P" && r === 0) srcPiece = "Q";
           if (srcPiece === "p" && r === 7) srcPiece = "q";
           board[r][c] = srcPiece;
@@ -2486,9 +2511,40 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         selected = null;
         gameOver = false;
         moveLog = [];
+        history = []; hint = null;
         updateLog();
         render();
       }
+
+      const undoBtn = document.getElementById("undo-btn"), hintBtn = document.getElementById("hint-btn");
+      function updateBoosts() {
+        document.getElementById("undo-count").textContent = boost.undo;
+        document.getElementById("hint-count").textContent = boost.hint;
+        const noReward = !(window.BTRewards && BTRewards.offer);
+        undoBtn.disabled = !history.length || (boost.undo <= 0 && noReward);
+        hintBtn.disabled = gameOver || (boost.hint <= 0 && noReward);
+      }
+      function useBoost(kind, fn) {
+        if (boost[kind] <= 0) {
+          if (window.BTRewards && BTRewards.offer) BTRewards.offer({ reason: "chess_" + kind, label: "get 3 " + kind + "s", onDone: g => { if (g) { boost[kind] = 3; saveBoost(); updateBoosts(); } } });
+          return;
+        }
+        if (fn()) { boost[kind]--; saveBoost(); sfxClick(); }
+        render();
+      }
+      undoBtn.addEventListener("click", () => useBoost("undo", () => {
+        const h = history.pop(); if (!h) return false;
+        board = h.board; turn = h.turn; moveLog = h.moveLog; selected = null; hint = null; updateLog(); return true;
+      }));
+      hintBtn.addEventListener("click", () => useBoost("hint", () => {
+        if (gameOver) return false;
+        const all = [];
+        for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (board[r][c] && sideOf(board[r][c]) === turn) legalMoves(r, c).forEach(m => all.push([[r, c], m]));
+        if (!all.length) return false;
+        const caps = all.filter(x => board[x[1][0]][x[1][1]]);
+        const pick = (caps.length ? caps : all)[Math.floor(Math.random() * (caps.length ? caps.length : all.length))];
+        hint = [pick[0], pick[1]]; selected = null; return true;
+      }));
 
       resetBtn.addEventListener("click", initGame);
       saveBtn.addEventListener("click", () => {
@@ -2515,7 +2571,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
               board = data.board;
               turn = data.turn === "black" ? "black" : "white";
               moveLog = Array.isArray(data.moveLog) ? data.moveLog.map(String) : [];
-              selected = null;
+              selected = null; history = []; hint = null;
               updateLog();
               render();
             }

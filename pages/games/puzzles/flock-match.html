@@ -2281,6 +2281,18 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       .fm-controls { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem; align-items: center; }
       .fm-controls .btn { min-height: 44px; }
       .fm-howto { text-align: left; }
+      .fm-controls .fm-boost { position: relative; min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; gap: .3rem; }
+      .fm-controls .fm-boost svg { width: 20px; height: 20px; flex: none; }
+      .fm-badge { display: inline-block; min-width: 1.4em; padding: 0 .35em; border-radius: 999px; background: #ffd84d; color: #1b1030; font-weight: 800; font-size: .75rem; line-height: 1.5; text-align: center; }
+      .fm-item.hint { outline: 3px solid #ffd84d; outline-offset: 1px; animation: fm-hint .7s ease-in-out infinite alternate; z-index: 9999 !important; }
+      @keyframes fm-hint { to { box-shadow: 0 0 16px 4px #ffd84d; } }
+      .fm-pile { position: relative; }
+      .fm-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 10000; }
+      .fm-conf { position: absolute; top: 40%; left: 50%; width: 8px; height: 12px; border-radius: 2px; animation: fm-conf 1.1s ease-out forwards; }
+      @keyframes fm-conf { to { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0; } }
+      .fm-pop { position: absolute; left: 50%; top: 45%; transform: translateX(-50%); font-weight: 900; font-size: 1.6rem; color: #ffd84d; text-shadow: 0 2px 0 #1b1030, 0 0 10px rgba(255,216,77,.7); animation: fm-pop .9s ease-out forwards; }
+      @keyframes fm-pop { to { transform: translate(-50%, -50px); opacity: 0; } }
+      @media (prefers-reduced-motion: reduce) { .fm-conf, .fm-pop, .fm-item.hint { animation: none; } .fm-conf { display: none; } .fm-pop { opacity: .9; } }
     </style>
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
@@ -2303,8 +2315,9 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         <div class="fm-controls mb-4">
           <button id="game-start" class="btn btn-success" type="button">Start</button>
           <button id="game-reset" class="btn btn-outline-danger" type="button">Replay Level</button>
-          <button id="fm-undo" class="btn btn-outline-info" type="button">Undo (1)</button>
-          <button id="fm-shuffle" class="btn btn-outline-info" type="button">Shuffle (1)</button>
+          <button id="fm-undo" class="btn btn-outline-info fm-boost" type="button" aria-label="Undo last card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span class="fm-badge" id="fm-undo-n">3</span></button>
+          <button id="fm-hint" class="btn btn-outline-info fm-boost" type="button" aria-label="Hint: highlight a good card"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg><span class="fm-badge" id="fm-hint-n">3</span></button>
+          <button id="fm-shuffle" class="btn btn-outline-info fm-boost" type="button" aria-label="Shuffle the heap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span class="fm-badge" id="fm-shuffle-n">3</span></button>
           <button id="fm-newrun" class="btn btn-outline-secondary" type="button">New Run</button>
         </div>
 
@@ -2314,7 +2327,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
             <li>Tap (or click) a bright card on top of the heap to send it to the tray. Dimmed cards are still covered by another card and cannot be taken yet.</li>
             <li>Whenever three alike sit in the tray they vanish and free up space. If all seven slots fill with no match, the level is lost, and so is a level when the timer hits zero.</li>
             <li>Clear the whole heap to win. Each level adds more cards and more kinds; your level and best score are saved in this browser.</li>
-            <li>Keyboard: Tab to the heap, use the arrow keys to move between free cards, and press Enter or Space to take one. Z undoes the last card and S shuffles the heap, once each per level.</li>
+            <li>Keyboard: Tab to the heap, use the arrow keys to move between free cards, and press Enter or Space to take one. Z undoes the last card and S shuffles the heap. Undo, Hint and Shuffle boosters start at 3 each; at zero you can watch a short ad for one more.</li>
             <li>Plan ahead: keep the tray tidy, take cards of the same kind together, and use Undo or Shuffle when a level gets tight.</li>
           </ul>
         </section>
@@ -2427,16 +2440,38 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         var pileEl = $("fm-pile"), trayEl = $("fm-tray"), statusEl = $("fm-status"), timeEl = $("fm-time"), scoreEl = $("fm-score"), levelEl = $("fm-level"), bestEl = $("fm-best");
         var startBtn = $("game-start"), undoBtn = $("fm-undo"), shufBtn = $("fm-shuffle");
         var rng = Math.random, st = null, level = Math.max(1, lsGet(K_LEVEL, 1)), runScore = lsGet(K_SCORE, 0), levelStartScore = runScore;
-        var best = lsGet(K_HI, 0), state = "idle", timeLeft = 0, timer = null, selId = -1, lastIn = -1, undoLeft = 1, shufLeft = 1, els = [];
+        var best = lsGet(K_HI, 0), state = "idle", timeLeft = 0, timer = null, selId = -1, lastIn = -1, els = [], hintId = -1;
+        var K_LV2 = "bt_level_flock-match", K_BOOST = "bt_boost_flock-match";
+        var boost = { undo: 3, hint: 3, shuffle: 3 };
+        try { var bj = JSON.parse(localStorage.getItem(K_BOOST) || "null"); if (bj) ["undo", "hint", "shuffle"].forEach(function (k) { if (typeof bj[k] === "number" && bj[k] >= 0) boost[k] = Math.min(99, Math.floor(bj[k])); }); } catch (e) {}
+        function saveBoost() { try { localStorage.setItem(K_BOOST, JSON.stringify(boost)); } catch (e) {} }
+        level = Math.max(level, lsGet(K_LV2, 1));
+        function fx(kind) {
+          var box = pileEl.querySelector(".fm-fx"); if (!box) { box = document.createElement("div"); box.className = "fm-fx"; pileEl.appendChild(box); }
+          var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+          if (kind.confetti && !reduce) {
+            var cols = ["#ffd84d", "#ff6b8b", "#4cc2ff", "#2ed573", "#b58cff"];
+            for (var i = 0; i < 36; i++) { var c = document.createElement("i"); c.className = "fm-conf"; c.style.background = cols[i % 5]; c.style.setProperty("--dx", (Math.random() * 300 - 150) + "px"); c.style.setProperty("--dy", (Math.random() * 260 - 120) + "px"); c.style.setProperty("--rot", (Math.random() * 720 - 360) + "deg"); box.appendChild(c); }
+            setTimeout(function () { box.innerHTML = ""; }, 1300);
+          }
+          if (kind.pop) { var p = document.createElement("div"); p.className = "fm-pop"; p.textContent = kind.pop; box.appendChild(p); setTimeout(function () { if (p.parentNode) p.parentNode.removeChild(p); }, 1000); }
+        }
+        function useBoost(name, label) {
+          if (boost[name] > 0) return true;
+          if (window.BTRewards && BTRewards.offer) {
+            BTRewards.offer({ reason: "booster-" + name, label: "a free " + label, onReward: function () { boost[name] += 1; saveBoost(); updHud(); say("Booster added: " + label + "."); } });
+          } else say("No " + label + " boosters left.");
+          return false;
+        }
 
         function fmt(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ":" + (s % 60 < 10 ? "0" : "") + (s % 60); }
         function say(t, cls) { statusEl.textContent = t; statusEl.className = "fm-status mt-2 mb-0" + (cls ? " " + cls : ""); }
         function updHud() {
           levelEl.textContent = level; scoreEl.textContent = runScore; bestEl.textContent = best;
           timeEl.textContent = fmt(timeLeft); timeEl.parentNode.className = timeLeft <= 10 && state === "play" ? "low" : "";
-          undoBtn.textContent = "Undo (" + undoLeft + ")"; shufBtn.textContent = "Shuffle (" + shufLeft + ")";
-          undoBtn.disabled = state !== "play" || undoLeft < 1 || !st || !st.last;
-          shufBtn.disabled = state !== "play" || shufLeft < 1;
+          $("fm-undo-n").textContent = boost.undo; $("fm-hint-n").textContent = boost.hint; $("fm-shuffle-n").textContent = boost.shuffle;
+          undoBtn.disabled = state !== "play" || !st || !st.last; $("fm-hint").disabled = state !== "play";
+          shufBtn.disabled = state !== "play";
           startBtn.textContent = state === "won" ? "Next Level" : state === "lost" ? "Retry Level" : state === "play" ? "New Deal" : (level > 1 ? "Continue" : "Start");
         }
         function saveBest() { if (runScore > best) { best = runScore; lsSet(K_HI, best); } }
@@ -2458,7 +2493,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
             if (!d.parentNode) pileEl.appendChild(d);
             var b = isBlocked(st.items, it.id);
             d.classList.toggle("blocked", b); d.setAttribute("aria-disabled", b ? "true" : "false");
-            d.classList.toggle("sel", it.id === selId);
+            d.classList.toggle("sel", it.id === selId); d.classList.toggle("hint", it.id === hintId);
             d.style.zIndex = it.z; d.style.left = it.x + "%"; d.style.top = (it.y / H * 100) + "%"; d.style.transform = "rotate(" + it.rot + "deg)";
           });
           if (selId >= 0 && els[selId]) pileEl.setAttribute("aria-activedescendant", "fm-i" + selId); else pileEl.removeAttribute("aria-activedescendant");
@@ -2479,7 +2514,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           if (fresh || !st) st = newState(level, rng);
           else { st.items.forEach(function (it) { it.taken = false; }); st.tray = []; st.last = null; st.cleared = 0; }
           st.items.forEach(function (it) { it.taken = false; });
-          buildPile(); selId = -1; lastIn = -1; undoLeft = 1; shufLeft = 1;
+          buildPile(); selId = -1; lastIn = -1; hintId = -1;
         }
         function stopTimer() { if (timer) { clearInterval(timer); timer = null; } }
         function startLevel(fresh) {
@@ -2497,8 +2532,8 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           stopTimer();
           if (win) {
             runScore += level * 50 + Math.floor(timeLeft) * 3;
-            level++; levelStartScore = runScore; lsSet(K_LEVEL, level); lsSet(K_SCORE, runScore);
-            state = "won"; sfx("level");
+            level++; levelStartScore = runScore; lsSet(K_LEVEL, level); lsSet(K_LV2, level); lsSet(K_SCORE, runScore);
+            state = "won"; sfx("level"); fx({ confetti: true, pop: "Level cleared!" });
           } else { state = "lost"; sfx("over"); }
           saveBest(); selId = -1; render(); say(msg, win ? "win" : "lose");
         }
@@ -2507,8 +2542,8 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           var r = takeItem(st, id);
           if (r === "blocked") { var d = els[id]; if (d) { d.classList.remove("shake"); void d.offsetWidth; d.classList.add("shake"); } sfx("click"); return; }
           if (r === "invalid") return;
-          lastIn = id; sfx("drop");
-          if (r === "clear" || r === "win") { runScore += 30; saveBest(); sfx("clear"); trayEl.classList.remove("flash"); void trayEl.offsetWidth; trayEl.classList.add("flash"); }
+          lastIn = id; hintId = -1; sfx("drop");
+          if (r === "clear" || r === "win") { runScore += 30; saveBest(); sfx("clear"); fx({ pop: "+30" }); trayEl.classList.remove("flash"); void trayEl.offsetWidth; trayEl.classList.add("flash"); }
           var f = freeItems(st); selId = (selId === id || !st.items[selId] || st.items[selId].taken) ? (f.length ? nextSel(st, -1, "R") : -1) : selId;
           if (r === "win") { render(); endLevel(true, "Level " + (level) + " cleared! Press Next Level."); return; }
           if (r === "lose") { render(); endLevel(false, "Tray full. Press Retry Level to try again."); return; }
@@ -2536,16 +2571,26 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         });
         $("game-reset").addEventListener("click", function () { if (!st) return; startLevel(st.level !== level); });
         undoBtn.addEventListener("click", function () {
-          if (state !== "play" || undoLeft < 1 || !undoLast(st)) return;
-          undoLeft--; lastIn = -1; sfx("hold"); render(); say("Last card returned to the heap.");
+          if (state !== "play" || !st.last || !useBoost("undo", "undo")) return;
+          if (!undoLast(st)) return;
+          boost.undo--; saveBoost(); lastIn = -1; sfx("hold"); render(); say("Last card returned to the heap.");
         });
         shufBtn.addEventListener("click", function () {
-          if (state !== "play" || shufLeft < 1) return;
-          shufLeft--; reshuffle(st, rng); var f = freeItems(st); selId = f.length ? f[f.length - 1].id : -1; lastIn = -1; sfx("rotate"); render(); say("Heap shuffled.");
+          if (state !== "play" || !useBoost("shuffle", "shuffle")) return;
+          boost.shuffle--; saveBoost(); hintId = -1; reshuffle(st, rng); var f = freeItems(st); selId = f.length ? f[f.length - 1].id : -1; lastIn = -1; sfx("rotate"); render(); say("Heap shuffled.");
+        });
+        $("fm-hint").addEventListener("click", function () {
+          if (state !== "play" || !useBoost("hint", "hint")) return;
+          var free = freeItems(st); if (!free.length) return;
+          var inTray = {}; st.tray.forEach(function (x) { inTray[x.type] = (inTray[x.type] || 0) + 1; });
+          var cnt = {}; free.forEach(function (x) { cnt[x.type] = (cnt[x.type] || 0) + 1; });
+          var pick = free[free.length - 1], bs = -1;
+          free.forEach(function (x) { var sc = (inTray[x.type] || 0) * 10 + cnt[x.type]; if (sc > bs) { bs = sc; pick = x; } });
+          boost.hint--; saveBoost(); hintId = pick.id; selId = pick.id; sfx("click"); render(); say("Hint: try the glowing " + TYPES[pick.type].n + ".");
         });
         $("fm-newrun").addEventListener("click", function () {
-          stopTimer(); level = 1; runScore = 0; levelStartScore = 0; lsSet(K_LEVEL, 1); lsSet(K_SCORE, 0);
-          state = "idle"; timeLeft = timeLimit(1); st = newState(1, rng); buildPile(); selId = -1; undoLeft = 1; shufLeft = 1; render(); say("New run. Press Start to begin.");
+          stopTimer(); level = 1; runScore = 0; levelStartScore = 0; lsSet(K_LEVEL, 1); lsSet(K_LV2, 1); lsSet(K_SCORE, 0);
+          state = "idle"; timeLeft = timeLimit(1); st = newState(1, rng); buildPile(); selId = -1; hintId = -1; render(); say("New run. Press Start to begin.");
         });
         state = "idle"; timeLeft = timeLimit(level); st = newState(level, rng); buildPile(); render();
         say(level > 1 ? "Welcome back. Press Continue to play level " + level + "." : "Press Start to begin.");

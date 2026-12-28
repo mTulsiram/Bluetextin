@@ -2262,6 +2262,16 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       .bg-howto{text-align:left;max-width:640px;margin:0 auto}
       .bg-howto li{margin-bottom:.35rem}
       .bg-ico{width:1em;height:1em;vertical-align:-.15em;margin-right:.3em}
+      .bg-boost{position:relative;width:48px;height:48px;min-width:48px;border-radius:50%;padding:0;display:inline-flex;align-items:center;justify-content:center;border:2px solid #1b1030;background:linear-gradient(#ffd54a,#ff9f1a);color:#1b1030;cursor:pointer}
+      .bg-boost:disabled{opacity:.45;cursor:not-allowed}
+      .bg-boost svg{width:24px;height:24px}
+      .bg-badge{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:11px;background:#e63946;color:#fff;font-size:.75rem;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #fff;padding:0 4px}
+      .bg-confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9999}
+      .bg-confetti i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:bg-fall 1.8s ease-in forwards}
+      @keyframes bg-fall{to{transform:translateY(105vh) rotate(720deg);opacity:.9}}
+      .bg-pop{animation:bg-pop .6s ease-out}
+      @keyframes bg-pop{0%{transform:scale(1)}40%{transform:scale(1.6);color:#2a9d3f}100%{transform:scale(1)}}
+      @media (prefers-reduced-motion:reduce){.bg-confetti{display:none}.bg-pop{animation:none}}
     </style>
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
@@ -2283,6 +2293,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           <div class="d-flex justify-content-center gap-2 mb-4 flex-wrap">
             <button id="game-start" class="btn btn-success" aria-label="Start a new game (N)">New Game</button>
             <button id="bg-roll" class="btn btn-primary" aria-label="Roll dice (R)" disabled><svg class="bg-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="16" cy="16" r="1.6" fill="currentColor"/></svg>Roll</button>
+            <button id="bg-hint" class="bg-boost" type="button" aria-label="Hint: highlight a good move (3 left)" title="Hint" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span class="bg-badge" id="bg-hint-n">3</span></button>
             <button id="bg-undo" class="btn btn-outline-secondary" aria-label="Undo move (U)" disabled>Undo</button>
             <button id="game-reset" class="btn btn-outline-danger" aria-label="Reset game and score">Reset</button>
           </div>
@@ -2526,7 +2537,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
     p.forEach(function (q) { ctx.beginPath(); ctx.arc(x + q[0], y + q[1], 3.5, 0, Math.PI * 2); ctx.fill(); });
     ctx.globalAlpha = 1;
   }
-  function refresh() {
+  var refresh = function () {
     draw();
     $("bg-score-p").textContent = score[0]; $("bg-score-a").textContent = score[1];
     $("bg-pip-p").textContent = pipCount(st, 0); $("bg-pip-a").textContent = pipCount(st, 1);
@@ -2543,7 +2554,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         movesEl.appendChild(b);
       });
     }
-  }
+  };
   function newGame() {
     st = initialState(); played = []; history = []; sel = null; dice = [];
     let a, b; do { a = rollDie(); b = rollDie(); } while (a === b);
@@ -2592,7 +2603,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
     setStatus("You rolled " + dice.join("-") + (dice[0] === dice[1] ? " (doubles: four moves)" : "") + ". Select a checker.");
     startHuman();
   }
-  function checkWin() {
+  var checkWin = function () {
     const w = winner(st);
     if (w < 0) return false;
     const v = gameValue(st, w); score[w] += v;
@@ -2600,7 +2611,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
     const kind = v === 3 ? "a backgammon" : v === 2 ? "a gammon" : "a single game";
     setStatus((w === 0 ? "You win " : "Computer wins ") + kind + " (+" + v + "). Press New Game to play again.");
     refresh(); return true;
-  }
+  };
   function hitTest(x, y) {
     if (x >= TRAYX) return OFF;
     if (x >= BARX && x < BARX + BARW) return BAR;
@@ -2627,6 +2638,45 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
   $("game-start").addEventListener("click", newGame);
   rollBtn.addEventListener("click", rollHuman);
   undoBtn.addEventListener("click", undo);
+  // ---- Hint booster ----
+  const hintBtn = $("bg-hint"), hintN = $("bg-hint-n");
+  let hints = 3;
+  try { const v = parseInt(localStorage.getItem("bt_boost_backgammon-board"), 10); if (v >= 0) hints = v; } catch (e) {}
+  function saveHints() { try { localStorage.setItem("bt_boost_backgammon-board", String(hints)); } catch (e) {} hintN.textContent = hints; hintBtn.setAttribute("aria-label", "Hint: highlight a good move (" + hints + " left)"); }
+  function syncHint() { hintBtn.disabled = phase !== "human" || !(hints > 0 || (window.BTRewards && BTRewards.offer)); }
+  function useHint() {
+    if (phase !== "human") return;
+    if (window.BTGames && BTGames.sfx) BTGames.sfx("click");
+    if (hints <= 0) {
+      if (window.BTRewards && BTRewards.offer) BTRewards.offer({ reason: "backgammon-hint", label: "get 3 hints", onReward: function () { hints = 3; saveHints(); syncHint(); } });
+      return;
+    }
+    const legal = remainingMoves();
+    if (!legal.length) return;
+    const m = legal.find(function (q) { return q.to !== OFF && st.pts[q.to] === -1; }) || legal.find(function (q) { return q.to === OFF; }) || legal[legal.length - 1];
+    sel = m.from; hints--; saveHints();
+    setStatus("Hint: move " + label(0, m.from) + " to " + label(0, m.to) + " using the " + m.die + ".");
+    refresh();
+  }
+  hintBtn.addEventListener("click", useHint);
+  saveHints();
+  const _refresh = refresh;
+  refresh = function () { _refresh(); syncHint(); };
+  // ---- Win celebration ----
+  const _checkWin = checkWin;
+  checkWin = function () {
+    const r = _checkWin();
+    if (r && winner(st) === 0) {
+      const sp = $("bg-score-p"); sp.classList.remove("bg-pop"); void sp.offsetWidth; sp.classList.add("bg-pop");
+      if (!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) {
+        const box = document.createElement("div"); box.className = "bg-confetti"; box.setAttribute("aria-hidden", "true");
+        const cols = ["#ff595e", "#ffca3a", "#8ac926", "#1982c4", "#6a4c93"];
+        for (let i = 0; i < 40; i++) { const c = document.createElement("i"); c.style.left = (Math.random() * 100) + "%"; c.style.background = cols[i % 5]; c.style.animationDelay = (Math.random() * 0.5) + "s"; box.appendChild(c); }
+        document.body.appendChild(box); setTimeout(function () { box.remove(); }, 2600);
+      }
+    }
+    return r;
+  };
   $("game-reset").addEventListener("click", function () {
     score[0] = score[1] = 0; st = initialState(); phase = "idle"; dice = []; played = []; sel = null;
     setStatus("Reset. Press New Game to start."); refresh();

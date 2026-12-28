@@ -2270,12 +2270,26 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           .as-status{min-height:1.5em;font-weight:600}
           .as-status.ok{color:#198754}.as-status.bad{color:#dc3545}
           .as-icon{width:1em;height:1em;vertical-align:-.125em;fill:none;stroke:currentColor;stroke-width:2}
+          .as-level{color:#6f42c1}
+          .as-boost{display:flex;justify-content:center;gap:.75rem;margin-top:.75rem}
+          .as-bbtn{position:relative;width:48px;height:48px;border-radius:50%;border:3px solid #1b1030;background:linear-gradient(#ffd45e,#ff9b2f);color:#1b1030;cursor:pointer;padding:0;display:inline-flex;align-items:center;justify-content:center}
+          .as-bbtn:disabled{opacity:.4;cursor:default}
+          .as-bbtn:focus-visible{outline:3px solid #0d6efd;outline-offset:2px}
+          .as-bbtn svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+          .as-badge{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;padding:0 4px;border-radius:10px;background:#dc3545;color:#fff;font-size:.72rem;font-weight:800;line-height:20px;border:2px solid #fff}
+          .as-confetti{position:relative;height:0;overflow:visible;pointer-events:none}
+          .as-confetti i{position:absolute;top:0;left:50%;width:8px;height:12px;border-radius:2px;animation:as-fall 1.2s ease-out forwards}
+          @keyframes as-fall{from{transform:translate(0,0) rotate(0);opacity:1}to{transform:translate(var(--dx),160px) rotate(var(--rot));opacity:0}}
+          .as-pop{animation:as-pop .45s ease-out}
+          @keyframes as-pop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+          @media (prefers-reduced-motion:reduce){.as-confetti i,.as-pop{animation:none}.as-confetti i{opacity:0}}
           @media (max-width:480px){.as-tile,.as-slot{width:2.2rem;height:2.2rem;font-size:1.1rem}}
         </style>
 
         <div class="card p-3 border rounded-4 mb-3 as-board">
           <canvas id="game-canvas" width="600" height="400" hidden aria-hidden="true"></canvas>
           <div class="as-stats" aria-live="polite">
+            <span class="as-level">Level <span id="as-level">1</span></span>
             <span>Word <span id="as-index">0</span>/10</span>
             <span>Score <span id="as-score">0</span></span>
             <span>Streak <span id="as-streak">0</span></span>
@@ -2292,6 +2306,11 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
             <button id="as-hint" class="btn btn-outline-warning btn-sm" disabled>Hint (-3)</button>
             <button id="as-skip" class="btn btn-outline-danger btn-sm" disabled>Skip</button>
           </div>
+          <div class="as-boost" role="group" aria-label="Boosters">
+            <button id="as-bhint" type="button" class="as-bbtn" aria-label="Hint booster: reveal a letter for free" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg><span class="as-badge" id="as-bhint-n">3</span></button>
+            <button id="as-bshuf" type="button" class="as-bbtn" aria-label="Shuffle booster: reshuffle letters" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span class="as-badge" id="as-bshuf-n">3</span></button>
+          </div>
+          <div class="as-confetti" id="as-confetti" aria-hidden="true"></div>
         </div>
 
         <div class="d-flex justify-content-center gap-2 mb-4">
@@ -2360,7 +2379,15 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         var base = 10 + 2 * Math.max(0, word.length - 4) - 3 * hints;
         return Math.max(1, base) + Math.min(10, 2 * streak);
       }
-      function pickRound(rng) { return rngShuffle(WORDS, rng).slice(0, ROUND); }
+      function pickRound(rng, level) {
+        var pool = WORDS;
+        if (level) {
+          var maxLen = Math.min(8, 5 + level);
+          var f = WORDS.filter(function (w) { return w[0].length <= maxLen; });
+          if (f.length >= ROUND) pool = f;
+        }
+        return rngShuffle(pool, rng).slice(0, ROUND);
+      }
 
       var api = { WORDS: WORDS, scramble: scramble, isCorrect: isCorrect, wordScore: wordScore, pickRound: pickRound, rngShuffle: rngShuffle };
       if (typeof module !== "undefined" && module.exports) { module.exports = api; }
@@ -2372,13 +2399,50 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         clear: $("as-clear"), hint: $("as-hint"), skip: $("as-skip") };
       var best = 0; try { best = parseInt(localStorage.getItem("bt-anagram-best"), 10) || 0; } catch (e) {}
       var st = null;
+      var level = 1; try { level = Math.max(1, parseInt(localStorage.getItem("bt_level_anagram-scramble"), 10) || 1); } catch (e) {}
+      var boost = { hint: 3, shuf: 3 };
+      try { var bj = JSON.parse(localStorage.getItem("bt_boost_anagram-scramble")); if (bj) { boost.hint = Math.max(0, bj.hint | 0); boost.shuf = Math.max(0, bj.shuf | 0); } } catch (e) {}
+      var reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      function sfx(n) { try { window.BTGames && BTGames.sfx && BTGames.sfx(n); } catch (e) {} }
+      function saveBoost() { try { localStorage.setItem("bt_boost_anagram-scramble", JSON.stringify(boost)); } catch (e) {} }
+      function renderBoost() {
+        $("as-bhint-n").textContent = boost.hint; $("as-bshuf-n").textContent = boost.shuf;
+        var on = !!(st && !st.done);
+        $("as-bhint").disabled = !on; $("as-bshuf").disabled = !on;
+      }
+      function useBoost(kind, fn) {
+        if (!st || st.done) return;
+        if (boost[kind] > 0) { if (fn() === false) return; boost[kind]--; saveBoost(); renderBoost(); sfx("click"); return; }
+        if (window.BTRewards && BTRewards.offer) {
+          BTRewards.offer({ reason: "anagram-" + kind, label: "get 2 free boosters",
+            onReward: function () { boost[kind] += 2; saveBoost(); renderBoost(); setStatus("+2 boosters earned!", "ok"); } });
+        }
+      }
+      function confetti() {
+        if (reduceMotion) return;
+        var box = $("as-confetti"); box.textContent = "";
+        var cols = ["#ff5d8f", "#ffd45e", "#4cc9f0", "#7bd88f", "#a78bfa"];
+        for (var i = 0; i < 30; i++) {
+          var c = document.createElement("i");
+          c.style.background = cols[i % cols.length];
+          c.style.setProperty("--dx", (Math.random() * 360 - 180) + "px");
+          c.style.setProperty("--rot", (Math.random() * 720) + "deg");
+          c.style.animationDelay = (Math.random() * 0.15) + "s";
+          box.appendChild(c);
+        }
+        setTimeout(function () { box.textContent = ""; }, 1600);
+      }
+      function popScore() {
+        if (reduceMotion) return;
+        els.score.classList.remove("as-pop"); void els.score.offsetWidth; els.score.classList.add("as-pop");
+      }
 
       function setStatus(msg, cls) { els.status.textContent = msg; els.status.className = "as-status" + (cls ? " " + cls : ""); }
       function setControls(on) { [els.submit, els.shuffle, els.clear, els.hint, els.skip].forEach(function (b) { b.disabled = !on; }); }
 
       function start() {
-        st = { list: pickRound(Math.random), i: -1, score: 0, streak: 0, solved: 0 };
-        setControls(true); setStatus(""); next();
+        st = { list: pickRound(Math.random, level), i: -1, score: 0, streak: 0, solved: 0 };
+        setControls(true); setStatus(""); next(); renderBoost();
       }
       function next() {
         st.i++;
@@ -2391,15 +2455,18 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       }
       function finish() {
         setControls(false);
+        var won = st.solved >= 7;
+        if (won) { level++; try { localStorage.setItem("bt_level_anagram-scramble", String(level)); } catch (e) {} confetti(); sfx("level"); }
         if (st.score > best) { best = st.score; try { localStorage.setItem("bt-anagram-best", String(best)); } catch (e) {} }
         els.clue.textContent = "Round over! You solved " + st.solved + " of " + ROUND + " words.";
         els.pool.textContent = ""; els.answer.textContent = "";
-        setStatus("Final score: " + st.score + ". Press Start Game to play again.", "ok");
-        st.i = ROUND - 1; renderStats(); st.done = true;
+        setStatus("Final score: " + st.score + ". " + (won ? "Level up! Now Level " + level + ". " : "Solve 7 of 10 to level up. ") + "Press Start Game to play again.", won ? "ok" : "bad");
+        st.i = ROUND - 1; st.done = true; renderStats(); renderBoost();
       }
       function renderStats() {
         els.idx.textContent = st ? Math.min(st.i + 1, ROUND) : 0;
         els.score.textContent = st ? st.score : 0; els.streak.textContent = st ? st.streak : 0; els.best.textContent = best;
+        $("as-level").textContent = level;
       }
       function render() {
         renderStats();
@@ -2443,7 +2510,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         if (isCorrect(guess, st.word)) {
           var pts = wordScore(st.word, st.hints, st.streak);
           st.score += pts; st.streak++; st.solved++;
-          setStatus("Correct! \u201c" + guess.toUpperCase() + "\u201d +" + pts, "ok"); next();
+          setStatus("Correct! \u201c" + guess.toUpperCase() + "\u201d +" + pts, "ok"); popScore(); next();
         } else {
           st.streak = 0; renderStats(); setStatus("Not quite, try again.", "bad");
         }
@@ -2455,13 +2522,21 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         for (var i = 0; i < st.pool.length; i++) if (!st.pool[i].used && st.pool[i].ch === need) { st.pool[i].used = true; st.answer.push(st.pool[i]); break; }
         st.locked++; st.hints++; setStatus("Hint used: -3 points on this word.", ""); render();
       }
+      function freeHint() {
+        if (st.locked >= st.word.length - 1) { setStatus("No more hints for this word.", "bad"); return false; }
+        clearAnswer();
+        var need = st.word[st.locked];
+        for (var i = 0; i < st.pool.length; i++) if (!st.pool[i].used && st.pool[i].ch === need) { st.pool[i].used = true; st.answer.push(st.pool[i]); break; }
+        st.locked++; setStatus("Free hint booster used.", ""); render();
+        return true;
+      }
       function skip() { setStatus("Skipped. The word was \u201c" + st.word.toUpperCase() + "\u201d.", "bad"); st.streak = 0; next(); }
       function shuffleUnused() {
         var free = st.pool.filter(function (t) { return !t.used; }); var sh = rngShuffle(free, Math.random); var k = 0;
         st.pool = st.pool.map(function (t) { return t.used ? t : sh[k++]; }); render();
       }
       function reset() {
-        st = null; setControls(false); els.pool.textContent = ""; els.answer.textContent = "";
+        st = null; setControls(false); renderBoost(); els.pool.textContent = ""; els.answer.textContent = "";
         els.clue.textContent = "Press Start Game to begin."; setStatus(""); renderStats();
       }
 
@@ -2472,6 +2547,8 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       els.clear.addEventListener("click", clearAnswer);
       els.hint.addEventListener("click", hint);
       els.skip.addEventListener("click", skip);
+      $("as-bhint").addEventListener("click", function () { useBoost("hint", freeHint); });
+      $("as-bshuf").addEventListener("click", function () { useBoost("shuf", function () { shuffleUnused(); }); });
       document.addEventListener("keydown", function (e) {
         if (!st || st.done || e.ctrlKey || e.metaKey || e.altKey) return;
         var tag = (e.target && e.target.tagName) || "";
@@ -2481,7 +2558,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         else if (e.key === "Enter") { check(); e.preventDefault(); }
         else if (e.key === "Escape") { clearAnswer(); }
       });
-      renderStats();
+      renderStats(); renderBoost();
     })();
     </script>
   </main>

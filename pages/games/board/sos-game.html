@@ -2282,6 +2282,21 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       .sos-controls select { min-height: 44px; }
       .sos-howto { text-align: left; }
       .sos-icon { width: 1.1em; height: 1.1em; vertical-align: -.15em; }
+      .sos-lvl { display: inline-block; font-weight: 800; padding: .15rem .7rem; border-radius: 999px; background: #16345a; color: #cfe6ff; border: 2px solid #3ea1ff; margin-bottom: .5rem; }
+      .sos-boost { display: flex; gap: .8rem; justify-content: center; margin-bottom: .6rem; }
+      .sos-bbtn { position: relative; width: 48px; height: 48px; min-width: 44px; min-height: 44px; border-radius: 50%; border: 2px solid #3ea1ff; background: #16345a; color: #fff; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; touch-action: manipulation; }
+      .sos-bbtn svg { width: 24px; height: 24px; }
+      .sos-bbtn:disabled { opacity: .45; cursor: not-allowed; }
+      .sos-bbtn:focus-visible { outline: 3px solid #4cc2ff; outline-offset: 2px; }
+      .sos-bbtn .bd { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 10px; background: #ff7ab8; color: #1b1030; font-size: .75rem; font-weight: 800; line-height: 20px; text-align: center; }
+      .sos-cell.hint { border-color: #2ed573; box-shadow: 0 0 10px #2ed573; animation: sosHint 1s ease-in-out infinite alternate; }
+      @keyframes sosHint { from { background: #1b2230; } to { background: #1d4a35; } }
+      .sos-pop { position: fixed; z-index: 50; pointer-events: none; font-weight: 900; font-size: 1.6rem; color: #ffd84d; text-shadow: 0 2px 0 #1b1030; animation: sosPop .9s ease-out forwards; }
+      @keyframes sosPop { from { opacity: 1; transform: translateY(0) scale(.8); } to { opacity: 0; transform: translateY(-50px) scale(1.4); } }
+      .sos-confetti { position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden; }
+      .sos-confetti i { position: absolute; top: -14px; width: 9px; height: 14px; border-radius: 2px; animation: sosFall 1.8s ease-in forwards; }
+      @keyframes sosFall { to { transform: translateY(105vh) rotate(720deg); opacity: .9; } }
+      @media (prefers-reduced-motion: reduce) { .sos-cell.hint, .sos-pop, .sos-confetti i { animation: none; } .sos-confetti { display: none; } }
     </style>
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
@@ -2290,6 +2305,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
 
         <div class="card p-3 border rounded-4 mb-3 sos-wrap">
           <canvas id="game-canvas" width="600" height="400" hidden aria-hidden="true"></canvas>
+          <div class="sos-lvl" id="sos-level" aria-live="polite">Level 1</div>
           <div class="sos-score">
             <div class="sos-pl p1" id="sos-pl1"><small id="sos-n1">Player 1</small><b id="sos-s1">0</b></div>
             <div class="sos-pl p2" id="sos-pl2"><small id="sos-n2">Player 2</small><b id="sos-s2">0</b></div>
@@ -2297,6 +2313,10 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           <div class="sos-picker" role="group" aria-label="Letter to place">
             <button type="button" class="sos-pick" id="sos-pick-S" aria-pressed="true" aria-label="Place S">S</button>
             <button type="button" class="sos-pick" id="sos-pick-O" aria-pressed="false" aria-label="Place O">O</button>
+          </div>
+          <div class="sos-boost" role="group" aria-label="Boosters">
+            <button type="button" class="sos-bbtn" id="sos-undo" aria-label="Undo last move"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span class="bd" id="sos-undo-n">3</span></button>
+            <button type="button" class="sos-bbtn" id="sos-hint" aria-label="Hint: show a good move"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg><span class="bd" id="sos-hint-n">3</span></button>
           </div>
           <div class="sos-board" id="sos-board">
             <div id="sos-grid" class="sos-grid" role="group" aria-label="SOS board" data-no-sfx></div>
@@ -2398,6 +2418,60 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         function newState(n, mode) {
           return { n: n, mode: mode, board: new Array(n * n).fill(""), owner: new Array(n * n).fill(-1), lines: [], score: [0, 0], turn: 0, over: false, last: -1 };
         }
+        var KEY_LVL = "bt_level_sos-game", KEY_BOOST = "bt_boost_sos-game";
+        var level = Math.max(1, parseInt(load(KEY_LVL) || "1", 10) || 1), boost = { undo: 3, hint: 3 }, hist = [], hintIdx = -1;
+        try { var bj = JSON.parse(load(KEY_BOOST) || "null"); if (bj) { boost.undo = Math.max(0, bj.undo | 0); boost.hint = Math.max(0, bj.hint | 0); } } catch (e) {}
+        var reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+        function levelSize() { return Math.min(8, 4 + level); }
+        function boostUI() {
+          $("sos-undo-n").textContent = boost.undo; $("sos-hint-n").textContent = boost.hint;
+          $("sos-level").textContent = "Level " + level;
+          store(KEY_BOOST, JSON.stringify(boost)); store(KEY_LVL, String(level));
+        }
+        function popText(t) {
+          if (reduceMotion) return;
+          var e = document.createElement("div"); e.className = "sos-pop"; e.textContent = t;
+          var r = $("sos-board").getBoundingClientRect();
+          e.style.left = (r.left + r.width / 2 - 20) + "px"; e.style.top = (r.top + r.height / 2) + "px";
+          document.body.appendChild(e); setTimeout(function () { e.remove(); }, 1000);
+        }
+        function confetti() {
+          if (reduceMotion) return;
+          var box = document.createElement("div"), cols = ["#4cc2ff", "#ffd84d", "#ff7ab8", "#2ed573", "#ff9f43"]; box.className = "sos-confetti";
+          for (var i = 0; i < 40; i++) {
+            var p = document.createElement("i");
+            p.style.left = (Math.random() * 100) + "%"; p.style.background = cols[i % 5];
+            p.style.animationDelay = (Math.random() * .5) + "s"; box.appendChild(p);
+          }
+          document.body.appendChild(box); setTimeout(function () { box.remove(); }, 2800);
+        }
+        function useBoost(k, fn) {
+          if (!st || st.over || busy) return;
+          if (boost[k] <= 0) {
+            if (window.BTRewards && BTRewards.offer) {
+              BTRewards.offer({ reason: "booster-" + k, label: "get a free " + k + " booster", onReward: function () { boost[k] += 1; boostUI(); setStatus("Booster added."); } });
+            }
+            return;
+          }
+          if (fn()) { boost[k]--; boostUI(); sfx("click"); }
+        }
+        function doUndo() {
+          if (!hist.length) { setStatus("Nothing to undo."); return false; }
+          var s, ok = false;
+          while (hist.length) { s = JSON.parse(hist.pop()); if (st.mode !== "cpu" || s.turn === 0) { ok = true; break; } }
+          if (!ok) return false;
+          clearTimeout(aiTimer); busy = false; st = s; hintIdx = -1; render(); save();
+          setStatus("Move undone."); return true;
+        }
+        function doHint() {
+          if (st.mode === "cpu" && st.turn !== 0) return false;
+          var m = pickAI(st.board.slice(), st.n, Math.random);
+          if (!m) return false;
+          hintIdx = m.i; setLetter(m.L); render();
+          setStatus("Hint: try " + m.L + " on the glowing square."); return true;
+        }
+        $("sos-undo").addEventListener("click", function () { useBoost("undo", doUndo); });
+        $("sos-hint").addEventListener("click", function () { useBoost("hint", doHint); });
         function renderBest() { var v = load(KEY_HI); $("sos-best").textContent = v ? v : "-"; }
 
         function build() {
@@ -2419,7 +2493,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           for (i = 0; i < cells.length; i++) {
             c = cells[i]; var v = st.board[i];
             c.textContent = v;
-            c.className = "sos-cell" + (v ? " filled p" + (st.owner[i] + 1) : "") + (i === st.last ? " last" : "");
+            c.className = "sos-cell" + (i === hintIdx && !v ? " hint" : "") + (v ? " filled p" + (st.owner[i] + 1) : "") + (i === st.last ? " last" : "");
             c.setAttribute("aria-label", "Row " + (Math.floor(i / n) + 1) + " column " + (i % n + 1) + ", " + (v || "empty"));
             c.tabIndex = i === cursor ? 0 : -1;
           }
@@ -2441,6 +2515,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         }
         function place(idx, L) {
           if (!st || st.over || st.board[idx]) return false;
+          hist.push(JSON.stringify(st)); if (hist.length > 80) hist.shift(); hintIdx = -1;
           var p = st.turn, triples = sosAt(st.board, st.n, idx, L);
           st.board[idx] = L; st.owner[idx] = p; st.last = idx;
           triples.forEach(function (t) { st.lines.push({ t: t, p: p }); });
@@ -2450,6 +2525,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           if (full) { st.over = true; }
           else if (!triples.length) st.turn = 1 - st.turn;
           if (st.over) finish(); else announceTurn(triples.length, p);
+          if (triples.length && p === 0) popText("+" + triples.length);
           render(); save();
           if (!st.over) maybeAI();
           return true;
@@ -2467,6 +2543,8 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
             sfx(st.mode === "cpu" && w === 1 ? "over" : "level");
           }
           setStatus("Game over. " + msg, true);
+          if (st.mode === "cpu" && a > b) { level++; boostUI(); confetti(); setStatus("Game over. " + msg + " Level up! Next: Level " + level + ".", true); }
+          else if (a > b) confetti();
           if (st.mode === "cpu") {
             var hi = parseInt(load(KEY_HI) || "0", 10);
             if (a > hi) { store(KEY_HI, String(a)); renderBest(); }
@@ -2491,7 +2569,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         }
         function start(n, mode) {
           clearTimeout(aiTimer); busy = false;
-          st = newState(n, mode); cursor = 0; build(); render(); save();
+          hist = []; hintIdx = -1; st = newState(n, mode); cursor = 0; build(); render(); save();
           sfx("start"); if (window.BTGames && window.BTGames.newRun) window.BTGames.newRun("sos");
           setStatus(mode === "cpu" ? "Your turn. Place an S or an O." : "Player 1's turn. Place an S or an O.");
         }
@@ -2542,11 +2620,14 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         $("sos-pick-S").addEventListener("click", function () { setLetter("S"); sfx("click"); });
         $("sos-pick-O").addEventListener("click", function () { setLetter("O"); sfx("click"); });
         function fresh() { start(parseInt($("sos-size").value, 10), $("sos-mode").value); }
+        $("game-start").addEventListener("click", function () {
+          if (st && st.over && st.mode === "cpu" && st.score[0] > st.score[1] && $("sos-size").value !== String(levelSize())) { $("sos-size").value = String(levelSize()); }
+        }, true);
         $("game-start").addEventListener("click", fresh);
         $("game-reset").addEventListener("click", fresh);
         $("sos-size").addEventListener("change", fresh);
         $("sos-mode").addEventListener("change", fresh);
-        renderBest();
+        renderBest(); boostUI();
         restoreOrStart();
       })();
     </script>

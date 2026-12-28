@@ -2014,6 +2014,23 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
   main#main-content #status-badge, main#main-content .badge { white-space: normal !important; max-width: 100%; overflow-wrap: anywhere; }
 }
 </style>
+<style>
+.ttt-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-top:16px}
+.ttt-level{font-weight:800;padding:8px 14px;border-radius:999px;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;min-height:44px;display:inline-flex;align-items:center}
+.ttt-boost{position:relative;width:48px;height:48px;min-width:44px;min-height:44px;border-radius:50%;border:2px solid #1b1030;background:linear-gradient(135deg,#fde047,#f59e0b);color:#1b1030;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.ttt-boost svg{width:24px;height:24px}
+.ttt-boost:disabled{opacity:.45;cursor:not-allowed}
+.ttt-boost:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+.ttt-boost .ttt-count{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:11px;background:#ef4444;color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #fff}
+.ttt-hint{box-shadow:0 0 0 4px #facc15,0 0 16px 4px #fde047!important;animation:tttPulse .8s ease-in-out infinite alternate}
+@keyframes tttPulse{to{transform:scale(1.06)}}
+.ttt-pop{animation:tttScore .6s ease}
+@keyframes tttScore{40%{transform:scale(1.5)}}
+.ttt-confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9999}
+.ttt-confetti i{position:absolute;top:-12px;width:10px;height:14px;border-radius:2px;animation:tttFall 1.6s ease-in forwards}
+@keyframes tttFall{to{transform:translateY(105vh) rotate(720deg);opacity:.8}}
+@media (prefers-reduced-motion:reduce){.ttt-hint,.ttt-pop{animation:none}.ttt-confetti{display:none}}
+</style>
   <script async data-bt-adsense src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2549187779179978" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -2276,6 +2293,12 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
               </div>
             </div>
 
+            <div class="ttt-tools">
+              <span class="ttt-level" id="ttt-level" aria-live="polite">Level 1</span>
+              <button type="button" class="ttt-boost" id="boost-undo" aria-label="Undo last move"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg><span class="ttt-count" id="count-undo">3</span></button>
+              <button type="button" class="ttt-boost" id="boost-hint" aria-label="Show a hint move"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z"/></svg><span class="ttt-count" id="count-hint">3</span></button>
+            </div>
+
             <div class="d-flex flex-wrap gap-2 justify-content-center mt-4">
               <button class="btn btn-primary" id="reset-game-btn">New Game</button>
               <button class="btn btn-outline-secondary" id="mode-toggle-btn">Mode: 2 Players</button>
@@ -2345,6 +2368,54 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       const scoreO = document.getElementById("score-o");
       const scoreTies = document.getElementById("score-ties");
       const labelO = document.getElementById("label-o");
+      const levelEl = document.getElementById("ttt-level");
+      const undoBtn = document.getElementById("boost-undo");
+      const hintBtn = document.getElementById("boost-hint");
+      const KEY_L = "bt_level_tic-tac-toe", KEY_B = "bt_boost_tic-tac-toe";
+      let level = 1, boost = { undo: 3, hint: 3 }, history = [], aiBusy = false; let aiTimer = null;
+      try { level = Math.max(1, parseInt(localStorage.getItem(KEY_L), 10) || 1); } catch (e) {}
+      try { const b = JSON.parse(localStorage.getItem(KEY_B)); if (b) boost = { undo: Math.max(0, +b.undo || 0), hint: Math.max(0, +b.hint || 0) }; } catch (e) {}
+      const reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      function sfx(n) { try { window.BTGames && BTGames.sfx && BTGames.sfx(n); } catch (e) {} }
+      function saveBoost() { try { localStorage.setItem(KEY_B, JSON.stringify(boost)); } catch (e) {} }
+      function renderTools() {
+        levelEl.textContent = "Level " + level;
+        document.getElementById("count-undo").textContent = boost.undo;
+        document.getElementById("count-hint").textContent = boost.hint;
+        const rw = window.BTRewards && BTRewards.offer;
+        undoBtn.disabled = !gameActive || aiBusy || history.length === 0 || (boost.undo <= 0 && !rw);
+        hintBtn.disabled = !gameActive || aiBusy || (boost.hint <= 0 && !rw);
+      }
+      function clearHint() { cells.forEach(c => c.classList.remove("ttt-hint")); }
+      function lineMove(p) {
+        for (const [a, b, c] of winConditions) {
+          const v = [board[a], board[b], board[c]];
+          if (v.filter(x => x === p).length === 2 && v.includes("")) return [a, b, c][v.indexOf("")];
+        }
+        return -1;
+      }
+      function bestMove(p) {
+        const o = p === "X" ? "O" : "X";
+        let m = lineMove(p); if (m < 0) m = lineMove(o); if (m >= 0) return m;
+        if (board[4] === "") return 4;
+        const pick = [0, 2, 6, 8].filter(i => board[i] === ""); if (pick.length) return pick[Math.floor(Math.random() * pick.length)];
+        const rest = board.map((v, i) => v === "" ? i : -1).filter(i => i >= 0);
+        return rest[Math.floor(Math.random() * rest.length)];
+      }
+      function useBoost(kind, action) {
+        if (boost[kind] > 0) { boost[kind]--; saveBoost(); sfx("click"); action(); renderTools(); return; }
+        if (window.BTRewards && BTRewards.offer) {
+          BTRewards.offer({ reason: "ttt-" + kind, label: "get 3 more " + kind + "s", onReward: () => { boost[kind] += 3; saveBoost(); renderTools(); } });
+        }
+      }
+      function confetti() {
+        if (reduceMotion) return;
+        const box = document.createElement("div"); box.className = "ttt-confetti"; box.setAttribute("aria-hidden", "true");
+        const cols = ["#f43f5e", "#facc15", "#22c55e", "#3b82f6", "#a855f7"];
+        for (let i = 0; i < 36; i++) { const e = document.createElement("i"); e.style.left = Math.random() * 100 + "%"; e.style.background = cols[i % 5]; e.style.animationDelay = Math.random() * 0.4 + "s"; box.appendChild(e); }
+        document.body.appendChild(box); setTimeout(() => box.remove(), 2400);
+      }
+      function popScore(el) { el.classList.remove("ttt-pop"); void el.offsetWidth; el.classList.add("ttt-pop"); }
 
       function updateCellLabels() {
         cells.forEach((cell, i) => {
@@ -2355,16 +2426,19 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
 
       function handleCellClick(e) {
         const index = parseInt(e.target.getAttribute("data-index"));
-        if (board[index] !== "" || !gameActive) return;
+        if (board[index] !== "" || !gameActive || aiBusy) return;
 
         makeMove(index, currentPlayer);
 
         if (gameActive && vsAI && currentPlayer === "O") {
-          setTimeout(makeAIMove, 300);
+          aiBusy = true; renderTools();
+          aiTimer = setTimeout(makeAIMove, 300);
         }
       }
 
       function makeMove(index, player) {
+        history.push({ index, player });
+        clearHint();
         board[index] = player;
         cells[index].textContent = player;
         cells[index].classList.add(player === "X" ? "btn-primary" : "btn-danger");
@@ -2389,7 +2463,13 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           statusBadge.className = "badge bg-success fs-6";
           scores[currentPlayer]++;
           updateScoreboard();
+          popScore(currentPlayer === "X" ? scoreX : scoreO);
           gameActive = false;
+          if (!vsAI || currentPlayer === "X") {
+            confetti(); sfx("level");
+            if (vsAI) { level++; try { localStorage.setItem(KEY_L, String(level)); } catch (e) {} statusBadge.textContent = "Player X Wins! Level " + level + " next"; }
+          }
+          renderTools();
           return;
         }
 
@@ -2399,18 +2479,22 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           scores.ties++;
           updateScoreboard();
           gameActive = false;
+          renderTools();
           return;
         }
 
         currentPlayer = currentPlayer === "X" ? "O" : "X";
         statusBadge.textContent = `Turn: Player ${currentPlayer}`;
         statusBadge.className = currentPlayer === "X" ? "badge bg-primary fs-6" : "badge bg-danger fs-6";
+        renderTools();
       }
 
       function makeAIMove() {
         const emptyIndices = board.map((val, idx) => val === "" ? idx : null).filter(val => val !== null);
-        if (emptyIndices.length === 0 || !gameActive) return;
-        const randomIndex = emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
+        aiBusy = false;
+        if (emptyIndices.length === 0 || !gameActive) { renderTools(); return; }
+        const smart = Math.random() < Math.min(0.9, (level - 1) * 0.25);
+        const randomIndex = smart ? bestMove("O") : emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
         makeMove(randomIndex, "O");
       }
 
@@ -2424,6 +2508,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         board = ["", "", "", "", "", "", "", "", ""];
         currentPlayer = "X";
         gameActive = true;
+        clearTimeout(aiTimer); history = []; aiBusy = false; clearHint();
         statusBadge.textContent = "Turn: Player X";
         statusBadge.className = "badge bg-primary fs-6";
         cells.forEach(cell => {
@@ -2431,10 +2516,31 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           cell.className = "btn btn-outline-primary fs-1 fw-bold ttt-cell";
         });
         updateCellLabels();
+        renderTools();
       }
+
+      function undoMove() {
+        const n = vsAI && history.length > 1 && history[history.length - 1].player === "O" ? 2 : 1;
+        for (let k = 0; k < n && history.length; k++) {
+          const h = history.pop();
+          board[h.index] = "";
+          cells[h.index].textContent = "";
+          cells[h.index].className = "btn btn-outline-primary fs-1 fw-bold ttt-cell";
+          currentPlayer = h.player;
+        }
+        clearHint(); updateCellLabels();
+        statusBadge.textContent = "Turn: Player " + currentPlayer;
+        statusBadge.className = currentPlayer === "X" ? "badge bg-primary fs-6" : "badge bg-danger fs-6";
+      }
+      undoBtn.addEventListener("click", () => { if (undoBtn.disabled) return; useBoost("undo", undoMove); });
+      hintBtn.addEventListener("click", () => {
+        if (hintBtn.disabled) return;
+        useBoost("hint", () => { clearHint(); const m = bestMove(currentPlayer); if (m >= 0) cells[m].classList.add("ttt-hint"); });
+      });
 
       cells.forEach(cell => cell.addEventListener("click", handleCellClick));
       updateCellLabels();
+      renderTools();
       resetBtn.addEventListener("click", resetGame);
 
       modeBtn.addEventListener("click", () => {
@@ -2476,7 +2582,9 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
                 cells[idx].className = val === "X" ? "btn btn-primary fs-1 fw-bold ttt-cell" : (val === "O" ? "btn btn-danger fs-1 fw-bold ttt-cell" : "btn btn-outline-primary fs-1 fw-bold ttt-cell");
               });
               updateCellLabels();
+              clearTimeout(aiTimer); history = []; aiBusy = false;
               statusBadge.textContent = gameActive ? `Turn: Player ${currentPlayer}` : "Game Loaded";
+              renderTools();
             }
           } catch (err) {
             alert("Invalid save file.");

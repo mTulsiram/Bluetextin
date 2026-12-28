@@ -2272,6 +2272,18 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       .sp-card svg{width:.9em;height:.9em;fill:currentColor;flex:none}
       .sp-help{text-align:left}
       .sp-hidden{display:none!important}
+      .sp-level{font-weight:800;padding:.35rem .8rem;border-radius:999px;background:#1d4f91;color:#fff;min-height:44px;display:inline-flex;align-items:center}
+      .sp-boost{position:relative;width:48px;height:48px;border-radius:50%;border:3px solid #1b1030;background:linear-gradient(#fde047,#f59e0b);color:#1b1030;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
+      .sp-boost svg{width:24px;height:24px}
+      .sp-boost:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+      .sp-boost:disabled{opacity:.5;cursor:default}
+      .sp-badge{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:11px;background:#e11d48;color:#fff;font-size:.75rem;font-weight:800;display:flex;align-items:center;justify-content:center;border:2px solid #fff;padding:0 3px}
+      .sp-confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9999}
+      .sp-confetti i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:sp-fall 1.8s ease-in forwards}
+      @keyframes sp-fall{to{transform:translateY(105vh) rotate(720deg);opacity:.9}}
+      .sp-pop{position:fixed;left:50%;top:35%;transform:translateX(-50%);font-size:2rem;font-weight:900;color:#facc15;text-shadow:0 2px 0 #1b1030;pointer-events:none;z-index:10000;animation:sp-pop 1.2s ease-out forwards}
+      @keyframes sp-pop{from{opacity:1;transform:translate(-50%,0) scale(.8)}to{opacity:0;transform:translate(-50%,-60px) scale(1.3)}}
+      @media (prefers-reduced-motion:reduce){.sp-confetti,.sp-pop{display:none}}
     </style>
     <div class="row justify-content-center">
       <div class="col-12 text-center">
@@ -2291,6 +2303,9 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
             <button id="game-reset" class="btn btn-outline-danger">Restart Deal</button>
             <button id="sp-undo" class="btn btn-outline-secondary" aria-label="Undo last move">Undo</button>
             <button id="sp-hint" class="btn btn-outline-secondary" aria-label="Show a hint">Hint</button>
+            <span class="sp-level" id="sp-level" aria-live="polite">Level 1</span>
+            <button id="sp-boost-undo" class="sp-boost" type="button" aria-label="Undo booster"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span class="sp-badge" id="sp-badge-undo">3</span></button>
+            <button id="sp-boost-hint" class="sp-boost" type="button" aria-label="Hint booster"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg><span class="sp-badge" id="sp-badge-hint">3</span></button>
           </div>
           <div class="sp-status" id="sp-status" role="status" aria-live="polite">Press New Game to deal.</div>
           <div class="sp-table" id="sp-table-wrap">
@@ -2383,7 +2398,33 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
 
       // ---- UI ----
       var table=document.getElementById("sp-table-wrap"),statusEl=document.getElementById("sp-status"),stockBtn=document.getElementById("sp-stock"),doneEl=document.getElementById("sp-done"),suitSel=document.getElementById("sp-suits");
-      var st=null,initial=null,hist=[],sel=null,focus=0,colEls=[];
+      var st=null,initial=null,hist=[],sel=null,focus=0,colEls=[],celebrated=false;
+      var LVK="bt_level_spider-solitaire",BXK="bt_boost_spider-solitaire";
+      function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+      function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+      var level=Math.max(1,parseInt(lsGet(LVK),10)||1);
+      var boost={undo:3,hint:3};
+      try{var bj=JSON.parse(lsGet(BXK)||"null");if(bj){boost.undo=Math.max(0,bj.undo|0);boost.hint=Math.max(0,bj.hint|0);}}catch(e){}
+      function sfx(n){if(window.BTGames&&BTGames.sfx)BTGames.sfx(n);}
+      function levelSuits(){return level<=2?1:level<=4?2:4;}
+      function showBoost(){document.getElementById("sp-badge-undo").textContent=boost.undo;document.getElementById("sp-badge-hint").textContent=boost.hint;
+        document.getElementById("sp-level").textContent="Level "+level;lsSet(BXK,JSON.stringify(boost));lsSet(LVK,String(level));}
+      function useBoost(k,fn){
+        if(!st)return;
+        if(boost[k]<=0){
+          if(window.BTRewards&&BTRewards.offer){BTRewards.offer({reason:"spider-"+k,label:"get 2 free "+k+" boosters",onReward:function(){boost[k]+=2;showBoost();}});}
+          return;
+        }
+        sfx("click");boost[k]--;showBoost();fn();
+      }
+      function celebrate(){
+        if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+        var c=document.createElement("div");c.className="sp-confetti";c.setAttribute("aria-hidden","true");
+        var cols=["#facc15","#f43f5e","#22c55e","#38bdf8","#a855f7"];
+        for(var q=0;q<40;q++){var p=document.createElement("i");p.style.left=Math.random()*100+"%";p.style.background=cols[q%5];p.style.animationDelay=Math.random()*.5+"s";c.appendChild(p);}
+        var pop=document.createElement("div");pop.className="sp-pop";pop.textContent="Level complete!";c.appendChild(pop);
+        document.body.appendChild(c);setTimeout(function(){c.remove();},2800);
+      }
       for(var i=0;i<10;i++){var ce=document.createElement("div");ce.className="sp-col";ce.dataset.col=i;ce.setAttribute("role","button");ce.setAttribute("aria-label","Column "+(i+1));table.appendChild(ce);colEls.push(ce);}
       function svg(s){var ns="http://www.w3.org/2000/svg",e=document.createElementNS(ns,"svg");e.setAttribute("viewBox","0 0 24 24");e.setAttribute("aria-hidden","true");var p=document.createElementNS(ns,"path");p.setAttribute("d",PATHS[s]);e.appendChild(p);return e;}
       var SNAME={S:"spades",H:"hearts",C:"clubs",D:"diamonds"};
@@ -2407,12 +2448,13 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         doneEl.textContent="";if(st)st.done.forEach(function(s){var b=document.createElement("span");b.appendChild(svg(s));if(s==="H"||s==="D")b.style.color="#c00";doneEl.appendChild(b);});
         if(!st){return;}
         var base="Score: "+st.score+"  |  Moves: "+st.moves+"  |  Runs: "+st.done.length+"/8";
-        if(isWon(st))msg="You won! Final score "+st.score+".";
+        if(isWon(st)){msg="You won! Final score "+st.score+". Press New Game for Level "+(level+1)+".";
+          if(!celebrated){celebrated=true;level++;suitSel.value=String(levelSuits());showBoost();celebrate();sfx("level");}}
         else if(isStuck(st))msg="No moves left. Undo, restart, or start a new game.";
         statusEl.textContent=base+(msg?"  -  "+msg:"");
       }
       function push(n){hist.push(st);st=n;sel=null;}
-      function newGame(){initial=deal(shuffle(makeDeck(+suitSel.value)));st=clone(initial);hist=[];sel=null;render("Good luck!");}
+      function newGame(){celebrated=false;initial=deal(shuffle(makeDeck(+suitSel.value)));st=clone(initial);hist=[];sel=null;render("Good luck!");}
       function tryDrop(dst){
         if(!sel)return;var n=doMove(st,sel.col,sel.from,dst);
         if(n){push(n);render();}else{sel=null;render("Illegal move.");}
@@ -2446,6 +2488,9 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         else if(k==="u"||k==="U")undo();
         else if(k==="h"||k==="H")hint();
       });
+      document.getElementById("sp-boost-undo").addEventListener("click",function(){if(st&&!hist.length){render("Nothing to undo.");return;}useBoost("undo",undo);});
+      document.getElementById("sp-boost-hint").addEventListener("click",function(){useBoost("hint",hint);});
+      suitSel.value=String(levelSuits());showBoost();
       window.addEventListener("resize",function(){if(st)render();});
       newGame();
     })();

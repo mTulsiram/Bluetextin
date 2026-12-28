@@ -2019,6 +2019,18 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
     .bb-tbtn { min-width: 72px; min-height: 56px; touch-action: none; display: inline-flex; align-items: center; justify-content: center; }
     #game-canvas { display: block; margin: 0 auto; height: auto; }
     @media (pointer: coarse), (max-width: 768px) { .bb-touch { display: flex; } }
+    .bb-bar { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 6px 0; flex-wrap: wrap; }
+    .bb-level { background: #ffb86c; color: #1b1030; font-weight: 900; border-radius: 22px; padding: 8px 16px; min-height: 44px; display: inline-flex; align-items: center; }
+    .bb-boost { position: relative; width: 48px; height: 48px; min-width: 44px; min-height: 44px; border-radius: 50%; border: 3px solid #1b1030; background: linear-gradient(#8be9fd, #3b82f6); color: #1b1030; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+    .bb-boost:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+    .bb-boost:disabled, .bb-boost[aria-disabled="true"] { opacity: .5; cursor: not-allowed; }
+    .bb-badge { position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; border-radius: 11px; background: #ff5555; color: #fff; font: 800 12px/22px system-ui, sans-serif; text-align: center; border: 2px solid #1b1030; padding: 0 3px; }
+    .bb-confetti { position: relative; height: 0; overflow: visible; pointer-events: none; z-index: 5; }
+    .bb-conf { position: absolute; top: -200px; width: 9px; height: 14px; border-radius: 2px; animation: bb-fall 1.3s ease-out forwards; }
+    .bb-pop { position: absolute; left: 50%; top: -230px; transform: translateX(-50%); font: 900 28px system-ui, sans-serif; color: #f1fa8c; text-shadow: 0 2px 0 #1b1030, 0 0 12px #ff79c6; white-space: nowrap; animation: bb-pop 1.3s ease-out forwards; }
+    @keyframes bb-fall { 0% { transform: translate(0, 0) rotate(0); opacity: 1; } 100% { transform: translate(var(--dx), 230px) rotate(540deg); opacity: 0; } }
+    @keyframes bb-pop { 0% { transform: translate(-50%, 20px) scale(.5); opacity: 0; } 25% { transform: translate(-50%, 0) scale(1.2); opacity: 1; } 100% { transform: translate(-50%, -30px) scale(1); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .bb-conf { display: none; } .bb-pop { animation: none; } }
   </style>
   <link rel="manifest" href="/manifest.json">
   <script async data-bt-adsense src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2549187779179978" crossorigin="anonymous"></script>
@@ -2270,6 +2282,12 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           <div class="card-body p-2 bg-dark rounded text-center">
             <canvas id="game-canvas" width="600" height="450" class="border rounded bg-black w-100" style="max-width: 600px; touch-action: none;" aria-label="Brick Breaker game area" role="img"></canvas>
             <div class="bb-hud text-light small mt-1" aria-hidden="true">High score: <strong id="bb-hi">0</strong></div>
+            <div class="bb-bar" id="bb-bar">
+              <span class="bb-level" id="bb-level" aria-label="Current level">Level 1</span>
+              <button type="button" class="bb-boost" id="bb-boost-wide" aria-label="Wide paddle booster"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 15h18M3 11v8M21 11v8M8 7l-4 4M16 7l4 4"/></svg><span class="bb-badge" id="bb-cnt-wide">3</span></button>
+              <button type="button" class="bb-boost" id="bb-boost-life" aria-label="Extra life booster"><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 21s-7-4.5-9.5-9A5.5 5.5 0 0 1 12 6a5.5 5.5 0 0 1 9.5 6C19 16.5 12 21 12 21z"/></svg><span class="bb-badge" id="bb-cnt-life">3</span></button>
+            </div>
+            <div class="bb-confetti" id="bb-confetti" aria-hidden="true"></div>
             <p id="bb-status" class="text-light small mb-1" aria-live="polite" role="status">Ready. Press Start Game.</p>
             <div class="bb-touch" id="bb-touch" aria-label="Touch controls">
               <button type="button" class="btn btn-outline-light bb-tbtn" data-bb-hold="tl" aria-label="Move paddle left"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -2532,9 +2550,55 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       }
       soundBtn.addEventListener("click", () => { soundOn = !soundOn; lsSet(SOUND_KEY, soundOn ? "1" : "0"); renderSound(); beep(520, 0.05); });
 
+      // ---------- Levels, boosters, juice ----------
+      const LVL_KEY = "bt_level_brick-breaker", BOOST_KEY = "bt_boost_brick-breaker";
+      const levelEl = document.getElementById("bb-level");
+      const confEl = document.getElementById("bb-confetti");
+      let savedLevel = parseInt(lsGet(LVL_KEY), 10); if (!isFinite(savedLevel) || savedLevel < 1) savedLevel = 1; savedLevel = Math.min(999, savedLevel);
+      let boosts = { wide: 3, life: 3 };
+      try { const b = JSON.parse(lsGet(BOOST_KEY) || "null"); if (b) { boosts.wide = Math.max(0, Math.min(99, b.wide | 0)); boosts.life = Math.max(0, Math.min(99, b.life | 0)); } } catch (e) {}
+      const BOOST_UI = { wide: document.getElementById("bb-boost-wide"), life: document.getElementById("bb-boost-life") };
+      function renderBoosts() {
+        Object.keys(BOOST_UI).forEach(k => {
+          document.getElementById("bb-cnt-" + k).textContent = String(boosts[k]);
+          BOOST_UI[k].setAttribute("aria-label", (k === "wide" ? "Wide paddle booster" : "Extra life booster") + ", " + boosts[k] + " left");
+        });
+        levelEl.textContent = "Level " + (isPlaying || S.over ? S.level : savedLevel);
+      }
+      function saveBoosts() { lsSet(BOOST_KEY, JSON.stringify(boosts)); renderBoosts(); }
+      function sfxClick() { try { window.BTGames && BTGames.sfx && BTGames.sfx("click"); } catch (e) {} }
+      function applyBoost(k) {
+        if (k === "wide") { S.paddle.w = 140; S.paddle.x = Math.min(S.paddle.x, W - S.paddle.w); statusEl.textContent = lastStatus = "Wide paddle active until you lose the ball."; }
+        else { S.lives = Math.min(9, S.lives + 1); statusEl.textContent = lastStatus = "Extra life! Lives " + S.lives + "."; }
+        draw();
+      }
+      function useBoost(k) {
+        sfxClick();
+        if (!isPlaying || isPaused || S.over) return;
+        if (boosts[k] > 0) { boosts[k]--; saveBoosts(); applyBoost(k); return; }
+        if (window.BTRewards && BTRewards.offer) {
+          const label = k === "wide" ? "get a wide paddle" : "get an extra life";
+          try { BTRewards.offer({ reason: "bb-boost-" + k, label: label, onReward: () => { boosts[k]++; saveBoosts(); } }); } catch (e) {}
+        }
+      }
+      Object.keys(BOOST_UI).forEach(k => BOOST_UI[k].addEventListener("click", () => useBoost(k)));
+      function celebrate(text) {
+        const pop = document.createElement("div"); pop.className = "bb-pop"; pop.textContent = text; confEl.appendChild(pop);
+        setTimeout(() => pop.remove(), 1400);
+        if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const cols = ["#ff5555", "#ffb86c", "#f1fa8c", "#50fa7b", "#8be9fd", "#ff79c6"];
+        for (let i = 0; i < 28; i++) {
+          const p = document.createElement("span"); p.className = "bb-conf";
+          p.style.left = (10 + Math.random() * 80) + "%"; p.style.background = cols[i % cols.length];
+          p.style.setProperty("--dx", (Math.random() * 120 - 60) + "px"); p.style.animationDelay = (Math.random() * 0.2) + "s";
+          confEl.appendChild(p); setTimeout(() => p.remove(), 1700);
+        }
+      }
+
       let lastStatus = "";
       function updateStatus() {
         hiEl.textContent = String(Math.max(hiScore, S.score));
+        levelEl.textContent = "Level " + (isPlaying || S.over ? S.level : savedLevel);
         let t;
         if (S.over) t = "Game over. Final score " + S.score + "." + (newHi ? " New high score!" : "");
         else if (!isPlaying) t = "Ready. Press Start Game.";
@@ -2556,6 +2620,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
 
       function startGame() {
         S = core.newState(); newHi = false; runId++;
+        S.level = savedLevel; // resume at the saved level
         isPlaying = true; isPaused = false;
         startBtn.textContent = "Restart Game";
         pauseBtn.disabled = false; pauseBtn.textContent = "Pause";
@@ -2598,6 +2663,11 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         lastT = t;
         const ev = core.step(S, dt, input);
         ev.forEach(e => { const s = SFX[e]; if (s) beep(s[0], s[1]); });
+        if (ev.includes("life") || ev.includes("level")) {
+          S.paddle.w = CFG.paddleW; S.paddle.x = Math.max(0, Math.min(W - S.paddle.w, S.paddle.x));
+          if (!S.over) core.serve(S); // re-centre the stuck ball on the narrower paddle
+        }
+        if (ev.includes("level")) { savedLevel = Math.min(999, S.level); lsSet(LVL_KEY, String(savedLevel)); celebrate("Level " + (S.level - 1) + " clear!"); }
         draw(); updateStatus();
         if (S.over) { endGame(); return; }
         rafId = requestAnimationFrame(gameLoop);
@@ -2781,6 +2851,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       pauseBtn.addEventListener("click", () => setPaused(!isPaused));
       resetBtn.addEventListener("click", () => {
         stopLoop();
+        savedLevel = 1; lsSet(LVL_KEY, "1");
         S = core.newState(); newHi = false; runId++;
         isPlaying = false; isPaused = false;
         startBtn.textContent = "Start Game"; pauseBtn.disabled = true; pauseBtn.textContent = "Pause";
@@ -2789,6 +2860,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
 
       window.addEventListener("resize", fitCanvas);
       renderSound();
+      renderBoosts();
       fitCanvas();
       updateStatus();
     })();

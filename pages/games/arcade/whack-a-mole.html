@@ -2389,6 +2389,12 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
 
   
   
+  <style>
+    .wam-confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9999}
+    .wam-confetti i{position:absolute;top:-14px;width:9px;height:14px;border-radius:2px;animation:wam-fall 2s ease-in forwards}
+    @keyframes wam-fall{to{transform:translate(var(--dx,0),105vh) rotate(720deg);opacity:.9}}
+    @media (prefers-reduced-motion: reduce){.wam-confetti{display:none}}
+  </style>
   <script>
     (function() {
       "use strict";
@@ -2560,6 +2566,24 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         beep(523, 0.1);
         startLoop();
       }
+      // Confetti burst on a new high score (skipped for reduced motion).
+      function celebrate() {
+        try {
+          if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          var box = document.createElement("div"); box.className = "wam-confetti"; box.setAttribute("aria-hidden", "true");
+          var cols = ["#ffd23f", "#ff5d8f", "#4cc9f0", "#7ae582", "#b388ff"];
+          for (var i = 0; i < 36; i++) {
+            var c = document.createElement("i");
+            c.style.left = (Math.random() * 100) + "%";
+            c.style.background = cols[i % cols.length];
+            c.style.animationDelay = (Math.random() * 0.4) + "s";
+            c.style.setProperty("--dx", (Math.random() * 120 - 60) + "px");
+            box.appendChild(c);
+          }
+          document.body.appendChild(box);
+          setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 2600);
+        } catch (e) {}
+      }
       function endGame() {
         isPlaying = false; isPaused = false;
         stopLoop();
@@ -2567,6 +2591,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         setButtons(); updateHud();
         setStatus("Game over! Final score " + S.score + (newHigh ? ". New high score!" : ". Best " + hi + "."));
         beep(newHigh ? 988 : 196, 0.35);
+        if (newHigh && S.score > 0) celebrate();
         offerContinue();
       }
       // Rewarded continue: one per run, only shown by the theme if an ad is available.

@@ -2279,6 +2279,22 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       .tt-controls { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem; align-items: center; }
       .tt-controls .btn { min-height: 44px; min-width: 44px; }
       .tt-howto { text-align: left; }
+      .tt-boost { position: relative; width: 52px; height: 52px; border-radius: 50%; border: 3px solid #1b1030; padding: 0; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; color: #fff; background: linear-gradient(160deg, #ffb347, #ff5e62); box-shadow: 0 3px 0 #1b1030; }
+      .tt-boost.b-undo { background: linear-gradient(160deg, #5ee7df, #3a6df0); }
+      .tt-boost.b-shuf { background: linear-gradient(160deg, #c471f5, #fa71cd); }
+      .tt-boost svg { width: 26px; height: 26px; pointer-events: none; }
+      .tt-boost:disabled { opacity: .45; cursor: not-allowed; }
+      .tt-boost:focus-visible { outline: 3px solid #4cc2ff; outline-offset: 2px; }
+      .tt-boost:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 #1b1030; }
+      .tt-badge { position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; background: #fff; color: #1b1030; border: 2px solid #1b1030; font: 900 .78rem/18px system-ui, sans-serif; text-align: center; pointer-events: none; }
+      .tt-tile.hint .tt-face { outline: 4px solid #ffd23f; outline-offset: 1px; animation: tt-hint .6s ease-in-out infinite alternate; }
+      @keyframes tt-hint { to { filter: brightness(1.25); transform: scale(1.06); } }
+      .tt-confetti { position: fixed; inset: 0; pointer-events: none; z-index: 9999; overflow: hidden; }
+      .tt-confetti i { position: absolute; top: -12px; width: 9px; height: 14px; border-radius: 2px; animation: tt-fall 1.6s ease-in forwards; }
+      @keyframes tt-fall { to { transform: translateY(110vh) rotate(720deg); opacity: .9; } }
+      .tt-pop { position: absolute; left: 50%; top: 40%; transform: translateX(-50%); font: 900 2rem system-ui, sans-serif; color: #ffd23f; text-shadow: 0 2px 0 #1b1030, 0 0 12px #ff5e62; pointer-events: none; z-index: 50; animation: tt-scorepop 1.1s ease-out forwards; }
+      @keyframes tt-scorepop { from { opacity: 1; transform: translate(-50%, 0) scale(.6); } 30% { transform: translate(-50%, -10px) scale(1.2); } to { opacity: 0; transform: translate(-50%, -60px) scale(1); } }
+      @media (prefers-reduced-motion: reduce) { .tt-tile.hint .tt-face { animation: none; } .tt-confetti { display: none; } .tt-pop { animation-duration: .01s; animation-delay: .9s; } }
       @media (max-width: 400px) { .tt-controls .btn { padding-left: .6rem; padding-right: .6rem; font-size: .9rem; } }
     </style>
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
@@ -2319,7 +2335,12 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           <button id="game-start" class="btn btn-success" type="button">Start</button>
           <button id="game-reset" class="btn btn-outline-danger" type="button">Restart Level</button>
           <button id="tt-undo" class="btn btn-outline-info" type="button" title="Undo last pick (U)">Undo (<span id="tt-undo-n">3</span>)</button>
-          <button id="tt-shuffle" class="btn btn-outline-warning" type="button" title="Shuffle remaining tiles (S)">Shuffle (<span id="tt-shuffle-n">2</span>)</button>
+          <button id="tt-shuffle" class="btn btn-outline-warning" type="button" title="Shuffle remaining tiles (S)">Shuffle (<span id="tt-shuffle-n">3</span>)</button>
+        </div>
+        <div class="tt-controls mb-3" role="group" aria-label="Boosters">
+          <button id="tt-boost-undo" class="tt-boost b-undo" type="button" aria-label="Undo booster" title="Undo last pick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span class="tt-badge" id="tt-bn-undo">3</span></button>
+          <button id="tt-boost-hint" class="tt-boost" type="button" aria-label="Hint booster" title="Highlight a good pick"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg><span class="tt-badge" id="tt-bn-hint">3</span></button>
+          <button id="tt-boost-shuffle" class="tt-boost b-shuf" type="button" aria-label="Shuffle booster" title="Shuffle remaining tiles"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span class="tt-badge" id="tt-bn-shuffle">3</span></button>
         </div>
         <div class="tt-controls mb-4">
           <button id="tt-new" class="btn btn-outline-secondary btn-sm" type="button">New Game from Level 1</button>
@@ -2331,7 +2352,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
             <li>Tap or click a bright tile to move it to the tray. Dark tiles are still covered by another tile and cannot be picked.</li>
             <li>When three tiles of the same fruit sit in the tray they vanish and score points. If all seven slots fill up with no triple, the round is lost.</li>
             <li>Keyboard: arrow keys move between uncovered tiles, Enter or Space takes one, U undoes, S shuffles.</li>
-            <li>Undo returns your last pick (3 per level, and it can also rescue a lost round). Shuffle rearranges the fruit on the remaining tiles and keeps the level clearable (2 per level).</li>
+            <li>Boosters are shared across levels and saved in this browser: Undo returns your last pick (it can also rescue a lost round), Hint glows a good tile (H), and Shuffle rearranges the fruit on the remaining tiles and keeps the level clearable. At zero you may be offered a bonus for watching an optional ad.</li>
             <li>Every level is built so a perfect order of picks clears it. Clearing a level unlocks the next one, and your level and best score are saved in this browser.</li>
           </ul>
         </section>
@@ -2427,12 +2448,33 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         var SLUG = "triple-tile-match", KEY_LVL = "bt_arcade_level_" + SLUG, KEY_HI = "bt_arcade_hi_" + SLUG;
         function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
         function lsSet(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
+        var KEY_BOOST = "bt_boost_" + SLUG, KEY_LVL2 = "bt_level_" + SLUG;
+        function saveBoost() { lsSet(KEY_BOOST, JSON.stringify({ undo: undos, shuffle: shuffles, hint: hints })); }
+        function loadBoost() { try { var b = JSON.parse(lsGet(KEY_BOOST)); if (b) { undos = b.undo | 0; shuffles = b.shuffle | 0; hints = b.hint | 0; } } catch (e) {} }
+        function reduced() { try { return window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; } }
+        function confetti() {
+          if (reduced()) return;
+          var w = document.createElement("div"); w.className = "tt-confetti"; w.setAttribute("aria-hidden", "true");
+          var cols = ["#ff5e62", "#ffd23f", "#3a6df0", "#5ee7df", "#c471f5", "#7cc242"];
+          for (var i = 0; i < 46; i++) { var c = document.createElement("i"); c.style.left = Math.random() * 100 + "%"; c.style.background = cols[i % cols.length]; c.style.animationDelay = (Math.random() * .5) + "s"; c.style.animationDuration = (1.2 + Math.random() * .9) + "s"; w.appendChild(c); }
+          document.body.appendChild(w); setTimeout(function () { if (w.parentNode) w.parentNode.removeChild(w); }, 2800);
+        }
+        function scorePop(txt) { var p = document.createElement("div"); p.className = "tt-pop"; p.textContent = txt; boardEl.appendChild(p); setTimeout(function () { if (p.parentNode) p.parentNode.removeChild(p); }, 1200); }
+        function offerBoost(kind, label) {
+          sfx("click");
+          if (window.BTRewards && BTRewards.offer && BTRewards.available && BTRewards.available()) {
+            BTRewards.offer({ reason: "boost-" + kind, label: label, onReward: function () {
+              if (kind === "undo") undos += 2; else if (kind === "shuffle") shuffles += 2; else hints += 2;
+              saveBoost(); setStatus("Booster added."); render();
+            } });
+          } else setStatus("No boosters left. They are saved between levels.");
+        }
         function sfx(n) { try { window.BTGames && BTGames.sfx && BTGames.sfx(n); } catch (e) {} }
         function $(id) { return document.getElementById(id); }
 
         var boardEl = $("tt-board"), trayEl = $("tt-tray"), statusEl = $("tt-status"), startBtn = $("game-start");
         var level = 1, score = 0, scoreAtStart = 0, best = 0, tiles = [], tray = [], history = [];
-        var undos = 3, shuffles = 2, state = "idle", busy = false, gen = 0, cur = -1, kbd = false, elems = [], clearing = null, newArmed = null;
+        var undos = 3, shuffles = 3, hints = 3, hintId = -1, state = "idle", busy = false, gen = 0, cur = -1, kbd = false, elems = [], clearing = null, newArmed = null;
 
         function fruit(t) { return '<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><use href="#tt-f' + t + '"/></svg>'; }
         function setStatus(msg, cls) { statusEl.textContent = msg; statusEl.className = "tt-status mt-2 mb-0" + (cls ? " " + cls : ""); }
@@ -2467,8 +2509,11 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           renderTray();
           $("tt-level").textContent = level; $("tt-score").textContent = score; $("tt-best").textContent = best; $("tt-left").textContent = leftCount();
           $("tt-undo-n").textContent = undos; $("tt-shuffle-n").textContent = shuffles;
-          $("tt-undo").disabled = !(history.length && undos > 0 && !busy && (state === "playing" || state === "lost"));
-          $("tt-shuffle").disabled = !(shuffles > 0 && !busy && state === "playing");
+          $("tt-bn-undo").textContent = undos; $("tt-bn-shuffle").textContent = shuffles; $("tt-bn-hint").textContent = hints;
+          var canU = history.length && !busy && (state === "playing" || state === "lost"), canS = !busy && state === "playing";
+          $("tt-undo").disabled = !canU; $("tt-shuffle").disabled = !canS;
+          $("tt-boost-undo").disabled = !canU; $("tt-boost-shuffle").disabled = !canS; $("tt-boost-hint").disabled = !canS;
+          for (var hi = 0; hi < tiles.length; hi++) elems[hi].classList.toggle("hint", hi === hintId && tiles[hi].alive);
           startBtn.textContent = state === "idle" ? "Start" : state === "won" ? "Next Level" : state === "lost" ? "Try Again" : "Restart";
         }
         function pickCursor(near) {
@@ -2480,7 +2525,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         }
         function loadLevel(n) {
           gen++; busy = false; clearing = null;
-          level = n; var b = buildLevel(n); tiles = b.tiles; tray = []; history = []; undos = 3; shuffles = 2; scoreAtStart = score;
+          level = n; var b = buildLevel(n); tiles = b.tiles; tray = []; history = []; hintId = -1; scoreAtStart = score;
           buildBoard(); pickCursor(null); render();
         }
         function startLevel(n, status) { state = "playing"; loadLevel(n); sfx("start"); setStatus(status || ("Level " + n + ": clear every tile.")); render(); }
@@ -2498,13 +2543,13 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
             return;
           }
           clearTimeout(newArmed); newArmed = null; $("tt-new").textContent = "New Game from Level 1";
-          score = 0; lsSet(KEY_LVL, 1); startLevel(1, "New game. Level 1: clear every tile.");
+          score = 0; lsSet(KEY_LVL, 1); lsSet(KEY_LVL2, 1); startLevel(1, "New game. Level 1: clear every tile.");
         }
         function end(win) {
           if (score > best) { best = score; lsSet(KEY_HI, best); }
           if (win) {
-            state = "won"; score += 100 + 10 * (undos + shuffles); if (score > best) { best = score; lsSet(KEY_HI, best); }
-            lsSet(KEY_LVL, level + 1); sfx("level");
+            state = "won"; score += 100 + 10 * level; confetti(); scorePop("+" + (100 + 10 * level)); if (score > best) { best = score; lsSet(KEY_HI, best); }
+            lsSet(KEY_LVL, level + 1); lsSet(KEY_LVL2, level + 1); sfx("level");
             setStatus("Level " + level + " cleared! Score " + score + ". Press Next Level.", "win");
           } else {
             state = "lost"; sfx("over");
@@ -2523,26 +2568,41 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           if (state !== "playing" || busy) return;
           var t = tiles[id]; if (!t || !t.alive) return;
           if (!isFree(tiles, t)) { sfx("hold"); var e = elems[id]; e.classList.remove("shake"); void e.offsetWidth; e.classList.add("shake"); return; }
-          history.push({ id: id, tray: tray.slice(), score: score });
+          hintId = -1; history.push({ id: id, tray: tray.slice(), score: score });
           t.alive = false; var r = place(tray, t.type); tray = r.tray; sfx("move");
           pickCursor(t);
           if (r.matched) {
-            busy = true; clearing = t.type; score += 30; var g = gen;
+            busy = true; clearing = t.type; score += 30; scorePop("+30"); var g = gen;
             if (score > best) { best = score; lsSet(KEY_HI, best); }
             render(); sfx("clear");
             setTimeout(function () { if (g !== gen) return; clearing = null; busy = false; tray = r.after; pickCursor(t); afterMove(); }, 270);
           } else afterMove();
         }
         function undo() {
-          if ((state !== "playing" && state !== "lost") || busy || !history.length || undos <= 0) return;
-          var h = history.pop(); tiles[h.id].alive = true; tray = h.tray; score = h.score; undos--;
+          if ((state !== "playing" && state !== "lost") || busy || !history.length) return;
+          if (undos <= 0) { offerBoost("undo", "get 2 more undos"); return; }
+          var h = history.pop(); tiles[h.id].alive = true; tray = h.tray; score = h.score; undos--; saveBoost(); hintId = -1;
           state = "playing"; sfx("click"); setStatus("Undid your last pick."); pickCursor(tiles[h.id]); render();
         }
+        function doHint() {
+          if (state !== "playing" || busy) return;
+          if (hints <= 0) { offerBoost("hint", "get 2 more hints"); return; }
+          var free = tiles.filter(function (t) { return isFree(tiles, t); }), pick = null, i;
+          for (i = 0; i < free.length && !pick; i++) { var c = 0; tray.forEach(function (x) { if (x === free[i].type) c++; }); if (c >= 2) pick = free[i]; }
+          for (i = 0; i < free.length && !pick; i++) { if (tray.indexOf(free[i].type) >= 0) pick = free[i]; }
+          if (!pick) {
+            var cnt = {}; free.forEach(function (t) { cnt[t.type] = (cnt[t.type] || 0) + 1; });
+            free.forEach(function (t) { if (!pick || cnt[t.type] > cnt[pick.type]) pick = t; });
+          }
+          if (!pick) return;
+          hints--; saveBoost(); hintId = pick.id; cur = pick.id; sfx("click"); setStatus("Hint: try the glowing tile."); render();
+        }
         function doShuffle() {
-          if (state !== "playing" || busy || shuffles <= 0) return;
+          if (state !== "playing" || busy) return;
+          if (shuffles <= 0) { offerBoost("shuffle", "get 2 more shuffles"); return; }
           var seq = reshuffle(tiles, tray, Math.random);
           if (!seq) { setStatus("Shuffle cannot rescue this tray. Try Undo or restart the level."); return; }
-          shuffles--; history = []; sfx("drop"); setStatus("Fruit shuffled."); refreshFaces(); render();
+          shuffles--; saveBoost(); hintId = -1; history = []; sfx("drop"); setStatus("Fruit shuffled."); refreshFaces(); render();
         }
 
         boardEl.addEventListener("pointerdown", function (e) {
@@ -2573,6 +2633,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           var k = e.key;
           if (k === "u" || k === "U") { undo(); return; }
           if (k === "s" || k === "S") { doShuffle(); return; }
+          if (k === "h" || k === "H") { doHint(); return; }
           var arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
           if (state !== "playing") return;
           if (arrows[k]) { e.preventDefault(); kbd = true; moveCursor(arrows[k][0], arrows[k][1]); render(); return; }
@@ -2585,10 +2646,14 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         $("game-reset").addEventListener("click", restart);
         $("tt-undo").addEventListener("click", undo);
         $("tt-shuffle").addEventListener("click", doShuffle);
+        $("tt-boost-undo").addEventListener("click", undo);
+        $("tt-boost-shuffle").addEventListener("click", doShuffle);
+        $("tt-boost-hint").addEventListener("click", doHint);
         $("tt-new").addEventListener("click", newGame);
 
+        loadBoost();
         best = parseInt(lsGet(KEY_HI), 10) || 0;
-        var saved = parseInt(lsGet(KEY_LVL), 10); level = saved > 0 ? saved : 1;
+        var saved = Math.max(parseInt(lsGet(KEY_LVL), 10) || 0, parseInt(lsGet(KEY_LVL2), 10) || 0); level = saved > 0 ? saved : 1;
         loadLevel(level);
         setStatus(level > 1 ? "Welcome back. Press Start to continue at level " + level + "." : "Press Start to begin.");
       })();

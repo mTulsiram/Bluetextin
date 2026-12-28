@@ -2265,6 +2265,21 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       .lo-status.win { color: #2ea043; }
       .lo-controls { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem; align-items: center; }
       .lo-howto { text-align: left; }
+      .lo-controls .btn, .lo-controls .form-select { min-height: 44px; }
+      .lo-level { color: #7c5cff; font-weight: 800; }
+      .lo-boosters { display: flex; justify-content: center; gap: .75rem; margin-top: .5rem; }
+      .lo-boost { position: relative; width: 48px; height: 48px; min-height: 44px; border-radius: 50%; border: 3px solid #1b1030; background: linear-gradient(#ffe27a, #ffb020); color: #1b1030; display: inline-flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; }
+      .lo-boost svg { width: 24px; height: 24px; }
+      .lo-boost:disabled { opacity: .45; cursor: not-allowed; }
+      .lo-boost:focus-visible { outline: 3px solid #4cc2ff; outline-offset: 2px; }
+      .lo-badge { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 10px; background: #e5484d; color: #fff; font-size: 12px; font-weight: 800; line-height: 20px; border: 2px solid #1b1030; }
+      .lo-confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 2000; }
+      .lo-confetti i { position: absolute; top: -12px; width: 9px; height: 14px; border-radius: 2px; animation: lo-fall 1.6s ease-in forwards; }
+      @keyframes lo-fall { to { transform: translateY(105vh) rotate(720deg); opacity: .9; } }
+      .lo-pop { animation: lo-pop .5s ease-out; }
+      @keyframes lo-pop { 0% { transform: scale(.6); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+      .lo-grid.won .lo-cell { box-shadow: 0 0 12px rgba(76, 194, 255, .6); }
+      @media (prefers-reduced-motion: reduce) { .lo-confetti { display: none; } .lo-pop { animation: none; } .lo-cell { transition: none; } }
     </style>
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
@@ -2274,12 +2289,17 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         <div class="card p-3 border rounded-4 mb-3 lo-wrap">
           <canvas id="game-canvas" width="600" height="400" hidden aria-hidden="true"></canvas>
           <div class="lo-stats mb-2" aria-live="polite">
+            <span class="lo-level">Level <span id="lo-level">1</span></span>
             <span>Moves: <span id="lo-moves">0</span></span>
             <span>Lights on: <span id="lo-lit">0</span></span>
             <span>Best: <span id="lo-best">-</span></span>
           </div>
           <div id="lo-grid" class="lo-grid" role="grid" aria-label="Lights Out board"></div>
           <p id="lo-status" class="lo-status mt-2 mb-0" role="status" aria-live="polite">Press New Puzzle to begin.</p>
+          <div class="lo-boosters" role="group" aria-label="Boosters">
+            <button id="lo-b-undo" class="lo-boost" type="button" aria-label="Undo booster"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg><span class="lo-badge" id="lo-b-undo-n">3</span></button>
+            <button id="lo-b-hint" class="lo-boost" type="button" aria-label="Hint booster"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0012 3z"/></svg><span class="lo-badge" id="lo-b-hint-n">3</span></button>
+          </div>
         </div>
 
         <div class="lo-controls mb-4">
@@ -2289,7 +2309,8 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           </select>
           <button id="game-start" class="btn btn-success" type="button">New Puzzle</button>
           <button id="game-reset" class="btn btn-outline-danger" type="button">Restart Puzzle</button>
-          <button id="lo-hint" class="btn btn-outline-info" type="button">Hint</button>
+          <button id="lo-hint" class="btn btn-outline-info" type="button" aria-label="Hint">Hint (<span id="lo-hint-n">3</span>)</button>
+          <button id="lo-undo" class="btn btn-outline-secondary" type="button" aria-label="Undo last move">Undo (<span id="lo-undo-n">3</span>)</button>
         </div>
 
         <section class="lo-howto card p-3 mb-4" aria-labelledby="lo-howto-title">
@@ -2379,6 +2400,43 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         var statusEl = document.getElementById("lo-status");
         var sizeEl = document.getElementById("lo-size");
         var n = 5, board = [], start = [], moves = 0, done = false, focusIdx = 0, cells = [];
+        var history = [], level = 1, boost = { undo: 3, hint: 3 };
+        var reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+        function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+        function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+        function sfx(name) { try { window.BTGames && BTGames.sfx && BTGames.sfx(name); } catch (e) {} }
+        level = Math.max(1, parseInt(lsGet("bt_level_lights-out"), 10) || 1);
+        try { var bs = JSON.parse(lsGet("bt_boost_lights-out")); if (bs && typeof bs.undo === "number" && typeof bs.hint === "number") boost = { undo: Math.max(0, bs.undo | 0), hint: Math.max(0, bs.hint | 0) }; } catch (e) {}
+        function sizeForLevel(l) { return Math.min(7, 3 + Math.floor((l - 1) / 2)); }
+        function saveBoost() { lsSet("bt_boost_lights-out", JSON.stringify(boost)); }
+        function renderBoost() {
+          ["undo", "hint"].forEach(function (k) {
+            var v = String(boost[k]);
+            document.getElementById("lo-" + k + "-n").textContent = v;
+            document.getElementById("lo-b-" + k + "-n").textContent = v;
+          });
+          document.getElementById("lo-level").textContent = String(level);
+        }
+        function useBoost(k) {
+          if (boost[k] > 0) { boost[k]--; saveBoost(); renderBoost(); sfx("click"); return true; }
+          if (window.BTRewards && BTRewards.offer) {
+            BTRewards.offer({ reason: "lights-out-" + k, label: "get 1 free " + k, onReward: function () { boost[k]++; saveBoost(); renderBoost(); statusEl.textContent = "Booster added: +1 " + k + "."; } });
+          } else { statusEl.textContent = "No " + k + " boosters left."; }
+          return false;
+        }
+        function confetti() {
+          if (reduceMotion) return;
+          var box = document.createElement("div"); box.className = "lo-confetti"; box.setAttribute("aria-hidden", "true");
+          var cols = ["#ffd84d", "#4cc2ff", "#ff6b9a", "#7c5cff", "#2ea043"];
+          for (var i = 0; i < 40; i++) {
+            var p = document.createElement("i");
+            p.style.left = Math.random() * 100 + "%"; p.style.background = cols[i % cols.length];
+            p.style.animationDelay = (Math.random() * 0.4) + "s";
+            box.appendChild(p);
+          }
+          document.body.appendChild(box);
+          setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 2400);
+        }
 
         function bestKey() { return "lightsout-best-" + n; }
         function getBest() { try { return parseInt(localStorage.getItem(bestKey()), 10) || null; } catch (e) { return null; } }
@@ -2421,7 +2479,8 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         }
         function newPuzzle() {
           n = parseInt(sizeEl.value, 10) || 5;
-          focusIdx = 0;
+          focusIdx = 0; history = [];
+          gridEl.classList.remove("won");
           start = generate(n);
           board = start.slice();
           moves = 0; done = false;
@@ -2432,13 +2491,15 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         }
         function restart() {
           if (!start.length) return newPuzzle();
-          board = start.slice(); moves = 0; done = false;
+          board = start.slice(); moves = 0; done = false; history = [];
+          gridEl.classList.remove("won");
           statusEl.className = "lo-status mt-2 mb-0";
           statusEl.textContent = "Puzzle restarted. Turn all the lights off.";
           render();
         }
         function doPress(i) {
           if (done || !board.length) return;
+          history.push(i);
           board = press(board, n, i);
           moves++;
           render();
@@ -2450,6 +2511,12 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
             render();
             statusEl.className = "lo-status win mt-2 mb-0";
             statusEl.textContent = "Solved in " + moves + " moves!" + (rec ? " New best for " + n + "x" + n + "." : "");
+            level++; lsSet("bt_level_lights-out", String(level));
+            statusEl.textContent += " Level " + level + " next (" + sizeForLevel(level) + "x" + sizeForLevel(level) + ").";
+            sizeEl.value = String(sizeForLevel(level));
+            renderBoost();
+            gridEl.classList.add("won"); confetti(); sfx("level");
+            statusEl.classList.add("lo-pop"); setTimeout(function () { statusEl.classList.remove("lo-pop"); }, 600);
           } else {
             statusEl.className = "lo-status mt-2 mb-0";
             statusEl.textContent = litCount(board) + " lights still on.";
@@ -2478,12 +2545,28 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         document.getElementById("game-start").addEventListener("click", newPuzzle);
         document.getElementById("game-reset").addEventListener("click", restart);
         sizeEl.addEventListener("change", newPuzzle);
-        document.getElementById("lo-hint").addEventListener("click", function () {
+        function doUndo() {
+          if (done || !history.length) { statusEl.textContent = "Nothing to undo."; return; }
+          if (!useBoost("undo")) return;
+          var i = history.pop();
+          board = press(board, n, i); moves = Math.max(0, moves - 1);
+          statusEl.className = "lo-status mt-2 mb-0";
+          render();
+          statusEl.textContent = "Move undone. " + litCount(board) + " lights on.";
+        }
+        function doHint() {
           if (done || !board.length) return;
           var sol = solve(board, n);
           if (!sol) { statusEl.textContent = "No solution from here; try Restart."; return; }
+          if (!useBoost("hint")) return;
           for (var i = 0; i < sol.length; i++) if (sol[i]) { cells[i].classList.add("hint"); statusEl.textContent = "Try the highlighted square. " + litCount(sol) + " presses remain in the shortest plan."; return; }
-        });
+        }
+        document.getElementById("lo-hint").addEventListener("click", doHint);
+        document.getElementById("lo-b-hint").addEventListener("click", doHint);
+        document.getElementById("lo-undo").addEventListener("click", doUndo);
+        document.getElementById("lo-b-undo").addEventListener("click", doUndo);
+        sizeEl.value = String(sizeForLevel(level));
+        renderBoost();
         newPuzzle();
       })();
     </script>

@@ -2283,6 +2283,20 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       .dab-controls { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem; align-items: center; }
       .dab-controls .btn, .dab-controls select { min-height: 44px; }
       .dab-howto { text-align: left; }
+      .dab-level { display: inline-block; margin-bottom: .5rem; padding: .2rem .8rem; border-radius: 999px; background: #1f6feb; color: #fff; font-weight: 800; font-size: .95rem; }
+      .dab-boost { display: flex; justify-content: center; gap: .9rem; margin: .4rem 0; }
+      .dab-bbtn { position: relative; width: 48px; height: 48px; min-width: 44px; min-height: 44px; border-radius: 50%; border: 2px solid #30363d; background: #161b22; color: #e6edf3; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+      .dab-bbtn:focus-visible { outline: 3px solid #4cc2ff; outline-offset: 2px; }
+      .dab-bbtn:disabled { opacity: .45; cursor: not-allowed; }
+      .dab-bbtn svg { width: 24px; height: 24px; }
+      .dab-badge { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #f85149; color: #fff; font: 800 .75rem/20px system-ui, sans-serif; text-align: center; }
+      .dab-vis.hint { fill: #ffd33d; filter: drop-shadow(0 0 5px #ffd33d); }
+      .dab-pop { display: inline-block; animation: dabpop .45s ease-out; }
+      @keyframes dabpop { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
+      .dab-conf { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 2000; }
+      .dab-conf i { position: absolute; top: -12px; width: 9px; height: 14px; border-radius: 2px; animation: dabfall 1.6s ease-in forwards; }
+      @keyframes dabfall { to { transform: translateY(105vh) rotate(540deg); opacity: .9; } }
+      @media (prefers-reduced-motion: reduce) { .dab-pop { animation: none; } .dab-conf { display: none; } }
     </style>
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
@@ -2291,11 +2305,16 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
 
         <div class="card p-3 border rounded-4 mb-3 dab-wrap">
           <canvas id="game-canvas" width="600" height="400" hidden aria-hidden="true"></canvas>
+          <div class="dab-level" id="dab-level" aria-live="polite">Level 1</div>
           <div class="dab-scores">
             <div class="dab-score p1" id="dab-s1"><span class="dab-sn" id="dab-n1">Player 1</span><span class="dab-sv" id="dab-v1">0</span></div>
             <div class="dab-score p2" id="dab-s2"><span class="dab-sn" id="dab-n2">Player 2</span><span class="dab-sv" id="dab-v2">0</span></div>
           </div>
           <div id="dab-host"></div>
+          <div class="dab-boost" role="group" aria-label="Boosters">
+            <button type="button" class="dab-bbtn" id="dab-undo" aria-label="Undo last move"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg><span class="dab-badge" id="dab-bu">3</span></button>
+            <button type="button" class="dab-bbtn" id="dab-hint" aria-label="Show a hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-4 10.5c.7.7 1 1.3 1 2.5h6c0-1.2.3-1.8 1-2.5A6 6 0 0012 3z"/></svg><span class="dab-badge" id="dab-bh">3</span></button>
+          </div>
           <p id="dab-status" class="dab-status mt-2 mb-1" role="status" aria-live="polite">Press Start to begin.</p>
           <p class="small text-muted mb-0">Best win margin vs computer: <span id="dab-best">-</span> &middot; Wins: <span id="dab-wins">0</span></p>
         </div>
@@ -2409,7 +2428,39 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         var HI_KEY = "bt_arcade_hi_dots-and-boxes", SIZE_KEY = "bt_arcade_dab_size", MODE_KEY = "bt_arcade_dab_mode",
             SAVE_KEY = "bt_arcade_dab_save", WINS_KEY = "bt_arcade_dab_wins";
         var st = null, mode = "cpu", svg = null, hits = [], vis = [], boxEls = [], labEls = [], focusE = 0,
-            lastE = -1, busy = false, timer = 0, token = 0, started = false;
+            lastE = -1, busy = false, timer = 0, token = 0, started = false, hist = [], hintE = -1, hintT = 0;
+        var LV_KEY = "bt_level_dots-and-boxes", BO_KEY = "bt_boost_dots-and-boxes";
+        var level = Math.max(1, Math.min(99, +(function () { try { return localStorage.getItem(LV_KEY); } catch (e) { return 1; } })() || 1));
+        var boost = { undo: 3, hint: 3 };
+        try { var bj = JSON.parse(localStorage.getItem(BO_KEY)); if (bj) { boost.undo = Math.max(0, bj.undo | 0); boost.hint = Math.max(0, bj.hint | 0); } } catch (e) {}
+        try { var bj = JSON.parse(localStorage.getItem(BO_KEY) || "null"); if (bj) { boost.undo = Math.max(0, bj.undo | 0); boost.hint = Math.max(0, bj.hint | 0); } } catch (e) {}
+        function sizeForLevel(l) { return Math.min(6, 3 + Math.floor((l - 1) / 2)); }
+        function saveBoost() { try { localStorage.setItem(BO_KEY, JSON.stringify(boost)); } catch (e) {} }
+        function drawBoost() {
+          $("dab-bu").textContent = boost.undo; $("dab-bh").textContent = boost.hint;
+          var live = started && st && !isOver(st) && !busy && (mode === "two" || st.turn === 1);
+          $("dab-undo").disabled = !live || !hist.length || boost.undo < 0;
+          $("dab-hint").disabled = !live;
+          $("dab-level").textContent = "Level " + level;
+        }
+        function useBoost(kind, fn) {
+          if (boost[kind] > 0) { boost[kind]--; saveBoost(); fn(); drawBoost(); sfx("click"); return; }
+          if (window.BTRewards && BTRewards.offer) {
+            BTRewards.offer({ reason: "dab-" + kind, label: "get 2 more " + kind + "s", onReward: function () { boost[kind] += 2; saveBoost(); drawBoost(); } });
+          }
+        }
+        function confetti() {
+          if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          var d = document.createElement("div"), cols = ["#4cc2ff", "#ffb454", "#2ea043", "#f85149", "#d2a8ff", "#ffd33d"];
+          d.className = "dab-conf"; d.setAttribute("aria-hidden", "true");
+          for (var i = 0; i < 36; i++) {
+            var p = document.createElement("i");
+            p.style.left = Math.random() * 100 + "%"; p.style.background = cols[i % cols.length];
+            p.style.animationDelay = (Math.random() * .5) + "s"; d.appendChild(p);
+          }
+          document.body.appendChild(d); setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 2400);
+        }
+        function snap() { return { ln: st.ln.slice(), own: st.own.slice(), turn: st.turn, s: st.s.slice(), last: lastE }; }
 
         function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
         function sfx(n) { try { window.BTGames && BTGames.sfx && BTGames.sfx(n); } catch (e) {} }
@@ -2498,7 +2549,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           var e, i;
           for (e = 0; e < st.ln.length; e++) {
             var who = st.ln[e];
-            vis[e].setAttribute("class", "dab-vis" + (who ? " drawn p" + who : "") + (e === lastE ? " last" : ""));
+            vis[e].setAttribute("class", "dab-vis" + (who ? " drawn p" + who : "") + (e === lastE ? " last" : "") + (e === hintE && !who ? " hint" : ""));
             hits[e].setAttribute("class", "dab-hit" + (who ? " done" : ""));
             hits[e].setAttribute("aria-label", edgeLabel(e));
             if (who) hits[e].setAttribute("aria-disabled", "true"); else hits[e].removeAttribute("aria-disabled");
@@ -2518,6 +2569,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           var best = store(HI_KEY);
           $("dab-best").textContent = best !== null && best !== "" ? best : "-";
           $("dab-wins").textContent = store(WINS_KEY) || "0";
+          drawBoost();
         }
         function say(msg, win) { statusEl.textContent = msg; statusEl.className = "dab-status mt-2 mb-1" + (win ? " win" : ""); }
         function turnMsg() {
@@ -2559,7 +2611,12 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
             store(WINS_KEY, String((+store(WINS_KEY) || 0) + 1));
             var best = +store(HI_KEY) || 0;
             if (a - b > best) store(HI_KEY, String(a - b));
-            sfx("level");
+            sfx("level"); confetti();
+            level = Math.min(99, level + 1); store(LV_KEY, String(level));
+            sizeSel.value = String(sizeForLevel(level));
+            msg += " Level " + level + " unlocked: press Restart to play it.";
+            say(msg, true);
+            var vv = $("dab-v1"); vv.classList.remove("dab-pop"); void vv.offsetWidth; vv.classList.add("dab-pop");
           } else sfx(mode === "cpu" ? "over" : "level");
           busy = false; save(); render();
         }
@@ -2571,8 +2628,11 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           if (mode === "cpu" && st.turn === 2) scheduleCpu(); else busy = false;
         }
         function applyMove(e) {
+          var before = snap();
           var done = play(st, e);
           if (done < 0) return -1;
+          hist.push(before); if (hist.length > 200) hist.shift();
+          hintE = -1; clearTimeout(hintT);
           lastE = e; sfx(done ? "clear" : "move");
           return done;
         }
@@ -2601,12 +2661,29 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           var n = +sizeSel.value || 5;
           mode = modeSel.value === "two" ? "two" : "cpu";
           store(SIZE_KEY, String(n)); store(MODE_KEY, mode);
-          st = newState(n); lastE = -1; focusE = 0; started = true;
+          st = newState(n); lastE = -1; focusE = 0; started = true; hist = []; hintE = -1;
           build(); render(); save();
           say(turnMsg());
           sfx("start");
         }
 
+        $("dab-undo").addEventListener("click", function () {
+          if ($("dab-undo").disabled || !hist.length) return;
+          useBoost("undo", function () {
+            var sn = hist.pop();
+            while (mode === "cpu" && sn.turn !== 1 && hist.length) sn = hist.pop();
+            st.ln = sn.ln; st.own = sn.own; st.turn = sn.turn; st.s = sn.s; lastE = sn.last; hintE = -1;
+            save(); render(); say(turnMsg());
+          });
+        });
+        $("dab-hint").addEventListener("click", function () {
+          if ($("dab-hint").disabled) return;
+          useBoost("hint", function () {
+            hintE = chooseMove(st); render();
+            if (hintE >= 0) { focusE = hintE; setFocusable(); say("Hint: try the glowing line."); }
+            clearTimeout(hintT); hintT = setTimeout(function () { hintE = -1; if (st) render(); }, 3000);
+          });
+        });
         $("game-start").addEventListener("click", function () { startGame(true); });
         $("game-reset").addEventListener("click", function () { sfx("click"); startGame(true); });
         sizeSel.addEventListener("change", function () { sfx("click"); startGame(true); });
@@ -2615,6 +2692,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         var sv = +store(SIZE_KEY), md = store(MODE_KEY);
         if (sv >= 3 && sv <= 6) sizeSel.value = String(sv);
         if (md === "two" || md === "cpu") modeSel.value = md;
+        else sizeSel.value = String(sizeForLevel(level));
         if (load()) {
           started = true; build(); render();
           say("Game restored. " + turnMsg());

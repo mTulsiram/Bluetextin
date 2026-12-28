@@ -2282,6 +2282,15 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       .wc-tools { display: flex; justify-content: center; gap: .5rem; flex-wrap: wrap; }
       .wc-tools .btn { min-height: 48px; min-width: 48px; display: inline-flex; align-items: center; justify-content: center; gap: .35rem; }
       .wc-tools svg { width: 20px; height: 20px; flex: none; }
+      .wc-tools .btn { position: relative; }
+      .wc-badge { position: absolute; top: -7px; right: -7px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 999px; background: #ef4444; color: #fff; font-size: 12px; font-weight: 800; line-height: 20px; text-align: center; border: 2px solid #0b1020; pointer-events: none; }
+      .wc-badge.zero { background: #64748b; }
+      .wc-confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 60; }
+      .wc-confetti i { position: absolute; top: -12px; width: 9px; height: 14px; border-radius: 2px; animation: wc-fall 1.6s ease-in forwards; }
+      @keyframes wc-fall { to { transform: translate3d(var(--dx, 0), 105vh, 0) rotate(720deg); opacity: .9; } }
+      .wc-pop { animation: wc-pop .5s ease-out; }
+      @keyframes wc-pop { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
+      @media (prefers-reduced-motion: reduce) { .wc-confetti { display: none; } .wc-pop { animation: none; } }
       .wc-howto { text-align: left; }
       @media (max-width: 400px) { .wc-wrap { padding: .6rem !important; } }
     </style>
@@ -2310,10 +2319,10 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           </div>
           <div class="wc-tools mt-2">
             <button id="wc-shuffle" class="btn btn-outline-info" type="button" aria-label="Shuffle letters">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg><span>Shuffle</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5"/><path d="M4 20 21 3"/><path d="M21 16v5h-5"/><path d="m15 15 6 6"/><path d="M4 4l5 5"/></svg><span>Shuffle</span><span class="wc-badge" id="wc-shuffle-n" aria-hidden="true">3</span>
             </button>
             <button id="wc-hint" class="btn btn-outline-warning" type="button" aria-label="Reveal one letter as a hint">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.7.6 1 1.3 1 2.3h6c0-1 .3-1.7 1-2.3A7 7 0 0 0 12 2z"/></svg><span>Hint</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7c.7.6 1 1.3 1 2.3h6c0-1 .3-1.7 1-2.3A7 7 0 0 0 12 2z"/></svg><span>Hint</span><span class="wc-badge" id="wc-hint-n" aria-hidden="true">3</span>
             </button>
             <button id="wc-clear" class="btn btn-outline-secondary" type="button" aria-label="Clear the current word">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span>Clear</span>
@@ -2425,7 +2434,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         function persist() {
           var out = { lvl: save.lvl, score: save.score };
           if (lv && !cleared) out.cur = { lvl: save.lvl, found: found, bonus: bonus, rev: revealed, hints: hints, pts: lvlPts, letters: letters.join("") };
-          lsSet(KEY, JSON.stringify(out));
+          lsSet(KEY, JSON.stringify(out)); lsSet("bt_level_word-connect", String(save.lvl));
         }
         function best() { var v = lsGet(HI); return v !== null && v !== "" && !isNaN(+v) ? +v : 0; }
         function say(msg, cls) { statusEl.textContent = msg; statusEl.className = "wc-status mb-2" + (cls ? " " + cls : ""); }
@@ -2628,7 +2637,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           updateHi(); updateStats(); persist();
           $("wc-level").textContent = cleared_lvl;
           say("Level " + cleared_lvl + " complete! Level bonus +" + bonusPts + ". Press Next Level.", "win");
-          sfx("level");
+          sfx("level"); confetti();
           startBtn.textContent = "Next Level"; startBtn.disabled = false;
           svg.classList.add("idle");
         }
@@ -2668,13 +2677,13 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           svg.classList.add("idle"); startBtn.textContent = "Start"; startBtn.disabled = false;
           say("New game. Press Start to begin.", ""); persist();
         }
-        function shuffleWheel() {
+        function doShuffle() {
           if (!lv) return;
           var prev = letters.join("");
           for (var t = 0; t < 5 && letters.join("") === prev && letters.length > 2; t++) letters = shuffled(letters);
           sel = []; buildWheel(); updateCur(); persist(); sfx("rotate");
         }
-        function hint() {
+        function doHint() {
           if (!active || cleared) { say("Press Start first.", ""); return; }
           var pending = [];
           lv.words.forEach(function (o) {
@@ -2691,6 +2700,43 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           say("Hint used. Level bonus is now +" + Math.max(0, 50 - 10 * hints) + ".", "");
           persist();
         }
+
+        // ---- boosters (counts saved in bt_boost_word-connect) ----
+        var BKEY = "bt_boost_word-connect", boost = { shuffle: 3, hint: 3 };
+        try { var bs = JSON.parse(lsGet(BKEY) || "null"); if (bs) { boost.shuffle = Math.max(0, bs.shuffle | 0); boost.hint = Math.max(0, bs.hint | 0); } } catch (e) {}
+        function paintBoost() {
+          ["shuffle", "hint"].forEach(function (k) {
+            var b = $("wc-" + k + "-n"); b.textContent = boost[k]; b.className = "wc-badge" + (boost[k] ? "" : " zero");
+            $("wc-" + k).setAttribute("aria-label", (k === "hint" ? "Reveal one letter as a hint" : "Shuffle letters") + ", " + boost[k] + " left");
+          });
+          lsSet(BKEY, JSON.stringify(boost));
+        }
+        function useBoost(k, fn) {
+          if (!lv || !active || cleared) { if (k === "hint") fn(); return; }
+          if (boost[k] <= 0) {
+            if (window.BTRewards && BTRewards.offer) {
+              BTRewards.offer({ reason: "wc-" + k, label: "get 2 more " + k + "s", onReward: function () { boost[k] += 2; paintBoost(); say("Got 2 extra " + k + "s!", "win"); } });
+            } else say("No " + k + "s left.", "bad");
+            return;
+          }
+          boost[k]--; paintBoost(); sfx("click"); fn();
+        }
+        function shuffleWheel() { useBoost("shuffle", doShuffle); }
+        function hint() { useBoost("hint", doHint); }
+        function confetti() {
+          if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          var box = document.createElement("div"); box.className = "wc-confetti"; box.setAttribute("aria-hidden", "true");
+          var cols = ["#facc15", "#22d3ee", "#f472b6", "#4ade80", "#fb923c", "#a78bfa"];
+          for (var i = 0; i < 36; i++) {
+            var p = document.createElement("i");
+            p.style.left = Math.random() * 100 + "%"; p.style.background = cols[i % cols.length];
+            p.style.setProperty("--dx", (Math.random() * 120 - 60) + "px"); p.style.animationDelay = Math.random() * 0.4 + "s";
+            box.appendChild(p);
+          }
+          document.body.appendChild(box); setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 2400);
+          var sc = $("wc-score"); sc.classList.remove("wc-pop"); void sc.offsetWidth; sc.classList.add("wc-pop");
+        }
+        paintBoost();
 
         startBtn.addEventListener("click", startGame);
         $("game-reset").addEventListener("click", restartLevel);

@@ -2263,6 +2263,19 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       .bp-controls .btn { min-height: 44px; min-width: 44px; }
       .bp-controls svg { width: 18px; height: 18px; }
       .bp-howto { text-align: left; }
+      .bp-boosters { display: flex; justify-content: center; gap: .75rem; margin-top: .6rem; }
+      .bp-boost { position: relative; width: 48px; height: 48px; min-width: 44px; min-height: 44px; border-radius: 50%; border: 2px solid #1b1030; background: linear-gradient(180deg,#5ad7ff,#2b7bff); color: #fff; display: inline-flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; box-shadow: 0 3px 0 #1b1030; }
+      .bp-boost:disabled { opacity: .5; cursor: not-allowed; }
+      .bp-boost:focus-visible { outline: 3px solid #ffd23f; outline-offset: 2px; }
+      .bp-boost svg { width: 24px; height: 24px; }
+      .bp-badge { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; border-radius: 10px; background: #ff3f78; color: #fff; font-size: .75rem; font-weight: 800; line-height: 20px; text-align: center; padding: 0 4px; border: 2px solid #1b1030; }
+      .bp-lvl { display: inline-block; font-weight: 800; color: #ffd23f; background: #1b1030; border-radius: 999px; padding: .1rem .7rem; margin-bottom: .4rem; font-size: .85rem; }
+      .bp-confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1050; }
+      .bp-confetti i { position: absolute; top: -12px; width: 9px; height: 14px; border-radius: 2px; animation: bp-fall 1.6s ease-in forwards; }
+      @keyframes bp-fall { to { transform: translateY(105vh) rotate(720deg); opacity: .9; } }
+      .bp-pop { animation: bp-pop .35s ease-out; }
+      @keyframes bp-pop { 40% { transform: scale(1.35); } }
+      @media (prefers-reduced-motion: reduce) { .bp-confetti { display: none; } .bp-pop { animation: none; } }
     </style>
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
@@ -2272,12 +2285,22 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         <div class="card p-3 border rounded-4 mb-3 bp-wrap">
           <div class="bp-stats mb-2">
             <span>Score: <span id="bp-score">0</span></span>
-            <span>Level: <span id="bp-level">1</span></span>
+            <span class="bp-lvl-wrap">Level: <span id="bp-level">1</span></span>
             <span>Best: <span id="bp-best">0</span></span>
             <span>Drop in: <span id="bp-drop">-</span></span>
           </div>
           <canvas id="game-canvas" width="360" height="520" tabindex="0" role="img" aria-label="Bubble Pop play field. Drag to aim, release to shoot, or use the arrow keys and space."></canvas>
           <p id="bp-status" class="bp-status mt-2 mb-0" role="status" aria-live="polite">Press Start to begin.</p>
+          <div class="bp-boosters">
+            <button id="bp-hint" class="bp-boost" type="button" aria-label="Hint: aim at a popping shot. 3 left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></svg>
+              <span class="bp-badge" id="bp-hint-n">3</span>
+            </button>
+            <button id="bp-shuffle" class="bp-boost" type="button" aria-label="Shuffle: new loaded and next bubbles. 3 left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg>
+              <span class="bp-badge" id="bp-shuffle-n">3</span>
+            </button>
+          </div>
         </div>
 
         <div class="bp-controls mb-4">
@@ -2439,6 +2462,61 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           return null;
         }
 
+        var KEY_LV = "bt_level_bubble-pop", KEY_BOOST = "bt_boost_bubble-pop";
+        var boost = { hint: 3, shuffle: 3 };
+        try { var bs = JSON.parse(lsGet(KEY_BOOST)); if (bs) { boost.hint = Math.max(0, bs.hint | 0); boost.shuffle = Math.max(0, bs.shuffle | 0); } } catch (e) { }
+        var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+        function boostUI() {
+          var names = { hint: "Hint: aim at a popping shot", shuffle: "Shuffle: new loaded and next bubbles" };
+          ["hint", "shuffle"].forEach(function (k) {
+            $("bp-" + k + "-n").textContent = boost[k];
+            var b = $("bp-" + k);
+            b.setAttribute("aria-label", names[k] + ". " + boost[k] + " left" + (boost[k] === 0 ? ". Watch an ad for one more" : ""));
+            b.disabled = !(boost[k] > 0 || (window.BTRewards && BTRewards.offer));
+          });
+        }
+        function boostSave() { lsSet(KEY_BOOST, JSON.stringify(boost)); boostUI(); }
+        function useBoost(k, fn) {
+          sfx("click");
+          if (mode !== "playing" || fly) return;
+          if (boost[k] > 0) { if (fn()) { boost[k]--; boostSave(); } return; }
+          if (window.BTRewards && BTRewards.offer) {
+            BTRewards.offer({ reason: "bubble-pop-" + k, label: "get 1 more " + k, onReward: function () { boost[k]++; boostSave(); } });
+          }
+        }
+        function doHint() {
+          var save = angle, best = null, bs = 0;
+          for (var a = 0.2; a < Math.PI - 0.2; a += 0.02) {
+            angle = a;
+            var pts = aimPath(); if (!pts.length) continue;
+            var e = pts[pts.length - 1], cell = snapCell(grid, parity, e[0], e[1]);
+            if (!cell) continue;
+            var g = grid[cell[0]][cell[1]]; grid[cell[0]][cell[1]] = cur;
+            var n = findCluster(grid, parity, cell[0], cell[1]).length;
+            grid[cell[0]][cell[1]] = g;
+            if (n >= 3 && n > bs) { bs = n; best = a; }
+          }
+          angle = save;
+          if (best === null) { say("No popping shot found. Try Swap or Shuffle."); return false; }
+          angle = best; say("Hint: this shot pops " + bs + ".");
+          return true;
+        }
+        function doShuffle() { cur = pickColour(); next = pickColour(); say("Bubbles shuffled."); return true; }
+        function confetti() {
+          if (reduce) return;
+          var box = document.createElement("div"); box.className = "bp-confetti"; box.setAttribute("aria-hidden", "true");
+          for (var i = 0; i < 50; i++) {
+            var c = document.createElement("i");
+            c.style.left = Math.random() * 100 + "%"; c.style.background = COLOURS[i % COLOURS.length];
+            c.style.animationDelay = Math.random() * 0.5 + "s"; box.appendChild(c);
+          }
+          document.body.appendChild(box);
+          setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 2400);
+        }
+        function scorePop() {
+          if (reduce) return;
+          elScore.classList.remove("bp-pop"); void elScore.offsetWidth; elScore.classList.add("bp-pop");
+        }
         function say(msg, cls) { elStatus.textContent = msg; elStatus.className = "bp-status mt-2 mb-0" + (cls ? " " + cls : ""); }
         function hud() {
           elScore.textContent = score; elLevel.textContent = level; elBest.textContent = hi;
@@ -2490,6 +2568,8 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           score += 50 * level;
           if (score > hi) { hi = score; lsSet(KEY_HI, String(hi)); }
           lsSet(KEY_SAVE, JSON.stringify({ level: level + 1, score: score }));
+          lsSet(KEY_LV, String(level + 1));
+          confetti(); scorePop();
           sfx("level");
           say("Level " + level + " cleared! Bonus " + (50 * level) + ". Get ready for level " + (level + 1) + ".", "win");
           hud();
@@ -2538,7 +2618,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
               grid[p[0]][p[1]] = -1;
             }
             gained += fl.length * 20;
-            score += gained;
+            score += gained; scorePop();
             sfx("clear");
             say(cl.length + " popped" + (fl.length ? ", " + fl.length + " dropped" : "") + ". +" + gained);
           } else {
@@ -2753,6 +2833,9 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         });
         $("game-reset").addEventListener("click", function () { sfx("click"); newGame(true); canvas.focus({ preventScroll: true }); });
         $("bp-swap").addEventListener("click", function () { swap(); });
+        $("bp-hint").addEventListener("click", function () { useBoost("hint", doHint); });
+        $("bp-shuffle").addEventListener("click", function () { useBoost("shuffle", doShuffle); });
+        boostUI();
 
         // initial preview board
         score = 0; level = 1; shots = 0; limit = dropLimit(1);

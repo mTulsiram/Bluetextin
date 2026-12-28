@@ -2258,6 +2258,19 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       .mz-pad .up{grid-column:2;grid-row:1}.mz-pad .left{grid-column:1;grid-row:2}.mz-pad .down{grid-column:2;grid-row:2}.mz-pad .right{grid-column:3;grid-row:2}
       #mz-status{min-height:1.5rem;font-weight:600}
       .mz-howto{text-align:left;max-width:640px;margin:1.5rem auto 0}
+      .mz-boost{display:flex;gap:.9rem;justify-content:center;margin:.25rem 0 .5rem}
+      .mz-bbtn{position:relative;width:56px;height:56px;border-radius:50%;border:3px solid #1b1030;background:linear-gradient(160deg,#fde047,#f97316);color:#1b1030;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 3px 0 #1b1030}
+      .mz-bbtn:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+      .mz-bbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #1b1030}
+      .mz-bbtn[disabled]{opacity:.45;cursor:not-allowed}
+      .mz-badge{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:11px;background:#ef4444;color:#fff;border:2px solid #1b1030;font:800 .75rem/18px system-ui,sans-serif;text-align:center;padding:0 3px}
+      .mz-lvl{background:linear-gradient(160deg,#a78bfa,#6366f1);color:#fff}
+      .mz-confetti{position:fixed;left:0;top:0;width:100%;height:0;pointer-events:none;z-index:2000;overflow:visible}
+      .mz-confetti i{position:absolute;top:35vh;width:9px;height:14px;border-radius:2px;opacity:0;animation:mzc 1.3s ease-out forwards}
+      @keyframes mzc{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(540deg)}}
+      .mz-pop{position:fixed;left:50%;top:30vh;transform:translateX(-50%);font:900 2.2rem system-ui,sans-serif;color:#fde047;text-shadow:0 3px 0 #1b1030,0 0 12px #f97316;pointer-events:none;z-index:2001;animation:mzp 1.4s ease-out forwards}
+      @keyframes mzp{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}20%{opacity:1;transform:translate(-50%,0) scale(1.15)}100%{opacity:0;transform:translate(-50%,-40px) scale(1)}}
+      @media (prefers-reduced-motion:reduce){.mz-confetti i,.mz-pop{animation-duration:.01s}}
     </style>
     <nav aria-label="Breadcrumb" class="mb-4">
       <ol class="breadcrumb">
@@ -2289,6 +2302,11 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
             <span class="mz-stat">Time: <span id="mz-time">0.0</span>s</span>
             <span class="mz-stat">Best path: <span id="mz-opt">0</span></span>
             <span class="mz-stat">Wins: <span id="mz-wins">0</span></span>
+            <span class="mz-stat mz-lvl">Level <span id="mz-level">1</span></span>
+          </div>
+          <div class="mz-boost" role="group" aria-label="Boosters">
+            <button id="mz-undo" class="mz-bbtn" type="button" aria-label="Undo last move"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 0 8h-3"/></svg><span class="mz-badge" id="mz-undo-n">3</span></button>
+            <button id="mz-hint" class="mz-bbtn" type="button" aria-label="Hint: highlight the next steps"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span class="mz-badge" id="mz-hint-n">3</span></button>
           </div>
           <div class="card p-3 bg-dark border rounded-4 mb-3">
             <canvas id="game-canvas" width="600" height="600" class="border rounded" tabindex="0" role="img" aria-label="Maze board. Use arrow keys or WASD to move."></canvas>
@@ -2378,17 +2396,56 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         var ctx = canvas.getContext("2d");
         var $ = function (id) { return document.getElementById(id); };
         var maze, pos, moves, startTime, elapsed, timer, done, showPath, assisted, optimal, trail, wins = 0;
+        var history = [], hintUntil = 0, hintTimer = null, level = 1, boost = { undo: 3, hint: 3 };
+        var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+        function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+        function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+        function sfx(n) { try { window.BTGames && BTGames.sfx && BTGames.sfx(n); } catch (e) {} }
+        (function load() {
+          var l = parseInt(lsGet("bt_level_maze-generator"), 10); if (l > 0) level = Math.min(l, 999);
+          try { var b = JSON.parse(lsGet("bt_boost_maze-generator")); if (b) { if (b.undo >= 0) boost.undo = b.undo | 0; if (b.hint >= 0) boost.hint = b.hint | 0; } } catch (e) {}
+        })();
+        function levelSize() { return Math.min(32, 8 + 2 * (level - 1)); }
+        function saveBoost() { lsSet("bt_boost_maze-generator", JSON.stringify(boost)); $("mz-undo-n").textContent = boost.undo; $("mz-hint-n").textContent = boost.hint; }
+        function celebrate(pts) {
+          var pop = document.createElement("div"); pop.className = "mz-pop"; pop.setAttribute("aria-hidden", "true"); pop.textContent = "+" + pts;
+          document.body.appendChild(pop); setTimeout(function () { pop.remove(); }, 1500);
+          if (reduce) return;
+          var c = document.createElement("div"); c.className = "mz-confetti"; c.setAttribute("aria-hidden", "true");
+          var cols = ["#fde047", "#f97316", "#ef4444", "#22c55e", "#3b82f6", "#a78bfa"];
+          for (var i = 0; i < 36; i++) {
+            var e = document.createElement("i"), a = Math.random() * Math.PI * 2, r = 120 + Math.random() * 220;
+            e.style.left = (50 + (Math.random() - .5) * 10) + "%"; e.style.background = cols[i % 6];
+            e.style.setProperty("--dx", Math.cos(a) * r + "px"); e.style.setProperty("--dy", (Math.sin(a) * r - 60) + "px");
+            c.appendChild(e);
+          }
+          document.body.appendChild(c); setTimeout(function () { c.remove(); }, 1500);
+        }
+        function useBoost(kind, fn) {
+          if (!maze || done) return;
+          if (boost[kind] <= 0) {
+            if (window.BTRewards && BTRewards.offer) {
+              BTRewards.offer({ reason: "maze-" + kind, label: "get 2 more " + kind + "s", onReward: function () { boost[kind] += 2; saveBoost(); setStatus("Reward earned: +2 " + kind + "s."); } });
+            }
+            return;
+          }
+          if (fn()) { boost[kind]--; saveBoost(); sfx("click"); }
+        }
 
         function setStatus(t) { $("mz-status").textContent = t; }
         function newMaze() {
-          var n = parseInt($("mz-size").value, 10) || 16;
+          var n = levelSize();
+          (function () { var sel = $("mz-size"), v = String(n), o = null, i;
+            for (i = 0; i < sel.options.length; i++) if (sel.options[i].value === v) o = sel.options[i];
+            if (!o) { o = document.createElement("option"); o.value = v; o.textContent = "Level " + level + " (" + v + " x " + v + ")"; sel.appendChild(o); }
+            sel.value = v; })();
           maze = MazeRules.generate(n, n);
           optimal = MazeRules.solve(maze, 0, 0, n - 1, n - 1).length - 1;
           showPath = false; $("mz-solve").setAttribute("aria-pressed", "false"); $("mz-solve").textContent = "Show Path";
           restart();
         }
         function restart() {
-          pos = { x: 0, y: 0 }; moves = 0; elapsed = 0; startTime = 0; done = false; assisted = showPath; trail = {};
+          pos = { x: 0, y: 0 }; history = []; hintUntil = 0; moves = 0; elapsed = 0; startTime = 0; done = false; assisted = showPath; trail = {};
           trail["0,0"] = true;
           clearInterval(timer); timer = null;
           $("mz-opt").textContent = optimal;
@@ -2399,6 +2456,8 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           $("mz-moves").textContent = moves;
           $("mz-time").textContent = elapsed.toFixed(1);
           $("mz-wins").textContent = wins;
+          $("mz-level").textContent = level;
+          saveBoost();
         }
         function move(dir) {
           if (!maze || done) return;
@@ -2408,12 +2467,13 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
             startTime = performance.now();
             timer = setInterval(function () { elapsed = (performance.now() - startTime) / 1000; update(); }, 100);
           }
-          pos = np; moves++; trail[pos.x + "," + pos.y] = true;
+          history.push(pos); pos = np; moves++; trail[pos.x + "," + pos.y] = true;
           if (pos.x === maze.w - 1 && pos.y === maze.h - 1) {
             done = true; clearInterval(timer); timer = null;
             elapsed = (performance.now() - startTime) / 1000; wins++;
             var sc = MazeRules.score(optimal, moves, elapsed, assisted);
-            setStatus("Solved in " + moves + " moves and " + elapsed.toFixed(1) + "s. Score: " + sc + (assisted ? " (path was shown)" : "") + ". Press New Maze to play again.");
+            level++; lsSet("bt_level_maze-generator", String(level)); celebrate(sc); sfx("level");
+            setStatus("Solved in " + moves + " moves and " + elapsed.toFixed(1) + "s. Score: " + sc + (assisted ? " (path was shown)" : "") + ". Press New Maze for level " + level + ".");
           }
           update(); draw();
         }
@@ -2429,6 +2489,13 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
             ctx.strokeStyle = "#f472b6"; ctx.lineWidth = Math.max(2, cs / 6); ctx.lineCap = "round"; ctx.lineJoin = "round";
             ctx.beginPath();
             path.forEach(function (c, i) { var x = c.x * cs + cs / 2, y = c.y * cs + cs / 2; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+            ctx.stroke();
+          }
+          if (hintUntil > performance.now() && !done) {
+            var hp = MazeRules.solve(maze, pos.x, pos.y, n - 1, n - 1).slice(0, 7);
+            ctx.strokeStyle = "#fde047"; ctx.lineWidth = Math.max(3, cs / 4); ctx.lineCap = "round"; ctx.lineJoin = "round";
+            ctx.beginPath();
+            hp.forEach(function (c, i) { var x = c.x * cs + cs / 2, y = c.y * cs + cs / 2; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
             ctx.stroke();
           }
           ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = Math.max(2, cs / 10); ctx.lineCap = "square";
@@ -2466,7 +2533,23 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         });
         $("game-start").addEventListener("click", newMaze);
         $("game-reset").addEventListener("click", restart);
-        $("mz-size").addEventListener("change", newMaze);
+        $("mz-size").addEventListener("change", function () {
+          var n = parseInt(this.value, 10) || 16; level = Math.max(1, Math.round((n - 8) / 2) + 1);
+          lsSet("bt_level_maze-generator", String(level)); newMaze();
+        });
+        $("mz-undo").addEventListener("click", function () {
+          useBoost("undo", function () {
+            if (!history.length) { setStatus("Nothing to undo."); return false; }
+            pos = history.pop(); moves = Math.max(0, moves - 1); update(); draw(); return true;
+          });
+        });
+        $("mz-hint").addEventListener("click", function () {
+          useBoost("hint", function () {
+            hintUntil = performance.now() + 2500; assisted = true; draw();
+            clearTimeout(hintTimer); hintTimer = setTimeout(draw, 2600);
+            setStatus("Hint shown (score is zero for this maze)."); return true;
+          });
+        });
         $("mz-solve").addEventListener("click", function () {
           showPath = !showPath; if (showPath && !done) assisted = true;
           this.setAttribute("aria-pressed", String(showPath));

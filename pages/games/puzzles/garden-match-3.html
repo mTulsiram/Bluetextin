@@ -2283,6 +2283,18 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       .gm-controls { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem; align-items: center; }
       .gm-controls .btn { min-height: 44px; min-width: 96px; }
       .gm-howto { text-align: left; }
+      .gm-boost { position: relative; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 64px; min-width: 64px !important; min-height: 64px !important; padding: .2rem !important; border-radius: 50% !important; font-size: .62rem; font-weight: 700; line-height: 1; }
+      .gm-boost svg { width: 24px; height: 24px; }
+      .gm-boost .gm-cnt { position: absolute; top: -4px; right: -4px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 99px; background: #ff526a; color: #fff; font-size: .72rem; line-height: 22px; text-align: center; box-shadow: 0 0 0 2px #0d1117; }
+      .gm-boost.zero .gm-cnt { background: #8b98ad; }
+      .gm-boost:disabled { opacity: .45; }
+      .gm-lvl-chip { display: inline-block; margin: 0 auto .4rem; padding: .15rem .8rem; border-radius: 99px; background: linear-gradient(90deg, #3ea1ff, #2ed573); color: #06121f; font-weight: 800; letter-spacing: .03em; }
+      .gm-pop { position: absolute; left: 50%; top: 40%; transform: translate(-50%, 0); font-weight: 900; font-size: 1.6rem; color: #facc15; text-shadow: 0 2px 0 #1b1030, 0 0 12px rgba(250,204,21,.8); pointer-events: none; animation: gmpopup .9s ease-out forwards; z-index: 3; }
+      @keyframes gmpopup { from { opacity: 1; transform: translate(-50%, 0) scale(.8); } to { opacity: 0; transform: translate(-50%, -60px) scale(1.3); } }
+      .gm-confetti { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 4; }
+      .gm-confetti i { position: absolute; top: -10px; width: 8px; height: 12px; border-radius: 2px; animation: gmfall 1.6s ease-in forwards; }
+      @keyframes gmfall { to { transform: translate(var(--dx, 0), 480px) rotate(540deg); opacity: .9; } }
+      @media (prefers-reduced-motion: reduce) { .gm-confetti i { animation: none; display: none; } .gm-pop { animation: none; opacity: 1; } .gm-board.gm-glow { box-shadow: 0 0 22px 4px rgba(46,213,115,.8); } }
       .gm-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
     </style>
     <div class="row justify-content-center">
@@ -2292,6 +2304,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
 
         <div class="card p-2 border rounded-4 mb-3 gm-wrap">
           <canvas id="game-canvas" width="600" height="400" hidden aria-hidden="true"></canvas>
+          <div class="gm-lvl-chip" id="gm-lvl-chip" aria-live="polite">Level 1</div>
           <div class="gm-stats">
             <div class="gm-stat"><small>Level</small><span id="gm-level">1</span></div>
             <div class="gm-stat"><small>Moves</small><span id="gm-moves">0</span></div>
@@ -2307,7 +2320,8 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         <div class="gm-controls mb-4">
           <button id="game-start" class="btn btn-success" type="button">Start</button>
           <button id="game-reset" class="btn btn-outline-danger" type="button">Restart Level</button>
-          <button id="gm-hint" class="btn btn-outline-info" type="button">Hint</button>
+          <button id="gm-hint" class="btn btn-outline-info gm-boost" type="button" aria-label="Hint booster: highlight a valid move"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg><span>Hint</span><b class="gm-cnt" id="gm-hint-cnt" aria-hidden="true">3</b></button>
+          <button id="gm-shuffle" class="btn btn-outline-warning gm-boost" type="button" aria-label="Shuffle booster: reshuffle the board"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span>Shuffle</span><b class="gm-cnt" id="gm-shuffle-cnt" aria-hidden="true">3</b></button>
         </div>
 
         <section class="gm-howto card p-3 mb-4" aria-labelledby="gm-howto-title">
@@ -2531,7 +2545,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
     }
 
         var SLUG = "garden-match-3";
-        var KEY_LEVEL = "bt_arcade_" + SLUG + "_level", KEY_HI = "bt_arcade_hi_" + SLUG;
+        var KEY_LEVEL2 = "bt_level_" + SLUG, KEY_BOOST = "bt_boost_" + SLUG, KEY_LEVEL = "bt_arcade_" + SLUG + "_level", KEY_HI = "bt_arcade_hi_" + SLUG;
         var NAMES = ["Carrot", "Tomato", "Eggplant", "Pea pod", "Corn", "Turnip"];
         var BGS = ["#3a2412", "#3a1618", "#2a1a42", "#12301c", "#363012", "#2a2540"];
         function sfx(n) { try { window.BTGames && window.BTGames.sfx && window.BTGames.sfx(n); } catch (e) {} }
@@ -2541,7 +2555,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         function $(id) { return document.getElementById(id); }
 
         var boardEl = $("gm-board"), statusEl = $("gm-status");
-        var board = newBoard(), level = Math.max(1, parseInt(sget(KEY_LEVEL), 10) || 1);
+        var board = newBoard(), level = Math.max(1, parseInt(sget(KEY_LEVEL2), 10) || parseInt(sget(KEY_LEVEL), 10) || 1);
         var best = parseInt(sget(KEY_HI), 10) || 0;
         var def = levelDef(level), moves = 0, score = 0, collected = 0;
         var playing = false, busy = false, gen = 0, state = "idle", sel = null, down = null, cur = { r: 0, c: 0 }, grabbed = false;
@@ -2582,13 +2596,48 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
 
         function goalMet() { return score >= def.score && (!def.collect || collected >= def.collect.n); }
         function updateHud() {
-          $("gm-level").textContent = level; $("gm-moves").textContent = moves; $("gm-score").textContent = score; $("gm-best").textContent = best;
+          $("gm-level").textContent = level; $("gm-lvl-chip").textContent = "Level " + level; renderBoost(); $("gm-moves").textContent = moves; $("gm-score").textContent = score; $("gm-best").textContent = best;
           var g = "Goal: " + def.score + " points";
           if (def.collect) g += " and collect " + Math.min(collected, def.collect.n) + "/" + def.collect.n + " " + NAMES[def.collect.t] + " " + svgUse("gm-g" + def.collect.t);
           $("gm-goal").innerHTML = g;
           var p = Math.min(1, score / def.score);
           if (def.collect) p = (p + Math.min(1, collected / def.collect.n)) / 2;
           $("gm-prog").style.width = Math.round(p * 100) + "%";
+        }
+
+        var boost = { hint: 3, shuffle: 3 };
+        try { var bj = JSON.parse(sget(KEY_BOOST) || "null"); if (bj) { boost.hint = Math.max(0, bj.hint | 0); boost.shuffle = Math.max(0, bj.shuffle | 0); } } catch (e) {}
+        function saveBoost() { sset(KEY_BOOST, JSON.stringify(boost)); }
+        function renderBoost() {
+          ["hint", "shuffle"].forEach(function (k) {
+            var b = $("gm-" + k), n = $("gm-" + k + "-cnt");
+            if (!b || !n) return;
+            n.textContent = boost[k]; b.classList.toggle("zero", boost[k] <= 0);
+            var canAd = !!(window.BTRewards && window.BTRewards.offer);
+            b.disabled = boost[k] <= 0 && !canAd;
+          });
+        }
+        // Spend one use, or offer a rewarded ad when empty. cb runs when the booster may be used.
+        function useBoost(k, label, cb) {
+          if (boost[k] > 0) { boost[k]--; saveBoost(); renderBoost(); cb(); return; }
+          if (window.BTRewards && window.BTRewards.offer) {
+            window.BTRewards.offer({ reason: "garden-" + k, label: label, onReward: function () { boost[k] += 1; saveBoost(); renderBoost(); setStatus("Booster added. Tap it again to use it."); } });
+          }
+        }
+        function scorePop(txt) {
+          var e = document.createElement("div"); e.className = "gm-pop"; e.textContent = txt;
+          boardEl.appendChild(e); setTimeout(function () { if (e.parentNode) e.parentNode.removeChild(e); }, 950);
+        }
+        function celebrate(pts) {
+          scorePop("+" + pts);
+          boardEl.classList.add("gm-glow"); setTimeout(function () { boardEl.classList.remove("gm-glow"); }, 1800);
+          if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          var box = document.createElement("div"); box.className = "gm-confetti"; var cols = ["#ff526a", "#facc15", "#2ed573", "#3ea1ff", "#c084fc", "#ff8a1f"], i, p;
+          for (i = 0; i < 36; i++) {
+            p = document.createElement("i"); p.style.left = (Math.random() * 100) + "%"; p.style.background = cols[i % cols.length];
+            p.style.setProperty("--dx", (Math.random() * 120 - 60) + "px"); p.style.animationDelay = (Math.random() * .3) + "s"; box.appendChild(p);
+          }
+          boardEl.appendChild(box); setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 2200);
         }
 
         function startLevel() {
@@ -2687,6 +2736,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
             if (score > best) { best = score; sset(KEY_HI, best); }
             var unlocked = parseInt(sget(KEY_LEVEL), 10) || 1;
             if (level + 1 > unlocked) sset(KEY_LEVEL, level + 1);
+            sset(KEY_LEVEL2, level + 1); celebrate(bonus || 100);
             state = "won"; updateHud();
             setStatus("You win! Level " + level + " complete with " + score + " points" + (bonus ? " (includes " + bonus + " bonus for spare moves)" : "") + ".", "win");
             $("game-start").textContent = "Next Level"; sfx("level");
@@ -2754,9 +2804,19 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         $("gm-hint").addEventListener("click", function () {
           if (!playing || busy) { setStatus(playing ? "Wait for the tiles to settle." : "Press Start first."); return; }
           var m = findMove(board); if (!m) return;
+          useBoost("hint", "get a free hint", function () { showHint(m); });
+        });
+        function showHint(m) {
           [[m[0], m[1]], [m[2], m[3]]].forEach(function (p) { tileAt(p[0], p[1]).classList.add("hint"); });
           sfx("click"); clearTimeout(hintTimer);
           hintTimer = setTimeout(function () { boardEl.querySelectorAll(".hint").forEach(function (e) { e.classList.remove("hint"); }); }, 1800);
+        }
+        $("gm-shuffle").addEventListener("click", function () {
+          if (!playing || busy) { setStatus(playing ? "Wait for the tiles to settle." : "Press Start first."); return; }
+          useBoost("shuffle", "get a free shuffle", function () {
+            if (!reshuffle(board)) { board = newBoard(); clearBoardEl(); }
+            renderAll(); sfx("click"); setStatus("Board shuffled. " + moves + " moves left.");
+          });
         });
 
         clearBoardEl(); renderAll(true); updateHud();

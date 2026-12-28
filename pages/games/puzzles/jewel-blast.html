@@ -2274,6 +2274,21 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       .jb-controls { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem; align-items: center; }
       .jb-controls .btn, .jb-controls select { min-height: 44px; }
       .jb-howto { text-align: left; }
+      .jb-wrap { position: relative; }
+      .jb-boost { display: flex; justify-content: center; gap: 14px; margin: 6px 0 2px; }
+      .jb-bst { position: relative; width: 48px; height: 48px; min-width: 44px; min-height: 44px; border-radius: 50%; border: 2px solid #fff; background: linear-gradient(160deg, #3fa9ff, #6a3cff); color: #fff; display: inline-flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; box-shadow: 0 3px 0 #1b1030; }
+      .jb-bst:disabled { opacity: .45; cursor: not-allowed; }
+      .jb-bst:focus-visible { outline: 3px solid #22e6ff; outline-offset: 2px; }
+      .jb-bst svg { width: 24px; height: 24px; }
+      .jb-bst b { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; border-radius: 10px; background: #ff3f6c; color: #fff; font-size: .72rem; line-height: 20px; text-align: center; border: 2px solid #1b1030; padding: 0 3px; }
+      .jb-hint { fill: none; stroke: #ffd23f; stroke-width: 3; animation: jbhint .8s ease-in-out infinite alternate; }
+      @keyframes jbhint { from { opacity: .35; } to { opacity: 1; } }
+      .jb-fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: 1rem; }
+      .jb-fx i { position: absolute; top: 40%; left: 50%; width: 9px; height: 14px; border-radius: 2px; opacity: 0; animation: jbconf 1.2s ease-out forwards; }
+      @keyframes jbconf { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); } }
+      .jb-score-pop { animation: jbsp .35s ease-out; }
+      @keyframes jbsp { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
+      @media (prefers-reduced-motion: reduce) { .jb-fx { display: none; } .jb-score-pop, .jb-hint, .jb-pop { animation: none; } }
     </style>
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
@@ -2291,6 +2306,12 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           <div class="jb-prog" id="jb-prog" aria-hidden="true"><i id="jb-bar"></i></div>
           <svg id="jb-board" viewBox="0 0 320 400" role="application" tabindex="0" aria-label="Jewel Blast board. Arrow keys move, Enter or Space blasts the selected group."></svg>
           <p id="jb-status" class="jb-status" role="status" aria-live="polite">Press Start to begin.</p>
+          <div class="jb-boost" role="group" aria-label="Boosters">
+            <button type="button" class="jb-bst" id="jb-undo" aria-label="Undo last blast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><b id="jb-undo-n">3</b></button>
+            <button type="button" class="jb-bst" id="jb-hint" aria-label="Hint: show the biggest group"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg><b id="jb-hint-n">3</b></button>
+            <button type="button" class="jb-bst" id="jb-shuf" aria-label="Shuffle the jewels"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><b id="jb-shuf-n">3</b></button>
+          </div>
+          <div class="jb-fx" id="jb-fx" aria-hidden="true"></div>
         </div>
 
         <div class="jb-controls mb-4">
@@ -2381,7 +2402,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
   /*CORE_END*/
 
   if (typeof document === "undefined") return;
-  var KEY_HI = "bt_arcade_hi_jewel-blast", KEY_LVL = "bt_arcade_jewel-blast_level";
+  var KEY_HI = "bt_arcade_hi_jewel-blast", KEY_LVL = "bt_arcade_jewel-blast_level", KEY_LVL2 = "bt_level_jewel-blast", KEY_BST = "bt_boost_jewel-blast";
   function load(k, d) { try { var v = parseInt(localStorage.getItem(k), 10); return isFinite(v) && v > 0 ? v : d; } catch (e) { return d; } }
   function save(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
   function sfx(n) { try { window.BTGames && BTGames.sfx(n); } catch (e) {} }
@@ -2393,7 +2414,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       elStatus = document.getElementById("jb-status"), selLvl = document.getElementById("jb-lvl");
   var btnStart = document.getElementById("game-start"), btnReset = document.getElementById("game-reset");
 
-  var state = "idle", level = 1, score = 0, levelStart = 0, grid, hi = load(KEY_HI, 0), maxLevel = load(KEY_LVL, 1);
+  var state = "idle", level = 1, score = 0, levelStart = 0, grid, hi = load(KEY_HI, 0), maxLevel = Math.max(load(KEY_LVL, 1), load(KEY_LVL2, 1));
   var cur = { r: ROWS - 1, c: 0 }, kbd = false, hover = null, metSaid = false, timer = null;
   var NS = "http://www.w3.org/2000/svg";
   var COLORS = ["", "#ff3f6c", "#2ee59d", "#3fa9ff", "#ffd23f", "#b06bff"];
@@ -2412,7 +2433,80 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
     for (var v = 1; v <= 5; v++) s += '<linearGradient id="jb-g' + v + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".45" stop-color="' + COLORS[v] + '"/><stop offset="1" stop-color="' + COLORS[v] + '" stop-opacity=".7"/></linearGradient>';
     return s + "</defs>";
   }
-  var popSet = null;
+  var popSet = null, hintSet = null, snap = null;
+  var boost = { undo: 3, hint: 3, shuf: 3 };
+  try { var bs = JSON.parse(localStorage.getItem(KEY_BST)); if (bs) ["undo", "hint", "shuf"].forEach(function (k) { if (typeof bs[k] === "number" && bs[k] >= 0) boost[k] = Math.min(99, bs[k] | 0); }); } catch (e) {}
+  var bEl = { undo: document.getElementById("jb-undo"), hint: document.getElementById("jb-hint"), shuf: document.getElementById("jb-shuf") };
+  var bN = { undo: document.getElementById("jb-undo-n"), hint: document.getElementById("jb-hint-n"), shuf: document.getElementById("jb-shuf-n") };
+  var elFx = document.getElementById("jb-fx");
+  var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function saveBoost() { try { localStorage.setItem(KEY_BST, JSON.stringify(boost)); } catch (e) {} }
+  function boostUI() {
+    for (var k in bEl) {
+      bN[k].textContent = boost[k];
+      bEl[k].disabled = state !== "play" || (k === "undo" && !snap && boost.undo > 0);
+    }
+  }
+  function confetti() {
+    if (reduce || !elFx) return;
+    var cols = COLORS.slice(1), h = "";
+    for (var i = 0; i < 32; i++) {
+      var a = Math.random() * Math.PI * 2, d = 80 + Math.random() * 140;
+      h += '<i style="background:' + cols[i % cols.length] + ';--dx:' + Math.round(Math.cos(a) * d) + 'px;--dy:' + Math.round(Math.sin(a) * d + 60) + 'px;--rot:' + Math.round(Math.random() * 720) + 'deg"></i>';
+    }
+    elFx.innerHTML = h;
+    setTimeout(function () { elFx.innerHTML = ""; }, 1400);
+  }
+  function popScore() {
+    if (reduce) return;
+    elScore.classList.remove("jb-score-pop"); void elScore.offsetWidth; elScore.classList.add("jb-score-pop");
+  }
+  function useBoost(k, fn) {
+    if (state !== "play") return;
+    if (boost[k] <= 0) {
+      if (window.BTRewards && BTRewards.offer) {
+        BTRewards.offer({ reason: "jewel-blast-" + k, label: "get 2 more boosters", onReward: function () { boost[k] += 2; saveBoost(); boostUI(); say("Booster refilled.", "good"); } });
+      } else say("No boosters left.", "bad");
+      return;
+    }
+    if (fn()) { boost[k]--; saveBoost(); sfx("click"); }
+    boostUI();
+  }
+  function doUndo() {
+    if (!snap) return false;
+    grid = snap.grid; score = snap.score; metSaid = snap.met; snap = null; hintSet = null; hover = null;
+    hud(); render(); say("Last blast undone.");
+    return true;
+  }
+  function doHint() {
+    var best = null, seen = {};
+    for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) {
+      if (!grid[r][c] || seen[r * COLS + c]) continue;
+      var g = groupAt(grid, r, c);
+      for (var i = 0; i < g.length; i++) seen[g[i][0] * COLS + g[i][1]] = 1;
+      if (g.length > 1 && (!best || g.length > best.length)) best = g;
+    }
+    if (!best) return false;
+    hintSet = {};
+    for (var j = 0; j < best.length; j++) hintSet[best[j][0] * COLS + best[j][1]] = 1;
+    render(); say("Hint: a group of " + best.length + " is highlighted.");
+    return true;
+  }
+  function doShuffle() {
+    var cells = [], vals = [];
+    for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) if (grid[r][c]) { cells.push([r, c]); vals.push(grid[r][c]); }
+    if (cells.length < 4) return false;
+    var g2, tries = 0;
+    do {
+      for (var i = vals.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = vals[i]; vals[i] = vals[j]; vals[j] = t; }
+      g2 = cloneGrid(grid);
+      for (var k = 0; k < cells.length; k++) g2[cells[k][0]][cells[k][1]] = vals[k];
+      tries++;
+    } while (!hasMoves(g2) && tries < 40);
+    if (!hasMoves(g2)) return false;
+    grid = g2; snap = null; hintSet = null; render(); say("Jewels shuffled.");
+    return true;
+  }
   function render() {
     var sel = {}, active = state === "play" ? (hover || (kbd ? cur : null)) : null;
     if (active && grid[active.r][active.c]) {
@@ -2427,6 +2521,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       if (sel[k]) h += '<rect class="jb-sel" x="' + (x + 1) + '" y="' + (y + 1) + '" width="38" height="38" rx="8"/>';
       h += "</g>";
     }
+    if (hintSet && state === "play") for (var hk in hintSet) { var hn = +hk; h += '<rect class="jb-hint" x="' + ((hn % COLS) * 40 + 2) + '" y="' + (Math.floor(hn / COLS) * 40 + 2) + '" width="36" height="36" rx="8"/>'; }
     if (kbd && state === "play") h += '<rect class="jb-cur" x="' + (cur.c * 40 + 2) + '" y="' + (cur.r * 40 + 2) + '" width="36" height="36" rx="8"/>';
     board.innerHTML = h;
   }
@@ -2446,8 +2541,9 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
     level = l; if (!keepScore) score = 0;
     levelStart = score; metSaid = false; hover = null; popSet = null;
     grid = newGrid(level); cur = { r: ROWS - 1, c: 0 };
-    if (level > maxLevel) { maxLevel = level; save(KEY_LVL, maxLevel); }
+    if (level > maxLevel) { maxLevel = level; save(KEY_LVL, maxLevel); save(KEY_LVL2, maxLevel); }
     fillLevelSelect(); selLvl.value = String(level);
+    hintSet = null; snap = null; boostUI();
     hud(); render();
   }
   function start() {
@@ -2470,8 +2566,9 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
     score += bonus; hud();
     var gained = score - levelStart, t = targetFor(level);
     if (score > hi) { hi = score; save(KEY_HI, hi); hud(); }
-    state = "anim";
+    state = "anim"; boostUI();
     if (gained >= t) {
+      confetti();
       say("Level " + level + " cleared! " + (bonus ? "Bonus +" + bonus + ". " : "") + "Level score " + gained + ". Next level coming up...", "good");
       sfx("level");
       timer = setTimeout(function () {
@@ -2479,7 +2576,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         say("Level " + level + ": reach " + targetFor(level) + " points. " + colorsFor(level) + " colours.");
       }, 1700);
     } else {
-      state = "over";
+      state = "over"; boostUI();
       say("Game over. No moves left and only " + gained + " of " + t + " points on level " + level + ". Final score " + score + ". Press Start to play again.", "bad");
       sfx("over");
     }
@@ -2489,13 +2586,14 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
     var gr = groupAt(grid, r, c);
     if (gr.length < 2) { sfx("click"); say("Pick a group of two or more matching jewels.", "bad"); return; }
     var pts = groupScore(gr.length);
-    score += pts; if (score > hi) { hi = score; save(KEY_HI, hi); }
-    state = "anim"; hover = null; popSet = {};
+    snap = { grid: cloneGrid(grid), score: score, met: metSaid }; hintSet = null;
+    score += pts; popScore(); if (score > hi) { hi = score; save(KEY_HI, hi); }
+    state = "anim"; hover = null; popSet = {}; boostUI();
     for (var i = 0; i < gr.length; i++) popSet[gr[i][0] * COLS + gr[i][1]] = 1;
     sfx("clear"); render();
     timer = setTimeout(function () {
       grid = collapse(removeCells(grid, gr)); popSet = null; state = "play";
-      sfx("drop"); hud();
+      sfx("drop"); hud(); boostUI();
       while (cur.c > 0 && !grid[ROWS - 1][cur.c]) cur.c--;
       if (!hasMoves(grid)) { render(); endLevel(); return; }
       var lv = score - levelStart, t = targetFor(level);
@@ -2538,11 +2636,14 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
     }
     if (state !== "anim") render();
   });
+  bEl.undo.addEventListener("click", function () { useBoost("undo", doUndo); });
+  bEl.hint.addEventListener("click", function () { useBoost("hint", doHint); });
+  bEl.shuf.addEventListener("click", function () { useBoost("shuf", doShuffle); });
   btnStart.addEventListener("click", function () { start(); });
   btnReset.addEventListener("click", restartLevel);
   selLvl.addEventListener("change", function () { if (state !== "play" && state !== "anim") { level = parseInt(selLvl.value, 10) || 1; grid = newGrid(level); hud(); render(); } });
 
-  fillLevelSelect(); level = 1; grid = newGrid(1); hud(); render();
+  fillLevelSelect(); level = 1; grid = newGrid(1); boostUI(); hud(); render();
 })();
     </script>
   </main>

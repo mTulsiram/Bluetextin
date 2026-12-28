@@ -2271,6 +2271,17 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       .tq-bar>div{height:100%;background:#4f8cff;width:0;transition:width .3s}
       .tq-hidden{display:none !important}
       .tq-help{max-width:640px;margin:0 auto;text-align:left}
+      .tq-boost{position:relative;width:48px;height:48px;border-radius:50%;border:3px solid #1b1030;background:linear-gradient(#ffd34d,#ff9a1f);color:#1b1030;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0}
+      .tq-boost:disabled{opacity:.45;cursor:default}
+      .tq-boost:focus-visible{outline:3px solid #4f8cff;outline-offset:2px}
+      .tq-boost .tq-badge{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:11px;background:#e0464b;color:#fff;border:2px solid #fff;font-size:.75rem;font-weight:800;display:flex;align-items:center;justify-content:center}
+      .tq-opt.tq-gone{opacity:.3;text-decoration:line-through}
+      .tq-confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9999}
+      .tq-confetti i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:tq-fall 1.6s ease-in forwards}
+      @keyframes tq-fall{to{transform:translateY(105vh) rotate(540deg);opacity:.8}}
+      @keyframes tq-pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}
+      .tq-pop{display:inline-block;animation:tq-pop .4s ease}
+      @media (prefers-reduced-motion:reduce){.tq-confetti{display:none}.tq-pop{animation:none}}
     </style>
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
@@ -2290,6 +2301,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
               <span id="tq-score">Score: 0</span>
               <span id="tq-streak">Streak: 0</span>
             </div>
+            <div class="text-end mb-1"><button type="button" id="tq-5050" class="tq-boost" aria-label="50/50 hint: remove two wrong answers"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#fff" stroke="#1b1030" stroke-width="2"/><path d="M12 3v18M12 3a9 9 0 0 1 0 18z" fill="#1b1030"/></svg><span class="tq-badge" id="tq-5050-n">3</span></button></div>
             <div class="tq-cat" id="tq-category"></div>
             <div class="tq-q" id="tq-question"></div>
             <div class="tq-opts" id="tq-options" role="group" aria-label="Answer choices"></div>
@@ -2406,6 +2418,29 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         var best = 0;
         try { best = parseInt(localStorage.getItem("bt-trivia-best") || "0", 10) || 0; } catch (e) {}
 
+        var boosts = 3;
+        try { var bv = localStorage.getItem("bt_boost_trivia-quiz"); if (bv !== null && !isNaN(parseInt(bv, 10))) boosts = Math.max(0, parseInt(bv, 10)); } catch (e) {}
+        function saveBoost() { try { localStorage.setItem("bt_boost_trivia-quiz", String(boosts)); } catch (e) {} }
+        function sfx(n) { try { window.BTGames && BTGames.sfx && BTGames.sfx(n); } catch (e) {} }
+        function updBoost() { $("tq-5050-n").textContent = String(boosts); $("tq-5050").disabled = !!(!state || state.answered) || (boosts <= 0 && !(window.BTRewards && BTRewards.offer)); }
+        function useHint() {
+          if (!state || state.phase !== "play" || state.answered) return;
+          if (boosts <= 0) {
+            if (window.BTRewards && BTRewards.offer) BTRewards.offer({ reason: "trivia-5050", label: "get 3 more 50/50 hints", onReward: function() { boosts = 3; saveBoost(); updBoost(); } });
+            return;
+          }
+          var q = state.questions[state.index], btns = Array.prototype.filter.call($("tq-options").children, function(b) { return b.dataset.value !== q.answer && !b.disabled; });
+          if (btns.length < 3) return;
+          shuffle(btns).slice(0, 2).forEach(function(b) { b.disabled = true; b.classList.add("tq-gone"); });
+          boosts -= 1; saveBoost(); sfx("click"); updBoost();
+        }
+        function confetti() {
+          if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          var w = document.createElement("div"); w.className = "tq-confetti"; w.setAttribute("aria-hidden", "true");
+          var cols = ["#ff5d73", "#ffd34d", "#4f8cff", "#2fb36b", "#b86bff"];
+          for (var i = 0; i < 40; i++) { var c = document.createElement("i"); c.style.left = Math.random() * 100 + "%"; c.style.background = cols[i % 5]; c.style.animationDelay = Math.random() * .5 + "s"; w.appendChild(c); }
+          document.body.appendChild(w); setTimeout(function() { w.remove(); }, 2400);
+        }
         function show(id, on) { $(id).classList.toggle("tq-hidden", !on); }
         function render() {
           var q = state.questions[state.index];
@@ -2428,6 +2463,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
             b.addEventListener("click", function() { choose(opt); });
             box.appendChild(b);
           });
+          updBoost();
           var first = box.querySelector("button"); if (first) first.focus();
         }
         function choose(opt) {
@@ -2446,7 +2482,9 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           s.textContent = ok ? "Correct!" : "Not quite. The answer is " + q.answer + ".";
           fb.appendChild(s);
           $("tq-score").textContent = "Score: " + state.score;
+          if (ok) { var sc = $("tq-score"); sc.classList.remove("tq-pop"); void sc.offsetWidth; sc.classList.add("tq-pop"); }
           $("tq-streak").textContent = "Streak: " + state.streak;
+          updBoost();
           $("tq-next").textContent = state.index + 1 >= ROUND ? "See results" : "Next question";
           show("tq-next", true); $("tq-next").focus();
         }
@@ -2459,6 +2497,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           state.phase = "end";
           if (state.score > best) { best = state.score; try { localStorage.setItem("bt-trivia-best", String(best)); } catch (e) {} }
           show("tq-play", false); show("tq-end", true);
+          if (state.correct >= 7) confetti();
           $("tq-final").textContent = "You got " + state.correct + " of " + ROUND + " right for " + state.score + " points.";
           $("tq-best").textContent = "Best score in this browser: " + best + ". Press Start Game or Enter to play again.";
         }
@@ -2468,12 +2507,13 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         $("game-start").addEventListener("click", start);
         $("game-reset").addEventListener("click", reset);
         $("tq-next").addEventListener("click", next);
+        $("tq-5050").addEventListener("click", useHint);
         document.addEventListener("keydown", function(e) {
           if (e.ctrlKey || e.metaKey || e.altKey) return;
           var tag = (e.target && e.target.tagName) || "";
           if (tag === "INPUT" || tag === "TEXTAREA") return;
           if (state && state.phase === "play" && !state.answered && /^[1-4]$/.test(e.key)) {
-            var q = state.questions[state.index]; choose(q.options[+e.key - 1]); e.preventDefault();
+            var q = state.questions[state.index], kb = $("tq-options").children[+e.key - 1]; if (kb && !kb.disabled) choose(q.options[+e.key - 1]); e.preventDefault();
           } else if (e.key === "Enter" && tag !== "BUTTON") {
             if (!state || state.phase === "end") start(); else next();
             e.preventDefault();

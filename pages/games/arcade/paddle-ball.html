@@ -2252,6 +2252,13 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
     .pb-touch-btn:active{background:#44475a}
     #pb-sound-btn[aria-pressed="true"]{background:#50fa7b;color:#000}
     @media (pointer:coarse),(max-width:768px){.pb-touch{display:flex}}
+    .pb-confetti{position:relative;height:0;overflow:visible;pointer-events:none}
+    .pb-confetti i{position:absolute;left:50%;top:-220px;width:9px;height:14px;border-radius:2px;opacity:0;animation:pb-fall 1.4s ease-out forwards}
+    @keyframes pb-fall{0%{opacity:1;transform:translate(0,0) rotate(0)}100%{opacity:0;transform:translate(var(--dx),240px) rotate(var(--rot))}}
+    .pb-pop{display:inline-block}
+    .pb-pop.pb-pop-on{animation:pb-pop .35s ease-out}
+    @keyframes pb-pop{0%{transform:scale(1)}40%{transform:scale(1.5);color:#50fa7b}100%{transform:scale(1)}}
+    @media (prefers-reduced-motion:reduce){.pb-confetti i,.pb-pop.pb-pop-on{animation:none}}
   </style>
   <main class="container py-4" id="main-content">
     <nav aria-label="Breadcrumb" class="mb-3">
@@ -2271,7 +2278,8 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         <div class="card shadow-sm border mb-4">
           <div class="card-body p-2 bg-dark rounded text-center">
             <canvas id="game-canvas" width="600" height="450" class="border rounded bg-black w-100" style="max-width: 600px; touch-action: none;" aria-label="Paddle Ball game area" role="img"></canvas>
-            <div class="pb-hud" aria-hidden="true">Score <span id="pb-score">0</span> &middot; High <span id="pb-hi">0</span></div>
+            <div class="pb-hud" aria-hidden="true">Score <span id="pb-score" class="pb-pop">0</span> &middot; High <span id="pb-hi">0</span></div>
+            <div class="pb-confetti" id="pb-confetti" aria-hidden="true"></div>
             <div class="pb-touch" role="group" aria-label="Touch controls">
               <button type="button" class="pb-touch-btn" data-pb-touch="up" aria-label="Move paddle up"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 15l6-6 6 6"/></svg></button>
               <button type="button" class="pb-touch-btn" data-pb-touch="down" aria-label="Move paddle down"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></button>
@@ -2483,7 +2491,13 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       let lastStatus = "";
       function setStatus(msg) { if (statusEl && msg !== lastStatus) { statusEl.textContent = msg; } lastStatus = msg; }
       function updateHud() {
-        if (scoreEl) scoreEl.textContent = String(score);
+        if (scoreEl) {
+          const was = scoreEl.textContent;
+          scoreEl.textContent = String(score);
+          if (was !== String(score) && score > 0) {
+            scoreEl.classList.remove("pb-pop-on"); void scoreEl.offsetWidth; scoreEl.classList.add("pb-pop-on");
+          }
+        }
         if (hiEl) hiEl.textContent = String(hiScore);
       }
       function announce() {
@@ -2492,6 +2506,22 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         else if (isPaused) setStatus("Paused. Score " + score + ", level " + level + ".");
         else if (isPlaying) setStatus("You " + playerScore + ", computer " + compScore + ". Score " + score + ", level " + level + ".");
         else setStatus("Press Start Game to play.");
+      }
+
+      function celebrate() {
+        const box = document.getElementById("pb-confetti");
+        if (!box || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
+        const cols = ["#50fa7b", "#ffb86c", "#ff5555", "#f1fa8c", "#bd93f9", "#8be9fd"];
+        box.textContent = "";
+        for (let i = 0; i < 36; i++) {
+          const c = document.createElement("i");
+          c.style.background = cols[i % cols.length];
+          c.style.setProperty("--dx", ((Math.random() - 0.5) * 360).toFixed(0) + "px");
+          c.style.setProperty("--rot", ((Math.random() - 0.5) * 900).toFixed(0) + "deg");
+          c.style.animationDelay = (Math.random() * 0.25).toFixed(2) + "s";
+          box.appendChild(c);
+        }
+        setTimeout(() => { box.textContent = ""; }, 2000);
       }
 
       // ---- Loop control: exactly one rAF loop at a time ----
@@ -2533,6 +2563,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         startBtn.textContent = "Play Again";
         stopLoop(); updateHud(); announce(); draw();
         beep(who === "player" ? 880 : 180, 0.4);
+        if (who === "player") celebrate();
         // Rewarded continue (theme-games.js loads after this script, so look it up lazily).
         if (who === "comp" && !continueUsed && window.BTGames && window.BTGames.gameOver) {
           const myRun = runId;

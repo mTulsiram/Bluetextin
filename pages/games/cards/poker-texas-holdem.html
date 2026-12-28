@@ -2276,6 +2276,10 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           .ph-controls input[type=range]{width:160px}
           .ph-status{min-height:2.6em;font-weight:600}
           .ph-log{max-height:140px;overflow:auto;text-align:left;font-size:.82rem;background:rgba(0,0,0,.05);border-radius:8px;padding:8px;margin-top:8px}
+          .ph-confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:22px}
+          .ph-confetti i{position:absolute;top:-12px;width:8px;height:12px;border-radius:2px;animation:ph-fall 1.6s ease-in forwards}
+          @keyframes ph-fall{to{transform:translate(var(--dx),480px) rotate(540deg);opacity:.2}}
+          @media (prefers-reduced-motion:reduce){.ph-confetti{display:none}}
           @media (max-width:480px){.ph-card{width:40px;height:58px;font-size:.95rem}.ph-cards{min-height:60px}}
         </style>
 
@@ -2626,6 +2630,24 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         if (m.over) msg += m.stack[0] > 0 ? " You won the match!" : " The computer won the match. Press Start Game to play again.";
         else msg += " Press Deal Next Hand (N).";
         status(msg); render();
+        if (h.winner === 0) celebrate(m.over);
+      }
+      function celebrate(big) {
+        if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        var t = $("ph-table"); if (!t) return;
+        var box = document.createElement("div"); box.className = "ph-confetti"; box.setAttribute("aria-hidden", "true");
+        var cols = ["#ffd54f", "#ef5350", "#42a5f5", "#66bb6a", "#fff"], n = big ? 60 : 26;
+        for (var i = 0; i < n; i++) {
+          var c = document.createElement("i");
+          c.style.left = Math.random() * 100 + "%";
+          c.style.background = cols[i % cols.length];
+          c.style.animationDelay = (Math.random() * 0.4) + "s";
+          c.style.setProperty("--dx", (Math.random() * 120 - 60) + "px");
+          box.appendChild(c);
+        }
+        t.style.position = "relative"; t.appendChild(box);
+        setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 2200);
+        if (window.BTGames && BTGames.sfx) { try { BTGames.sfx("win"); } catch (e) {} }
       }
       function deal() {
         if (busy) return;

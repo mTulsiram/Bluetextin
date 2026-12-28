@@ -2266,6 +2266,13 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       .bac-bet[aria-pressed="true"]{outline:3px solid #f1c40f}
       .bac-status{min-height:1.6em;font-weight:600;margin:.5rem 0}
       .bac-hidden{position:absolute;left:-9999px}
+      .bac-table{position:relative}
+      .bac-pop{position:absolute;left:50%;top:45%;transform:translate(-50%,0);font-size:2rem;font-weight:900;color:#f1c40f;text-shadow:0 2px 0 #1b1030;pointer-events:none;opacity:0}
+      .bac-pop.go{animation:bacPop 1.1s ease-out}
+      .bac-table.bac-win{animation:bacGlow 1s ease-out}
+      @keyframes bacPop{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}25%{opacity:1;transform:translate(-50%,0) scale(1.2)}100%{opacity:0;transform:translate(-50%,-50px) scale(1)}}
+      @keyframes bacGlow{0%{box-shadow:0 0 0 0 rgba(241,196,15,.9)}100%{box-shadow:0 0 0 24px rgba(241,196,15,0)}}
+      @media (prefers-reduced-motion:reduce){.bac-pop.go{animation:none;opacity:1}.bac-table.bac-win{animation:none;box-shadow:0 0 0 4px #f1c40f}}
       @media (max-width:480px){.bac-card{width:46px;height:66px;font-size:1rem}}
     </style>
     <div class="row justify-content-center">
@@ -2281,6 +2288,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
             <div class="bac-hand"><h2>Banker</h2><div class="bac-cards" id="bac-banker" aria-label="Banker cards"></div><div class="bac-total" id="bac-btotal">-</div></div>
           </div>
           <div class="bac-status" id="bac-status" role="status" aria-live="polite">Choose a bet and press Deal.</div>
+          <div class="bac-pop" id="bac-pop" aria-hidden="true"></div>
         </div>
 
         <div class="bac-bets" role="group" aria-label="Bet on">
@@ -2412,6 +2420,16 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           var tail = win > 0 ? ' You win ' + win + '.' : win < 0 ? ' You lose ' + (-win) + '.' : ' Push, stake returned.';
           setStatus(head + tail + note + (state.bank < 10 ? ' Out of chips: press Reset.' : ''));
           render();
+          juice(win);
+        }
+        function juice(win) {
+          var t = document.querySelector('.bac-table'), pop = $('bac-pop');
+          t.classList.remove('bac-win'); pop.classList.remove('go');
+          if (win > 0) {
+            void t.offsetWidth;
+            pop.textContent = '+' + win; t.classList.add('bac-win'); pop.classList.add('go');
+            if (window.BTGames && BTGames.sfx) { try { BTGames.sfx('win'); } catch (e) {} }
+          } else if (window.BTGames && BTGames.sfx) { try { BTGames.sfx('click'); } catch (e) {} }
         }
         document.querySelectorAll('.bac-bet').forEach(function (btn) { btn.addEventListener('click', function () { selectBet(btn.dataset.bet); }); });
         $('game-start').addEventListener('click', deal);

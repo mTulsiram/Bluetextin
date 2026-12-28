@@ -2273,14 +2273,25 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       .rp-controls .btn { min-height: 44px; min-width: 44px; }
       .rp-star { width: 18px; height: 18px; vertical-align: -3px; }
       .rp-howto { text-align: left; }
-      @media (prefers-reduced-motion: reduce) { .rp-rope { transition: none; } }
+      .rp-card { position: relative; overflow: hidden; }
+      .rp-boost { position: relative; border-radius: 50% !important; width: 48px; height: 48px; padding: 0 !important; display: inline-flex; align-items: center; justify-content: center; }
+      .rp-boost[disabled] { opacity: .5; }
+      .rp-badge { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #ff526a; color: #fff; font-size: 12px; font-weight: 800; line-height: 20px; text-align: center; pointer-events: none; }
+      .rp-confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+      .rp-conf { position: absolute; top: 40%; left: 50%; width: 8px; height: 12px; border-radius: 2px; opacity: 0; animation: rp-conf 1.2s ease-out forwards; }
+      @keyframes rp-conf { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); } }
+      .rp-glow { animation: rp-glow 1s ease-out 1; }
+      @keyframes rp-glow { 0% { box-shadow: 0 0 0 0 rgba(46,213,115,.8); } 100% { box-shadow: 0 0 0 28px rgba(46,213,115,0); } }
+      .rp-pop { position: absolute; left: 50%; top: 30%; transform: translateX(-50%); font-weight: 900; font-size: 1.6rem; color: #ffd84d; text-shadow: 0 2px 0 #1b1030; pointer-events: none; animation: rp-pop 1.1s ease-out forwards; }
+      @keyframes rp-pop { 0% { opacity: 0; transform: translate(-50%, 10px) scale(.6); } 25% { opacity: 1; transform: translate(-50%, 0) scale(1.15); } 100% { opacity: 0; transform: translate(-50%, -30px) scale(1); } }
+      @media (prefers-reduced-motion: reduce) { .rp-rope { transition: none; } .rp-conf, .rp-pop, .rp-glow { animation: none; } .rp-conf { display: none; } .rp-pop { opacity: 1; } }
     </style>
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
         <h1 class="mb-2">Rope Untangle</h1>
         <p class="text-muted mb-4">The ropes are in a knot. Drag the pins around until no two ropes cross. Crossing ropes glow red and dashed, and turn green when the tangle is solved. Every level is a freshly shuffled planar puzzle that always has a solution.</p>
 
-        <div class="card p-3 border rounded-4 mb-3 rp-wrap">
+        <div class="card p-3 border rounded-4 mb-3 rp-wrap rp-card" id="rp-card">
           <canvas id="game-canvas" width="600" height="400" hidden aria-hidden="true"></canvas>
           <div class="rp-stats mb-2">
             <span>Level: <span id="rp-level">1</span></span>
@@ -2293,6 +2304,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
             <g id="rp-pins"></g>
           </svg>
           <p id="rp-status" class="rp-status mt-2 mb-0" role="status" aria-live="polite">Press Start to begin.</p>
+          <div id="rp-confetti" class="rp-confetti" aria-hidden="true"></div>
         </div>
 
         <div class="rp-controls mb-4">
@@ -2301,7 +2313,8 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           </button>
           <button id="game-start" class="btn btn-success" type="button">Start</button>
           <button id="game-reset" class="btn btn-outline-danger" type="button">Restart</button>
-          <button id="rp-hint" class="btn btn-outline-info" type="button">Hint</button>
+          <button id="rp-undo" class="btn btn-outline-warning rp-boost" type="button" aria-label="Undo last move"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg><span class="rp-badge" id="rp-undo-n">3</span></button>
+          <button id="rp-hint" class="btn btn-outline-info rp-boost" type="button" aria-label="Hint"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z"/></svg><span class="rp-badge" id="rp-hint-n">3</span></button>
           <button id="rp-next" class="btn btn-outline-secondary" type="button" aria-label="Next level">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
           </button>
@@ -2325,6 +2338,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       (function () {
         "use strict";
         var SLUG = "rope-untangle", SIZE = 300, PAD = 14, MINSEP = 18;
+        var K_LVL2 = "bt_level_rope-untangle", K_BOOST = "bt_boost_rope-untangle";
         var K_LEVEL = "bt_arcade_rope_level", K_UNLOCK = "bt_arcade_rope_unlocked", K_MOVES = "bt_arcade_rope_moves", K_HI = "bt_arcade_hi_" + SLUG;
 
         // CORE_START
@@ -2431,7 +2445,40 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         function loadMoves() { try { return JSON.parse(localStorage.getItem(K_MOVES)) || {}; } catch (e) { return {}; } }
         function sfx(n) { try { window.BTGames && BTGames.sfx && BTGames.sfx(n); } catch (e) {} }
 
-        var level = Math.max(1, load(K_LEVEL, 1)), unlocked = Math.max(level, load(K_UNLOCK, 1));
+        var level = Math.max(1, load(K_LVL2, load(K_LEVEL, 1))), unlocked = Math.max(level, load(K_UNLOCK, 1));
+        var boost = { undo: 3, hint: 3 }, history = [];
+        try { var bs = JSON.parse(localStorage.getItem(K_BOOST)); if (bs && typeof bs === "object") { boost.undo = Math.max(0, bs.undo | 0); boost.hint = Math.max(0, bs.hint | 0); } else { localStorage.setItem(K_BOOST, JSON.stringify(boost)); } } catch (e) {}
+        function saveBoost() { try { localStorage.setItem(K_BOOST, JSON.stringify(boost)); } catch (e) {} }
+        function boostUi() {
+          document.getElementById("rp-undo-n").textContent = boost.undo;
+          document.getElementById("rp-hint-n").textContent = boost.hint;
+          document.getElementById("rp-undo").setAttribute("aria-label", "Undo last move, " + boost.undo + " left");
+          document.getElementById("rp-hint").setAttribute("aria-label", "Hint, " + boost.hint + " left");
+        }
+        function snap() { history.push(pts.map(function (p) { return { x: p.x, y: p.y }; })); if (history.length > 50) history.shift(); }
+        function refill(kind) {
+          if (window.BTRewards && BTRewards.offer) {
+            BTRewards.offer({ reason: "rope-" + kind, label: "get 3 " + kind + "s", onReward: function () { boost[kind] += 3; saveBoost(); boostUi(); setStatus("Booster refilled: +3 " + kind + "."); } });
+          } else { setStatus("No " + kind + " boosters left."); }
+        }
+        function celebrate(s) {
+          var box = document.getElementById("rp-confetti"), card = document.getElementById("rp-card");
+          var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+          var pop = document.createElement("div"); pop.className = "rp-pop"; pop.textContent = "+" + (s * 100) + " Level " + level + " clear!";
+          box.appendChild(pop); setTimeout(function () { if (pop.parentNode) pop.parentNode.removeChild(pop); }, 1300);
+          if (reduce) return;
+          card.classList.add("rp-glow"); setTimeout(function () { card.classList.remove("rp-glow"); }, 1100);
+          var cols = ["#ff526a", "#ffd84d", "#4cc2ff", "#2ed573", "#c084fc"];
+          for (var i = 0; i < 28; i++) {
+            var c = document.createElement("i"); c.className = "rp-conf";
+            c.style.background = cols[i % cols.length];
+            c.style.setProperty("--dx", (Math.random() * 360 - 180).toFixed(0) + "px");
+            c.style.setProperty("--dy", (Math.random() * 260 - 120).toFixed(0) + "px");
+            c.style.setProperty("--rot", (Math.random() * 720 - 360).toFixed(0) + "deg");
+            box.appendChild(c);
+          }
+          setTimeout(function () { box.querySelectorAll(".rp-conf").forEach(function (n) { n.remove(); }); }, 1400);
+        }
         var lv, pts, startPts, moves, solved, crossings = [], ropeEls = [], pinEls = [], drag = null, lastKeyPin = -1, lastKeyT = 0, prevCount = 0;
 
         function setStatus(html, win) { elStatus.innerHTML = html; elStatus.className = "rp-status mt-2 mb-0" + (win ? " win" : ""); }
@@ -2486,11 +2533,11 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           lv = makeLevel(level);
           if (fresh || !startPts) startPts = shuffleLayout(lv, Math.random);
           pts = startPts.map(function (p) { return { x: p.x, y: p.y }; });
-          moves = 0; solved = false; drag = null; prevCount = 99;
+          moves = 0; solved = false; drag = null; prevCount = 99; history = [];
           build(); render(); refreshHud();
           prevCount = crossings.length;
           setStatus("Drag the pins so that no ropes cross.");
-          save(K_LEVEL, level);
+          save(K_LEVEL, level); save(K_LVL2, level); boostUi();
         }
         function startLevel() { startPts = null; begin(true); sfx("start"); }
         function restart() { begin(false); sfx("click"); }
@@ -2509,7 +2556,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           if (cleared > load(K_HI, 0)) save(K_HI, cleared);
           refreshHud(); render();
           setStatus("Untangled! Level " + level + " cleared in " + moves + " move" + (moves === 1 ? "" : "s") + ". " + starSvg(s >= 1) + starSvg(s >= 2) + starSvg(s >= 3) + " Press the next-level arrow to continue.", true);
-          sfx("clear");
+          sfx("clear"); celebrate(s);
         }
 
         function toBoard(ev) {
@@ -2536,7 +2583,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           if (!g) return;
           ev.preventDefault();
           var i = +g.getAttribute("data-i"), p = toBoard(ev);
-          drag = { i: i, id: ev.pointerId, dx: pts[i].x - p.x, dy: pts[i].y - p.y, moved: false };
+          drag = { i: i, id: ev.pointerId, dx: pts[i].x - p.x, dy: pts[i].y - p.y, moved: false, before: pts.map(function (q) { return { x: q.x, y: q.y }; }) };
           try { board.setPointerCapture(ev.pointerId); } catch (e) {}
           clearHint(); g.focus({ preventScroll: true }); render(); sfx("hold");
         });
@@ -2550,7 +2597,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           if (!drag || ev.pointerId !== drag.id) return;
           var d = drag; drag = null;
           try { board.releasePointerCapture(ev.pointerId); } catch (e) {}
-          if (d.moved) { moves++; sfx("drop"); }
+          if (d.moved) { moves++; history.push(d.before); if (history.length > 50) history.shift(); sfx("drop"); }
           render(); checkWin();
         }
         board.addEventListener("pointerup", endDrag);
@@ -2567,8 +2614,9 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           ev.preventDefault();
           var i = +g.getAttribute("data-i"), now = Date.now();
           clearHint();
+          var before = pts.map(function (q) { return { x: q.x, y: q.y }; });
           if (place(i, pts[i].x + dx, pts[i].y + dy)) {
-            if (lastKeyPin !== i || now - lastKeyT > 700) moves++;
+            if (lastKeyPin !== i || now - lastKeyT > 700) { moves++; history.push(before); if (history.length > 50) history.shift(); }
             lastKeyPin = i; lastKeyT = now;
             render(); sfx("move"); checkWin();
           }
@@ -2576,13 +2624,23 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
 
         document.getElementById("rp-hint").addEventListener("click", function () {
           if (solved) return;
+          if (boost.hint <= 0) { refill("hint"); return; }
           render();
           var cnt = [], i, best = -1, bi = -1;
           for (i = 0; i < lv.n; i++) cnt.push(0);
           crossings.forEach(function (p) { [p[0], p[1]].forEach(function (k) { cnt[lv.edges[k][0]]++; cnt[lv.edges[k][1]]++; }); });
           for (i = 0; i < lv.n; i++) if (cnt[i] > best) { best = cnt[i]; bi = i; }
           clearHint();
-          if (bi >= 0 && best > 0) { pinEls[bi].classList.add("hint"); setStatus("Hint: try moving the highlighted pin; it touches the most crossing ropes."); sfx("click"); }
+          if (bi >= 0 && best > 0) { boost.hint--; saveBoost(); boostUi(); pinEls[bi].classList.add("hint"); setStatus("Hint: try moving the highlighted pin; it touches the most crossing ropes."); sfx("click"); }
+        });
+        document.getElementById("rp-undo").addEventListener("click", function () {
+          if (solved) return;
+          if (boost.undo <= 0) { refill("undo"); return; }
+          if (!history.length) { setStatus("Nothing to undo yet."); return; }
+          pts = history.pop(); boost.undo--; saveBoost(); boostUi();
+          if (moves > 0) moves--;
+          clearHint(); prevCount = 99; render(); prevCount = crossings.length; sfx("click");
+          setStatus("Last move undone.");
         });
         document.getElementById("game-start").addEventListener("click", function () { startLevel(); document.getElementById("game-start").textContent = "New Tangle"; });
         document.getElementById("game-reset").addEventListener("click", restart);

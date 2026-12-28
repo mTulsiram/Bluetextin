@@ -2278,6 +2278,17 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       @keyframes tcPulse { from { transform: scale(1); } to { transform: scale(1.06); } }
       @keyframes tcShake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
       @media (prefers-reduced-motion: reduce) { .tc-tile, .tc-tile.hint, .tc-tile.bad { animation: none; transition: none; } }
+      .tc-lvl { display: inline-block; padding: .1rem .7rem; border-radius: 999px; background: linear-gradient(135deg,#ffd84d,#ff9f43); color: #1b1030; font-weight: 900; }
+      .tc-controls .tc-boost { position: relative; }
+      .tc-controls .tc-boost:disabled { opacity: .5; }
+      .tc-controls .tc-boost.zero { border-style: dashed; }
+      .tc-confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1050; }
+      .tc-confetti i { position: absolute; top: -12px; width: 9px; height: 14px; border-radius: 2px; animation: tcFall 1.6s ease-in forwards; }
+      .tc-pop { position: absolute; left: 50%; top: 40%; transform: translate(-50%,0); font-weight: 900; font-size: 1.6rem; color: #ffd84d; text-shadow: 0 2px 0 #1b1030, 0 0 8px rgba(255,216,77,.8); pointer-events: none; animation: tcPop .9s ease-out forwards; }
+      .tc-board.glow { box-shadow: 0 0 28px rgba(46,160,67,.8); }
+      @keyframes tcFall { to { transform: translate(var(--dx), 105vh) rotate(720deg); opacity: .9; } }
+      @keyframes tcPop { to { transform: translate(-50%,-50px); opacity: 0; } }
+      @media (prefers-reduced-motion: reduce) { .tc-confetti, .tc-pop { display: none; } }
       @media (max-width: 400px) { .tc-board { padding: 10px; gap: 3px; } }
     </style>
     <div class="row justify-content-center">
@@ -2288,7 +2299,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         <div class="card p-3 border rounded-4 mb-3 tc-wrap">
           <canvas id="game-canvas" width="600" height="400" hidden aria-hidden="true"></canvas>
           <div class="tc-stats mb-2">
-            <span>Level: <span id="tc-level">1</span></span>
+            <span class="tc-lvl" aria-label="Current level">Level <span id="tc-level">1</span></span>
             <span>Time: <span id="tc-time">0:00</span></span>
             <span>Score: <span id="tc-score">0</span></span>
             <span>Best: <span id="tc-best">0</span></span>
@@ -2303,11 +2314,15 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         <div class="tc-controls mb-4">
           <button id="game-start" class="btn btn-success" type="button">Start</button>
           <button id="game-reset" class="btn btn-outline-danger" type="button">Restart Level</button>
-          <button id="tc-hint" class="btn btn-outline-info" type="button">
+          <button id="tc-hint" class="btn btn-outline-info tc-boost" type="button" aria-label="Hint">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.400 1 2.500h6c0-1.100.3-1.800 1-2.500A6 6 0 0 0 12 3z"/></svg>
             Hint <span id="tc-hints">(3)</span>
           </button>
-          <button id="tc-shuffle" class="btn btn-outline-warning" type="button">
+          <button id="tc-undo" class="btn btn-outline-secondary tc-boost" type="button" aria-label="Undo last match">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
+            Undo <span id="tc-undos">(3)</span>
+          </button>
+          <button id="tc-shuffle" class="btn btn-outline-warning tc-boost" type="button" aria-label="Shuffle tiles">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
             Shuffle <span id="tc-shuffles">(3)</span>
           </button>
@@ -2457,19 +2472,46 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         // PURE_END
 
         // ---- DOM / game state ----
-        var KEY_LEVEL = "bt_arcade_tile-connect_level", KEY_HI = "bt_arcade_hi_tile-connect";
+        var KEY_LEVEL = "bt_level_tile-connect", KEY_OLD_LEVEL = "bt_arcade_tile-connect_level", KEY_BOOST = "bt_boost_tile-connect", KEY_HI = "bt_arcade_hi_tile-connect";
         var boardEl = document.getElementById("tc-board"), pathEl = document.getElementById("tc-path");
         var statusEl = document.getElementById("tc-status"), levelEl = document.getElementById("tc-level");
         var timeEl = document.getElementById("tc-time"), scoreEl = document.getElementById("tc-score"), bestEl = document.getElementById("tc-best");
         var barEl = document.getElementById("tc-bar"), startBtn = document.getElementById("game-start");
         var hintBtn = document.getElementById("tc-hint"), shufBtn = document.getElementById("tc-shuffle");
+        var undoBtn = document.getElementById("tc-undo"), undosEl = document.getElementById("tc-undos");
         var hintsEl = document.getElementById("tc-hints"), shufsEl = document.getElementById("tc-shuffles");
         var level = 1, spec, W, H, grid, tiles = [], sel = -1, focusIdx = -1, score = 0, levelStartScore = 0, hi = 0;
-        var left = 0, total = 0, timer = null, lastTick = 0, state = "idle", combo = 0, lastMatch = 0, hints = 3, shuffles = 3, pathTimer = 0;
+        var left = 0, total = 0, timer = null, lastTick = 0, state = "idle", combo = 0, lastMatch = 0, hints = 3, shuffles = 3, undos = 3, pathTimer = 0, lastMove = null;
 
         function sfx(n) { try { window.BTGames && window.BTGames.sfx && window.BTGames.sfx(n); } catch (e) {} }
         function store(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
         function load(k) { try { return parseInt(localStorage.getItem(k), 10) || 0; } catch (e) { return 0; } }
+        function saveBoost() { store(KEY_BOOST, JSON.stringify({ hint: hints, shuffle: shuffles, undo: undos })); }
+        function loadBoost() {
+          try { var o = JSON.parse(localStorage.getItem(KEY_BOOST)); if (o) { hints = Math.max(0, o.hint | 0); shuffles = Math.max(0, o.shuffle | 0); undos = Math.max(0, o.undo | 0); } } catch (e) {}
+        }
+        function confetti() {
+          if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          var box = document.createElement("div"); box.className = "tc-confetti"; box.setAttribute("aria-hidden", "true");
+          var cols = ["#ff6b81", "#4cc2ff", "#ffd84d", "#2ed573", "#b388ff", "#ff9f43"];
+          for (var i = 0; i < 40; i++) { var p = document.createElement("i"); p.style.left = Math.random() * 100 + "%"; p.style.background = cols[i % cols.length]; p.style.setProperty("--dx", (Math.random() * 160 - 80) + "px"); p.style.animationDelay = Math.random() * 0.4 + "s"; box.appendChild(p); }
+          document.body.appendChild(box); boardEl.classList.add("glow");
+          setTimeout(function () { box.remove(); boardEl.classList.remove("glow"); }, 2200);
+        }
+        function scorePop(txt) {
+          if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          var host = boardEl.parentNode, el = document.createElement("div"); el.className = "tc-pop"; el.textContent = txt; el.setAttribute("aria-hidden", "true");
+          host.style.position = "relative"; host.appendChild(el); setTimeout(function () { el.remove(); }, 950);
+        }
+        function boostEmpty(kind, label) {
+          sfx("click");
+          if (window.BTRewards && BTRewards.offer) {
+            BTRewards.offer({ reason: "tile-connect-" + kind, label: "get 3 " + label + " boosters", onReward: function () {
+              if (kind === "hint") hints += 3; else if (kind === "shuffle") shuffles += 3; else undos += 3;
+              saveBoost(); updateHud(); say("Reward earned: +3 " + label + ".");
+            } });
+          } else say("No " + label + " boosters left.");
+        }
         function say(msg, cls) { statusEl.textContent = msg; statusEl.className = "tc-status mt-2 mb-0" + (cls ? " " + cls : ""); }
         function fmt(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
         function svgFor(type) {
@@ -2477,7 +2519,8 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         }
         function updateHud() {
           levelEl.textContent = level; scoreEl.textContent = score; bestEl.textContent = hi;
-          hintsEl.textContent = "(" + hints + ")"; shufsEl.textContent = "(" + shuffles + ")";
+          hintsEl.textContent = "(" + hints + ")"; shufsEl.textContent = "(" + shuffles + ")"; undosEl.textContent = "(" + undos + ")";
+          hintBtn.classList.toggle("zero", hints <= 0); shufBtn.classList.toggle("zero", shuffles <= 0); undoBtn.classList.toggle("zero", undos <= 0);
           timeEl.textContent = fmt(left);
           var pct = total ? Math.max(0, left / total) * 100 : 100;
           barEl.style.width = pct + "%"; barEl.style.background = pct > 50 ? "#2ea043" : pct > 20 ? "#f59e0b" : "#ff526a";
@@ -2531,7 +2574,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         }
         function beginLevel(lv, keepScore) {
           level = lv; spec = levelSpec(level); W = spec.cols + 2; H = spec.rows + 2;
-          grid = makeLevel(level); total = left = spec.secs; hints = 3; shuffles = 3; combo = 0; lastMatch = 0;
+          grid = makeLevel(level); total = left = spec.secs; combo = 0; lastMatch = 0; lastMove = null;
           if (!keepScore) score = levelStartScore; else levelStartScore = score;
           pathEl.innerHTML = ""; buildBoard(); renderTiles(); updateHud(); store(KEY_LEVEL, level);
         }
@@ -2555,7 +2598,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           state = "won"; stopTimer();
           var bonus = Math.round(left) * 2; score += bonus;
           var best = score > hi; if (best) { hi = score; store(KEY_HI, hi); }
-          level += 1; store(KEY_LEVEL, level); levelStartScore = score;
+          level += 1; store(KEY_LEVEL, level); levelStartScore = score; confetti(); scorePop("+" + bonus);
           startBtn.textContent = "Next Level"; updateHud(); sfx("level");
           say("Level cleared! Time bonus +" + bonus + ". Score " + score + (best ? " (new best)." : ".") + " Press Next Level.", "win");
         }
@@ -2575,7 +2618,8 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           if (path) {
             drawPath(path);
             var now = Date.now(); combo = (now - lastMatch < 5000) ? Math.min(5, combo + 1) : 0; lastMatch = now;
-            score += 10 + combo * 2;
+            var gain = 10 + combo * 2; score += gain; scorePop("+" + gain);
+            lastMove = { a: sel, b: idx, t: grid[sel], gain: gain };
             grid[sel] = 0; grid[idx] = 0; sel = -1; renderTiles(); sfx("clear");
             if (!remaining(grid)) { win(); }
             else { if (!ensureMoves()) say("Matched! " + remaining(grid) + " tiles left" + (combo ? " (combo x" + (combo + 1) + ")." : ".")); }
@@ -2590,19 +2634,27 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         }
         function doHint() {
           if (state !== "playing") { say("Press Start first."); return; }
-          if (hints <= 0) { say("No hints left on this level."); return; }
+          if (hints <= 0) { boostEmpty("hint", "hint"); return; }
           var m = allMoves(grid, W, H, true);
           if (!m.length) { ensureMoves(); return; }
-          hints--; left = Math.max(1, left - 5); clearHints();
+          hints--; saveBoost(); left = Math.max(1, left - 5); clearHints(); sfx("click");
           tiles[m[0][0]].classList.add("hint"); tiles[m[0][1]].classList.add("hint"); sfx("hold");
           say("Hint: try the two highlighted tiles (-5 seconds)."); updateHud();
         }
         function doShuffle() {
           if (state !== "playing") { say("Press Start first."); return; }
-          if (shuffles <= 0) { say("No shuffles left on this level."); return; }
-          shuffles--; left = Math.max(1, left - 10); sel = -1;
+          if (shuffles <= 0) { boostEmpty("shuffle", "shuffle"); return; }
+          shuffles--; saveBoost(); lastMove = null; sfx("click"); left = Math.max(1, left - 10); sel = -1;
           grid = shuffleRemaining(grid, W, H); rebuildTypes(); renderTiles(); sfx("move");
           say("Tiles shuffled (-10 seconds)."); updateHud();
+        }
+        function doUndo() {
+          if (state !== "playing") { say("Press Start first."); return; }
+          if (undos <= 0) { boostEmpty("undo", "undo"); return; }
+          if (!lastMove) { say("Nothing to undo."); return; }
+          undos--; saveBoost(); sfx("click");
+          grid[lastMove.a] = lastMove.t; grid[lastMove.b] = lastMove.t; score = Math.max(0, score - lastMove.gain); lastMove = null; sel = -1;
+          renderTiles(); say("Last match undone."); updateHud();
         }
         function restartLevel() {
           stopTimer(); state = "idle"; combo = 0; score = levelStartScore;
@@ -2640,9 +2692,11 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         document.getElementById("game-reset").addEventListener("click", restartLevel);
         hintBtn.addEventListener("click", doHint);
         shufBtn.addEventListener("click", doShuffle);
+        undoBtn.addEventListener("click", doUndo);
         document.addEventListener("visibilitychange", function () { lastTick = Date.now(); });
 
-        hi = load(KEY_HI); level = Math.max(1, load(KEY_LEVEL));
+        hi = load(KEY_HI); level = Math.max(1, load(KEY_LEVEL) || load(KEY_OLD_LEVEL)); loadBoost();
+        if (!localStorage.getItem(KEY_BOOST)) saveBoost();
         beginLevel(level, true);
         say(level > 1 ? "Welcome back. Press Start to play level " + level + "." : "Press Start to begin.");
       })();

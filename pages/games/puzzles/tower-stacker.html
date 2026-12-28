@@ -2264,6 +2264,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         <div class="ts-stats mb-3" aria-live="polite">
           <span>Height: <strong id="ts-score">0</strong></span>
           <span>Perfect drops: <strong id="ts-perfect">0</strong></span>
+          <span>Level <strong id="ts-level">1</strong></span>
           <span>Best: <strong id="ts-best">0</strong></span>
         </div>
         <p id="ts-status" class="mb-3" role="status">Press Start Game to begin.</p>
@@ -2291,6 +2292,9 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
     <style>
       .ts-stats { display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap; }
       #ts-status { font-weight: 600; min-height: 1.5em; }
+      .ts-conf { position: fixed; width: 8px; height: 12px; border-radius: 2px; pointer-events: none; z-index: 9999; animation: ts-conf-fly 1s ease-out forwards; }
+      @keyframes ts-conf-fly { to { transform: translate(var(--dx), var(--dy)) rotate(540deg); opacity: 0; } }
+      @media (prefers-reduced-motion: reduce) { .ts-conf { display: none; } }
     </style>
     <script>
       (function () {
@@ -2328,6 +2332,24 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         var best = 0;
         try { best = parseInt(localStorage.getItem("ts-best") || "0", 10) || 0; } catch (e) {}
         elBest.textContent = best;
+        var elLevel = document.getElementById("ts-level");
+        var LV_KEY = "bt_level_tower-stacker", LV_STEP = 10, maxLevel = 1;
+        try { maxLevel = parseInt(localStorage.getItem(LV_KEY) || "1", 10) || 1; } catch (e) {}
+        function levelOf(h) { return Math.floor(h / LV_STEP) + 1; }
+        function confetti() {
+          if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          var r = canvas.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 3;
+          for (var i = 0; i < 24; i++) {
+            var n = document.createElement("span"), a = Math.random() * 6.283, d = 60 + Math.random() * 120;
+            n.className = "ts-conf";
+            n.style.left = cx + "px"; n.style.top = cy + "px";
+            n.style.background = "hsl(" + Math.floor(Math.random() * 360) + ",85%,60%)";
+            n.style.setProperty("--dx", Math.cos(a) * d + "px");
+            n.style.setProperty("--dy", Math.sin(a) * d + 60 + "px");
+            document.body.appendChild(n);
+            setTimeout((function (x) { return function () { x.remove(); }; })(n), 1100);
+          }
+        }
 
         var stack, cur, dir, state, perfects, debris, raf, camY;
         function hue(i) { return (200 + i * 17) % 360; }
@@ -2343,6 +2365,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           elScore.textContent = stack.length - 1;
           elPerf.textContent = perfects;
           elBest.textContent = best;
+          elLevel.textContent = levelOf(stack.length - 1);
         }
         function start() {
           reset(); state = "play";
@@ -2371,7 +2394,13 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           stack.push({ x: r.x, w: r.w });
           cur = { x: dir > 0 ? 0 : W - r.w, w: r.w };
           update();
-          elStatus.textContent = r.perfect ? "Perfect drop!" : "Trimmed " + Math.round(r.cut) + " px.";
+          var lv = levelOf(stack.length - 1);
+          if (lv > levelOf(stack.length - 2)) {
+            confetti();
+            if (window.BTGames && BTGames.sfx) BTGames.sfx("win");
+            if (lv > maxLevel) { maxLevel = lv; try { localStorage.setItem(LV_KEY, String(lv)); } catch (e) {} }
+          }
+          elStatus.textContent = lv > levelOf(stack.length - 2) ? "Level " + lv + "! Faster now." : r.perfect ? "Perfect drop!" : "Trimmed " + Math.round(r.cut) + " px.";
         }
         function loop() {
           raf = requestAnimationFrame(loop);

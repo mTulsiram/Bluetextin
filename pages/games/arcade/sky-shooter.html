@@ -2261,24 +2261,43 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       .ss-controls { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem; align-items: center; }
       .ss-controls .btn { min-width: 96px; min-height: 48px; }
       .ss-howto { text-align: left; }
+      .ss-boost { display: flex; justify-content: center; gap: .9rem; }
+      .ss-bbtn { position: relative; width: 52px; height: 52px; min-width: 44px; min-height: 44px; border-radius: 50%; border: 3px solid #1b1030; background: linear-gradient(160deg,#5ad1ff,#2a6cff); color: #fff; display: inline-flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; box-shadow: 0 3px 0 #1b1030; }
+      .ss-bbtn.ss-bomb { background: linear-gradient(160deg,#ffb347,#ff4f6d); }
+      .ss-bbtn svg { width: 26px; height: 26px; }
+      .ss-bbtn:focus-visible { outline: 3px solid #facc15; outline-offset: 2px; }
+      .ss-bbtn:active { transform: translateY(2px); box-shadow: 0 1px 0 #1b1030; }
+      .ss-bbtn[disabled] { opacity: .45; cursor: not-allowed; }
+      .ss-bcount { position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; background: #facc15; color: #1b1030; border: 2px solid #1b1030; font: 900 12px/18px system-ui,sans-serif; text-align: center; }
+      .ss-confetti { position: absolute; left: 0; right: 0; top: 0; height: 0; pointer-events: none; overflow: visible; z-index: 5; }
+      .ss-confetti i { position: absolute; top: 40px; width: 8px; height: 12px; border-radius: 2px; animation: ss-fall 1.4s ease-out forwards; }
+      .ss-pop { position: absolute; left: 50%; top: 38%; transform: translateX(-50%); pointer-events: none; font: 900 28px system-ui,sans-serif; color: #facc15; text-shadow: 0 2px 0 #1b1030, 0 0 12px rgba(250,204,21,.7); animation: ss-pop 1.1s ease-out forwards; z-index: 5; }
+      @keyframes ss-fall { 0% { transform: translate(0,0) rotate(0); opacity: 1; } 100% { transform: translate(var(--dx), 360px) rotate(540deg); opacity: 0; } }
+      @keyframes ss-pop { 0% { transform: translate(-50%,10px) scale(.6); opacity: 0; } 25% { transform: translate(-50%,0) scale(1.15); opacity: 1; } 100% { transform: translate(-50%,-40px) scale(1); opacity: 0; } }
+      @media (prefers-reduced-motion: reduce) { .ss-confetti i, .ss-pop { animation: none; opacity: 0; } .ss-bbtn:active { transform: none; } }
     </style>
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
         <h1 class="mb-2">Sky Shooter</h1>
         <p class="text-muted mb-4">Fly a lone fighter through waves of enemy craft. Your guns fire on their own, so focus on dodging, grabbing power-ups and taking down a boss every fourth wave.</p>
 
-        <div class="card p-3 border rounded-4 mb-3 ss-wrap">
+        <div class="card p-3 border rounded-4 mb-3 ss-wrap" style="position:relative">
           <canvas id="game-canvas" width="600" height="400" hidden aria-hidden="true"></canvas>
           <div class="ss-stats mb-2">
             <span>Score: <span id="ss-score">0</span></span>
             <span>Best: <span id="ss-best">-</span></span>
             <span>Lives: <span id="ss-lives">3</span></span>
             <span>Wave: <span id="ss-wave">-</span></span>
+            <span>Level <span id="ss-level">1</span></span>
           </div>
           <canvas id="ss-canvas" width="360" height="560" tabindex="0" role="img" aria-label="Sky Shooter play area. Drag, or use arrow keys or WASD, to fly your plane."></canvas>
           <p id="ss-status" class="ss-status mt-2 mb-0" role="status" aria-live="polite">Press Start to take off.</p>
         </div>
 
+        <div class="ss-boost mb-3" role="group" aria-label="Boosters">
+          <button id="ss-b-shield" class="ss-bbtn" type="button" aria-label="Shield booster, 6 seconds of protection. Key 1."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg><span class="ss-bcount" id="ss-c-shield" aria-hidden="true">3</span></button>
+          <button id="ss-b-bomb" class="ss-bbtn ss-bomb" type="button" aria-label="Bomb booster, clears enemy shots and damages enemies. Key 2."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="14" r="6.5"/><path d="M15.5 9.5L18 7M18 7l2-1M18 7l1 2M18 3v1"/></svg><span class="ss-bcount" id="ss-c-bomb" aria-hidden="true">3</span></button>
+        </div>
         <div class="ss-controls mb-4">
           <button id="game-start" class="btn btn-success" type="button">Start</button>
           <button id="game-reset" class="btn btn-outline-danger" type="button">Restart</button>
@@ -2513,6 +2532,46 @@ var elScore = document.getElementById("ss-score"), elBest = document.getElementB
 function load(k) { try { return parseInt(localStorage.getItem(k), 10) || 0; } catch (e) { return 0; } }
 function save(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
 var best = load(KEY_HI), bestWave = load(KEY_WAVE);
+var KEY_LVL = "bt_level_sky-shooter", KEY_BOOST = "bt_boost_sky-shooter";
+var maxLevel = Math.max(1, load(KEY_LVL));
+var boost = { shield: 3, bomb: 3 };
+try { var bj = JSON.parse(localStorage.getItem(KEY_BOOST)); if (bj) { boost.shield = Math.max(0, bj.shield | 0); boost.bomb = Math.max(0, bj.bomb | 0); } } catch (e) {}
+function saveBoost() { try { localStorage.setItem(KEY_BOOST, JSON.stringify(boost)); } catch (e) {} }
+var elLevel = document.getElementById("ss-level"), wrapEl = cv.parentNode;
+var bBtn = { shield: document.getElementById("ss-b-shield"), bomb: document.getElementById("ss-b-bomb") };
+var bCnt = { shield: document.getElementById("ss-c-shield"), bomb: document.getElementById("ss-c-bomb") };
+var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+function boostUI() { for (var k in bBtn) { bCnt[k].textContent = boost[k]; bBtn[k].setAttribute("aria-label", (k === "shield" ? "Shield booster, " : "Bomb booster, ") + boost[k] + " left" + (boost[k] ? "" : ", tap to watch an ad for one more")); } }
+var shownBoss = 0;
+function curLevel() { return 1 + S.bossesDown; }
+function popText(t) { if (reduced) return; var d = document.createElement("div"); d.className = "ss-pop"; d.textContent = t; wrapEl.appendChild(d); setTimeout(function () { if (d.parentNode) d.parentNode.removeChild(d); }, 1200); }
+function confetti() {
+  if (reduced) return;
+  var box = document.createElement("div"); box.className = "ss-confetti"; var cols = ["#facc15", "#ff4f6d", "#5ad1ff", "#7cf29a", "#c084fc"];
+  for (var i = 0; i < 36; i++) { var p = document.createElement("i"); p.style.left = (10 + Math.random() * 80) + "%"; p.style.background = cols[i % 5]; p.style.setProperty("--dx", (Math.random() * 160 - 80) + "px"); p.style.animationDelay = (Math.random() * 0.25) + "s"; box.appendChild(p); }
+  wrapEl.appendChild(box); setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 1900);
+}
+function useBoost(k) {
+  if (mode !== "run") { say("Start the game to use boosters."); return; }
+  if (boost[k] <= 0) {
+    if (window.BTRewards && BTRewards.offer) {
+      setPause(true);
+      BTRewards.offer({ reason: "booster-" + k, label: "get a free " + k + " booster", onReward: function () { boost[k] += 1; saveBoost(); boostUI(); say("Booster added. Resume to use it."); } });
+    }
+    return;
+  }
+  boost[k]--; saveBoost(); boostUI(); sfx("click");
+  if (k === "shield") { S.shield = 6; say("Shield on."); }
+  else {
+    for (var i = 0; i < S.en.length; i++) { var e = S.en[i]; if (e.dead) continue; if (e.type === "boss") { e.hp -= 10; e.flash = 0.2; addFx(S, e.x, e.y, 12, true); if (e.hp <= 0) killEnemy(S, e); } else killEnemy(S, e); }
+    S.eb = []; popText("BOOM!"); say("Bomb! Enemy shots cleared.");
+  }
+  try { cv.focus({ preventScroll: true }); } catch (x) {}
+}
+bBtn.shield.addEventListener("click", function () { useBoost("shield"); });
+bBtn.bomb.addEventListener("click", function () { useBoost("bomb"); });
+document.addEventListener("keydown", function (e) { if (e.ctrlKey || e.metaKey || e.altKey || /INPUT|SELECT|TEXTAREA/.test((e.target && e.target.tagName) || "")) return; if (e.key === "1") useBoost("shield"); else if (e.key === "2") useBoost("bomb"); });
+boostUI(); elLevel.textContent = maxLevel > 1 ? "1 (best " + maxLevel + ")" : "1";
 var S = newState(), mode = "idle", last = 0, raf = 0, stars = [], keys = {}, drag = null, lastKbd = false, overAt = 0, bannerT = 0, bannerTxt = "";
 for (var si = 0; si < 50; si++) stars.push({ x: Math.random() * W, y: Math.random() * H, z: 0.3 + Math.random() * 0.9 });
 function sfx(n) { try { window.BTGames && BTGames.sfx(n); } catch (e) {} }
@@ -2520,12 +2579,13 @@ function say(t) { elStatus.textContent = t; }
 function shown() { elBest.textContent = best || "-"; }
 var cache = "";
 function hud() {
-  var c = S.score + "|" + S.lives + "|" + S.wave + "|" + best;
+  var c = S.score + "|" + S.lives + "|" + S.wave + "|" + best + "|" + S.bossesDown;
   if (c === cache) return; cache = c;
+  elLevel.textContent = curLevel();
   elScore.textContent = S.score; elLives.textContent = S.lives; elWave.textContent = S.wave || "-"; shown();
 }
 function startGame() {
-  S = newState(); mode = "run"; keys = {}; drag = null; cache = ""; bannerT = 0;
+  S = newState(); shownBoss = 0; mode = "run"; keys = {}; drag = null; cache = ""; bannerT = 0;
   btnPause.disabled = false; btnPause.textContent = "Pause";
   say("Game started. Wave 1 is coming."); sfx("start");
   last = performance.now(); loop(last); cv.focus({ preventScroll: true });
@@ -2552,6 +2612,10 @@ function loop(now) {
   if (dx || dy) { var n = Math.sqrt(dx * dx + dy * dy); movePlayer(S, dx / n * 270 * dt, dy / n * 270 * dt); }
   var wasWave = S.wave;
   step(S, dt);
+  if (S.bossesDown > shownBoss) { shownBoss = S.bossesDown;
+    var lv = curLevel(); popText("Level " + lv + "!"); confetti(); sfx("level"); say("Boss down! Level " + lv + ".");
+    if (lv > maxLevel) { maxLevel = lv; save(KEY_LVL, lv); }
+  }
   for (var i = 0; i < S.events.length; i++) {
     var e = S.events[i]; sfx(e.sfx);
     if (e.msg) { say(e.msg); if (/^Wave|Boss/.test(e.msg)) { bannerTxt = e.msg.replace(/: boss incoming/, " - BOSS"); bannerT = 2; } }

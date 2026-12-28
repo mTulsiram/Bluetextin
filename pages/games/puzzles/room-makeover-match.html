@@ -2284,7 +2284,21 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       .rmm-item small { opacity: .8; }
       .rmm-item.owned { border-color: #2ea043; color: #2ea043; }
       .rmm-howto { text-align: left; }
-      @media (prefers-reduced-motion: reduce) { .rmm-tile, .rmm-room .rmm-new { transition: none; animation: none; } }
+      .rmm-boost { display: flex; justify-content: center; gap: .9rem; margin: .6rem 0 0; }
+      .rmm-bbtn { position: relative; width: 48px; height: 48px; min-width: 44px; min-height: 44px; border-radius: 50%; border: 3px solid #1b1030; background: linear-gradient(160deg, #6fd3ff, #3b82f6); color: #fff; display: inline-flex; align-items: center; justify-content: center; padding: 0; cursor: pointer; box-shadow: 0 3px 0 #1b1030; }
+      .rmm-bbtn.sh { background: linear-gradient(160deg, #ffd84d, #f97316); }
+      .rmm-bbtn svg { width: 24px; height: 24px; }
+      .rmm-bbtn:focus-visible { outline: 3px solid #ffd84d; outline-offset: 2px; }
+      .rmm-bbtn:active { transform: translateY(2px); box-shadow: 0 1px 0 #1b1030; }
+      .rmm-bbtn[disabled] { opacity: .5; cursor: not-allowed; }
+      .rmm-badge { position: absolute; top: -7px; right: -7px; min-width: 22px; height: 22px; padding: 0 4px; box-sizing: border-box; border-radius: 11px; background: #ef4444; color: #fff; border: 2px solid #1b1030; font-size: .75rem; font-weight: 800; line-height: 18px; text-align: center; }
+      .rmm-badge.zero { background: #22c55e; }
+      .rmm-conf { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 2000; }
+      .rmm-conf i { position: absolute; top: -12px; width: 9px; height: 14px; border-radius: 2px; animation: rmmFall 1.6s ease-in forwards; }
+      @keyframes rmmFall { to { transform: translateY(105vh) rotate(540deg); opacity: .9; } }
+      .rmm-pop { position: absolute; left: 50%; top: 40%; transform: translate(-50%, 0); font-weight: 900; font-size: 1.6rem; color: #ffd84d; text-shadow: 0 2px 0 #1b1030, 0 0 8px #1b1030; pointer-events: none; animation: rmmPop 1s ease-out forwards; z-index: 5; }
+      @keyframes rmmPop { from { opacity: 1; transform: translate(-50%, 0) scale(.8); } to { opacity: 0; transform: translate(-50%, -60px) scale(1.2); } }
+      @media (prefers-reduced-motion: reduce) { .rmm-tile, .rmm-room .rmm-new { transition: none; animation: none; } .rmm-conf { display: none; } .rmm-pop { animation: none; opacity: 0; } }
     </style>
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
@@ -2319,6 +2333,10 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
             </div>
             <div class="rmm-bar" aria-hidden="true"><i id="rmm-fill"></i></div>
             <div id="rmm-board" class="rmm-board off" tabindex="0" role="application" aria-label="Match board, 8 by 8. Arrow keys move the cursor, Enter selects a gem, then an arrow key swaps it."></div>
+            <div class="rmm-boost" role="group" aria-label="Boosters">
+              <button type="button" id="rmm-b-hint" class="rmm-bbtn" aria-label="Hint booster: show a matching swap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span class="rmm-badge" id="rmm-hint-n">3</span></button>
+              <button type="button" id="rmm-b-shuffle" class="rmm-bbtn sh" aria-label="Shuffle booster: mix up the gems"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h3c4 0 5 10 9 10h5M3 17h3c1.6 0 2.7-1.6 3.7-3.3M14 8.3C14.6 7.6 15.2 7 16 7h4M17 4l3 3-3 3M17 14l3 3-3 3"/></svg><span class="rmm-badge" id="rmm-shuffle-n">3</span></button>
+            </div>
             <p id="rmm-status" class="rmm-status mt-2 mb-0" role="status" aria-live="polite">Press Start Level to begin.</p>
           </div>
 
@@ -2513,6 +2531,8 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           '</svg>';
 
         // ---- State & persistence ----
+        var LV_KEY = "bt_level_room-makeover-match", BOOST_KEY = "bt_boost_room-makeover-match";
+        var boost = { hint: 3, shuffle: 3 };
         var KEY = "bt_arcade_room_makeover", HI_KEY = "bt_arcade_hi_room-makeover-match";
         var save = { lv: 1, earned: 0, items: [] };
         function load() {
@@ -2523,8 +2543,14 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
               save.items = Array.isArray(o.items) ? o.items.filter(function (x) { return ITEMS.some(function (i) { return i.id === x; }); }) : [];
             }
           } catch (e) {}
+          try { save.lv = Math.max(save.lv, parseInt(localStorage.getItem(LV_KEY), 10) || 1); } catch (e) {}
+          try {
+            var bo = JSON.parse(localStorage.getItem(BOOST_KEY) || "null");
+            if (bo && typeof bo === "object") { boost.hint = Math.max(0, bo.hint | 0); boost.shuffle = Math.max(0, bo.shuffle | 0); }
+          } catch (e) {}
         }
-        function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) {} }
+        function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); localStorage.setItem(LV_KEY, String(save.lv)); } catch (e) {} }
+        function persistBoost() { try { localStorage.setItem(BOOST_KEY, JSON.stringify(boost)); } catch (e) {} }
         function getBest() { try { return parseInt(localStorage.getItem(HI_KEY), 10) || 0; } catch (e) { return 0; } }
         function setBest(v) { try { localStorage.setItem(HI_KEY, String(v)); } catch (e) {} }
         function spent() { var s = 0; ITEMS.forEach(function (i) { if (save.items.indexOf(i.id) >= 0) s += i.cost; }); return s; }
@@ -2660,19 +2686,47 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
             wait(240, function () { cascade(chain + 1); });
           });
         }
+        function reshuffle() {
+          for (var i = 0; i < 100 && (i === 0 || findMatches(g, N).cells.length || !hasMove(g, N)); i++) {
+            var types = g.map(function (t) { return t.t; });
+            for (var k = types.length - 1; k > 0; k--) { var j = Math.floor(Math.random() * (k + 1)), x = types[k]; types[k] = types[j]; types[j] = x; }
+            g.forEach(function (t, n) { t.t = types[n]; });
+          }
+          if (findMatches(g, N).cells.length || !hasMove(g, N)) g = genBoard(N, Math.random, info.kinds, ids);
+          selected = -1; hintIdx = []; drawAll();
+        }
+        function boostUI() {
+          var a = [["hint", "rmm-hint-n"], ["shuffle", "rmm-shuffle-n"]];
+          a.forEach(function (p) { var el = $(p[1]); el.textContent = boost[p[0]] > 0 ? boost[p[0]] : "+"; el.className = "rmm-badge" + (boost[p[0]] > 0 ? "" : " zero"); });
+          $("rmm-hint").textContent = "Hint (" + boost.hint + ")";
+        }
+        function useBoost(kind, act) {
+          if (!playing || busy) { setStatus("Start a level to use boosters."); return; }
+          if (boost[kind] > 0) { if (act() !== false) { boost[kind]--; persistBoost(); boostUI(); sfx("click"); } return; }
+          if (window.BTRewards && typeof BTRewards.offer === "function") {
+            BTRewards.offer({ reason: "booster-" + kind, label: "get 2 free " + kind + " boosters", onReward: function () { boost[kind] += 2; persistBoost(); boostUI(); setStatus("You got 2 " + kind + " boosters!"); } });
+          } else setStatus("No " + kind + " boosters left.");
+        }
+        function doHint() {
+          var h = findHint(g, N); if (!h) { setStatus("No hint available."); return false; }
+          hintIdx = h; mark(); setStatus("Try swapping the two highlighted gems.");
+        }
+        function doShuffle() { reshuffle(); setStatus("Board shuffled."); }
+        function celebrate(s) {
+          var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+          if (reduce) return;
+          var box = document.createElement("div"); box.className = "rmm-conf"; box.setAttribute("aria-hidden", "true");
+          var cols = ["#ef4444", "#3b82f6", "#22c55e", "#facc15", "#a855f7", "#f97316"];
+          for (var i = 0; i < 36; i++) { var c = document.createElement("i"); c.style.left = Math.random() * 100 + "%"; c.style.background = cols[i % 6]; c.style.animationDelay = Math.random() * .5 + "s"; box.appendChild(c); }
+          document.body.appendChild(box); setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 2400);
+          var pop = document.createElement("div"); pop.className = "rmm-pop"; pop.textContent = "+" + s + (s > 1 ? " stars" : " star");
+          boardEl.appendChild(pop); setTimeout(function () { if (pop.parentNode) pop.parentNode.removeChild(pop); }, 1100);
+        }
         function settle() {
           busy = false;
           if (score >= info.target) return finish(true);
           if (moves <= 0) return finish(false);
-          if (!hasMove(g, N)) {
-            for (var i = 0; i < 100 && (findMatches(g, N).cells.length || !hasMove(g, N)); i++) {
-              var types = g.map(function (t) { return t.t; });
-              for (var k = types.length - 1; k > 0; k--) { var j = Math.floor(Math.random() * (k + 1)), x = types[k]; types[k] = types[j]; types[j] = x; }
-              g.forEach(function (t, n) { t.t = types[n]; });
-            }
-            if (findMatches(g, N).cells.length || !hasMove(g, N)) g = genBoard(N, Math.random, info.kinds, ids);
-            drawAll(); setStatus("No moves left, board reshuffled."); return;
-          }
+          if (!hasMove(g, N)) { reshuffle(); setStatus("No moves left, board reshuffled."); return; }
           setStatus(moves + " moves left."); mark();
         }
         function finish(won) {
@@ -2681,7 +2735,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           if (won) {
             var s = starsFor(moves, info.moves); save.earned += s; save.lv++; persist();
             setStatus("Level complete! You earned " + s + " star" + (s > 1 ? "s" : "") + " with " + moves + " moves left. Visit the Room tab to spend them.", "win");
-            startBtn.textContent = "Next Level"; sfx("level");
+            startBtn.textContent = "Next Level"; sfx("level"); celebrate(s);
           } else {
             setStatus("Out of moves. You scored " + score + " of " + info.target + ". Game over for this level, try again.", "lose");
             startBtn.textContent = "Try Again"; sfx("over");
@@ -2744,11 +2798,10 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
 
         startBtn.addEventListener("click", function () { showTab(false); newLevel(); });
         resetBtn.addEventListener("click", function () { if (!playing && startBtn.textContent === "Next Level") { showTab(false); newLevel(); return; } showTab(false); newLevel(); });
-        $("rmm-hint").addEventListener("click", function () {
-          if (!playing || busy) { setStatus("Start a level to get hints."); return; }
-          var h = findHint(g, N); hintIdx = h || []; mark();
-          setStatus(h ? "Try swapping the two highlighted gems." : "No hint available."); sfx("click");
-        });
+        function hintClick() { useBoost("hint", doHint); }
+        $("rmm-hint").addEventListener("click", hintClick);
+        $("rmm-b-hint").addEventListener("click", hintClick);
+        $("rmm-b-shuffle").addEventListener("click", function () { useBoost("shuffle", doShuffle); });
         $("rmm-tab-play").addEventListener("click", function () { showTab(false); });
         $("rmm-tab-room").addEventListener("click", function () { showTab(true); });
 
@@ -2757,7 +2810,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         g = genBoard(N, Math.random, 5, ids); drawAll(); boardEl.classList.add("off");
         if (save.lv > 1 || save.earned) setStatus("Welcome back. Press Start Level " + save.lv + " to continue.");
         startBtn.textContent = save.lv > 1 ? "Start Level" : "Start Level";
-        renderRoom(); hud();
+        renderRoom(); hud(); boostUI(); persist();
       })();
     </script>
   </main>

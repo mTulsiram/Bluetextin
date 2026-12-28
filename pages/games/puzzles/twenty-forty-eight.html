@@ -2262,6 +2262,16 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
             <div class="badge bg-primary fs-6" id="status-badge" aria-live="polite">Join the numbers!</div>
           </div>
           <div class="card-body p-4 text-center">
+            <div class="bt-hud" role="group" aria-label="Level and boosters">
+              <div class="bt-level" id="level-badge" aria-live="polite">Level 1</div>
+              <div class="bt-target" id="level-target">Reach 256</div>
+              <div class="bt-boosts">
+                <button type="button" class="bt-boost" id="undo-btn" aria-label="Undo last move"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg><span class="bt-badge" id="undo-count">3</span></button>
+                <button type="button" class="bt-boost" id="hint-btn" aria-label="Hint: show a good move"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/></svg><span class="bt-badge" id="hint-count">3</span></button>
+              </div>
+            </div>
+            <div class="bt-next-wrap"><button type="button" class="btn btn-warning fw-bold" id="next-level-btn" aria-label="Start next level" hidden>Next Level</button></div>
+            <div class="bt-confetti" id="confetti" aria-hidden="true"></div>
             <div class="d-flex justify-content-center mb-3">
               <div id="grid-container" class="p-3 bg-secondary rounded-3 shadow d-inline-block" style="background-color: #bbada0 !important;">
                 <div class="d-grid gap-2" style="grid-template-columns: repeat(4, 70px); grid-template-rows: repeat(4, 70px);">
@@ -2310,6 +2320,32 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
     </div>
   </main>
 
+  <style>
+    .bt-hud{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin-bottom:14px}
+    .bt-level{background:#7c3aed;color:#fff;font-weight:900;border-radius:999px;padding:8px 16px;min-height:44px;display:inline-flex;align-items:center}
+    .bt-target{font-weight:700;opacity:.85}
+    .bt-boosts{display:flex;gap:10px}
+    .bt-boost{position:relative;width:48px;height:48px;border-radius:50%;border:3px solid #1b1030;background:#ffd23f;color:#1b1030;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+    .bt-boost:disabled{opacity:.45;cursor:not-allowed}
+    .bt-boost:focus-visible,#next-level-btn:focus-visible{outline:3px solid #7c3aed;outline-offset:2px}
+    .bt-badge{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:11px;background:#ef4444;color:#fff;font:800 12px/22px system-ui,sans-serif;text-align:center;padding:0 4px;border:2px solid #fff}
+    .bt-next-wrap{margin-bottom:12px}
+    .bt-next-wrap .btn{min-height:44px}
+    #grid-container.bt-hint{box-shadow:0 0 0 4px #ffd23f,0 0 22px #ffd23f!important}
+    #grid-container .d-grid>div{will-change:transform}
+    .bt-pop{animation:btpop .25s ease-out}
+    @keyframes btpop{0%{transform:scale(.6)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+    .bt-score-pop{display:inline-block;animation:btpop .3s ease-out}
+    .bt-confetti{position:relative;height:0;overflow:visible;pointer-events:none}
+    .bt-confetti i{position:absolute;top:0;left:50%;width:9px;height:14px;border-radius:2px;animation:btfall 1.4s ease-out forwards}
+    @keyframes btfall{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--dx),260px) rotate(var(--rot));opacity:0}}
+    @media (max-width:420px){
+      #grid-container .d-grid{grid-template-columns:repeat(4,calc((100vw - 130px)/4))!important;grid-template-rows:repeat(4,calc((100vw - 130px)/4))!important}
+      #grid-container .d-grid>div{width:auto!important;height:auto!important;font-size:1.15rem!important}
+      #grid-container{padding:.5rem!important}
+    }
+    @media (prefers-reduced-motion:reduce){.bt-pop,.bt-score-pop{animation:none}.bt-confetti i{animation:none;display:none}}
+  </style>
   <script>
     (function() {
       let board = [
@@ -2321,6 +2357,17 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       let score = 0;
       let bestScore = 0;
       let gameActive = true;
+      let level = 1, won = false, hist = null, prevBoard = null;
+      let boosts = { undo: 3, hint: 3 };
+      try {
+        const lv = parseInt(localStorage.getItem("bt_level_twenty-forty-eight"), 10);
+        if (lv > 0) level = lv;
+        const bs = JSON.parse(localStorage.getItem("bt_boost_twenty-forty-eight"));
+        if (bs && typeof bs.undo === "number" && typeof bs.hint === "number") boosts = { undo: Math.max(0, bs.undo | 0), hint: Math.max(0, bs.hint | 0) };
+      } catch (e) {}
+      const reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const sfx = n => { try { window.BTGames && BTGames.sfx && BTGames.sfx(n); } catch (e) {} };
+      const targetTile = () => 128 * Math.pow(2, Math.min(level, 6));
 
       // Restore best score from localStorage
       try {
@@ -2368,7 +2415,11 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
             container.appendChild(tile);
           }
         }
+        if (scoreVal.textContent !== String(score) && score > 0) {
+          scoreVal.classList.remove("bt-score-pop"); void scoreVal.offsetWidth; scoreVal.classList.add("bt-score-pop");
+        }
         scoreVal.textContent = score;
+        updateHud();
         if (score > bestScore) {
           bestScore = score;
           try {
@@ -2376,6 +2427,103 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           } catch (e) {}
         }
         bestVal.textContent = bestScore;
+      }
+
+      function updateHud() {
+        const lb = document.getElementById("level-badge");
+        if (!lb) return;
+        lb.textContent = "Level " + level;
+        document.getElementById("level-target").textContent = "Reach " + targetTile();
+        document.getElementById("undo-count").textContent = boosts.undo;
+        document.getElementById("hint-count").textContent = boosts.hint;
+      }
+      function saveProgress() {
+        try {
+          localStorage.setItem("bt_level_twenty-forty-eight", String(level));
+          localStorage.setItem("bt_boost_twenty-forty-eight", JSON.stringify(boosts));
+        } catch (e) {}
+      }
+      function confetti() {
+        if (reduceMotion) return;
+        const box = document.getElementById("confetti");
+        const cols = ["#ef4444", "#ffd23f", "#22c55e", "#3b82f6", "#a855f7", "#f97316"];
+        box.innerHTML = "";
+        for (let i = 0; i < 36; i++) {
+          const el = document.createElement("i");
+          el.style.background = cols[i % cols.length];
+          el.style.setProperty("--dx", (Math.random() * 360 - 180) + "px");
+          el.style.setProperty("--rot", (Math.random() * 720 - 360) + "deg");
+          el.style.animationDelay = (Math.random() * 0.2) + "s";
+          box.appendChild(el);
+        }
+        setTimeout(() => { box.innerHTML = ""; }, 1900);
+      }
+      function checkWin() {
+        if (won) return;
+        const t = targetTile();
+        for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) if (board[r][c] >= t) {
+          won = true;
+          level++;
+          saveProgress();
+          updateHud();
+          statusBadge.textContent = "Level cleared! (" + t + ")";
+          statusBadge.className = "badge bg-success fs-6";
+          document.getElementById("next-level-btn").hidden = false;
+          confetti();
+          sfx("win");
+          return;
+        }
+      }
+      function simulate(b, dir) {
+        // pure move simulation: returns {board, gain, moved}
+        let g = b.map(r => r.slice());
+        const rot = x => { const n = [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]; for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) n[c][3 - r] = x[r][c]; return n; };
+        const times = { Left: 0, Down: 1, Right: 2, Up: 3 }[dir];
+        for (let i = 0; i < times; i++) g = rot(g);
+        let gain = 0, moved = false;
+        for (let r = 0; r < 4; r++) {
+          const a = g[r].filter(v => v);
+          for (let i = 0; i < a.length - 1; i++) if (a[i] === a[i + 1]) { a[i] *= 2; gain += a[i]; a[i + 1] = 0; }
+          const n = a.filter(v => v); while (n.length < 4) n.push(0);
+          if (n.join() !== g[r].join()) moved = true;
+          g[r] = n;
+        }
+        for (let i = 0; i < (4 - times) % 4; i++) g = rot(g);
+        return { board: g, gain, moved };
+      }
+      function useBoost(kind, label, fn) {
+        if (!gameActive && kind === "hint") return;
+        if (boosts[kind] > 0) {
+          if (fn()) { boosts[kind]--; saveProgress(); updateHud(); sfx("click"); }
+          return;
+        }
+        if (window.BTRewards && BTRewards.offer) {
+          BTRewards.offer({ reason: "boost-" + kind, label: label, onReward: () => { boosts[kind] += 2; saveProgress(); updateHud(); } });
+        }
+      }
+      function doUndo() {
+        if (!hist) { statusBadge.textContent = "Nothing to undo"; return false; }
+        board = hist.board; score = hist.score; gameActive = true; hist = null;
+        statusBadge.textContent = "Move undone";
+        statusBadge.className = "badge bg-primary fs-6";
+        render();
+        return true;
+      }
+      function doHint() {
+        let best = null, bestVal = -1;
+        ["Left", "Down", "Right", "Up"].forEach(d => {
+          const s = simulate(board, d);
+          if (!s.moved) return;
+          const empties = s.board.reduce((n, r) => n + r.filter(v => !v).length, 0);
+          const val = s.gain * 2 + empties * 10;
+          if (val > bestVal) { bestVal = val; best = d; }
+        });
+        if (!best) return false;
+        statusBadge.textContent = "Hint: swipe " + best;
+        const gc = document.getElementById("grid-container");
+        gc.classList.add("bt-hint");
+        setTimeout(() => gc.classList.remove("bt-hint"), 1500);
+        return true;
       }
 
       function spawnTile() {
@@ -2432,14 +2580,17 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       function move(dir) {
         if (!gameActive) return;
         let moved = false;
+        const prevBoard = board.map(r => r.slice()), prevScore = score;
         if (dir === "Left") moved = moveLeft();
         else if (dir === "Right") { rotate(); rotate(); moved = moveLeft(); rotate(); rotate(); }
         else if (dir === "Up") { rotate(); rotate(); rotate(); moved = moveLeft(); rotate(); }
         else if (dir === "Down") { rotate(); moved = moveLeft(); rotate(); rotate(); rotate(); }
 
         if (moved) {
+          hist = { board: prevBoard, score: prevScore };
           spawnTile();
           render();
+          checkWin();
           checkGameOver();
         }
       }
@@ -2482,6 +2633,8 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         board = [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
         score = 0;
         gameActive = true;
+        won = false; hist = null;
+        document.getElementById("next-level-btn").hidden = true;
         statusBadge.textContent = "Join the numbers!";
         statusBadge.className = "badge bg-primary fs-6";
         spawnTile();
@@ -2490,6 +2643,9 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       }
 
       resetBtn.addEventListener("click", init);
+      document.getElementById("undo-btn").addEventListener("click", () => useBoost("undo", "get 2 more undos", doUndo));
+      document.getElementById("hint-btn").addEventListener("click", () => useBoost("hint", "get 2 more hints", doHint));
+      document.getElementById("next-level-btn").addEventListener("click", () => { sfx("click"); init(); });
       saveBtn.addEventListener("click", () => {
         const data = JSON.stringify({ board, score, bestScore, gameActive }, null, 2);
         const blob = new Blob([data], { type: "application/json" });
@@ -2513,6 +2669,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
               score = data.score || 0;
               bestScore = data.bestScore || score;
               gameActive = data.gameActive !== undefined ? data.gameActive : true;
+              hist = null; won = false;
               try {
                 localStorage.setItem("2048-best-score", bestScore);
               } catch (e) {}

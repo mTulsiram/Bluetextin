@@ -2268,6 +2268,15 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           .sc-pad .sc-up{grid-column:2;grid-row:1}.sc-pad .sc-left{grid-column:1;grid-row:2}.sc-pad .sc-down{grid-column:2;grid-row:2}.sc-pad .sc-right{grid-column:3;grid-row:2}
           @media (pointer:coarse),(max-width:768px){.sc-pad{display:grid}}
           #game-canvas{display:block;margin:0 auto;height:auto;aspect-ratio:4/3}
+          #canvas-wrap{position:relative;overflow:hidden}
+          #canvas-wrap.sc-glow{animation:sc-glow .9s ease-out}
+          @keyframes sc-glow{0%{box-shadow:0 0 0 0 rgba(80,250,123,.9)}100%{box-shadow:0 0 0 24px rgba(80,250,123,0)}}
+          .sc-conf{position:absolute;left:50%;top:50%;width:8px;height:12px;border-radius:2px;pointer-events:none;animation:sc-conf 1s ease-out forwards}
+          @keyframes sc-conf{0%{transform:translate(0,0) rotate(0);opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--rot));opacity:0}}
+          .sc-pop{position:absolute;left:50%;top:40%;transform:translateX(-50%);font-weight:900;font-size:1.6rem;color:#f1fa8c;text-shadow:0 2px 0 #1b1030;pointer-events:none;animation:sc-pop 1s ease-out forwards}
+          @keyframes sc-pop{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}25%{opacity:1;transform:translate(-50%,0) scale(1.15)}100%{opacity:0;transform:translate(-50%,-30px) scale(1)}}
+          .sc-best{font-size:.85rem;opacity:.8}
+          @media (prefers-reduced-motion:reduce){#canvas-wrap.sc-glow{animation:none}.sc-conf{display:none}.sc-pop{animation:none;opacity:1}}
         </style>
         <div class="card shadow-sm border mb-3">
           <div class="card-body p-2 bg-dark rounded text-center" id="canvas-wrap">
@@ -2279,6 +2288,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           <span>Score: <span id="score-val">0</span></span>
           <span>High: <span id="hi-val">0</span></span>
           <span>Level: <span id="level-val">1</span></span>
+          <span class="sc-best">Best level: <span id="best-level-val">1</span></span>
         </div>
         <p id="game-status" class="text-center small mb-2" aria-live="polite">Press Start Game to play.</p>
 
@@ -2480,6 +2490,28 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       function setStatus(t) { if (t !== lastStatus) { lastStatus = t; statusEl.textContent = t; } }
       function updateHud() {
         scoreEl.textContent = score; hiEl.textContent = highScore; levelEl.textContent = Core.levelFor(score);
+        var lv = Core.levelFor(score);
+        if (lv > bestLevel) { bestLevel = lv; store(LEVEL_KEY, String(bestLevel)); }
+        if (bestEl) bestEl.textContent = bestLevel;
+      }
+      var LEVEL_KEY = "bt_level_snake-canvas";
+      var bestLevel = parseInt(store(LEVEL_KEY), 10) || 1;
+      var bestEl = document.getElementById("best-level-val");
+      var wrapEl = document.getElementById("canvas-wrap");
+      var reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      function celebrate(text) {
+        if (!wrapEl) return;
+        var pop = document.createElement("div"); pop.className = "sc-pop"; pop.setAttribute("aria-hidden", "true"); pop.textContent = text;
+        wrapEl.appendChild(pop); setTimeout(function() { if (pop.parentNode) pop.parentNode.removeChild(pop); }, reduceMotion ? 1200 : 1000);
+        if (reduceMotion) return;
+        wrapEl.classList.remove("sc-glow"); void wrapEl.offsetWidth; wrapEl.classList.add("sc-glow");
+        var cols = ["#50fa7b", "#f1fa8c", "#ff79c6", "#8be9fd", "#ffb86c"];
+        for (var i = 0; i < 24; i++) {
+          var c = document.createElement("i"), a = Math.random() * Math.PI * 2, r = 80 + Math.random() * 120;
+          c.className = "sc-conf"; c.setAttribute("aria-hidden", "true"); c.style.background = cols[i % cols.length];
+          c.style.setProperty("--dx", Math.cos(a) * r + "px"); c.style.setProperty("--dy", Math.sin(a) * r + "px"); c.style.setProperty("--rot", (Math.random() * 720 - 360) + "deg");
+          wrapEl.appendChild(c); (function(n) { setTimeout(function() { if (n.parentNode) n.parentNode.removeChild(n); }, 1050); })(c);
+        }
       }
 
       function initGame() {
@@ -2553,6 +2585,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           var lv = Core.levelFor(score);
           setStatus(lv > oldLevel ? "Level " + lv + "! Score " + score + "." : "Score " + score + ".");
           updateHud();
+          if (lv > oldLevel) { celebrate("Level " + lv + "!"); if (window.BTGames && BTGames.sfx) { try { BTGames.sfx("level"); } catch (e) {} } }
           if (!apple) endGame(); // board full
         }
       }

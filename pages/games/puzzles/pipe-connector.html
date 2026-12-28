@@ -2264,6 +2264,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
             <option value="7" selected>Medium 7x7</option>
             <option value="9">Hard 9x9</option>
           </select>
+          <span class="badge bg-primary align-self-center" id="pc-level">Level 1</span>
           <span class="badge bg-secondary align-self-center" id="pc-moves" aria-live="polite">Moves: 0</span>
           <span class="badge bg-secondary align-self-center" id="pc-connected">Connected: 0/0</span>
         </div>
@@ -2274,6 +2275,10 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           <canvas id="game-canvas" width="1" height="1" hidden aria-hidden="true"></canvas>
         </div>
 
+        <div class="pc-boosters" role="group" aria-label="Boosters">
+          <button type="button" id="pc-undo" class="pc-boost" aria-label="Undo last move"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span class="pc-badge" id="pc-undo-n">3</span></button>
+          <button type="button" id="pc-hint" class="pc-boost" aria-label="Hint: highlight a tile to turn"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span class="pc-badge" id="pc-hint-n">3</span></button>
+        </div>
         <div class="d-flex justify-content-center gap-2 mb-4">
           <button id="game-start" class="btn btn-success">New Puzzle</button>
           <button id="game-reset" class="btn btn-outline-danger">Restart This Puzzle</button>
@@ -2304,6 +2309,18 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       .pc-tile.on .core{fill:#4aa8ff}
       .pc-tile .src{fill:#50fa7b;stroke:#fff;stroke-width:4}
       .pc-board.solved .pc-tile .pipe{stroke:#50fa7b}
+      .pc-boosters{display:flex;justify-content:center;gap:14px;margin-bottom:14px}
+      .pc-boost{position:relative;width:48px;height:48px;min-width:44px;min-height:44px;border-radius:50%;border:2px solid #1b1030;background:linear-gradient(#5fb8ff,#2b6fe0);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+      .pc-boost:disabled{opacity:.5;cursor:not-allowed}
+      .pc-boost:focus-visible{outline:3px solid #f1fa8c;outline-offset:2px}
+      .pc-badge{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#ff5577;color:#fff;font:800 12px/22px system-ui,sans-serif;border:2px solid #1b1030;box-sizing:border-box;line-height:18px;text-align:center}
+      .pc-tile.pc-hint{animation:pcHint .6s ease-in-out 3;box-shadow:inset 0 0 0 3px #f1fa8c}
+      @keyframes pcHint{50%{background:#5a5320}}
+      .pc-pop{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);font:900 2.4rem system-ui,sans-serif;color:#fff;text-shadow:0 3px 0 #1b1030,0 0 18px #4aa8ff;pointer-events:none;z-index:9999;animation:pcPop 1.1s ease-out forwards}
+      @keyframes pcPop{0%{opacity:0;transform:translate(-50%,-30%) scale(.5)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}100%{opacity:0;transform:translate(-50%,-110%) scale(1)}}
+      .pc-conf{position:fixed;top:-12px;width:10px;height:14px;pointer-events:none;z-index:9998;border-radius:2px;animation:pcFall 1.6s ease-in forwards}
+      @keyframes pcFall{to{transform:translate(var(--dx),105vh) rotate(720deg);opacity:.9}}
+      @media (prefers-reduced-motion:reduce){.pc-tile.pc-hint{animation:none}.pc-pop{animation:none;opacity:1}.pc-conf{display:none}}
     </style>
     <script>
       (function () {
@@ -2354,7 +2371,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
 
         var board = document.getElementById("pc-board"), statusEl = document.getElementById("pc-status");
         var movesEl = document.getElementById("pc-moves"), connEl = document.getElementById("pc-connected"), sizeSel = document.getElementById("pc-size");
-        var state = null, start = null, moves = 0, solved = false, focusIdx = 0, tiles = [];
+        var state = null, start = null, sol = null, history = [], level = 1, boost = { undo: 3, hint: 3 }, counted = false, moves = 0, solved = false, focusIdx = 0, tiles = [];
         var NS = "http://www.w3.org/2000/svg";
         var ENDS = { 1: [50, 0], 2: [100, 50], 4: [50, 100], 8: [0, 50] };
 
@@ -2382,21 +2399,63 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           for (var i = 0; i < state.n * state.n; i++) { var b = document.createElement("button"); b.type = "button"; b.className = "pc-tile"; b.dataset.idx = i; board.appendChild(b); tiles.push(b); }
           render();
         }
+        var LKEY = "bt_level_pipe-connector", BKEY = "bt_boost_pipe-connector";
+        var levelEl = document.getElementById("pc-level"), undoBtn = document.getElementById("pc-undo"), hintBtn = document.getElementById("pc-hint"), startBtn = document.getElementById("game-start");
+        try { level = Math.max(1, parseInt(localStorage.getItem(LKEY), 10) || 1); var bb = JSON.parse(localStorage.getItem(BKEY) || "null"); if (bb && bb.undo >= 0 && bb.hint >= 0) boost = { undo: bb.undo | 0, hint: bb.hint | 0 }; } catch (e) {}
+        function sfx(k) { try { window.BTGames && BTGames.sfx && BTGames.sfx(k); } catch (e) {} }
+        function sizeFor(l) { return Math.min(9, 4 + Math.ceil(l / 2)); }
+        function saveB() { try { localStorage.setItem(BKEY, JSON.stringify(boost)); } catch (e) {} }
+        function boostUI() {
+          document.getElementById("pc-undo-n").textContent = boost.undo; document.getElementById("pc-hint-n").textContent = boost.hint;
+          levelEl.textContent = "Level " + level;
+          var noRw = !(window.BTRewards && BTRewards.offer);
+          undoBtn.disabled = !state || solved || (boost.undo > 0 ? !history.length : noRw);
+          hintBtn.disabled = !state || solved || (boost.hint <= 0 && noRw);
+        }
+        function useBoost(k, fn) {
+          if (!state || solved) return;
+          if (boost[k] <= 0) {
+            if (window.BTRewards && BTRewards.offer) BTRewards.offer({ reason: "pipe-" + k, label: "get 2 free " + k + " boosters", onReward: function () { boost[k] += 2; saveB(); boostUI(); } });
+            return;
+          }
+          if (fn()) { boost[k]--; saveB(); sfx("click"); }
+          boostUI();
+        }
+        function doUndo() {
+          if (!history.length) return false;
+          var h = history.pop(); state.masks[h.i] = h.m; moves = Math.max(0, moves - 1); focusIdx = h.i; render(); return true;
+        }
+        function doHint() {
+          var bad = []; for (var i = 0; i < state.masks.length; i++) if (state.masks[i] !== sol[i]) bad.push(i);
+          if (!bad.length) return false;
+          var i = bad[Math.floor(Math.random() * bad.length)];
+          tiles[i].classList.add("pc-hint"); setTimeout(function () { tiles[i].classList.remove("pc-hint"); }, 2000);
+          statusEl.textContent = "Hint: turn the highlighted tile (row " + (Math.floor(i / state.n) + 1) + ", column " + (i % state.n + 1) + ")."; return true;
+        }
+        function celebrate() {
+          if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          var pop = document.createElement("div"); pop.className = "pc-pop"; pop.textContent = "Level " + (level - 1) + " clear!"; pop.setAttribute("aria-hidden", "true"); document.body.appendChild(pop); setTimeout(function () { pop.remove(); }, 1200);
+          var cols = ["#4aa8ff", "#50fa7b", "#f1fa8c", "#ff79c6", "#ffb86c"];
+          for (var k = 0; k < 40; k++) { var c = document.createElement("i"); c.className = "pc-conf"; c.style.left = (Math.random() * 100) + "vw"; c.style.background = cols[k % 5]; c.style.setProperty("--dx", (Math.random() * 160 - 80) + "px"); c.style.animationDelay = (Math.random() * .3) + "s"; document.body.appendChild(c); (function (e) { setTimeout(function () { e.remove(); }, 2200); })(c); }
+        }
         function newPuzzle() {
-          var n = parseInt(sizeSel.value, 10), rand = rng((Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0), g;
+          var n = sizeFor(level); if (sizeSel.querySelector('option[value="' + n + '"]')) sizeSel.value = String(n);
+          startBtn.textContent = "New Puzzle"; history = []; counted = false;
+          var rand = rng((Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0), g;
           do { g = generate(n, rand); } while (!g.complete);
           var sc; do { sc = scramble(g.masks, rand); } while (isSolved(sc, n, g.src));
-          start = { n: n, src: g.src, masks: sc.slice() };
+          sol = g.masks.slice(); start = { n: n, src: g.src, masks: sc.slice() };
           state = { n: n, src: g.src, masks: sc.slice() }; moves = 0; solved = false; focusIdx = g.src;
-          statusEl.textContent = "Connect every tile to the source.";
-          build();
+          statusEl.textContent = "Level " + level + ": connect every tile to the source.";
+          build(); boostUI();
         }
-        function restart() { if (!start) return newPuzzle(); state = { n: start.n, src: start.src, masks: start.masks.slice() }; moves = 0; solved = false; statusEl.textContent = "Puzzle restarted."; render(); }
+        function restart() { if (!start) return newPuzzle(); state = { n: start.n, src: start.src, masks: start.masks.slice() }; moves = 0; solved = false; history = []; statusEl.textContent = "Puzzle restarted."; render(); boostUI(); }
         function rotate(i, ccw) {
           if (!state || solved) return;
-          state.masks[i] = ccw ? rotCCW(state.masks[i]) : rotCW(state.masks[i]); moves++; focusIdx = i;
-          if (isSolved(state.masks, state.n, state.src)) { solved = true; statusEl.textContent = "Solved in " + moves + " moves! Press New Puzzle to play again."; }
-          render();
+          history.push({ i: i, m: state.masks[i] }); state.masks[i] = ccw ? rotCCW(state.masks[i]) : rotCW(state.masks[i]); moves++; focusIdx = i;
+          if (isSolved(state.masks, state.n, state.src)) { solved = true; if (!counted) { counted = true; level++; } try { localStorage.setItem(LKEY, String(level)); } catch (e) {} statusEl.textContent = "Solved in " + moves + " moves! Press Next Level to continue."; startBtn.textContent = "Next Level"; sfx("level"); celebrate(); }
+          else sfx("rotate");
+          render(); boostUI();
         }
         board.addEventListener("click", function (e) { var t = e.target.closest(".pc-tile"); if (t) rotate(+t.dataset.idx, e.shiftKey); });
         board.addEventListener("contextmenu", function (e) { var t = e.target.closest(".pc-tile"); if (t) { e.preventDefault(); rotate(+t.dataset.idx, true); } });
@@ -2411,7 +2470,9 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         });
         document.getElementById("game-start").addEventListener("click", newPuzzle);
         document.getElementById("game-reset").addEventListener("click", restart);
-        sizeSel.addEventListener("change", newPuzzle);
+        sizeSel.addEventListener("change", function () { var v = parseInt(sizeSel.value, 10); level = v === 5 ? 1 : v === 7 ? 5 : 9; try { localStorage.setItem(LKEY, String(level)); } catch (e) {} newPuzzle(); });
+        undoBtn.addEventListener("click", function () { useBoost("undo", doUndo); });
+        hintBtn.addEventListener("click", function () { useBoost("hint", doHint); });
         newPuzzle();
       })();
     </script>

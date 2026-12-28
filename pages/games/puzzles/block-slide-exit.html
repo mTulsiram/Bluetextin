@@ -2268,6 +2268,15 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       .bse-controls { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem; align-items: center; }
       .bse-controls .btn { min-height: 44px; min-width: 44px; }
       .bse-howto { text-align: left; }
+      .bse-boost { position: relative; }
+      .bse-badge { position: absolute; top: -7px; right: -7px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: #ff526a; color: #fff; font-size: 12px; font-weight: 800; line-height: 20px; text-align: center; }
+      .bse-boost.bse-zero .bse-badge { background: #6b7280; }
+      .bse-board { position: relative; overflow: hidden; }
+      .bse-conf { position: absolute; top: -10px; width: 9px; height: 14px; border-radius: 2px; pointer-events: none; animation: bse-fall 1.4s ease-in forwards; }
+      @keyframes bse-fall { to { transform: translate(var(--dx), 420px) rotate(var(--rot)); opacity: 0; } }
+      .bse-pop { position: absolute; left: 50%; top: 40%; translate: -50% 0; font-size: 2rem; font-weight: 900; color: #facc15; text-shadow: 0 2px 0 #1b1030, 0 0 12px rgba(250,204,21,.7); pointer-events: none; animation: bse-pop 1.1s ease-out forwards; }
+      @keyframes bse-pop { 0% { transform: scale(.4); opacity: 0; } 25% { transform: scale(1.2); opacity: 1; } 100% { transform: translateY(-40px) scale(1); opacity: 0; } }
+      @media (prefers-reduced-motion: reduce) { .bse-conf, .bse-pop { animation: none; display: none; } }
       @media (prefers-reduced-motion: reduce) { .bse-blk { transition: none; } .bse-shake { animation: none; } }
     </style>
     <div class="row justify-content-center">
@@ -2293,8 +2302,8 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           <button id="bse-prev" class="btn btn-outline-secondary" type="button" aria-label="Previous level">Prev</button>
           <button id="game-start" class="btn btn-success" type="button">Start</button>
           <button id="game-reset" class="btn btn-outline-danger" type="button">Restart</button>
-          <button id="bse-undo" class="btn btn-outline-warning" type="button">Undo</button>
-          <button id="bse-hint" class="btn btn-outline-info" type="button">Hint</button>
+          <button id="bse-undo" class="btn btn-outline-warning bse-boost" type="button" aria-label="Undo last move (booster)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg> Undo<span class="bse-badge" id="bse-undo-n" aria-hidden="true">3</span></button>
+          <button id="bse-hint" class="btn btn-outline-info bse-boost" type="button" aria-label="Hint: highlight a good move (booster)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z"/></svg> Hint<span class="bse-badge" id="bse-hint-n" aria-hidden="true">3</span></button>
           <button id="bse-next" class="btn btn-outline-secondary" type="button" aria-label="Next unlocked level">Next</button>
         </div>
 
@@ -2397,6 +2406,7 @@ function generate(level) {
 }
 var NS = "http://www.w3.org/2000/svg", S = 60, M = 24;
 var COLORS = ["#ff5d6c", "#3ea1ff", "#facc15", "#2ed573", "#b084ff"];
+var KEY_BOOST = "bt_boost_block-slide-exit", KEY_LV2 = "bt_level_block-slide-exit", boost = { undo: 3, hint: 3 };
 var KEY_LEVEL = "bt_arcade_block-slide-exit_level", KEY_HI = "bt_arcade_hi_block-slide-exit";
 function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, String(v)); } catch (e) {} return null; }
 function sfx(name) { try { window.BTGames && BTGames.sfx(name); } catch (e) {} }
@@ -2425,8 +2435,40 @@ var prevBtn = document.getElementById("bse-prev"), nextBtn = document.getElement
 var level = 1, unlocked = 1, best = 0, lvl = null, blocks = [], history = [], moves = 0, won = false, over = false, busy = false;
 var nodes = [], cur = [0, 0], hintIdx = -1, V = 0;
 
+function loadBoost() { try { var o = JSON.parse(store(KEY_BOOST)); if (o && o.undo >= 0 && o.hint >= 0) boost = { undo: o.undo | 0, hint: o.hint | 0 }; } catch (e) {} }
+function saveBoost() { store(KEY_BOOST, JSON.stringify(boost)); }
+function showBoost() {
+  [["undo", undoBtn], ["hint", hintBtn]].forEach(function (p) {
+    var n = document.getElementById("bse-" + p[0] + "-n"); if (n) n.textContent = boost[p[0]];
+    p[1].classList.toggle("bse-zero", boost[p[0]] <= 0);
+  });
+}
+// Spend one booster; at 0 offer a rewarded ad (only if the API exists). Returns true if it may proceed now.
+function useBoost(k, again) {
+  if (boost[k] > 0) { boost[k]--; saveBoost(); showBoost(); return true; }
+  if (window.BTRewards && BTRewards.offer) {
+    BTRewards.offer({ reason: "bse-" + k, label: "get 3 more " + k + "s", onReward: function () { boost[k] = 3; saveBoost(); showBoost(); say("Booster refilled: 3 " + k + "s."); } });
+  } else say("No " + k + "s left.");
+  return false;
+}
+function celebrate() {
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var host = document.querySelector(".bse-board"); if (!host) return;
+  var i, cols = COLORS.concat(["#fff"]);
+  for (i = 0; i < 36; i++) {
+    var d = document.createElement("i"); d.className = "bse-conf";
+    d.style.left = Math.round(Math.random() * 100) + "%"; d.style.background = cols[i % cols.length];
+    d.style.setProperty("--dx", Math.round(Math.random() * 120 - 60) + "px"); d.style.setProperty("--rot", Math.round(Math.random() * 720) + "deg");
+    d.style.animationDelay = (Math.random() * 0.3).toFixed(2) + "s"; host.appendChild(d);
+    setTimeout(function (x) { return function () { if (x.parentNode) x.parentNode.removeChild(x); }; }(d), 2000);
+  }
+  var p = document.createElement("div"); p.className = "bse-pop"; p.setAttribute("aria-hidden", "true"); p.textContent = "Level clear!"; host.appendChild(p);
+  setTimeout(function () { if (p.parentNode) p.parentNode.removeChild(p); }, 1300);
+}
 function loadSaved() {
   var u = parseInt(store(KEY_LEVEL), 10), b = parseInt(store(KEY_HI), 10);
+  var u2 = parseInt(store(KEY_LV2), 10); if (u2 > u || !(u > 0)) u = u2 > 0 ? u2 : u;
+  loadBoost();
   unlocked = u > 0 ? u : 1; best = b > 0 ? b : 0; level = unlocked;
 }
 function say(t, cls) { statusEl.textContent = t; statusEl.className = "bse-status" + (cls ? " " + cls : ""); }
@@ -2489,7 +2531,7 @@ function loadLevel(L) {
   level = L; lvl = generate(L);
   blocks = lvl.blocks.map(function (b) { return { r: b.r, c: b.c, len: b.len, dir: b.dir, col: b.col, gone: false }; });
   history = []; moves = 0; won = false; over = false; busy = false; hintIdx = -1; cur = [0, 0];
-  draw(); stats();
+  draw(); stats(); showBoost(); store(KEY_LV2, unlocked);
   startBtn.textContent = "Start";
   say("Level " + L + ": tap a block to slide it out of its matching gate.");
 }
@@ -2516,13 +2558,14 @@ function tap(i) {
 function shake(i) { var g = nodes[i]; if (!g) return; g.classList.remove("bse-shake"); void g.getBoundingClientRect(); g.classList.add("bse-shake"); }
 function win() {
   won = true; sfx("level");
-  if (level >= unlocked) { unlocked = level + 1; store(KEY_LEVEL, unlocked); }
+  if (level >= unlocked) { unlocked = level + 1; store(KEY_LEVEL, unlocked); store(KEY_LV2, unlocked); }
   if (level > best) { best = level; store(KEY_HI, best); }
-  startBtn.textContent = "Next Level";
+  startBtn.textContent = "Next Level"; celebrate();
   say("Level " + level + " cleared in " + moves + " moves. Press Next Level.", "win"); stats();
 }
 function undo() {
   if (!history.length || busy) return;
+  if (!useBoost("undo")) return;
   restoreSnap(history.pop()); moves = Math.max(0, moves - 1); won = false; over = false; clearHint(); startBtn.textContent = "Start";
   blocks.forEach(function (b, i) { place(i, true); });
   sfx("click"); stats(); say("Move undone.");
@@ -2532,6 +2575,7 @@ function hint() {
   if (won) return; clearHint();
   var sol = solve(blocks, lvl.n, lvl.exits);
   if (!sol) { say("No solution from here. Undo or restart.", "lose"); return; }
+  if (!useBoost("hint")) return;
   hintIdx = sol[0]; nodes[hintIdx].classList.add("bse-hint"); sfx("click"); say("Try the highlighted block.");
 }
 function restart() { sfx("start"); loadLevel(level); say("Level " + level + " restarted."); }

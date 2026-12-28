@@ -2268,6 +2268,9 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
               <button type="button" class="ht-tbtn ht-climb" id="ht-climb-btn" aria-label="Hold to climb"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7"/></svg> Hold to climb</button>
               <button type="button" class="ht-tbtn" id="ht-touch-pause" aria-label="Pause or resume"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
             </div>
+            <div class="ht-boost" id="ht-boost">
+              <button type="button" class="ht-bbtn" id="ht-shield-btn" aria-label="Shield: survive crashes for 5 seconds" title="Shield"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/></svg><span class="ht-badge" id="ht-shield-n">3</span></button>
+            </div>
           </div>
         </div>
         <p id="ht-status" class="text-center small mb-3" role="status" aria-live="polite">Press Start Game to begin.</p>
@@ -2367,6 +2370,18 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
     .ht-climb{flex:1;max-width:320px}
     .ht-tbtn.is-down{background:#44475a;border-color:#8be9fd}
     @media (pointer:coarse),(max-width:768px){.ht-touch{display:flex}}
+    .ht-boost{display:flex;justify-content:center;gap:.75rem;padding:.5rem 0 .25rem}
+    .ht-bbtn{position:relative;width:48px;height:48px;min-width:44px;min-height:44px;border-radius:50%;border:2px solid #8be9fd;background:#282a36;color:#8be9fd;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+    .ht-bbtn:disabled{opacity:.45;cursor:not-allowed}
+    .ht-bbtn.is-on{background:#8be9fd;color:#282a36;box-shadow:0 0 14px #8be9fd}
+    .ht-bbtn:focus-visible{outline:3px solid #f1fa8c;outline-offset:2px}
+    .ht-badge{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:#ff5555;color:#fff;font:700 .75rem/20px system-ui,sans-serif;text-align:center;padding:0 4px}
+    .ht-confetti{position:fixed;left:0;top:0;width:100%;height:0;pointer-events:none;z-index:9999;overflow:visible}
+    .ht-confetti i{position:absolute;top:40vh;width:8px;height:12px;border-radius:2px;animation:ht-fall 1.1s ease-out forwards}
+    @keyframes ht-fall{from{transform:translate(0,0) rotate(0);opacity:1}to{transform:translate(var(--dx),55vh) rotate(540deg);opacity:0}}
+    .ht-pop{animation:ht-pop .5s ease-out}
+    @keyframes ht-pop{0%{transform:scale(1)}40%{transform:scale(1.5);color:#fff}100%{transform:scale(1)}}
+    @media (prefers-reduced-motion:reduce){.ht-confetti{display:none}.ht-pop{animation:none}}
   </style>
   <script>
     // Pure game rules: no DOM access, testable in node.
@@ -2562,7 +2577,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         while (dt > 0 && mode === "playing") {
           var d = Math.min(dt, 1 / 60); dt -= d;
           var ev = HeliCore.step(S, d, pressing);
-          if (ev.levelUp) { beep(880, 0.12, "triangle"); }
+          if (ev.levelUp) { beep(880, 0.12, "triangle"); levelCelebrate(); }
           if (graceT > 0) graceT = Math.max(0, graceT - d);
           if (ev.crashed && graceT > 0) { S.over = false; safeRespawn(); continue; }
           if (ev.crashed) { gameOver(); break; }
@@ -2631,6 +2646,57 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           } });
         } catch (e) {}
       }
+      // ---------- Level progress, shield booster, juice ----------
+      var LV_KEY = "bt_level_helicopter-tunnel", BO_KEY = "bt_boost_helicopter-tunnel";
+      var shieldBtn = $("ht-shield-btn"), shieldN = $("ht-shield-n");
+      var reduceMo = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var shields = 3;
+      try { var bo = JSON.parse(store(BO_KEY) || "null"); if (bo && typeof bo.shield === "number" && bo.shield >= 0) shields = Math.min(99, Math.floor(bo.shield)); } catch (e) {}
+      function saveBoost() { store(BO_KEY, JSON.stringify({ shield: shields })); }
+      function syncBoost() {
+        if (!shieldBtn) return;
+        shieldN.textContent = shields;
+        var canAsk = shields <= 0 && window.BTRewards && window.BTRewards.offer;
+        shieldBtn.disabled = mode !== "playing" || (shields <= 0 && !canAsk);
+        shieldBtn.classList.toggle("is-on", graceT > 0);
+      }
+      function levelCelebrate() {
+        var lv = HeliCore.levelFor(S.score);
+        if (lv > (parseInt(store(LV_KEY), 10) || 1)) store(LV_KEY, String(lv));
+        if (levelEl) { levelEl.classList.remove("ht-pop"); void levelEl.offsetWidth; levelEl.classList.add("ht-pop"); }
+        if (window.BTGames && window.BTGames.sfx) window.BTGames.sfx("level");
+        if (reduceMo) return;
+        var box = document.createElement("div"); box.className = "ht-confetti"; box.setAttribute("aria-hidden", "true");
+        var cols = ["#ff5555", "#f1fa8c", "#50fa7b", "#8be9fd", "#ff79c6", "#ffb86c"];
+        for (var i = 0; i < 24; i++) {
+          var p = document.createElement("i");
+          p.style.left = (35 + Math.random() * 30) + "%";
+          p.style.background = cols[i % cols.length];
+          p.style.setProperty("--dx", (Math.random() * 300 - 150) + "px");
+          box.appendChild(p);
+        }
+        document.body.appendChild(box);
+        setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 1300);
+      }
+      function useShield() {
+        if (mode !== "playing") return;
+        if (window.BTGames && window.BTGames.sfx) window.BTGames.sfx("click");
+        if (shields <= 0) {
+          if (window.BTRewards && window.BTRewards.offer) {
+            try { window.BTRewards.offer({ reason: "shield-helicopter-tunnel", label: "get 3 shields", onReward: function () { shields += 3; saveBoost(); syncBoost(); } }); } catch (e) {}
+          }
+          return;
+        }
+        if (graceT > 0) return;
+        shields--; saveBoost();
+        graceT = 5;
+        setStatus("Shield on for 5 seconds.");
+        syncBoost();
+      }
+      if (shieldBtn) shieldBtn.addEventListener("click", function () { useShield(); try { canvas.focus({ preventScroll: true }); } catch (e) {} });
+      setInterval(syncBoost, 400);
+      syncBoost();
+
       function pause(reason) {
         if (mode !== "playing") return;
         mode = "paused"; pauseReason = reason || "";

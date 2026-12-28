@@ -2014,6 +2014,20 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
   main#main-content #status-badge, main#main-content .badge { white-space: normal !important; max-width: 100%; overflow-wrap: anywhere; }
 }
 </style>
+  <style>
+.c4-boost{display:flex;gap:14px;justify-content:center;margin-top:14px}
+.c4-bbtn{position:relative;width:52px;height:52px;min-width:44px;min-height:44px;border-radius:50%;border:3px solid #1b1030;background:linear-gradient(#ffd54a,#ff9f1a);color:#1b1030;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.c4-bbtn:disabled{opacity:.45;cursor:not-allowed}
+.c4-bbtn:focus-visible{outline:3px solid #0d6efd;outline-offset:2px}
+.c4-bbtn svg{width:26px;height:26px}
+.c4-badge{position:absolute;top:-8px;right:-8px;min-width:22px;height:22px;border-radius:11px;background:#e11d48;color:#fff;font:800 12px/22px system-ui,sans-serif;text-align:center;border:2px solid #fff;padding:0 4px}
+#c4-board button.c4-hint{box-shadow:0 0 0 4px #39ff88,0 0 14px 6px #39ff88}
+.c4-pop{position:fixed;left:50%;top:38%;transform:translateX(-50%);font:900 28px system-ui,sans-serif;color:#fff;text-shadow:0 2px 0 #1b1030,0 0 12px #ffd54a;pointer-events:none;z-index:9999;animation:c4pop 1.1s ease-out forwards}
+@keyframes c4pop{from{opacity:1;transform:translate(-50%,0) scale(.6)}to{opacity:0;transform:translate(-50%,-60px) scale(1.3)}}
+.c4-conf{position:fixed;top:-12px;width:9px;height:14px;pointer-events:none;z-index:9999;animation:c4fall 1.6s ease-in forwards}
+@keyframes c4fall{to{transform:translateY(105vh) rotate(540deg);opacity:.8}}
+@media (prefers-reduced-motion:reduce){.c4-conf{display:none}.c4-pop{animation:none;opacity:1}}
+</style>
   <script async data-bt-adsense src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2549187779179978" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -2270,6 +2284,11 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
               </div>
             </div>
 
+            <div class="c4-boost" role="group" aria-label="Boosters">
+              <button type="button" class="c4-bbtn" id="undo-btn" aria-label="Undo last move"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span class="c4-badge" id="undo-count">3</span></button>
+              <button type="button" class="c4-bbtn" id="hint-btn" aria-label="Hint: highlight a good column"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/><path d="M9 20h6v2H9z"/></svg><span class="c4-badge" id="hint-count">3</span></button>
+            </div>
+
             <div class="d-flex flex-wrap gap-2 justify-content-center mt-4">
               <button class="btn btn-primary" id="reset-btn">New Game</button>
               <button class="btn btn-outline-secondary" id="mode-btn">Mode: 2 Players</button>
@@ -2325,6 +2344,14 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       let gameActive = true;
       let vsAI = false;
       let scores = { red: 0, yellow: 0, ties: 0 };
+      let history = [];
+      let hintCol = -1;
+      let aiTimer = null;
+      const BKEY = "bt_boost_connect-four";
+      let boost = { undo: 3, hint: 3 };
+      try { const b = JSON.parse(localStorage.getItem(BKEY)); if (b && typeof b.undo === "number" && typeof b.hint === "number") boost = b; } catch (e) {}
+      const sfx = n => { try { window.BTGames && BTGames.sfx && BTGames.sfx(n); } catch (e) {} };
+      const reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       const boardEl = document.querySelector("#c4-board > div");
       const statusBadge = document.getElementById("status-badge");
@@ -2337,7 +2364,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       const scoreTies = document.getElementById("score-ties");
       const labelYellow = document.getElementById("label-yellow");
 
-      function renderBoard() {
+      var renderBoard = function renderBoard() {
         boardEl.innerHTML = "";
         for (let r = 0; r < ROWS; r++) {
           for (let c = 0; c < COLS; c++) {
@@ -2354,14 +2381,16 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
             else if (val === 2) cell.style.backgroundColor = "#ffcc00";
             else cell.style.backgroundColor = "#1a252f";
 
+            if (c === hintCol && board[0][c] === 0) cell.classList.add("c4-hint");
             cell.addEventListener("click", () => handleColClick(c));
             boardEl.appendChild(cell);
           }
         }
-      }
+      };
 
       function handleColClick(c) {
         if (!gameActive) return;
+        hintCol = -1;
 
         // Drop disc to bottom available row
         let droppedRow = -1;
@@ -2373,6 +2402,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           }
         }
         if (droppedRow === -1) return; // Column full
+        history.push({ r: droppedRow, c: c, p: currentPlayer });
 
         renderBoard();
         if (checkWin(droppedRow, c)) {
@@ -2383,6 +2413,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           else scores.yellow++;
           updateScoreboard();
           gameActive = false;
+          celebrate(winner + " wins!");
           return;
         }
 
@@ -2400,7 +2431,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         statusBadge.className = currentPlayer === 1 ? "badge bg-danger fs-6" : "badge bg-warning text-dark fs-6";
 
         if (gameActive && vsAI && currentPlayer === 2) {
-          setTimeout(makeAIMove, 350);
+          aiTimer = setTimeout(makeAIMove, 350);
         }
       }
 
@@ -2443,10 +2474,80 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         board = Array(ROWS).fill(null).map(() => Array(COLS).fill(0));
         currentPlayer = 1;
         gameActive = true;
+        history = [];
+        hintCol = -1;
+        clearTimeout(aiTimer);
         statusBadge.textContent = "Turn: Red Player";
         statusBadge.className = "badge bg-danger fs-6";
         renderBoard();
       }
+
+      function saveBoost() { try { localStorage.setItem(BKEY, JSON.stringify(boost)); } catch (e) {} }
+      function paintBoost() {
+        document.getElementById("undo-count").textContent = boost.undo;
+        document.getElementById("hint-count").textContent = boost.hint;
+        const rw = window.BTRewards && BTRewards.offer;
+        document.getElementById("undo-btn").disabled = (boost.undo <= 0 && !rw) || (boost.undo > 0 && !history.length);
+        document.getElementById("hint-btn").disabled = (boost.hint <= 0 && !rw) || (boost.hint > 0 && !gameActive);
+      }
+      function celebrate(msg) {
+        const pop = document.createElement("div");
+        pop.className = "c4-pop"; pop.textContent = msg; pop.setAttribute("aria-hidden", "true");
+        document.body.appendChild(pop); setTimeout(() => pop.remove(), 1200);
+        if (reduced) return;
+        const cols = ["#ff4d4d", "#ffcc00", "#39ff88", "#4db5ff", "#ff7ae0"];
+        for (let i = 0; i < 40; i++) {
+          const d = document.createElement("div");
+          d.className = "c4-conf";
+          d.style.left = Math.random() * 100 + "vw";
+          d.style.background = cols[i % cols.length];
+          d.style.animationDelay = (Math.random() * 0.5) + "s";
+          document.body.appendChild(d);
+          setTimeout(() => d.remove(), 2400);
+        }
+      }
+      function doUndo() {
+        clearTimeout(aiTimer);
+        if (!gameActive && history.length) { const lm = history[history.length - 1]; if (checkWin(lm.r, lm.c)) { if (lm.p === 1) scores.red = Math.max(0, scores.red - 1); else scores.yellow = Math.max(0, scores.yellow - 1); updateScoreboard(); } }
+        let n = vsAI && history.length && history[history.length - 1].p === 2 ? 2 : 1;
+        while (n-- > 0 && history.length) { const m = history.pop(); board[m.r][m.c] = 0; currentPlayer = m.p; }
+        if (vsAI) currentPlayer = 1;
+        gameActive = true; hintCol = -1;
+        statusBadge.textContent = currentPlayer === 1 ? "Turn: Red Player" : "Turn: Yellow Player";
+        statusBadge.className = currentPlayer === 1 ? "badge bg-danger fs-6" : "badge bg-warning text-dark fs-6";
+        renderBoard(); paintBoost();
+      }
+      function dropRow(c, p) { for (let r = ROWS - 1; r >= 0; r--) if (board[r][c] === 0) return r; return -1; }
+      function wins(c, p) {
+        const r = dropRow(c); if (r < 0) return false;
+        board[r][c] = p; const w = checkWin(r, c); board[r][c] = 0; return w;
+      }
+      function doHint() {
+        const me = currentPlayer, opp = me === 1 ? 2 : 1, ok = [];
+        for (let c = 0; c < COLS; c++) if (board[0][c] === 0) ok.push(c);
+        let pick = ok.find(c => wins(c, me));
+        if (pick === undefined) pick = ok.find(c => wins(c, opp));
+        if (pick === undefined) { const o = ok.slice().sort((a, b) => Math.abs(a - 3) - Math.abs(b - 3)); pick = o[0]; }
+        hintCol = pick; renderBoard();
+      }
+      function useBoost(kind) {
+        if (boost[kind] <= 0) {
+          if (window.BTRewards && BTRewards.offer) {
+            BTRewards.offer({ reason: "booster-" + kind, label: "get 1 free " + kind, onReward: () => { boost[kind] = 1; saveBoost(); paintBoost(); } });
+          }
+          return;
+        }
+        if (kind === "undo" && !history.length) return;
+        if (kind === "hint" && (!gameActive || (vsAI && currentPlayer === 2))) return;
+        sfx("click");
+        boost[kind]--; saveBoost();
+        if (kind === "undo") doUndo(); else doHint();
+        paintBoost();
+      }
+      document.getElementById("undo-btn").addEventListener("click", () => useBoost("undo"));
+      document.getElementById("hint-btn").addEventListener("click", () => useBoost("hint"));
+      const _render = renderBoard;
+      renderBoard = function () { _render(); paintBoost(); };
 
       resetBtn.addEventListener("click", resetGame);
       modeBtn.addEventListener("click", () => {

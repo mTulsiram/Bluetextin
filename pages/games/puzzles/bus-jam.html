@@ -2263,6 +2263,15 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       .bj-controls { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem; align-items: center; }
       .bj-controls .btn { min-height: 44px; min-width: 44px; }
       .bj-howto { text-align: left; }
+      .bj-boost { position: relative; }
+      .bj-boost svg { width: 1.2em; height: 1.2em; vertical-align: -.2em; margin-right: .25rem; }
+      .bj-badge { display: inline-block; min-width: 1.5em; padding: 0 .35em; margin-left: .35rem; border-radius: 999px; background: #1b1030; color: #fff; font-size: .8rem; line-height: 1.5em; font-weight: 800; }
+      .bj-conf { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 50; }
+      .bj-conf i { position: absolute; top: 40%; left: 50%; width: 9px; height: 14px; border-radius: 2px; opacity: 0; animation: bjConf 1.4s ease-out forwards; }
+      @keyframes bjConf { 0% { opacity: 1; transform: translate(0,0) rotate(0); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); } }
+      .bj-pop { animation: bjPop .5s ease-out; }
+      @keyframes bjPop { 0% { transform: scale(1); } 40% { transform: scale(1.5); color: #2ed573; } 100% { transform: scale(1); } }
+      @media (prefers-reduced-motion: reduce) { .bj-conf { display: none; } .bj-pop { animation: none; } }
       .bj-lvl { display: inline-flex; align-items: center; gap: .35rem; font-weight: 600; }
     </style>
     <div class="row justify-content-center">
@@ -2285,7 +2294,8 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           <button id="bj-prev" class="btn btn-outline-secondary" type="button" aria-label="Previous level">&lt;</button>
           <button id="game-start" class="btn btn-success" type="button">Start</button>
           <button id="game-reset" class="btn btn-outline-danger" type="button">Restart Level</button>
-          <button id="bj-hint" class="btn btn-outline-info" type="button">Hint</button>
+          <button id="bj-undo" class="btn btn-outline-warning bj-boost" type="button" aria-label="Undo last move"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>Undo<span class="bj-badge" id="bj-undo-n">3</span></button>
+          <button id="bj-hint" class="btn btn-outline-info bj-boost" type="button" aria-label="Hint: highlight a good move"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 00-4 10.5c.7.7 1 1.4 1 2.5h6c0-1.1.3-1.8 1-2.5A6 6 0 0012 3z"/></svg>Hint<span class="bj-badge" id="bj-hint-n">3</span></button>
           <button id="bj-next" class="btn btn-outline-secondary" type="button" aria-label="Next level">&gt;</button>
         </div>
 
@@ -2465,12 +2475,47 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         var svg = document.getElementById("bj-board");
         var statusEl = document.getElementById("bj-status");
         var startBtn = document.getElementById("game-start");
-        var KEY_LVL = "bt_arcade_lvl_bus-jam", KEY_HI = "bt_arcade_hi_bus-jam";
+        var KEY_LVL = "bt_arcade_lvl_bus-jam", KEY_LVL2 = "bt_level_bus-jam", KEY_BOOST = "bt_boost_bus-jam", KEY_HI = "bt_arcade_hi_bus-jam";
         var W = 320;
         function sfx(n) { try { window.BTGames && BTGames.sfx(n); } catch (e) {} }
         function lsGet(k) { try { return parseInt(localStorage.getItem(k), 10) || 0; } catch (e) { return 0; } }
         function lsSet(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
-        var unlocked = Math.max(1, lsGet(KEY_LVL)), level = unlocked, hi = lsGet(KEY_HI);
+        var unlocked = Math.max(1, lsGet(KEY_LVL), lsGet(KEY_LVL2)), level = unlocked, hi = lsGet(KEY_HI);
+        var boost = { undo: 3, hint: 3 }, history = [];
+        try { var bs = JSON.parse(localStorage.getItem(KEY_BOOST)); if (bs && bs.undo >= 0 && bs.hint >= 0) boost = { undo: bs.undo | 0, hint: bs.hint | 0 }; } catch (e) {}
+        function saveBoost() { try { localStorage.setItem(KEY_BOOST, JSON.stringify(boost)); } catch (e) {} }
+        function showBoost() {
+          document.getElementById("bj-undo-n").textContent = boost.undo;
+          document.getElementById("bj-hint-n").textContent = boost.hint;
+        }
+        function refill(kind) {
+          if (!(window.BTRewards && BTRewards.offer)) return;
+          BTRewards.offer({ reason: "bus-jam-" + kind, label: "get 3 free " + kind + "s", onReward: function () { boost[kind] += 3; saveBoost(); showBoost(); setStatus("Reward earned: 3 more " + kind + "s."); } });
+        }
+        function celebrate() {
+          var rm = false; try { rm = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+          var sc = document.getElementById("bj-score"); sc.classList.remove("bj-pop"); void sc.offsetWidth; sc.classList.add("bj-pop");
+          if (rm) return;
+          var box = document.createElement("div"); box.className = "bj-conf"; box.setAttribute("aria-hidden", "true");
+          for (var i = 0; i < 36; i++) {
+            var p = document.createElement("i"), a = Math.random() * 6.283, d = 120 + Math.random() * 220;
+            p.style.background = COLORS[i % COLORS.length];
+            p.style.setProperty("--dx", Math.cos(a) * d + "px"); p.style.setProperty("--dy", (Math.sin(a) * d + 120) + "px"); p.style.setProperty("--rot", Math.round(Math.random() * 720) + "deg");
+            box.appendChild(p);
+          }
+          document.body.appendChild(box);
+          setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 1600);
+        }
+        function undo() {
+          if (mode !== "play" && mode !== "lost") return;
+          if (!history.length) { setStatus("Nothing to undo."); return; }
+          if (boost.undo <= 0) { refill("undo"); return; }
+          var h = history.pop();
+          state = h.s; score = h.score; hintIdx = -1; mode = "play";
+          boost.undo--; saveBoost(); showBoost(); sfx("click");
+          setStatus("Move undone.");
+          render();
+        }
         var state = null, startState = null, mode = "idle", score = 0, levelBase = 0, cursor = 0, hintIdx = -1, fx = [], H = 400, geo = null;
 
         function setStatus(t, cls) { statusEl.textContent = t; statusEl.className = "bj-status mt-2 mb-0" + (cls ? " " + cls : ""); }
@@ -2556,7 +2601,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           setStatus("Generating level " + L + "...");
           startState = genLevel(L);
           state = cloneState(startState);
-          mode = "idle"; hintIdx = -1; cursor = 0;
+          mode = "idle"; hintIdx = -1; cursor = 0; history = [];
           setStatus("Level " + L + ": " + (state.queue.length + 2) + " buses, " + state.slots + " waiting slots. Press Start.");
           render();
         }
@@ -2565,7 +2610,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           if (score > hi) { hi = score; lsSet(KEY_HI, hi); }
         }
         function begin() {
-          mode = "play"; hintIdx = -1;
+          mode = "play"; hintIdx = -1; history = [];
           for (var i = 0; i < state.grid.length; i++) if (state.grid[i] >= 0) { cursor = i; break; }
           sfx("start");
           setStatus("Tap a passenger with a green ring. Match its colour to a bus.");
@@ -2587,13 +2632,14 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         function tapCell(i) {
           if (mode !== "play" || i < 0 || i >= state.grid.length || state.grid[i] < 0) return;
           cursor = i; hintIdx = -1;
-          var ev = [];
+          var ev = [], snap = cloneState(state), snapScore = score;
           if (!tap(state, i, ev)) {
             sfx("click");
             var free = freeMap(state);
             setStatus(free[i] ? "Waiting slots are full and no bus of that colour is at the stop." : "Path blocked. Clear the passengers in front first.");
             render(); return;
           }
+          history.push({ s: snap, score: snapScore }); if (history.length > 50) history.shift();
           var sawBoard = false;
           ev.forEach(function (e) {
             if (e.t === "board") { sawBoard = true; addScore(10); fx.push(ring(bayX(e.bay) + 75, 34, "#ffffff")); }
@@ -2610,7 +2656,8 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
             addScore(bonus);
             mode = "won";
             if (level >= unlocked) { unlocked = level + 1; lsSet(KEY_LVL, unlocked); }
-            sfx("level");
+            sfx("level"); celebrate();
+            lsSet(KEY_LVL2, unlocked);
             setStatus("Level " + level + " cleared! Bonus " + bonus + ". Press Next Level.", "win");
           } else if (moves(state).length === 0) {
             mode = "lost";
@@ -2623,9 +2670,11 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         }
         function hint() {
           if (mode !== "play") return;
+          if (boost.hint <= 0) { refill("hint"); return; }
           var sol = solve(cloneState(state), 40000);
           if (!sol || !sol.length) { setStatus("No winning line from here. Try Restart."); return; }
           hintIdx = sol[0]; cursor = hintIdx; sfx("click");
+          boost.hint--; saveBoost(); showBoost();
           setStatus("Try the highlighted passenger.");
           render();
         }
@@ -2655,12 +2704,15 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (mode === "play") tapCell(cursor); else startClick(); return; }
           else if (e.key === "h" || e.key === "H") { hint(); return; }
           else if (e.key === "r" || e.key === "R") { restart(); return; }
+          else if (e.key === "u" || e.key === "U") { undo(); return; }
           else return;
           e.preventDefault(); cursor = r * C + c; render();
         });
         startBtn.addEventListener("click", startClick);
         document.getElementById("game-reset").addEventListener("click", restart);
         document.getElementById("bj-hint").addEventListener("click", hint);
+        document.getElementById("bj-undo").addEventListener("click", undo);
+        showBoost();
         document.getElementById("bj-prev").addEventListener("click", function () { if (level > 1) { score = 0; levelBase = 0; loadLevel(level - 1); } });
         document.getElementById("bj-next").addEventListener("click", function () { if (level < unlocked) { score = 0; levelBase = 0; loadLevel(level + 1); } });
         loadLevel(level);

@@ -2284,7 +2284,22 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       .mg-controls { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem; align-items: center; }
       .mg-controls .btn { min-height: 44px; }
       .mg-howto { text-align: left; }
-      @media (prefers-reduced-motion: reduce) { .mg-cell.pop svg { animation: none; } }
+      .mg-level { font-weight: 800; color: #facc15; }
+      .mg-boost { display: flex; justify-content: center; gap: .6rem; margin-top: .5rem; }
+      .mg-bbtn { position: relative; width: 48px; height: 48px; min-width: 44px; min-height: 44px; border-radius: 50%; border: 2px solid #1b1030; background: linear-gradient(#5ee08a, #1fa855); color: #fff; padding: 0; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+      .mg-bbtn svg { width: 26px; height: 26px; }
+      .mg-bbtn:disabled { opacity: .45; cursor: not-allowed; }
+      .mg-bbtn:focus-visible { outline: 3px solid #4cc2ff; outline-offset: 2px; }
+      .mg-bcount { position: absolute; right: -5px; top: -5px; min-width: 20px; height: 20px; border-radius: 10px; background: #ff526a; color: #fff; font-size: .72rem; font-weight: 800; line-height: 20px; text-align: center; border: 2px solid #1b1030; padding: 0 3px; }
+      .mg-cell.hint { border-color: #4cc2ff; box-shadow: inset 0 0 0 2px #4cc2ff, 0 0 12px rgba(76, 194, 255, .7); animation: mghint .8s ease-in-out infinite alternate; }
+      @keyframes mghint { from { background: #162033; } to { background: #21406a; } }
+      .mg-next { margin-top: .5rem; min-height: 44px; }
+      .mg-fx { position: fixed; left: 0; top: 0; width: 100%; height: 0; pointer-events: none; z-index: 9998; overflow: visible; }
+      .mg-conf { position: absolute; top: 40vh; width: 9px; height: 14px; border-radius: 2px; animation: mgconf 1.3s ease-out forwards; }
+      @keyframes mgconf { 0% { transform: translate(0, 0) rotate(0); opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0; } }
+      .mg-scorepop { position: absolute; left: 50%; top: 35vh; font-weight: 900; font-size: 1.6rem; color: #facc15; text-shadow: 0 2px 0 #1b1030; animation: mgsp 1s ease-out forwards; transform: translateX(-50%); }
+      @keyframes mgsp { 0% { opacity: 0; transform: translate(-50%, 10px) scale(.6); } 20% { opacity: 1; transform: translate(-50%, 0) scale(1.15); } 100% { opacity: 0; transform: translate(-50%, -50px) scale(1); } }
+      @media (prefers-reduced-motion: reduce) { .mg-cell.pop svg, .mg-cell.hint, .mg-conf, .mg-scorepop { animation: none; } .mg-conf { display: none; } }
     </style>
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
@@ -2294,6 +2309,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         <div class="card mg-card border rounded-4 mb-3 mg-wrap">
           <canvas id="game-canvas" width="600" height="400" hidden aria-hidden="true"></canvas>
           <div class="mg-hud">
+            <span class="mg-level">Level <span id="mg-level">1</span></span>
             <span>Coins: <span id="mg-coins">0</span></span>
             <span>Stars: <span id="mg-stars">0</span>/<span id="mg-goal">30</span></span>
             <span>Energy: <span id="mg-energy">20</span>/20</span>
@@ -2302,6 +2318,12 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           <div id="mg-orders" class="mg-orders" aria-label="Orders"></div>
           <div id="mg-grid" class="mg-grid" role="group" aria-label="Garden board, 7 columns by 9 rows"></div>
           <p id="mg-status" class="mg-status mt-2 mb-0" role="status" aria-live="polite">Press Start, then tap a pouch or basket.</p>
+          <div class="mg-boost" role="group" aria-label="Boosters">
+            <button id="mg-undo" class="mg-bbtn" type="button" aria-label="Undo last move"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9 7H5V3M5 7a8 8 0 1 1-1 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="mg-bcount" id="mg-undo-n">3</span></button>
+            <button id="mg-hint" class="mg-bbtn" type="button" aria-label="Show a hint"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0-3.5 10.9V17h7v-3.1A6 6 0 0 0 12 3zM9.5 20.5h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="mg-bcount" id="mg-hint-n">3</span></button>
+          </div>
+          <button id="mg-next" class="btn btn-warning mg-next" type="button" hidden>Next level</button>
+          <div id="mg-fx" class="mg-fx" aria-hidden="true"></div>
         </div>
 
         <div class="mg-controls mb-4">
@@ -2486,6 +2508,59 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           } catch (e) { return null; }
         }
         function save() { lsSet(SAVE_KEY, JSON.stringify(S)); }
+        // ---- Levels, boosters, juice ----
+        var LV_KEY = "bt_level_merge-garden", BO_KEY = "bt_boost_merge-garden";
+        var level = Math.max(1, parseInt(lsGet(LV_KEY), 10) || 1), boost = { undo: 3, hint: 3 }, undoSnap = null, hintCells = [], hintTimer = 0;
+        try { var bo = JSON.parse(lsGet(BO_KEY) || "null"); if (bo) { boost.undo = Math.max(0, bo.undo | 0); boost.hint = Math.max(0, bo.hint | 0); } } catch (e) {}
+        function saveBoost() { lsSet(BO_KEY, JSON.stringify(boost)); }
+        function goal() { return WIN_STARS + (level - 1) * 10; }
+        function celebrate(text) {
+          var fx = document.getElementById("mg-fx");
+          if (!fx) return;
+          var pop = document.createElement("div"); pop.className = "mg-scorepop"; pop.textContent = text; fx.appendChild(pop);
+          setTimeout(function () { if (pop.parentNode) pop.parentNode.removeChild(pop); }, 1100);
+          if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          if (text.indexOf("Level") !== 0) return;
+          var cols = ["#ff526a", "#facc15", "#3fcf72", "#4cc2ff", "#a78bfa", "#ff8fb8"], parts = [];
+          for (var i = 0; i < 36; i++) {
+            var p = document.createElement("span"); p.className = "mg-conf";
+            p.style.left = (50 + (Math.random() - .5) * 20) + "%"; p.style.background = cols[i % cols.length];
+            p.style.setProperty("--dx", ((Math.random() - .5) * 320) + "px"); p.style.setProperty("--dy", (Math.random() * 260 - 80) + "px"); p.style.setProperty("--rot", (Math.random() * 720) + "deg");
+            fx.appendChild(p); parts.push(p);
+          }
+          setTimeout(function () { parts.forEach(function (p) { if (p.parentNode) p.parentNode.removeChild(p); }); }, 1500);
+        }
+        function snap() { undoSnap = JSON.stringify(S); }
+        function useBoost(kind) {
+          if (boost[kind] <= 0) {
+            if (window.BTRewards && BTRewards.offer) {
+              BTRewards.offer({ reason: "booster-" + kind, label: "get 2 free " + kind + " boosters", onReward: function () { boost[kind] += 2; saveBoost(); renderHud(); say("You earned 2 " + kind + " boosters.", "win"); } });
+            }
+            return false;
+          }
+          return true;
+        }
+        function undo() {
+          if (boost.undo > 0 && !undoSnap) { say("Nothing to undo yet.", "warn"); return; }
+          if (!useBoost("undo")) return;
+          try {
+            var o = JSON.parse(undoSnap); o.won = won; S = o; undoSnap = null;
+            if (S.stars < goal()) { won = false; S.won = false; document.getElementById("mg-next").hidden = true; }
+            boost.undo--; saveBoost(); sel = -1; crowded = false; sfx("click"); save(); renderAll(); say("Last action undone.");
+          } catch (e) {}
+        }
+        function hint() {
+          if (!useBoost("hint")) return;
+          var b = S.board, i, j, found = null;
+          for (i = 0; i < SIZE && !found; i++) for (j = i + 1; j < SIZE; j++) if (canMerge(b[i], b[j])) { found = [i, j]; break; }
+          var ready = -1;
+          S.orders.forEach(function (o, k) { if (ready < 0 && orderMatches(b, o)) ready = k; });
+          boost.hint--; saveBoost(); sfx("click");
+          if (ready >= 0) say("An order is ready. Press Deliver on card " + (ready + 1) + ".", "win");
+          else if (found) { hintCells = found; clearTimeout(hintTimer); hintTimer = setTimeout(function () { hintCells = []; renderAll(); }, 3500); say("These two match. Merge them."); }
+          else say("No merges available. Sell an item or spawn a new one.", "warn");
+          renderAll();
+        }
 
         // ---- DOM ----
         var gridEl = document.getElementById("mg-grid"), ordersEl = document.getElementById("mg-orders"), statusEl = document.getElementById("mg-status");
@@ -2507,7 +2582,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         }
         function paintCell(i) {
           var c = S.board[i], el = cells[i];
-          var cls = "mg-cell" + (((Math.floor(i / COLS) + i) % 2) ? " alt" : "") + (isGen(c) ? " gen" : "") + (sel === i ? " sel" : "");
+          var cls = "mg-cell" + (((Math.floor(i / COLS) + i) % 2) ? " alt" : "") + (isGen(c) ? " gen" : "") + (sel === i ? " sel" : "") + (hintCells.indexOf(i) >= 0 ? " hint" : "");
           el.className = cls;
           el.innerHTML = c ? svgFor(c) + (isItem(c) ? '<span class="mg-badge">' + c.t + "</span>" : "") : "";
           el.setAttribute("aria-label", cellLabel(i));
@@ -2531,7 +2606,12 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           advanceEnergy(S, Date.now());
           document.getElementById("mg-coins").textContent = S.coins;
           document.getElementById("mg-stars").textContent = S.stars;
-          document.getElementById("mg-goal").textContent = WIN_STARS;
+          document.getElementById("mg-goal").textContent = goal();
+          document.getElementById("mg-level").textContent = level;
+          document.getElementById("mg-undo-n").textContent = boost.undo; document.getElementById("mg-hint-n").textContent = boost.hint;
+          var noRw = !(window.BTRewards && BTRewards.offer);
+          document.getElementById("mg-undo").disabled = (boost.undo <= 0 && noRw) || (boost.undo > 0 && !undoSnap);
+          document.getElementById("mg-hint").disabled = boost.hint <= 0 && noRw;
           document.getElementById("mg-energy").textContent = S.en;
           document.getElementById("mg-best").textContent = best > 0 ? best : "-";
           document.getElementById("mg-sell").disabled = !(sel >= 0 && isItem(S.board[sel]));
@@ -2547,9 +2627,9 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         }
         function afterAction() {
           save(); renderAll();
-          if (!won && S.stars >= WIN_STARS) {
+          if (!won && S.stars >= goal()) {
             won = true; S.won = true; save();
-            say("You win! Your garden is in full bloom with " + S.stars + " stars. Keep playing to raise your best score.", "win"); sfx("level"); return true;
+            say("Level " + level + " complete! Your garden is in full bloom with " + S.stars + " stars. Press Next level or keep playing.", "win"); sfx("level"); celebrate("Level " + level + "!"); document.getElementById("mg-next").hidden = false; return true;
           }
           var st = isStuck(S.board, S.orders);
           if (st && !crowded) { crowded = true; say("Game over: the garden is crowded with no merges or deliveries left. Sell an item or press Restart.", "warn"); sfx("over"); return true; }
@@ -2564,7 +2644,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           if (S.en <= 0) { say("Out of energy. Wait a few seconds, deliver an order, or refill with coins.", "warn"); sfx("hold"); renderHud(); return; }
           var at = spawnCell(S.board, gi);
           if (at < 0) { say("The board is full. Merge or sell something first.", "warn"); sfx("hold"); return; }
-          var g = S.board[gi].g, was = S.en >= ENERGY_MAX;
+          snap(); var g = S.board[gi].g, was = S.en >= ENERGY_MAX;
           S.board[at] = { k: g, t: spawnTier(Math.random) };
           S.en--; if (was) S.ets = Date.now();
           sel = -1; sfx("lock");
@@ -2572,8 +2652,9 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           pop(at);
         }
         function doMove(from, to) {
-          var r = move(S.board, from, to);
+          var pre = JSON.stringify(S), r = move(S.board, from, to);
           if (r.kind === "none") { sel = -1; renderAll(); return; }
+          undoSnap = pre;
           sel = -1;
           if (r.kind === "merge") {
             earn(Math.max(1, Math.floor(VALUE[r.item.k][r.item.t - 1] / 4)));
@@ -2604,15 +2685,15 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         function deliver(idx) {
           var o = S.orders[idx], m = orderMatches(S.board, o);
           if (!m) { say("You need " + (o.n > 1 ? o.n + " x " : "") + NAMES[o.k][o.t - 1] + " on the board for that order.", "warn"); sfx("hold"); return; }
-          m.forEach(function (i) { S.board[i] = 0; });
+          snap(); m.forEach(function (i) { S.board[i] = 0; });
           S.stars += o.stars; earn(o.coins); S.en = Math.min(ENERGY_MAX, S.en + ORDER_ENERGY);
           S.orders[idx] = makeOrder(S.stars, Math.random);
-          sel = -1; sfx("level");
+          sel = -1; sfx("level"); celebrate("+" + o.coins);
           if (!afterAction()) say("Order delivered: +" + o.coins + " coins, +" + o.stars + " star" + (o.stars > 1 ? "s" : "") + ", +" + ORDER_ENERGY + " energy.", "win");
         }
         function sell() {
           if (sel < 0 || !isItem(S.board[sel])) { say("Pick up an item first, then press Sell.", "warn"); return; }
-          var c = S.board[sel], v = sellValue(c);
+          snap(); var c = S.board[sel], v = sellValue(c);
           S.board[sel] = 0; S.coins += v; sel = -1; sfx("click");
           if (!afterAction()) say("Sold " + NAMES[c.k][c.t - 1] + " for " + v + " coins.");
         }
@@ -2622,7 +2703,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           S.coins -= REFILL_COST; S.en = ENERGY_MAX; S.ets = Date.now(); sfx("click"); save(); renderAll(); say("Energy refilled.");
         }
         function restart() {
-          S = newState(); sel = -1; cursor = 0; won = false; crowded = false;
+          S = newState(); sel = -1; cursor = 0; won = false; crowded = false; undoSnap = null; hintCells = []; document.getElementById("mg-next").hidden = true;
           save(); renderAll(); sfx("start"); say("New garden planted. Tap a pouch or basket to begin.");
         }
 
@@ -2692,6 +2773,13 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         ordersEl.addEventListener("keydown", function () {});
         document.getElementById("mg-sell").addEventListener("click", sell);
         document.getElementById("mg-refill").addEventListener("click", refill);
+        document.getElementById("mg-undo").addEventListener("click", undo);
+        document.getElementById("mg-hint").addEventListener("click", hint);
+        document.getElementById("mg-next").addEventListener("click", function () {
+          level++; lsSet(LV_KEY, String(level)); S.stars = 0; S.won = false; won = false; undoSnap = null;
+          S.orders = [makeOrder(0, Math.random), makeOrder(0, Math.random), makeOrder(0, Math.random)];
+          this.hidden = true; sfx("start"); save(); renderAll(); say("Level " + level + ": earn " + goal() + " stars.");
+        });
         document.getElementById("game-start").addEventListener("click", function () {
           if (crowded || isStuck(S.board, S.orders)) { restart(); return; }
           sfx("start"); say("Garden ready. Tap the seed pouch or berry basket to spawn items.");
@@ -2715,6 +2803,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         if (!S) S = newState();
         won = !!S.won;
         buildCells(); renderAll();
+        if (won) document.getElementById("mg-next").hidden = false;
         if (resumed) say("Welcome back. Your garden was restored.");
         crowded = isStuck(S.board, S.orders);
         if (crowded) say("Game over: the garden is crowded with no merges or deliveries left. Sell an item or press Restart.", "warn");

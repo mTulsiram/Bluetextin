@@ -2268,6 +2268,11 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       .bj-stats{display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:8px;font-size:.95rem}
       .bj-bet{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
       .bj-bet input{width:90px}
+      .bj-table.bj-win{animation:bjGlow .9s ease-out}
+      @keyframes bjGlow{0%{box-shadow:0 0 0 0 rgba(255,215,64,.9)}100%{box-shadow:0 0 0 26px rgba(255,215,64,0)}}
+      .bj-status.bj-pop{animation:bjPop .45s ease-out}
+      @keyframes bjPop{0%{transform:scale(.8)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+      @media (prefers-reduced-motion:reduce){.bj-table.bj-win,.bj-status.bj-pop{animation:none}}
       @media (max-width:480px){.bj-card{width:48px;height:70px;font-size:.9rem}.bj-card .bj-suit{font-size:1.2rem}}
     </style>
     <div class="row justify-content-center">
@@ -2502,6 +2507,17 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       });
       shoe = shuffle(buildShoe(DECKS));
       render();
+      (function () {
+        var w = document.getElementById("bj-wins"), tb = document.getElementById("bj-table"), st = document.getElementById("bj-status");
+        if (!w || !tb || !window.MutationObserver) return;
+        var last = w.textContent;
+        new MutationObserver(function () {
+          var n = w.textContent; if (n === last) return;
+          var up = Number(n) > Number(last); last = n; if (!up) return;
+          tb.classList.remove("bj-win"); st.classList.remove("bj-pop"); void tb.offsetWidth;
+          tb.classList.add("bj-win"); st.classList.add("bj-pop");
+        }).observe(w, { childList: true, characterData: true, subtree: true });
+      })();
     })();
     </script>
   </main>

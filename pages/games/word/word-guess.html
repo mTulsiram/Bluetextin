@@ -2267,6 +2267,20 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         font-size: clamp(1.1rem, 7vw, 1.75rem) !important;
       }
     }
+    .wg-bar{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+    .wg-level{font-weight:800;padding:6px 14px;border-radius:999px;background:#1b1030;color:#ffe066}
+    .wg-boost{position:relative;width:48px;height:48px;border-radius:50%;border:3px solid #1b1030;background:#ffd23f;color:#1b1030;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+    .wg-boost:disabled{opacity:.5;cursor:not-allowed}
+    .wg-boost:focus-visible{outline:3px solid #0d6efd;outline-offset:2px}
+    .wg-boost svg{width:24px;height:24px}
+    .wg-badge{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:11px;background:#e5383b;color:#fff;font:800 12px/22px system-ui;text-align:center;border:2px solid #fff}
+    .wg-hint{min-height:1.4em;font-weight:700;margin-bottom:8px}
+    .wg-conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:9999}
+    .wg-conf i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:wgfall 1.6s ease-in forwards}
+    @keyframes wgfall{to{transform:translateY(105vh) rotate(540deg);opacity:.8}}
+    .wg-pop{animation:wgpop .5s ease}
+    @keyframes wgpop{50%{transform:scale(1.15)}}
+    @media (prefers-reduced-motion:reduce){.wg-conf{display:none}.wg-pop{animation:none}}
   </style>
 
   <main class="container py-4" id="main-content">
@@ -2287,6 +2301,11 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
             <div class="badge bg-primary fs-6" id="status-badge" aria-live="polite">Guess the 5-letter word!</div>
           </div>
           <div class="card-body p-4 text-center">
+            <div class="wg-bar">
+              <span class="wg-level" id="wg-level" aria-live="polite">Level 1</span>
+              <button type="button" class="wg-boost" id="wg-hint-btn" aria-label="Hint: reveal one correct letter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg><span class="wg-badge" id="wg-hint-count">3</span></button>
+            </div>
+            <div class="wg-hint" id="wg-hint-msg" aria-live="polite"></div>
             <div class="d-flex justify-content-center mb-4">
               <div id="wordle-board" class="d-grid gap-2" style="grid-template-rows: repeat(6, 50px);">
                 <!-- 6 rows of 5 letter boxes -->
@@ -2388,6 +2407,48 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       const playedVal = document.getElementById("played-val");
       const wonVal = document.getElementById("won-val");
 
+      const LVKEY = "bt_level_word-guess", BKEY = "bt_boost_word-guess";
+      const lsGet = (k, d) => { try { const v = parseInt(localStorage.getItem(k), 10); return v > 0 || v === 0 ? v : d; } catch (e) { return d; } };
+      const lsSet = (k, v) => { try { localStorage.setItem(k, String(v)); } catch (e) {} };
+      let level = Math.max(1, lsGet(LVKEY, 1)), hints = lsGet(BKEY, 3);
+      const levelEl = document.getElementById("wg-level"), hintBtn = document.getElementById("wg-hint-btn");
+      const hintCount = document.getElementById("wg-hint-count"), hintMsg = document.getElementById("wg-hint-msg");
+      function sfx(n) { try { window.BTGames && BTGames.sfx && BTGames.sfx(n); } catch (e) {} }
+      function updateBoost() {
+        levelEl.textContent = "Level " + level;
+        hintCount.textContent = hints;
+        hintBtn.disabled = !gameActive || (hints <= 0 && !(window.BTRewards && BTRewards.offer));
+      }
+      function celebrate() {
+        if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const box = document.createElement("div"); box.className = "wg-conf"; box.setAttribute("aria-hidden", "true");
+        const cols = ["#ffd23f", "#e5383b", "#2ec4b6", "#3a86ff", "#8338ec"];
+        for (let i = 0; i < 40; i++) {
+          const p = document.createElement("i");
+          p.style.left = Math.random() * 100 + "%"; p.style.background = cols[i % 5];
+          p.style.animationDelay = Math.random() * 0.4 + "s";
+          box.appendChild(p);
+        }
+        document.body.appendChild(box);
+        setTimeout(() => box.remove(), 2400);
+        levelEl.classList.add("wg-pop"); setTimeout(() => levelEl.classList.remove("wg-pop"), 600);
+      }
+      function giveHint() {
+        const known = new Set();
+        for (let r = 0; r < currentRow; r++) for (let c = 0; c < 5; c++) if (guesses[r][c] === targetWord[c]) known.add(c);
+        const open = [0, 1, 2, 3, 4].filter(c => !known.has(c));
+        const c = open.length ? open[Math.floor(Math.random() * open.length)] : 0;
+        hintMsg.textContent = "Hint: letter " + (c + 1) + " is " + targetWord[c];
+      }
+      hintBtn.addEventListener("click", () => {
+        if (!gameActive) return;
+        sfx("click");
+        if (hints > 0) { hints--; lsSet(BKEY, hints); giveHint(); updateBoost(); }
+        else if (window.BTRewards && BTRewards.offer) {
+          BTRewards.offer({ reason: "word-guess-hint", label: "get 1 free hint", onReward: () => { hints++; lsSet(BKEY, hints); updateBoost(); } });
+        }
+      });
+
       function initBoard() {
         boardContainer.innerHTML = "";
         for (let r = 0; r < 6; r++) {
@@ -2445,6 +2506,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         }
         playedVal.textContent = stats.played;
         wonVal.textContent = stats.won;
+        updateBoost();
       }
 
       function handleKey(key) {
@@ -2476,7 +2538,8 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           gameActive = false;
           stats.played++;
           stats.won++;
-          statusBadge.textContent = "Excellent! Correct Word!";
+          level++; lsSet(LVKEY, level); celebrate(); sfx("level");
+          statusBadge.textContent = "Excellent! Correct Word! Next: Level " + level;
           statusBadge.className = "badge bg-success fs-6";
           render();
         } else if (currentRow === 6) {
@@ -2507,6 +2570,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         currentRow = 0;
         guesses = ["", "", "", "", "", ""];
         gameActive = true;
+        hintMsg.textContent = "";
         statusBadge.textContent = "Guess the 5-letter word!";
         statusBadge.className = "badge bg-primary fs-6";
         initBoard();

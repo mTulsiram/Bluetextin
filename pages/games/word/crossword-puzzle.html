@@ -2281,10 +2281,26 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           .cw-clues{min-width:0;flex:1 1 220px;overflow-wrap:anywhere}
           @media (max-width:576px){.cw-clues{max-width:100%;flex-basis:100%}.cw-cell .num{font-size:7px}}
           #game-canvas{display:none}
+          .cw-top{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;margin-bottom:.5rem}
+          .cw-level{background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;font-weight:900;border-radius:999px;padding:.25rem .9rem;border:3px solid #1b1030}
+          .cw-boost{position:relative;width:48px;height:48px;min-width:44px;min-height:44px;border-radius:50%;border:3px solid #1b1030;background:linear-gradient(#fde047,#f59e0b);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+          .cw-boost:disabled{opacity:.5;cursor:not-allowed}
+          .cw-boost:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+          .cw-boost svg{width:26px;height:26px}
+          .cw-badge{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:11px;background:#ef4444;color:#fff;font:800 12px/22px system-ui,sans-serif;border:2px solid #1b1030;text-align:center}
+          .cw-pop{position:fixed;left:50%;top:38%;transform:translate(-50%,0);font:900 2rem system-ui,sans-serif;color:#fff;text-shadow:0 3px 0 #1b1030,0 0 12px #8b5cf6;pointer-events:none;z-index:2000;animation:cwpop 1.3s ease-out forwards}
+          @keyframes cwpop{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}20%{opacity:1;transform:translate(-50%,0) scale(1.15)}100%{opacity:0;transform:translate(-50%,-60px) scale(1)}}
+          .cw-conf{position:fixed;top:-12px;width:10px;height:14px;border-radius:2px;pointer-events:none;z-index:2000;animation:cwfall 1.8s ease-in forwards}
+          @keyframes cwfall{to{transform:translate(var(--dx),105vh) rotate(720deg);opacity:.9}}
+          @media (prefers-reduced-motion:reduce){.cw-conf{display:none}.cw-pop{animation:none;opacity:1}}
         </style>
 
         <div class="card cw-card p-3 border rounded-4 mb-3">
           <canvas id="game-canvas" width="1" height="1" aria-hidden="true"></canvas>
+          <div class="cw-top">
+            <span id="cw-level" class="cw-level" aria-live="polite">Level 1</span>
+            <button id="cw-hint" type="button" class="cw-boost" aria-label="Hint: reveal one letter, 3 left" title="Hint"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-3.5 10.9V16h7v-2.1A6 6 0 0 0 12 3z" fill="#fff8c5" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><path d="M9.5 19h5M10.5 21.5h3" stroke="#1b1030" stroke-width="2" stroke-linecap="round"/></svg><span id="cw-hint-n" class="cw-badge">3</span></button>
+          </div>
           <p id="cw-status" class="mb-2 fw-semibold" role="status" aria-live="polite">Click a square to begin.</p>
           <div class="cw-wrap">
             <div id="cw-grid" class="cw-grid" role="grid" aria-label="Crossword grid"></div>
@@ -2409,14 +2425,47 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
 
       var gridEl = document.getElementById("cw-grid"), statusEl = document.getElementById("cw-status"), inp = document.getElementById("cw-input");
       var pz, fill, revealed, cur = null, dir = "A", cellEls, won = false;
+      function lsGet(k, d) { try { var v = parseInt(localStorage.getItem(k), 10); return isNaN(v) ? d : v; } catch (e) { return d; } }
+      function lsSet(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
+      var level = Math.max(1, lsGet("bt_level_crossword-puzzle", 1)), boost = Math.max(0, lsGet("bt_boost_crossword-puzzle", 3));
+      var levelEl = document.getElementById("cw-level"), hintBtn = document.getElementById("cw-hint"), hintN = document.getElementById("cw-hint-n");
+      var reduceMo = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      function sfx(n) { try { window.BTGames && BTGames.sfx && BTGames.sfx(n); } catch (e) {} }
+      function paintMeta() {
+        levelEl.textContent = "Level " + level; hintN.textContent = boost;
+        hintBtn.setAttribute("aria-label", "Hint: reveal one letter, " + boost + " left" + (boost ? "" : ". Watch an ad for more"));
+        hintBtn.disabled = boost <= 0 && !(window.BTRewards && BTRewards.offer);
+      }
+      function celebrate(text) {
+        if (reduceMo) return;
+        var cols = ["#f43f5e", "#f59e0b", "#22c55e", "#3b82f6", "#a855f7"];
+        for (var i = 0; i < 40; i++) { var d = document.createElement("i"); d.className = "cw-conf"; d.style.left = Math.random() * 100 + "vw"; d.style.background = cols[i % 5]; d.style.setProperty("--dx", (Math.random() * 120 - 60) + "px"); d.style.animationDelay = (Math.random() * .4) + "s"; document.body.appendChild(d); setTimeout(function (n) { n.remove(); }, 2500, d); }
+        var p = document.createElement("div"); p.className = "cw-pop"; p.textContent = text; document.body.appendChild(p); setTimeout(function () { p.remove(); }, 1400);
+      }
+      function useHint() {
+        if (won) return;
+        sfx("click");
+        if (boost <= 0) {
+          if (window.BTRewards && BTRewards.offer) BTRewards.offer({ reason: "crossword-hint", label: "get 2 more hints", onReward: function () { boost += 2; lsSet("bt_boost_crossword-puzzle", boost); paintMeta(); setStatus("2 hints added."); } });
+          return;
+        }
+        var w = curWord(); if (!w) { setStatus("Select a word first."); return; }
+        var cs = wordCells(w), t = cs.filter(function (p, i) { return fill[p[0]][p[1]] !== w.w[i]; })[0];
+        if (!t) { setStatus("This word is already correct."); return; }
+        var ch = pz.sol[t[0]][t[1]]; fill[t[0]][t[1]] = ch; revealed[t[0] + "," + t[1]] = 1; cur = t;
+        boost--; lsSet("bt_boost_crossword-puzzle", boost); paintMeta(); render(); setStatus("Hint used: one letter revealed."); checkWin();
+      }
+      hintBtn.addEventListener("click", useHint);
 
       function newPuzzle() {
         var tries = 0;
-        do { pz = generate(shuffle(BANK.slice()).slice(0, 22), 12, 13); tries++; } while (pz.words.length < 8 && tries < 30);
+        var mw = Math.min(7 + level, 16), ms = Math.min(9 + level, 15);
+        do { pz = generate(shuffle(BANK.slice()).slice(0, Math.min(18 + level * 2, 40)), mw, ms); tries++; } while (pz.words.length < Math.min(7, mw - 1) && tries < 30);
+        paintMeta();
         fill = pz.sol.map(function (row) { return row.map(function (ch) { return ch ? "" : null; }); });
         revealed = {}; won = false; cur = null;
         build(); selectWord(pz.words[0], true);
-        setStatus("New puzzle: " + pz.words.length + " words. Good luck!");
+        setStatus("Level " + level + ": " + pz.words.length + " words. Good luck!");
       }
       function setStatus(t) { statusEl.textContent = t; }
       function sizeGrid() {
@@ -2482,7 +2531,9 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       }
       function score() { return pz.words.filter(function (w) { return isSolved(w, fill) && !wordCells(w).some(function (p) { return revealed[p[0] + "," + p[1]]; }); }).length; }
       function checkWin() {
-        if (!won && allSolved(pz, fill)) { won = true; setStatus("Solved! You got " + score() + " of " + pz.words.length + " words on your own. Press New Puzzle to play again."); }
+        if (!won && allSolved(pz, fill)) { won = true; level++; lsSet("bt_level_crossword-puzzle", level); paintMeta();
+          setStatus("Solved! You got " + score() + " of " + pz.words.length + " words on your own. Press New Puzzle for Level " + level + ".");
+          sfx("level"); celebrate("+" + score() + " words!"); }
       }
       function typeLetter(ch) {
         if (!cur || won) return;

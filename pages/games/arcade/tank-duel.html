@@ -2282,6 +2282,15 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       .td-status.win { color: #3fb950; }
       .td-status.lose { color: #ff6a5a; }
       .td-controls { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: .5rem; }
+      .td-level { display: inline-block; font-weight: 800; font-size: .85rem; padding: .25rem .75rem; border-radius: 999px; background: #2b3b5e; color: #ffe98a; border: 2px solid #4cc2ff; margin-bottom: .5rem; }
+      .td-level[hidden] { display: none; }
+      #td-card { position: relative; overflow: hidden; }
+      .td-confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+      .td-confetti i { position: absolute; top: -12px; width: 8px; height: 14px; border-radius: 2px; animation: td-fall 1.6s ease-in forwards; }
+      @keyframes td-fall { to { transform: translateY(520px) rotate(540deg); opacity: 0; } }
+      .td-pop { animation: td-pop .5s ease-out; }
+      @keyframes td-pop { 40% { transform: scale(1.5); } }
+      @media (prefers-reduced-motion: reduce) { .td-confetti i, .td-pop { animation: none; } .td-confetti { display: none; } }
       .td-howto { text-align: left; }
       .td-howto kbd { background: #1c2535; border: 1px solid #34425f; border-radius: 4px; padding: 0 .35em; }
     </style>
@@ -2291,6 +2300,8 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         <p class="text-muted mb-4 gx-intro">A top-down tank battle in a random maze. Shells bounce off walls, so every shot can come back around. Play a friend on one device or take on the computer. First to 5 hits wins the match.</p>
 
         <div class="card p-3 border rounded-4 mb-3 td-wrap" id="td-card">
+          <div class="td-confetti" id="td-confetti" aria-hidden="true"></div>
+          <div class="td-level" id="td-level" aria-live="polite">Level 1</div>
           <div class="td-hud" aria-label="Scoreboard">
             <span class="p1">P1 <span class="score" id="td-s1">0</span></span>
             <span class="mid">First to 5 &middot; Best CPU wins: <span id="td-best">0</span></span>
@@ -2438,6 +2449,16 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         var $ = function (id) { return document.getElementById(id); };
         var elS1 = $("td-s1"), elS2 = $("td-s2"), elN2 = $("td-n2"), elBest = $("td-best"), elStatus = $("td-status");
         var elMode = $("td-mode"), elCard = $("td-card");
+        var elLevel = $("td-level"), elConf = $("td-confetti");
+        var KEY_LEVEL = "bt_level_tank-duel";
+        var level = Math.max(1, Math.min(99, parseInt(lsGet(KEY_LEVEL), 10) || 1));
+        function renderLevel() { elLevel.textContent = "Level " + level; elLevel.hidden = mode !== "cpu"; }
+        function confetti() {
+          if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          var cols = ["#4cc2ff", "#ff8a4c", "#ffe98a", "#3fb950", "#ff6a5a"], h = "";
+          for (var i = 0; i < 36; i++) h += '<i style="left:' + Math.round(Math.random() * 100) + "%;background:" + cols[i % 5] + ";animation-delay:" + (Math.random() * 0.4).toFixed(2) + 's"></i>';
+          elConf.innerHTML = h; setTimeout(function () { elConf.innerHTML = ""; }, 2400);
+        }
         var KEY_BEST = "bt_arcade_hi_tank-duel", KEY_MODE = "bt_arcade_tank-duel_mode";
         function sfx(n) { try { window.BTGames && BTGames.sfx && BTGames.sfx(n); } catch (e) {} }
         function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -2453,7 +2474,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         var keys = {}, pad = [{ u: 0, d: 0, l: 0, r: 0, f: 0 }, { u: 0, d: 0, l: 0, r: 0, f: 0 }];
 
         function setStatus(t, cls) { elStatus.textContent = t; elStatus.className = "td-status" + (cls ? " " + cls : ""); }
-        function updateHud() { elS1.textContent = score[0]; elS2.textContent = score[1]; elN2.textContent = mode === "cpu" ? "CPU" : "P2"; elCard.classList.toggle("td-cpu", mode === "cpu"); }
+        function updateHud() { renderLevel(); elS1.textContent = score[0]; elS2.textContent = score[1]; elN2.textContent = mode === "cpu" ? "CPU" : "P2"; elCard.classList.toggle("td-cpu", mode === "cpu"); }
 
         function newRound() {
           map = genMaze(Math.random, 26);
@@ -2517,7 +2538,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           if (los) {
             var ang = Math.atan2(foe.y - me.y, foe.x - me.x);
             ai.aim += dt;
-            if (ai.aim > 0.45) { f = true; if (Math.random() < 0.35) ai.aim = 0.2; else ai.aim = 0; }
+            if (ai.aim > Math.max(0.18, 0.5 - level * 0.05)) { f = true; if (Math.random() < 0.35) ai.aim = 0.2; else ai.aim = 0; }
             return { ix: 0, iy: 0, f: f, aim: ang };
           }
           ai.aim = 0; ai.t -= dt;
@@ -2541,7 +2562,8 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           var vsCpu = mode === "cpu", names = ["Player 1", vsCpu ? "The computer" : "Player 2"];
           if (score[winner] >= 5) {
             state = "over";
-            if (winner === 0 && vsCpu) { best++; lsSet(KEY_BEST, String(best)); elBest.textContent = best; }
+            if (winner === 0 || !vsCpu) { confetti(); elS1.classList.remove("td-pop"); void elS1.offsetWidth; elS1.classList.add("td-pop"); }
+            if (winner === 0 && vsCpu) { level = Math.min(99, level + 1); lsSet(KEY_LEVEL, String(level)); renderLevel(); best++; lsSet(KEY_BEST, String(best)); elBest.textContent = best; }
             setStatus(winner === 0 && vsCpu ? "Victory! You win the match " + score[0] + " to " + score[1] + ". Press Start to play again." : names[winner] + " wins the match " + score[winner] + " to " + score[1 - winner] + ". Press Start for a rematch.", winner === 0 ? "win" : (vsCpu ? "lose" : "win"));
             sfx(winner === 0 || !vsCpu ? "level" : "over");
           } else {

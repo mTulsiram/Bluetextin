@@ -2266,6 +2266,18 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       .ck-piece svg{width:55%;height:55%}
       .ck-status{min-height:1.5em;font-weight:600}
       .ck-howto{text-align:left}
+      .ck-lvl{font-weight:800;color:#ffd54a}
+      .ck-boost{display:flex;justify-content:center;gap:14px;margin-top:10px}
+      .ck-bst{position:relative;width:48px;height:48px;min-width:44px;min-height:44px;border-radius:50%;border:2px solid #1b1030;background:linear-gradient(#ffd54a,#ff9800);color:#1b1030;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+      .ck-bst:disabled{opacity:.45;cursor:not-allowed}
+      .ck-bst:focus-visible{outline:3px solid #fff;outline-offset:2px}
+      .ck-bst svg{width:24px;height:24px}
+      .ck-bst .ck-n{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:#c62828;color:#fff;font:800 12px/20px system-ui,sans-serif;text-align:center;padding:0 4px}
+      .ck-hintto{box-shadow:inset 0 0 0 4px #4cd964}
+      .ck-conf{position:fixed;left:0;top:0;width:100%;height:0;pointer-events:none;z-index:9999}
+      .ck-conf i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:ckfall 1.6s ease-in forwards}
+      @keyframes ckfall{to{transform:translateY(105vh) rotate(540deg);opacity:.9}}
+      @media (prefers-reduced-motion:reduce){.ck-conf{display:none}}
     </style>
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
@@ -2279,8 +2291,13 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
               <span>Red (you): <strong id="ck-red">12</strong></span>
               <span>Black (computer): <strong id="ck-black">12</strong></span>
             </div>
+            <div class="text-light small mb-2"><span class="ck-lvl" id="ck-lvlnum">Level 1</span></div>
             <div id="ck-board" class="ck-board" role="grid" aria-label="Checkers board"></div>
             <p id="ck-status" class="ck-status text-light mt-2 mb-0" role="status" aria-live="polite">Press Start Game to play.</p>
+            <div class="ck-boost">
+              <button type="button" class="ck-bst" id="ck-undo" aria-label="Undo your last move"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span class="ck-n" id="ck-undo-n">3</span></button>
+              <button type="button" class="ck-bst" id="ck-hint" aria-label="Show a hint move"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg><span class="ck-n" id="ck-hint-n">3</span></button>
+            </div>
           </div>
         </div>
 
@@ -2412,7 +2429,55 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         var redEl = document.getElementById("ck-red"), blackEl = document.getElementById("ck-black");
         var levelEl = document.getElementById("ck-level");
         var CROWN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffd54a" d="M3 18h18l-1.5-10-4.5 4-3-6-3 6-4.5-4z"/></svg>';
-        var state, cells = [], focusIdx = 49, gameId = 0;
+        var state, cells = [], focusIdx = 49, gameId = 0, hist = [], hintTo = null;
+        function lsGet(k, d) { try { var v = localStorage.getItem(k); return v === null ? d : v; } catch (e) { return d; } }
+        function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+        var lvl = Math.max(1, parseInt(lsGet("bt_level_checkers-draughts", "1"), 10) || 1);
+        var boost = { undo: 3, hint: 3 };
+        try { var bj = JSON.parse(lsGet("bt_boost_checkers-draughts", "null")); if (bj) { boost.undo = Math.max(0, bj.undo | 0); boost.hint = Math.max(0, bj.hint | 0); } } catch (e) {}
+        var undoBtn = document.getElementById("ck-undo"), hintBtn = document.getElementById("ck-hint");
+        function sfx(n) { if (window.BTGames && BTGames.sfx) BTGames.sfx(n); }
+        function boostUI() {
+          document.getElementById("ck-undo-n").textContent = boost.undo;
+          document.getElementById("ck-hint-n").textContent = boost.hint;
+          document.getElementById("ck-lvlnum").textContent = "Level " + lvl;
+          var live = !!state && state.started && !state.over && state.turn === 1;
+          undoBtn.disabled = !live || !hist.length;
+          hintBtn.disabled = !live;
+        }
+        function saveBoost() { lsSet("bt_boost_checkers-draughts", JSON.stringify(boost)); boostUI(); }
+        function useBoost(kind, fn) {
+          if (!state || !state.started || state.over || state.turn !== 1) return;
+          if (boost[kind] > 0) { if (fn()) { boost[kind]--; saveBoost(); sfx("click"); } return; }
+          if (window.BTRewards && BTRewards.offer) BTRewards.offer({ reason: "boost-" + kind, label: "get 2 more " + kind + "s", onReward: function () { boost[kind] += 2; saveBoost(); } });
+        }
+        function aiDepth() { return Math.min(7, (parseInt(levelEl.value, 10) || 3) + Math.floor((lvl - 1) / 3)); }
+        function confetti() {
+          if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          var w = document.createElement("div"); w.className = "ck-conf"; w.setAttribute("aria-hidden", "true");
+          var cols = ["#ff5252", "#ffd54a", "#4cd964", "#40c4ff", "#e040fb"];
+          for (var k = 0; k < 40; k++) { var d = document.createElement("i"); d.style.left = Math.random() * 100 + "%"; d.style.background = cols[k % 5]; d.style.animationDelay = Math.random() * .5 + "s"; w.appendChild(d); }
+          document.body.appendChild(w); setTimeout(function () { w.remove(); }, 2600);
+        }
+        function hintMove() {
+          var ms = myMoves(), best = null, bv = Infinity;
+          ms.forEach(function (m) { var v = search(applyMove(state.b, m), -1, 3, -Infinity, Infinity); if (v < bv) { bv = v; best = m; } });
+          return best;
+        }
+        undoBtn.addEventListener("click", function () {
+          useBoost("undo", function () {
+            if (!hist.length) return false;
+            gameId++; var h = hist.pop(); state.b = h.b; state.quiet = h.quiet; state.last = h.last; state.turn = 1; state.sel = null; state.over = false; hintTo = null;
+            setStatus("Move undone. Your move (red)."); render(); return true;
+          });
+        });
+        hintBtn.addEventListener("click", function () {
+          useBoost("hint", function () {
+            var m = hintMove(); if (!m) return false;
+            state.sel = m.path[0]; hintTo = m.path[m.path.length - 1]; focusIdx = m.path[0];
+            setStatus("Hint: move the selected piece to the green square."); render(); return true;
+          });
+        });
 
         for (var i = 0; i < 64; i++) {
           var r = (i / 8) | 0, c = i % 8, btn = document.createElement("button");
@@ -2437,6 +2502,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         function newGame() {
           gameId++;
           state = { b: initialBoard(), turn: 1, sel: null, quiet: 0, over: false, started: true, last: null };
+          hist = []; hintTo = null;
           setStatus("Your move (red).");
           render();
         }
@@ -2450,6 +2516,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
             var el = cells[i], p = state ? state.b[i] : 0;
             el.classList.toggle("ck-sel", !!state && state.sel === i);
             el.classList.toggle("ck-target", !!targets[i]);
+            el.classList.toggle("ck-hintto", hintTo === i && !!state && state.sel !== null);
             el.classList.toggle("ck-last", !!(state && state.last && state.last.indexOf(i) >= 0));
             el.innerHTML = p ? '<span class="ck-piece ' + (p > 0 ? "ck-r" : "ck-b") + '">' + (Math.abs(p) === 2 ? CROWN : "") + "</span>" : "";
             var r = (i / 8) | 0, c = i % 8;
@@ -2458,15 +2525,18 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           }
           redEl.textContent = state ? count(state.b, 1) : 12;
           blackEl.textContent = state ? count(state.b, -1) : 12;
+          boostUI();
         }
         function finish(res) {
           state.over = true;
+          if (res === "red") { lvl++; lsSet("bt_level_checkers-draughts", String(lvl)); confetti(); sfx("level"); }
+          boostUI();
           setStatus(res === "red" ? "You win! The computer has no moves left." : res === "black" ? "The computer wins. You have no legal moves." : "Draw: 40 moves each without a capture or crowning.");
         }
         function afterMove(m, moverWasMan) {
           var crowned = moverWasMan && Math.abs(state.b[m.path[m.path.length - 1]]) === 2;
           state.quiet = (m.caps.length || crowned) ? 0 : state.quiet + 1;
-          state.last = m.path; state.turn = -state.turn; state.sel = null;
+          state.last = m.path; state.turn = -state.turn; state.sel = null; hintTo = null;
           var res = gameResult(state.b, state.turn, state.quiet);
           render();
           if (res) { finish(res); return; }
@@ -2475,7 +2545,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         }
         function aiTurn() {
           if (!state || state.over || state.turn !== -1) return;
-          var m = bestMove(state.b, parseInt(levelEl.value, 10) || 3);
+          var m = bestMove(state.b, aiDepth());
           var man = Math.abs(state.b[m.path[0]]) === 1;
           state.b = applyMove(state.b, m);
           afterMove(m, man);
@@ -2491,6 +2561,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
               // prefer the line capturing the most pieces if multiple paths end on the same square
               cand.sort(function (a, b) { return b.caps.length - a.caps.length; });
               var m = cand[0], man = Math.abs(state.b[m.path[0]]) === 1;
+              hist.push({ b: state.b.slice(), quiet: state.quiet, last: state.last });
               state.b = applyMove(state.b, m);
               afterMove(m, man);
               return;
@@ -2503,7 +2574,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           render();
         }
         document.getElementById("game-start").addEventListener("click", newGame);
-        document.getElementById("game-reset").addEventListener("click", function () { gameId++; state = null; render(); setStatus("Press Start Game to play."); });
+        document.getElementById("game-reset").addEventListener("click", function () { gameId++; state = null; hist = []; hintTo = null; render(); setStatus("Press Start Game to play."); });
         state = { b: initialBoard(), turn: 1, sel: null, quiet: 0, over: false, started: false, last: null };
         render(); state = null;
       })();

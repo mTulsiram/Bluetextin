@@ -2274,6 +2274,17 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       .sdk-status{min-height:1.5rem;font-weight:600;margin:.5rem 0}
       .sdk-on{outline:2px solid #22c55e}
       .sdk-howto{text-align:left;max-width:640px;margin:1.5rem auto}
+      .sdk-lvl{display:inline-block;padding:.15rem .7rem;border-radius:999px;background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;font-weight:800}
+      .sdk-bar .sdk-boost{position:relative;min-height:44px;min-width:44px;padding:.4rem .9rem;border-radius:999px;display:inline-flex;align-items:center;gap:.35rem}
+      .sdk-bar button#sdk-notes,.sdk-bar button#sdk-check{min-height:44px}
+      .sdk-boost svg{width:1.1rem;height:1.1rem}
+      .sdk-badge{min-width:1.4rem;height:1.4rem;padding:0 .3rem;border-radius:999px;background:#f59e0b;color:#1b1030;font-size:.8rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+      .sdk-boost:disabled{opacity:.5}
+      .sdk-pop{position:fixed;left:50%;top:38%;transform:translate(-50%,0);font-size:2rem;font-weight:900;color:#f59e0b;text-shadow:0 2px 0 #1b1030;pointer-events:none;z-index:9999;animation:sdkpop 1.1s ease-out forwards}
+      .sdk-conf{position:fixed;top:40%;width:10px;height:14px;pointer-events:none;z-index:9998;animation:sdkconf 1.2s ease-out forwards}
+      @keyframes sdkpop{to{transform:translate(-50%,-70px);opacity:0}}
+      @keyframes sdkconf{to{transform:translate(var(--dx),var(--dy)) rotate(540deg);opacity:0}}
+      @media (prefers-reduced-motion:reduce){.sdk-pop,.sdk-conf{animation-duration:.01s}}
     </style>
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
@@ -2292,6 +2303,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
             <button id="game-reset" class="btn btn-outline-danger btn-sm">Restart</button>
           </div>
           <div class="sdk-bar small">
+            <span class="sdk-lvl" id="sdk-lvl-wrap">Level <strong id="sdk-lvl">1</strong></span>
             <span>Time: <strong id="sdk-time">0:00</strong></span>
             <span>Mistakes: <strong id="sdk-mistakes">0</strong></span>
             <span>Filled: <strong id="sdk-filled">0</strong>/81</span>
@@ -2302,8 +2314,8 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           <div class="sdk-pad" id="sdk-pad" aria-label="Number pad"></div>
           <div class="sdk-bar mt-2">
             <button id="sdk-notes" class="btn btn-outline-secondary btn-sm" aria-pressed="false">Notes: Off</button>
-            <button id="sdk-undo" class="btn btn-outline-secondary btn-sm">Undo</button>
-            <button id="sdk-hint" class="btn btn-outline-primary btn-sm">Hint</button>
+            <button id="sdk-undo" class="btn btn-outline-secondary btn-sm sdk-boost" aria-label="Undo last move">Undo <span class="sdk-badge" id="sdk-undo-n" aria-hidden="true">3</span></button>
+            <button id="sdk-hint" class="btn btn-outline-primary btn-sm sdk-boost" aria-label="Hint: reveal a cell">Hint <span class="sdk-badge" id="sdk-hint-n" aria-hidden="true">3</span></button>
             <button id="sdk-check" class="btn btn-outline-primary btn-sm">Check</button>
           </div>
         </div>
@@ -2411,6 +2423,46 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       var mistakesEl = document.getElementById("sdk-mistakes"), filledEl = document.getElementById("sdk-filled");
       var notesBtn = document.getElementById("sdk-notes"), levelEl = document.getElementById("sdk-level");
       var S = null, sel = -1, notesMode = false, timer = null, cells = [];
+      var LVL_KEY = "bt_level_sudoku-board", BOOST_KEY = "bt_boost_sudoku-board";
+      var level = 1, boost = { undo: 3, hint: 3 };
+      try { level = Math.max(1, parseInt(localStorage.getItem(LVL_KEY), 10) || 1); } catch (e) {}
+      try { var bj = JSON.parse(localStorage.getItem(BOOST_KEY) || "null"); if (bj) { boost.undo = Math.max(0, bj.undo | 0); boost.hint = Math.max(0, bj.hint | 0); } } catch (e) {}
+      var lvlEl = document.getElementById("sdk-lvl"), undoBtn = document.getElementById("sdk-undo"), hintBtn = document.getElementById("sdk-hint");
+      function tier(n) { return n <= 3 ? "easy" : n <= 8 ? "medium" : "hard"; }
+      levelEl.value = tier(level);
+      function sfx(n) { try { window.BTGames && BTGames.sfx && BTGames.sfx(n); } catch (e) {} }
+      function saveBoost() { try { localStorage.setItem(BOOST_KEY, JSON.stringify(boost)); } catch (e) {} }
+      function updBoost() {
+        lvlEl.textContent = level;
+        document.getElementById("sdk-undo-n").textContent = boost.undo;
+        document.getElementById("sdk-hint-n").textContent = boost.hint;
+        var canOffer = !!(window.BTRewards && BTRewards.offer);
+        undoBtn.disabled = boost.undo <= 0 && !canOffer;
+        hintBtn.disabled = boost.hint <= 0 && !canOffer;
+      }
+      function spend(kind, label) {
+        if (boost[kind] > 0) { boost[kind]--; saveBoost(); updBoost(); sfx("click"); return true; }
+        if (window.BTRewards && BTRewards.offer) {
+          BTRewards.offer({ reason: "sudoku-" + kind, label: label, onReward: function () { boost[kind] += 3; saveBoost(); updBoost(); } });
+        }
+        return false;
+      }
+      function celebrate() {
+        var pop = document.createElement("div"); pop.className = "sdk-pop"; pop.setAttribute("aria-hidden", "true");
+        pop.textContent = "Level " + level + " clear!"; document.body.appendChild(pop);
+        setTimeout(function () { pop.remove(); }, 1300);
+        var cols = ["#f59e0b", "#2563eb", "#ec4899", "#22c55e", "#7c3aed"];
+        for (var i = 0; i < 28; i++) {
+          var c = document.createElement("i"); c.className = "sdk-conf"; c.setAttribute("aria-hidden", "true");
+          c.style.left = (35 + Math.random() * 30) + "%"; c.style.background = cols[i % 5];
+          c.style.setProperty("--dx", ((Math.random() - 0.5) * 360) + "px");
+          c.style.setProperty("--dy", (Math.random() * 260 - 120) + "px");
+          document.body.appendChild(c);
+          (function (n) { setTimeout(function () { n.remove(); }, 1300); })(c);
+        }
+        sfx("level");
+      }
+      updBoost();
 
       for (var i = 0; i < 81; i++) {
         var b = document.createElement("button");
@@ -2482,20 +2534,25 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       function finishMove() {
         if (C.isSolved(S.grid)) {
           S.won = true; clearInterval(timer);
-          statusEl.textContent = "Solved in " + fmt(S.secs) + " with " + S.mistakes + " mistake" + (S.mistakes === 1 ? "" : "s") + "! Press New Puzzle to play again.";
+          statusEl.textContent = "Solved in " + fmt(S.secs) + " with " + S.mistakes + " mistake" + (S.mistakes === 1 ? "" : "s") + "! Press New Puzzle for Level " + (level + 1) + ".";
+          celebrate();
+          if (!S.counted) { S.counted = true; level++; } try { localStorage.setItem(LVL_KEY, String(level)); } catch (e) {}
+          levelEl.value = tier(level); updBoost();
         }
         render();
       }
       function undo() {
         if (!S || S.won || !S.history.length) return;
+        if (!spend("undo", "get 3 more undos")) return;
         var h = S.history.pop(); S.grid[h.i] = h.v; S.notes = h.notes; sel = h.i; render();
       }
       function hint() {
         if (!S || S.won) return;
+        if (!spend("hint", "get 3 more hints")) return;
         var t = sel >= 0 && S.grid[sel] !== S.solution[sel] ? sel : -1;
         if (t < 0) {
           var empties = []; for (var i = 0; i < 81; i++) if (S.grid[i] !== S.solution[i]) empties.push(i);
-          if (!empties.length) return;
+          if (!empties.length) { boost.hint++; saveBoost(); updBoost(); return; }
           t = empties[Math.floor(Math.random() * empties.length)];
         }
         snapshot(t); S.grid[t] = S.solution[t]; S.notes[t].clear(); sel = t;

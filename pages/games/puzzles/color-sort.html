@@ -2271,6 +2271,21 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       .cs-controls .btn { min-height: 44px; min-width: 44px; }
       .cs-controls svg { width: 1.1em; height: 1.1em; }
       .cs-howto { text-align: left; }
+      .cs-boost { display: flex; justify-content: center; gap: .75rem; margin-bottom: .75rem; }
+      .cs-bbtn { position: relative; width: 48px; height: 48px; min-width: 44px; min-height: 44px; border-radius: 50%; border: 3px solid #1b1030; background: linear-gradient(160deg,#ffd23f,#ff8a00); color: #1b1030; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; box-shadow: 0 3px 0 #1b1030; }
+      .cs-bbtn svg { width: 24px; height: 24px; }
+      .cs-bbtn:disabled { opacity: .5; cursor: not-allowed; }
+      .cs-bbtn:focus-visible { outline: 3px solid #22e6ff; outline-offset: 3px; }
+      .cs-badge { position: absolute; top: -8px; right: -8px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; background: #ff4d6d; color: #fff; border: 2px solid #1b1030; font: 900 .75rem/18px system-ui, sans-serif; text-align: center; }
+      .cs-tube.hint { border-color: #ffd23f; box-shadow: 0 0 16px rgba(255,210,63,.9); animation: cs-pulse .6s ease-in-out 3; }
+      .cs-conf { position: absolute; left: 0; right: 0; top: 0; height: 0; pointer-events: none; overflow: visible; }
+      .cs-conf i { position: absolute; top: 0; width: 8px; height: 12px; border-radius: 2px; animation: cs-fall 1.4s ease-out forwards; }
+      .cs-pop { position: absolute; left: 50%; top: 40%; transform: translate(-50%,-50%); font: 900 2rem/1 system-ui, sans-serif; color: #ffd23f; text-shadow: 0 2px 0 #1b1030, 0 0 12px rgba(0,0,0,.6); pointer-events: none; animation: cs-popup 1.2s ease-out forwards; z-index: 2; }
+      .cs-wrap { position: relative; }
+      @keyframes cs-pulse { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+      @keyframes cs-fall { 0% { transform: translate(0,0) rotate(0); opacity: 1; } 100% { transform: translate(var(--dx),260px) rotate(540deg); opacity: 0; } }
+      @keyframes cs-popup { 0% { transform: translate(-50%,-30%) scale(.4); opacity: 0; } 25% { transform: translate(-50%,-50%) scale(1.15); opacity: 1; } 100% { transform: translate(-50%,-110%) scale(1); opacity: 0; } }
+      @media (prefers-reduced-motion: reduce) { .cs-conf i, .cs-pop, .cs-tube.hint { animation: none; } .cs-conf { display: none; } .cs-pop { opacity: 1; } }
       @keyframes cs-shake { 0%,100% { margin-left: 0; } 25% { margin-left: -4px; } 75% { margin-left: 4px; } }
       @media (max-width: 400px) { .cs-tube { width: 44px; height: 160px; } .cs-layer { height: 34px; } .cs-board { gap: 16px 8px; } }
     </style>
@@ -2290,6 +2305,9 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           <p id="cs-status" class="cs-status mt-2 mb-0" role="status" aria-live="polite">Press Start to begin.</p>
         </div>
 
+        <div class="cs-boost" role="group" aria-label="Boosters">
+          <button id="cs-hint" class="cs-bbtn" type="button" aria-label="Hint: highlight a good pour (3 left)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span class="cs-badge" id="cs-hint-n">3</span></button>
+        </div>
         <div class="cs-controls mb-4">
           <button id="game-start" class="btn btn-success" type="button">Start</button>
           <button id="cs-undo" class="btn btn-outline-info" type="button" aria-label="Undo last move"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg> Undo</button>
@@ -2318,7 +2336,9 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         "use strict";
         var CAP = 4;
         var SLUG = "color-sort";
-        var KEY_LEVEL = "bt_arcade_level_" + SLUG;
+        var KEY_LEVEL = "bt_level_" + SLUG;
+        var KEY_LEVEL_OLD = "bt_arcade_level_" + SLUG;
+        var KEY_BOOST = "bt_boost_" + SLUG;
         var KEY_HI = "bt_arcade_hi_" + SLUG;
         var MAX_COLORS = 12;
         var COLORS = ["#ff4d6d", "#ffb703", "#2ec4b6", "#3a86ff", "#9d4edd", "#80ed99", "#ff7b00", "#00bbf9", "#f15bb5", "#c9ff3f", "#8d6e63", "#e0e0e0"];
@@ -2434,6 +2454,53 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         function save(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
         function say(msg, cls) { statusEl.textContent = msg; statusEl.className = "cs-status mt-2 mb-0" + (cls ? " " + cls : ""); }
 
+        var hints = 3;
+        try { var bs = JSON.parse(localStorage.getItem(KEY_BOOST) || "null"); if (bs && typeof bs.hint === "number" && bs.hint >= 0) hints = Math.floor(bs.hint); } catch (e) {}
+        var hintBtn = document.getElementById("cs-hint"), hintN = document.getElementById("cs-hint-n");
+        function saveBoost() { try { localStorage.setItem(KEY_BOOST, JSON.stringify({ hint: hints })); } catch (e) {} }
+        function showHint() {
+          hintN.textContent = hints;
+          hintBtn.setAttribute("aria-label", hints > 0 ? "Hint: highlight a good pour (" + hints + " left)" : "Hint: out, watch an ad for more");
+        }
+        function findHint() {
+          var fb = null;
+          for (var i = 0; i < tubes.length; i++) for (var j = 0; j < tubes.length; j++) {
+            if (!canPour(tubes, i, j)) continue;
+            if (!tubes[j].length && tubes[i].length === topRun(tubes[i])) continue;
+            var nx = pour(tubes, i, j);
+            if (solvable(nx, 3000) !== false) return [i, j];
+            fb = fb || [i, j];
+          }
+          return fb;
+        }
+        function useHint() {
+          if (!active || won) return;
+          if (hints <= 0) {
+            if (window.BTRewards && BTRewards.offer) BTRewards.offer({ reason: "hint-" + SLUG, label: "get 3 hints", onReward: function () { hints += 3; saveBoost(); showHint(); say("3 hints added."); } });
+            return;
+          }
+          var h = findHint();
+          if (!h) { say("No useful pour found. Try undo or add a tube.", "stuck"); return; }
+          hints--; saveBoost(); showHint(); sfx("click");
+          selected = -1; render();
+          [h[0], h[1]].forEach(function (k) { if (boardEl.children[k]) boardEl.children[k].classList.add("hint"); });
+          say("Hint: pour tube " + (h[0] + 1) + " into tube " + (h[1] + 1) + ".");
+        }
+        function celebrate() {
+          var wrap = boardEl.parentNode, pop = document.createElement("div");
+          pop.className = "cs-pop"; pop.textContent = "+" + level + " Level up!"; pop.setAttribute("aria-hidden", "true");
+          wrap.appendChild(pop); setTimeout(function () { if (pop.parentNode) pop.parentNode.removeChild(pop); }, 1300);
+          if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          var c = document.createElement("div"); c.className = "cs-conf"; c.setAttribute("aria-hidden", "true");
+          for (var i = 0; i < 36; i++) {
+            var p = document.createElement("i");
+            p.style.left = (5 + Math.random() * 90) + "%"; p.style.background = COLORS[i % COLORS.length];
+            p.style.setProperty("--dx", (Math.random() * 120 - 60) + "px"); p.style.animationDelay = (Math.random() * .25) + "s";
+            c.appendChild(p);
+          }
+          wrap.appendChild(c); setTimeout(function () { if (c.parentNode) c.parentNode.removeChild(c); }, 1900);
+        }
+
         function render() {
           boardEl.innerHTML = "";
           for (var i = 0; i < tubes.length; i++) {
@@ -2460,6 +2527,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           undoBtn.disabled = !active || !history.length || won;
           addBtn.disabled = !active || addUsed || won;
           resetBtn.disabled = !active;
+          hintBtn.disabled = !active || won;
           nextBtn.hidden = !won;
         }
 
@@ -2517,7 +2585,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           won = true; sfx("level");
           if (level >= bestLevel) { bestLevel = level; save(KEY_HI, bestLevel); }
           save(KEY_LEVEL, level + 1);
-          render();
+          render(); celebrate();
           say("Level " + level + " complete in " + moves + " moves! Press Next level.", "win");
           nextBtn.focus();
         }
@@ -2562,11 +2630,14 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           loadLevel(active ? level : load(KEY_LEVEL, 1));
         });
         resetBtn.addEventListener("click", restartLevel);
+        hintBtn.addEventListener("click", useHint);
         undoBtn.addEventListener("click", undo);
         addBtn.addEventListener("click", addTube);
         nextBtn.addEventListener("click", function () { sfx("start"); loadLevel(level + 1); });
 
+        if (!load(KEY_LEVEL, 0)) save(KEY_LEVEL, load(KEY_LEVEL_OLD, 1));
         level = load(KEY_LEVEL, 1);
+        showHint();
         bestLevel = Math.max(load(KEY_HI, 1), 1);
         levelEl.textContent = level; bestEl.textContent = bestLevel;
         render();

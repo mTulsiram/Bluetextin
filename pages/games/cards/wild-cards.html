@@ -2272,6 +2272,19 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       .uw-picker.show{display:flex}
       .uw-picker button{width:48px;height:40px;border-radius:8px;border:2px solid #fff}
       .uw-card svg{width:26px;height:26px}
+      .uw-boost{position:relative;width:48px;height:48px;border-radius:50%;border:3px solid #1b1030;background:linear-gradient(#fde047,#f59e0b);color:#1b1030;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+      .uw-boost svg{width:24px;height:24px}
+      .uw-boost:disabled{opacity:.45;cursor:not-allowed}
+      .uw-boost:focus-visible{outline:3px solid #fff;outline-offset:2px}
+      .uw-boost-n{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:11px;background:#dc2626;color:#fff;font-size:.75rem;font-weight:800;line-height:22px;border:2px solid #fff}
+      .uw-hint{outline:4px solid #facc15;outline-offset:2px;animation:uw-pulse .7s ease-in-out 3}
+      @keyframes uw-pulse{50%{transform:translateY(-8px)}}
+      .uw-confetti{position:fixed;left:0;top:0;width:100%;height:0;pointer-events:none;z-index:2000}
+      .uw-confetti i{position:absolute;top:0;width:10px;height:14px;border-radius:2px;animation:uw-fall 1.6s ease-in forwards}
+      @keyframes uw-fall{to{transform:translate(var(--dx),100vh) rotate(720deg);opacity:0}}
+      .uw-pop{animation:uw-popa .6s ease-out}
+      @keyframes uw-popa{40%{transform:scale(1.5);color:#facc15}}
+      @media (prefers-reduced-motion: reduce){.uw-hint,.uw-pop{animation:none}.uw-confetti{display:none}}
       @media (max-width: 480px) {
         .uw-card{width:36px;height:54px;font-size:0.8rem;border-width:1px}
         .uw-row{gap:4px;min-height:60px}
@@ -2309,6 +2322,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           <button id="game-start" class="btn btn-success">Start Game</button>
           <button id="uw-pass" class="btn btn-outline-light" disabled>Keep card / Pass (P)</button>
           <button id="game-reset" class="btn btn-outline-danger">Reset</button>
+          <button type="button" class="uw-boost" id="uw-hint" aria-label="Hint: highlight a playable card" title="Hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span class="uw-boost-n" id="uw-hint-n">3</span></button>
         </div>
 
         <section class="text-start mb-4">
@@ -2449,6 +2463,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         if (score[who] >= TARGET) msg += " " + (who === "p" ? "You win the match!" : "Computer wins the match.") + " Press Reset for a new match.";
         else msg += " Press Start Game for the next round.";
         render(msg);
+        if (who === "p") { confetti(); sfx("level"); var sp = $("uw-score-p"); sp.classList.remove("uw-pop"); void sp.offsetWidth; sp.classList.add("uw-pop"); }
       }
       function aiTurn() {
         if (!S || S.over || S.turn !== "a") return;
@@ -2478,6 +2493,35 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         S.drawn = null; S.turn = "a"; render("You keep the card."); later(aiTurn, 700);
       }
 
+      var boostKey = "bt_boost_wild-cards", hints = 3;
+      try { var hv = parseInt(localStorage.getItem(boostKey), 10); if (hv >= 0) hints = hv; } catch (e) {}
+      function saveHints() { try { localStorage.setItem(boostKey, String(hints)); } catch (e) {} $("uw-hint-n").textContent = hints; }
+      function sfx(n) { try { window.BTGames && BTGames.sfx && BTGames.sfx(n); } catch (e) {} }
+      function confetti() {
+        if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        var w = document.createElement("div"); w.className = "uw-confetti"; w.setAttribute("aria-hidden", "true");
+        var cols = ["#dc2626", "#facc15", "#16a34a", "#2563eb", "#fff"];
+        for (var i = 0; i < 40; i++) {
+          var e = document.createElement("i");
+          e.style.left = (Math.random() * 100) + "%"; e.style.background = cols[i % 5];
+          e.style.setProperty("--dx", (Math.random() * 160 - 80) + "px");
+          e.style.animationDelay = (Math.random() * 0.3) + "s";
+          w.appendChild(e);
+        }
+        document.body.appendChild(w); setTimeout(function () { if (w.parentNode) w.parentNode.removeChild(w); }, 2400);
+      }
+      function useHint() {
+        sfx("click");
+        if (!S || S.over || S.turn !== "p" || S.picking) return;
+        var btns = $("uw-hand").querySelectorAll("button.uw-ok");
+        if (hints <= 0) {
+          if (window.BTRewards && BTRewards.offer) BTRewards.offer({ reason: "wild-cards-hint", label: "get 3 hints", onReward: function () { hints = 3; saveHints(); } });
+          return;
+        }
+        if (!btns.length) { render("No playable card. Draw from the deck."); $("uw-deck").classList.add("uw-hint"); setTimeout(function () { $("uw-deck").classList.remove("uw-hint"); }, 2200); return; }
+        hints--; saveHints();
+        btns[0].classList.add("uw-hint"); btns[0].focus();
+      }
       function render(msg) {
         $("uw-score-p").textContent = score.p; $("uw-score-a").textContent = score.a;
         if (msg) $("uw-status").textContent = msg;
@@ -2510,6 +2554,8 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       $("game-reset").addEventListener("click", function () { gen++; S = null; score = { p: 0, a: 0 }; render("Scores cleared. Press Start Game to deal."); });
       $("uw-deck").addEventListener("click", playerDraw);
       $("uw-pass").addEventListener("click", playerPass);
+      $("uw-hint").addEventListener("click", useHint);
+      saveHints();
       $("uw-picker").addEventListener("click", function (e) { var b = e.target.closest("button[data-c]"); if (b) pick(b.getAttribute("data-c")); });
       document.addEventListener("keydown", function (e) {
         if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;

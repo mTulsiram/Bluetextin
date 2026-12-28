@@ -2262,6 +2262,21 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       .mm-back{width:40%;height:40%;opacity:.5}
       .mm-stats{display:flex;justify-content:center;gap:1.5rem;flex-wrap:wrap;font-weight:600}
       .mm-howto{text-align:left}
+      .mm-level{display:inline-block;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;border-radius:999px;padding:2px 14px;font-weight:800}
+      .mm-boosts{display:flex;justify-content:center;gap:14px;margin-bottom:1rem}
+      .mm-boost{position:relative;width:52px;height:52px;min-width:44px;min-height:44px;border-radius:50%;border:3px solid #1b1030;background:linear-gradient(160deg,#fde047,#f97316);color:#1b1030;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+      .mm-boost:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+      .mm-boost svg{width:26px;height:26px}
+      .mm-boost .mm-badge{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:11px;background:#ef4444;color:#fff;font-size:.8rem;font-weight:800;line-height:22px;border:2px solid #fff}
+      .mm-boost[aria-disabled="true"]{opacity:.5}
+      .mm-card.mm-hint{animation:mm-pulse .5s ease-in-out 4;border-color:#facc15}
+      @keyframes mm-pulse{50%{transform:scale(1.08);box-shadow:0 0 14px #facc15}}
+      .mm-confetti{position:fixed;left:0;top:0;width:100%;height:0;pointer-events:none;z-index:2000;overflow:visible}
+      .mm-confetti i{position:absolute;top:0;width:10px;height:14px;border-radius:2px;animation:mm-fall 1.6s ease-out forwards}
+      @keyframes mm-fall{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(100vh) rotate(540deg);opacity:0}}
+      .mm-pop{animation:mm-popin .6s ease-out}
+      @keyframes mm-popin{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.2)}100%{transform:scale(1);opacity:1}}
+      @media (prefers-reduced-motion:reduce){.mm-card.mm-hint,.mm-pop{animation:none}.mm-confetti{display:none}}
     </style>
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
@@ -2276,6 +2291,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
             <option value="12">Hard (24 cards)</option>
           </select>
         </div>
+        <div class="mb-2"><span class="mm-level" id="mm-level-badge">Level <span id="mm-level">1</span></span></div>
         <div class="mm-stats mb-3" aria-live="polite">
           <span>Moves: <span id="mm-moves">0</span></span>
           <span>Pairs: <span id="mm-pairs">0</span>/<span id="mm-total">8</span></span>
@@ -2287,6 +2303,11 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         <div class="card p-3 border rounded-4 mb-4">
           <canvas id="game-canvas" width="1" height="1" hidden aria-hidden="true"></canvas>
           <div id="mm-board" class="mm-board" role="grid" aria-label="Memory cards"></div>
+        </div>
+
+        <div class="mm-boosts" role="group" aria-label="Boosters">
+          <button type="button" id="mm-hint" class="mm-boost" aria-label="Hint: highlight a matching pair"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-4 12.7V17a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-2.3A7 7 0 0 0 12 2zM9 20h6v1.5a.5.5 0 0 1-.5.5h-5a.5.5 0 0 1-.5-.5z"/></svg><span class="mm-badge" id="mm-hint-n">3</span></button>
+          <button type="button" id="mm-shuffle" class="mm-boost" aria-label="Shuffle: rearrange face-down cards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3"/></svg><span class="mm-badge" id="mm-shuffle-n">3</span></button>
         </div>
 
         <div class="d-flex justify-content-center gap-2 mb-4">
@@ -2378,6 +2399,68 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         var state = null, timer = null, seconds = 0, started = false, buttons = [];
         var BACK = '<svg class="mm-back" viewBox="0 0 40 40" aria-hidden="true"><polygon fill="#93c5fd" points="20,4 36,20 20,36 4,20"/></svg>';
 
+        var LKEY = "bt_level_memory-card-match", BKEY = "bt_boost_memory-card-match";
+        var level = 1, boosts = { hint: 3, shuffle: 3 };
+        try { level = Math.max(1, parseInt(localStorage.getItem(LKEY), 10) || 1); var bj = JSON.parse(localStorage.getItem(BKEY) || "null"); if (bj) { boosts.hint = Math.max(0, bj.hint | 0); boosts.shuffle = Math.max(0, bj.shuffle | 0); } } catch (e) {}
+        function pairsForLevel(l) { return l <= 2 ? 6 : l <= 5 ? 8 : 12; }
+        function saveBoosts() { try { localStorage.setItem(BKEY, JSON.stringify(boosts)); } catch (e) {} }
+        function boostUI() {
+          el("mm-level").textContent = level;
+          ["hint", "shuffle"].forEach(function (k) { el("mm-" + k + "-n").textContent = boosts[k]; });
+        }
+        function sfx(n) { try { window.BTGames && BTGames.sfx && BTGames.sfx(n); } catch (e) {} }
+        function useBoost(k, fn) {
+          if (!state || isWon(state)) return;
+          if (boosts[k] <= 0) {
+            if (window.BTRewards && BTRewards.offer && BTRewards.available && BTRewards.available()) {
+              BTRewards.offer({ reason: "memory_" + k, label: "get 1 free " + k, onReward: function () { boosts[k]++; saveBoosts(); boostUI(); status("Booster added: " + k + "."); } });
+            } else status("No " + k + " boosters left.");
+            return;
+          }
+          if (fn()) { boosts[k]--; saveBoosts(); boostUI(); sfx("click"); }
+        }
+        function doHint() {
+          var pick = null, i;
+          if (state.locked) return false;
+          if (state.open.length === 1) {
+            var sym = state.deck[state.open[0]].sym;
+            for (i = 0; i < state.deck.length; i++) if (i !== state.open[0] && !state.deck[i].done && state.deck[i].sym === sym) { pick = [i]; break; }
+          } else {
+            for (i = 0; i < state.deck.length && !pick; i++) {
+              if (state.deck[i].done) continue;
+              for (var j = i + 1; j < state.deck.length; j++) if (!state.deck[j].done && state.deck[j].sym === state.deck[i].sym) { pick = [i, j]; break; }
+            }
+          }
+          if (!pick) return false;
+          pick.forEach(function (k) { buttons[k].classList.add("mm-hint"); });
+          setTimeout(function () { pick.forEach(function (k) { if (buttons[k]) buttons[k].classList.remove("mm-hint"); }); }, 2200);
+          status("Hint: the highlighted card" + (pick.length > 1 ? "s match." : " matches your open card."));
+          return true;
+        }
+        function doShuffle() {
+          if (state.locked || state.open.length) { status("Shuffle works when no card is face up."); return false; }
+          var idx = [];
+          state.deck.forEach(function (c, k) { if (!c.done) idx.push(k); });
+          if (idx.length < 3) return false;
+          var syms = shuffle(idx.map(function (k) { return state.deck[k].sym; }), Math.random);
+          idx.forEach(function (k, n) { state.deck[k].sym = syms[n]; renderCard(k); });
+          status("Cards shuffled!");
+          return true;
+        }
+        function celebrate() {
+          var pop = el("mm-level-badge"); pop.classList.remove("mm-pop"); void pop.offsetWidth; pop.classList.add("mm-pop");
+          if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          var box = document.createElement("div"); box.className = "mm-confetti"; box.setAttribute("aria-hidden", "true");
+          var cols = ["#ef4444", "#3b82f6", "#22c55e", "#eab308", "#a855f7", "#ec4899"];
+          for (var n = 0; n < 40; n++) {
+            var p = document.createElement("i");
+            p.style.left = Math.random() * 100 + "%"; p.style.background = cols[n % cols.length];
+            p.style.animationDelay = (Math.random() * 0.4) + "s";
+            box.appendChild(p);
+          }
+          document.body.appendChild(box);
+          setTimeout(function () { box.remove(); }, 2400);
+        }
         function bestKey() { return "mm-best-" + state.pairs; }
         function loadBest() {
           try { var v = localStorage.getItem(bestKey()); el("mm-best").textContent = v ? v + " moves" : "-"; } catch (e) { el("mm-best").textContent = "-"; }
@@ -2402,6 +2485,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         function build() {
           clearInterval(timer); timer = null; seconds = 0; started = false;
           state = newState(parseInt(sizeSel.value, 10), Math.random);
+          boostUI();
           board.style.gridTemplateColumns = "repeat(" + columnsFor(state.deck.length) + ", 1fr)";
           board.textContent = ""; buttons = [];
           state.deck.forEach(function (_, i) {
@@ -2444,7 +2528,10 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
             var prev = parseInt(localStorage.getItem(bestKey()), 10);
             if (!prev || state.moves < prev) { localStorage.setItem(bestKey(), state.moves); msg += " New best!"; }
           } catch (e) {}
-          loadBest(); status(msg + " Press Start Game to play again.");
+          loadBest();
+          level++; try { localStorage.setItem(LKEY, level); } catch (e) {}
+          sizeSel.value = String(pairsForLevel(level)); boostUI(); celebrate(); sfx("level");
+          status(msg + " Level " + level + " is next. Press Start Game to continue.");
         }
         function onKey(e) {
           var i = parseInt(e.currentTarget.dataset.index, 10), cols = columnsFor(state.deck.length), n = buttons.length, t = -1;
@@ -2460,6 +2547,9 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         el("game-reset").addEventListener("click", function () {
           build(); status("Board reset. Press Start Game or flip a card to begin.");
         });
+        el("mm-hint").addEventListener("click", function () { useBoost("hint", doHint); });
+        el("mm-shuffle").addEventListener("click", function () { useBoost("shuffle", doShuffle); });
+        sizeSel.value = String(pairsForLevel(level));
         sizeSel.addEventListener("change", function () { build(); status("New board size selected. Flip a card to begin."); });
         build();
       })();

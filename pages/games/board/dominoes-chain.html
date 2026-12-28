@@ -2264,7 +2264,13 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
             <span>Computer: <strong id="dc-score-c">0</strong> (<span id="dc-ccount">0</span> tiles)</span>
             <span>Boneyard: <strong id="dc-bone">0</strong></span>
           </div>
+          <div class="dc-bar">
+            <span class="dc-level" id="dc-level">Level 1</span>
+            <span class="small text-muted">Match to <strong id="dc-target">100</strong></span>
+            <button type="button" id="dc-hint" class="dc-boost" aria-label="Hint: highlight a playable tile (3 left)" title="Hint"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg><span class="dc-badge" id="dc-hint-n">3</span></button>
+          </div>
           <p id="dc-status" class="fw-semibold mb-2" role="status" aria-live="polite">Press Start Game to deal.</p>
+          <div id="dc-fx" class="dc-fx" aria-hidden="true"></div>
           <div id="dc-chain" class="dc-chain" aria-label="Chain of played tiles"></div>
           <div class="d-flex justify-content-center gap-2 my-2 flex-wrap">
             <button id="dc-left" class="btn btn-outline-primary btn-sm" disabled>Play on left end</button>
@@ -2310,6 +2316,21 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       .dc-tile.sel{transform:translateY(-6px);border-color:#0d6efd;box-shadow:0 0 0 3px #0d6efd88;}
       .dc-tile:focus-visible{outline:3px solid #fd7e14;outline-offset:2px;}
       .dc-tile[aria-disabled="true"]{opacity:.55;}
+      .dc-wrap{position:relative;overflow:hidden;}
+      .dc-bar{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:8px;}
+      .dc-level{background:#0d6efd;color:#fff;font-weight:800;border-radius:999px;padding:4px 14px;}
+      .dc-boost{position:relative;width:44px;height:44px;border-radius:50%;border:2px solid #1b1030;background:#ffd23f;color:#1b1030;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;}
+      .dc-boost:disabled{opacity:.5;cursor:not-allowed;}
+      .dc-boost:focus-visible{outline:3px solid #fd7e14;outline-offset:2px;}
+      .dc-badge{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:#dc3545;color:#fff;font-size:12px;font-weight:800;line-height:20px;text-align:center;padding:0 4px;}
+      .dc-tile.hint,.dc-btn-hint{animation:dcPulse .7s ease-in-out 4;box-shadow:0 0 0 4px #ffc107;}
+      @keyframes dcPulse{50%{box-shadow:0 0 0 8px #ffc10055;}}
+      .dc-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3;}
+      .dc-conf{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:dcFall 1.8s ease-in forwards;}
+      @keyframes dcFall{to{transform:translateY(480px) rotate(540deg);opacity:0;}}
+      .dc-pop{position:absolute;left:50%;top:30%;transform:translateX(-50%);font-weight:900;font-size:2rem;color:#ffd23f;text-shadow:0 2px 0 #1b1030,0 0 8px #1b1030;animation:dcPop 1.3s ease-out forwards;}
+      @keyframes dcPop{from{opacity:1;transform:translate(-50%,10px) scale(.6);}to{opacity:0;transform:translate(-50%,-50px) scale(1.2);}}
+      @media (prefers-reduced-motion:reduce){.dc-tile.hint,.dc-btn-hint{animation:none;}.dc-conf{display:none;}.dc-pop{animation:none;opacity:1;}}
     </style>
     <script>
       const DominoRules = (function () {
@@ -2371,6 +2392,26 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       if (typeof document !== 'undefined') (function () {
         const R = DominoRules;
         const $ = id => document.getElementById(id);
+        const LVK = 'bt_level_dominoes-chain', BSK = 'bt_boost_dominoes-chain';
+        function lsGet(k, d) { try { const v = parseInt(localStorage.getItem(k), 10); return isNaN(v) ? d : v; } catch (e) { return d; } }
+        function lsSet(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
+        let level = Math.max(1, lsGet(LVK, 1)), hints = Math.max(0, lsGet(BSK, 3));
+        const target = () => R.TARGET + Math.min(level - 1, 6) * 25;
+        function sfx(n) { try { window.BTGames && BTGames.sfx && BTGames.sfx(n); } catch (e) {} }
+        function fx(win, txt) {
+          const f = $('dc-fx'); if (!f) return; f.textContent = '';
+          const pop = document.createElement('div'); pop.className = 'dc-pop'; pop.textContent = txt; f.appendChild(pop);
+          if (win && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+            const cols = ['#ff4d6d', '#ffd23f', '#3ddc84', '#4dabf7', '#b197fc'];
+            for (let i = 0; i < 36; i++) { const c = document.createElement('i'); c.className = 'dc-conf'; c.style.left = Math.random() * 100 + '%'; c.style.background = cols[i % 5]; c.style.animationDelay = Math.random() * .4 + 's'; f.appendChild(c); }
+          }
+          setTimeout(() => { f.textContent = ''; }, 2400);
+        }
+        function boostUI() {
+          $('dc-level').textContent = 'Level ' + level; $('dc-target').textContent = target();
+          $('dc-hint-n').textContent = hints;
+          $('dc-hint').setAttribute('aria-label', 'Hint: highlight a playable tile (' + hints + ' left)');
+        }
         const st = { hands: [[], []], bone: [], chain: [], ends: null, turn: 0, over: true, score: [0, 0], sel: -1, focus: 0, passes: 0, matchOver: false, gen: 0 };
         const pipPos = { 0: [], 1: [[50, 50]], 2: [[25, 25], [75, 75]], 3: [[25, 25], [50, 50], [75, 75]], 4: [[25, 25], [75, 25], [25, 75], [75, 75]], 5: [[25, 25], [75, 25], [50, 50], [25, 75], [75, 75]], 6: [[25, 25], [75, 25], [25, 50], [75, 50], [25, 75], [75, 75]] };
         const NS = 'http://www.w3.org/2000/svg';
@@ -2411,6 +2452,23 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           $('game-start').textContent = st.matchOver || st.score[0] + st.score[1] === 0 && st.over ? 'Start Game' : 'Next Round';
           $('game-start').disabled = !st.over;
         }
+        $('dc-hint').addEventListener('click', () => {
+          if (st.over || st.turn !== 0) { setStatus('Hints work on your turn during a round.'); return; }
+          if (hints <= 0) {
+            if (window.BTRewards && BTRewards.offer) BTRewards.offer({ reason: 'dominoes-hint', label: 'get 3 more hints', onDone: ok => { if (ok) { hints = 3; lsSet(BSK, hints); boostUI(); } } });
+            return;
+          }
+          sfx('click');
+          const mv = R.legalMoves(st.hands[0], st.ends);
+          hints--; lsSet(BSK, hints); boostUI();
+          if (mv.length) {
+            const el = $('dc-hand').children[mv[0].index]; if (el) { el.classList.add('hint'); setTimeout(() => el.classList.remove('hint'), 3000); }
+            setStatus('Hint: try the glowing tile.');
+          } else {
+            const b = st.bone.length ? $('dc-draw') : $('dc-pass'); b.classList.add('dc-btn-hint'); setTimeout(() => b.classList.remove('dc-btn-hint'), 3000);
+            setStatus(st.bone.length ? 'Hint: no match, draw from the boneyard.' : 'Hint: no match, pass.');
+          }
+        });
         function focusHand() { const el = $('dc-hand').children[st.focus]; if (el) el.focus(); }
         function deal() {
           if (st.matchOver) { st.score = [0, 0]; st.matchOver = false; }
@@ -2453,11 +2511,12 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           let msg = blocked ? 'Blocked! ' : '';
           if (r.winner === -1) msg += 'Hands are equal, no points.';
           else { st.score[r.winner] += r.points; msg += (r.winner === 0 ? 'You win the round' : 'Computer wins the round') + ' (+' + r.points + ').'; }
-          if (st.score[0] >= R.TARGET || st.score[1] >= R.TARGET) { st.matchOver = true; msg += st.score[0] > st.score[1] ? ' You win the match!' : st.score[0] < st.score[1] ? ' Computer wins the match.' : ' The match is a draw.'; }
+          if (st.score[0] >= target() || st.score[1] >= target()) { st.matchOver = true; if (st.score[0] > st.score[1]) { level++; lsSet(LVK, level); fx(true, 'Level up!'); sfx('level'); } msg += st.score[0] > st.score[1] ? ' You win the match! Next match is Level ' + level + '.' : st.score[0] < st.score[1] ? ' Computer wins the match.' : ' The match is a draw.'; }
           else msg += ' Press Next Round.';
           const left = st.hands[1].map(t => t[0] + '-' + t[1]).join(', ');
           if (left) msg += ' Computer held: ' + left + '.';
-          setStatus(msg); render();
+          if (r.winner === 0 && !st.matchOver) fx(false, '+' + r.points);
+          setStatus(msg); render(); boostUI();
         }
         function choose(i) {
           if (st.over || st.turn !== 0) return;
@@ -2492,7 +2551,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         });
         $('game-start').addEventListener('click', () => { if (st.over) deal(); });
         $('game-reset').addEventListener('click', () => { st.score = [0, 0]; st.matchOver = false; st.over = true; deal(); });
-        render();
+        render(); boostUI();
       })();
     </script>
   </main>

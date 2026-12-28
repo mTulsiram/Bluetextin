@@ -2262,10 +2262,15 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       <div class="col-lg-8">
         <div class="card shadow-sm border mb-4">
           <div class="card-body p-2 bg-dark rounded text-center">
-            <div id="af-wrap" class="af-wrap">
+            <div id="af-wrap" class="af-wrap"><div class="af-confetti" id="af-confetti" aria-hidden="true"></div>
               <canvas id="game-canvas" width="600" height="450" class="border rounded bg-black w-100" style="max-width: 600px; touch-action: none;" aria-label="Asteroids Field play area" role="img"></canvas>
             </div>
             <div class="af-hud text-light small mt-2" id="af-status" aria-live="polite">Score 0 | High 0 | Lives 3 | Level 1 | Press Start</div>
+            <div class="af-extras" id="af-extras">
+              <span class="af-level" id="af-level" aria-live="polite">Level 1</span>
+              <button type="button" class="af-boost" id="af-boost-shield" aria-label="Shield booster: 4 seconds of protection"><span class="af-bico"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="af-badge" id="af-badge-shield">3</span></button>
+              <button type="button" class="af-boost" id="af-boost-bomb" aria-label="Blast booster: destroy nearby rocks"><span class="af-bico"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2v3M12 19a1 1 0 0 1 0 0M5 5l2 2M19 5l-2 2M2 12h3M19 12h3M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="af-badge" id="af-badge-bomb">3</span></button>
+            </div>
             <div class="af-touch" id="af-touch" role="group" aria-label="Touch controls">
               <button type="button" class="af-tbtn" data-key="ArrowLeft" aria-label="Rotate left"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
               <button type="button" class="af-tbtn" data-key="ArrowUp" aria-label="Thrust"><svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M5 15l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
@@ -2372,6 +2377,18 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
     .af-tbtn.af-on { background: #44475a; border-color: #8be9fd; }
     .af-fire { color: #ff79c6; margin-left: 14px; }
     @media (pointer: coarse), (max-width: 768px) { .af-touch { display: flex; } }
+    .af-extras { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 8px; flex-wrap: wrap; }
+    .af-level { background: #bd93f9; color: #1b1030; font-weight: 900; border-radius: 999px; padding: 8px 16px; min-height: 44px; display: inline-flex; align-items: center; }
+    .af-level.af-pop { animation: af-pop .5s ease; }
+    .af-boost { position: relative; width: 48px; height: 48px; border-radius: 50%; border: 2px solid #8be9fd; background: #282a36; color: #8be9fd; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+    .af-boost:disabled { opacity: .45; cursor: not-allowed; }
+    .af-boost:focus-visible { outline: 3px solid #f1fa8c; outline-offset: 2px; }
+    .af-badge { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; border-radius: 10px; background: #ff5555; color: #fff; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; padding: 0 4px; }
+    .af-confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 2; }
+    .af-confetti i { position: absolute; top: 40%; width: 8px; height: 12px; border-radius: 2px; animation: af-conf 1.1s ease-out forwards; }
+    @keyframes af-conf { to { transform: translate(var(--dx), var(--dy)) rotate(540deg); opacity: 0; } }
+    @keyframes af-pop { 50% { transform: scale(1.25); } }
+    @media (prefers-reduced-motion: reduce) { .af-confetti i, .af-level.af-pop { animation: none; } .af-confetti { display: none; } }
   </style>
   <script>
     (function() {
@@ -2451,6 +2468,58 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       let soundOn = store(SOUND_KEY) === "1";
       let rafId = 0, lastT = 0, fireTimer = 0, levelBanner = 0;
       let runId = 0, continueUsed = false;
+      const LEVEL_KEY = "bt_level_asteroids-field", BOOST_KEY = "bt_boost_asteroids-field";
+      let savedLevel = Math.max(1, Math.min(99, parseInt(store(LEVEL_KEY), 10) || 1));
+      let boosts = { shield: 3, bomb: 3 };
+      try { const b = JSON.parse(store(BOOST_KEY) || "null"); if (b) { boosts.shield = Math.max(0, b.shield | 0); boosts.bomb = Math.max(0, b.bomb | 0); } } catch (e) {}
+      function saveBoosts() { store(BOOST_KEY, JSON.stringify(boosts)); }
+      function sfxClick() { try { window.BTGames && BTGames.sfx && BTGames.sfx("click"); } catch (e) {} }
+      const lvlEl = document.getElementById("af-level"), confEl = document.getElementById("af-confetti");
+      const bShield = document.getElementById("af-boost-shield"), bBomb = document.getElementById("af-boost-bomb");
+      function renderBoosts() {
+        document.getElementById("af-badge-shield").textContent = boosts.shield;
+        document.getElementById("af-badge-bomb").textContent = boosts.bomb;
+        const canOffer = !!(window.BTRewards && BTRewards.offer);
+        bShield.disabled = boosts.shield <= 0 && !canOffer;
+        bBomb.disabled = boosts.bomb <= 0 && !canOffer;
+      }
+      function renderLevel(pop) {
+        lvlEl.textContent = "Level " + level;
+        if (pop) { lvlEl.classList.remove("af-pop"); void lvlEl.offsetWidth; lvlEl.classList.add("af-pop"); }
+      }
+      function confetti() {
+        if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        const cols = ["#ff79c6", "#f1fa8c", "#50fa7b", "#8be9fd", "#bd93f9"];
+        for (let i = 0; i < 28; i++) {
+          const p = document.createElement("i");
+          p.style.left = (30 + Math.random() * 40) + "%";
+          p.style.background = cols[i % cols.length];
+          p.style.setProperty("--dx", ((Math.random() - 0.5) * 300) + "px");
+          p.style.setProperty("--dy", (Math.random() * 220 - 60) + "px");
+          confEl.appendChild(p);
+          setTimeout(() => p.remove(), 1200);
+        }
+      }
+      function useBoost(kind) {
+        if (!isPlaying || isPaused) return;
+        if (boosts[kind] <= 0) {
+          if (window.BTRewards && BTRewards.offer) {
+            BTRewards.offer({ reason: "asteroids-" + kind, label: "get 2 more " + (kind === "shield" ? "shields" : "blasts"), onReward: () => { boosts[kind] += 2; saveBoosts(); renderBoosts(); } });
+          }
+          return;
+        }
+        boosts[kind]--; saveBoosts(); renderBoosts(); sfxClick();
+        if (kind === "shield") ship.shield = Math.max(ship.shield, 4);
+        else {
+          for (let i = asteroids.length - 1; i >= 0; i--) {
+            const a = asteroids[i];
+            if (Math.hypot(a.x - ship.x, a.y - ship.y) < 150 + a.r) { score += AF.rockPoints(a.r); asteroids.splice(i, 1); }
+          }
+          ship.shield = Math.max(ship.shield, 0.6);
+        }
+      }
+      bShield.addEventListener("click", () => useBoost("shield"));
+      bBomb.addEventListener("click", () => useBoost("bomb"));
 
       // ---------- High-DPI scaling ----------
       function fitCanvas() {
@@ -2518,11 +2587,11 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       }
 
       function initGame() {
-        score = 0; lives = 3; level = 1;
+        score = 0; lives = 3; level = savedLevel;
         lasers = []; asteroids = []; keys = {};
         isOver = false; newHigh = false; fireTimer = 0;
         runId++; continueUsed = false;
-        initShip(); spawnWave();
+        initShip(); spawnWave(); renderLevel();
       }
 
       // ---------- Loop control (single RAF) ----------
@@ -2574,6 +2643,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       pauseBtn.addEventListener("click", () => setPaused(!isPaused));
       resetBtn.addEventListener("click", () => {
         stopLoop();
+        savedLevel = 1; store(LEVEL_KEY, "1");
         initGame();
         isPlaying = false; isPaused = false;
         syncButtons(); announce("Game reset. Press Start.");
@@ -2668,7 +2738,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           input.value = "";
           if (!data) { alert("Invalid save file."); return; }
           stopLoop();
-          score = data.score; lives = data.lives; level = data.level;
+          score = data.score; lives = data.lives; level = data.level; renderLevel();
           lasers = []; keys = {}; isOver = false; newHigh = false;
           runId++; continueUsed = false;
           initShip();
@@ -2807,6 +2877,8 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
 
         if (asteroids.length === 0) {
           level++;
+          if (level > savedLevel) { savedLevel = level; store(LEVEL_KEY, String(level)); }
+          renderLevel(true); confetti();
           ship.shield = Math.max(ship.shield, 1.5);
           spawnWave();
           beep(523, 0.15, "triangle", 0.06);
@@ -2903,6 +2975,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       }
 
       initShip();
+      level = savedLevel; renderLevel(); renderBoosts();
       syncButtons();
       announce();
       fitCanvas();

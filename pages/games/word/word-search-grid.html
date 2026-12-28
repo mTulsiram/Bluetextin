@@ -2260,6 +2260,17 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       .ws-bar{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
       .ws-howto{text-align:left}
       #game-canvas{display:none}
+      .ws-level{display:inline-block;padding:4px 14px;border-radius:999px;background:linear-gradient(135deg,#6366f1,#ec4899);color:#fff;font-weight:900;letter-spacing:.03em;margin-bottom:10px}
+      .ws-boost{position:relative;min-width:48px;min-height:48px;border-radius:50%!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center}
+      .ws-boost svg{width:24px;height:24px}
+      .ws-boost .ws-badge{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:11px;background:#ef4444;color:#fff;font-size:.75rem;font-weight:800;display:flex;align-items:center;justify-content:center;padding:0 5px;border:2px solid #fff}
+      .ws-boost:disabled{opacity:.5}
+      #game-start,#game-reset{min-height:44px}
+      .ws-pop{position:fixed;left:50%;top:38%;transform:translateX(-50%);font-size:2rem;font-weight:900;color:#f59e0b;text-shadow:0 2px 0 #1b1030;pointer-events:none;z-index:9999;animation:ws-pop 1.1s ease-out forwards}
+      .ws-conf{position:fixed;top:-12px;width:10px;height:14px;pointer-events:none;z-index:9998;animation:ws-fall 1.6s ease-in forwards}
+      @keyframes ws-pop{0%{opacity:0;transform:translate(-50%,20px) scale(.6)}25%{opacity:1;transform:translate(-50%,0) scale(1.15)}100%{opacity:0;transform:translate(-50%,-50px) scale(1)}}
+      @keyframes ws-fall{to{transform:translateY(105vh) rotate(540deg);opacity:.9}}
+      @media (prefers-reduced-motion:reduce){.ws-pop{animation:none;opacity:1}.ws-conf{display:none}}
     </style>
     <nav aria-label="Breadcrumb" class="mb-4">
       <ol class="breadcrumb">
@@ -2289,6 +2300,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           <div id="ws-grid" class="ws-grid" role="grid" aria-label="Letter grid"></div>
         </div>
 
+        <div><span id="ws-level" class="ws-level" aria-live="polite">Level 1</span></div>
         <p id="ws-status" class="fw-semibold mb-2" role="status" aria-live="polite">Press New Puzzle to start.</p>
         <p class="mb-3"><span id="ws-found">0</span> / <span id="ws-total">0</span> found &middot; Time <span id="ws-time">0:00</span> &middot; Best <span id="ws-best">-</span></p>
         <ul id="ws-words" class="ws-words mb-4" aria-label="Words to find"></ul>
@@ -2296,7 +2308,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         <div class="d-flex justify-content-center gap-2 mb-4">
           <button id="game-start" class="btn btn-success">New Puzzle</button>
           <button id="game-reset" class="btn btn-outline-danger">Restart Same Grid</button>
-          <button id="ws-hint" class="btn btn-outline-secondary">Hint</button>
+          <button id="ws-hint" class="btn btn-outline-secondary ws-boost" aria-label="Hint booster" title="Hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span class="ws-badge" id="ws-hint-count" aria-hidden="true">3</span></button>
         </div>
 
         <section class="ws-howto card p-3 border rounded-4 mb-4">
@@ -2399,6 +2411,33 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
   var foundEl = document.getElementById("ws-found"), totalEl = document.getElementById("ws-total"), timeEl = document.getElementById("ws-time"), bestEl = document.getElementById("ws-best");
   Object.keys(THEMES).forEach(function (t) { var o = document.createElement("option"); o.value = t; o.textContent = t; themeSel.appendChild(o); });
 
+  var level = 1, boosts = { hint: 3 };
+  try { level = Math.max(1, parseInt(localStorage.getItem("bt_level_word-search-grid"), 10) || 1); var bj = JSON.parse(localStorage.getItem("bt_boost_word-search-grid") || "null"); if (bj && typeof bj.hint === "number") boosts.hint = Math.max(0, bj.hint); } catch (e) {}
+  var levelEl = document.getElementById("ws-level"), hintBtn = document.getElementById("ws-hint"), hintCnt = document.getElementById("ws-hint-count");
+  var reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function sfx(n) { try { window.BTGames && BTGames.sfx && BTGames.sfx(n); } catch (e) {} }
+  function saveBoost() { try { localStorage.setItem("bt_boost_word-search-grid", JSON.stringify(boosts)); } catch (e) {} }
+  function updBoost() {
+    hintCnt.textContent = boosts.hint;
+    var canOffer = !!(window.BTRewards && BTRewards.offer && (!BTRewards.available || BTRewards.available()));
+    hintBtn.disabled = boosts.hint <= 0 && !canOffer;
+    hintBtn.setAttribute("aria-label", "Hint booster, " + boosts.hint + " left" + (boosts.hint <= 0 && canOffer ? ", watch an ad for more" : ""));
+  }
+  function updLevel() { levelEl.textContent = "Level " + level; }
+  function celebrate(text) {
+    var pop = document.createElement("div"); pop.className = "ws-pop"; pop.textContent = text; document.body.appendChild(pop);
+    setTimeout(function () { pop.remove(); }, 1200);
+    if (reduceMotion) return;
+    var cols = ["#f59e0b", "#ec4899", "#6366f1", "#10b981", "#38bdf8"];
+    for (var i = 0; i < 36; i++) {
+      var d = document.createElement("i"); d.className = "ws-conf";
+      d.style.left = Math.random() * 100 + "vw"; d.style.background = cols[i % 5];
+      d.style.animationDelay = (Math.random() * 0.4) + "s";
+      document.body.appendChild(d); setTimeout((function (x) { return function () { x.remove(); }; })(d), 2200);
+    }
+  }
+  updLevel(); updBoost();
+
   var state = null, cells = [], anchor = null, dragging = false, cursor = { r: 0, c: 0 }, timer = null;
 
   function bestKey() { return "ws-best-" + state.n; }
@@ -2408,12 +2447,12 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
   function newPuzzle(keepGrid) {
     var n = +sizeSel.value, dirs = n === 10 ? DIRS_EASY : DIRS8;
     if (!keepGrid || !state) {
-      var count = n === 10 ? 8 : n === 12 ? 10 : 12;
+      var count = Math.min(15, (n === 10 ? 8 : n === 12 ? 10 : 12) + Math.min(level - 1, 3));
       var words = shuffle(THEMES[themeSel.value]).slice(0, count);
       var p = buildPuzzle(words, n, dirs);
       state = { n: n, grid: p.grid, placed: p.placed };
     }
-    state.found = {}; state.foundCount = 0; state.seconds = 0; state.done = false;
+    state.level = level; state.found = {}; state.foundCount = 0; state.seconds = 0; state.done = false;
     anchor = null; dragging = false; cursor = { r: 0, c: 0 };
     render(); loadBest();
     clearInterval(timer);
@@ -2463,7 +2502,10 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       state.done = true; clearInterval(timer);
       var msg = "All words found in " + fmtTime(state.seconds) + "!";
       try { var old = +localStorage.getItem(bestKey()); if (!old || state.seconds < old) { localStorage.setItem(bestKey(), state.seconds); msg += " New best time."; } } catch (e) {}
-      loadBest(); setStatus(msg + " Press New Puzzle to play again.");
+      loadBest();
+      level++; try { localStorage.setItem("bt_level_word-search-grid", level); } catch (e) {}
+      updLevel(); sfx("win"); celebrate("Level " + state.level + " clear!");
+      setStatus(msg + " Level " + level + " is next. Press New Puzzle to continue.");
     } else setStatus("Found " + p.word + ". " + (state.placed.length - state.foundCount) + " to go.");
   }
   function cellFromEvent(e) {
@@ -2507,6 +2549,11 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
     if (!state || state.done) return;
     var left = state.placed.filter(function (p) { return !state.found[p.word]; });
     if (!left.length) return;
+    if (boosts.hint <= 0) {
+      if (window.BTRewards && BTRewards.offer) BTRewards.offer({ reason: "ws-hint", label: "get 3 free hints", onReward: function () { boosts.hint += 3; saveBoost(); updBoost(); setStatus("3 hints added."); } });
+      return;
+    }
+    boosts.hint--; saveBoost(); updBoost(); sfx("click");
     var p = left[Math.floor(Math.random() * left.length)], b = cells[p.r][p.c];
     state.seconds += 15; timeEl.textContent = fmtTime(state.seconds);
     b.classList.add("anchor"); setTimeout(function () { b.classList.remove("anchor"); }, 1200);

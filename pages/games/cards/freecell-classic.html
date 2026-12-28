@@ -2274,6 +2274,18 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           .fc-card.sel{outline:3px solid #ffc107;outline-offset:-2px;background:#fff8d6}
           .fc-status{color:#fff;margin-top:10px;min-height:1.4em}
           .fc-win{color:#ffc107;font-weight:700}
+          .fc-boost{position:relative;width:48px;height:48px;border-radius:50%;border:3px solid #1b1030;background:linear-gradient(#ffe066,#ffa800);color:#1b1030;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 3px 0 #1b1030}
+          .fc-boost:disabled{opacity:.5;cursor:not-allowed}
+          .fc-boost:focus-visible{outline:3px solid #fff;outline-offset:2px}
+          .fc-boost svg{width:26px;height:26px}
+          .fc-boost .fc-badge{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:11px;background:#e53935;color:#fff;border:2px solid #1b1030;font:900 12px/18px system-ui,sans-serif;text-align:center;padding:0 3px}
+          .fc-hint-src{outline:4px solid #00e5ff!important;outline-offset:-2px;animation:fcpulse .8s ease-in-out 4}
+          .fc-hint-dst{box-shadow:0 0 0 4px #00e5ff,0 0 14px #00e5ff}
+          @keyframes fcpulse{50%{filter:brightness(1.25)}}
+          .fc-conf{position:fixed;left:0;top:0;width:100%;height:0;pointer-events:none;z-index:9999;overflow:visible}
+          .fc-conf i{position:absolute;top:0;width:10px;height:14px;border-radius:2px;animation:fcfall 1.8s ease-in forwards}
+          @keyframes fcfall{to{transform:translate(var(--dx),105vh) rotate(720deg);opacity:.9}}
+          @media (prefers-reduced-motion:reduce){.fc-hint-src{animation:none}.fc-conf{display:none}}
         </style>
 
         <div class="card p-3 bg-dark border rounded-4 mb-3">
@@ -2298,6 +2310,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           <button id="game-start" class="btn btn-success" aria-label="Start a new random deal">New Deal</button>
           <button id="game-reset" class="btn btn-outline-danger" aria-label="Restart the current deal">Restart Deal</button>
           <button id="fc-undo" class="btn btn-outline-light" aria-label="Undo last move">Undo</button>
+          <button id="fc-hint" class="fc-boost" type="button" aria-label="Hint: highlight a valid move" title="Hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg><span class="fc-badge" id="fc-hint-n" aria-hidden="true">3</span></button>
           <button id="fc-auto" class="btn btn-outline-light" aria-label="Move all safe cards to the foundations">Auto to Foundations</button>
           <label class="d-flex align-items-center gap-1 text-muted">Deal
             <input id="fc-dealnum" type="number" min="1" max="1000000" value="1" class="form-control form-control-sm" style="width:7rem" aria-label="Deal number">
@@ -2543,7 +2556,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         if (isWon(state)) {
           won = true; clearInterval(timer); render();
           statusEl.textContent = "You won deal #" + dealNum + " in " + moves + " moves! Final score " + score(state, moves, elapsed(), true) + ".";
-          statusEl.className = "fc-status fc-win"; return;
+          statusEl.className = "fc-status fc-win"; confetti(); return;
         }
         render();
         say(anyMoves(state) ? "Cards home: " + foundCount(state) + " / 52." : "No legal moves left. Undo or restart the deal.");
@@ -2576,6 +2589,71 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         else if (e.key === "u" || e.key === "U") undo();
       });
       window.addEventListener("resize", function () { if (state) render(); });
+      var BKEY = "bt_boost_freecell-classic", boost = { hint: 3 };
+      try { var bj = JSON.parse(localStorage.getItem(BKEY)); if (bj && typeof bj.hint === "number" && bj.hint >= 0) boost.hint = bj.hint; } catch (e) {}
+      function saveBoost() { try { localStorage.setItem(BKEY, JSON.stringify(boost)); } catch (e) {} $("fc-hint-n").textContent = boost.hint; $("fc-hint").setAttribute("aria-label", "Hint: highlight a valid move, " + boost.hint + " left"); }
+      function findHint() {
+        var i, j, k, n, col, src, dst;
+        function ok(a, b) { return canMove(state, a, b); }
+        var srcs = [];
+        for (i = 0; i < 4; i++) if (state.cells[i]) srcs.push({ t: "cell", i: i });
+        for (i = 0; i < 8; i++) if (state.cols[i].length) srcs.push({ t: "col", i: i, n: 1 });
+        for (k = 0; k < srcs.length; k++) if (ok(srcs[k], { t: "found" })) return [srcs[k], { t: "found" }];
+        for (k = 0; k < srcs.length; k++) for (j = 0; j < 8; j++) {
+          if (srcs[k].t === "col" && srcs[k].i === j) continue;
+          if (!state.cols[j].length) continue;
+          if (ok(srcs[k], { t: "col", i: j })) return [srcs[k], { t: "col", i: j }];
+        }
+        for (i = 0; i < 8; i++) {
+          col = state.cols[i]; n = 1;
+          while (n < col.length && Rules.isRun(col.slice(col.length - n - 1))) n++;
+          for (; n >= 2; n--) for (j = 0; j < 8; j++) {
+            if (j === i || !state.cols[j].length) continue;
+            src = { t: "col", i: i, n: n }; dst = { t: "col", i: j };
+            if (ok(src, dst)) return [src, dst];
+          }
+        }
+        for (k = 0; k < srcs.length; k++) if (srcs[k].t === "col" && state.cols[srcs[k].i].length > 1) for (j = 0; j < 4; j++) if (!state.cells[j]) return [srcs[k], { t: "cell", i: j }];
+        for (k = 0; k < srcs.length; k++) if (srcs[k].t === "cell") for (j = 0; j < 8; j++) if (!state.cols[j].length && ok(srcs[k], { t: "col", i: j })) return [srcs[k], { t: "col", i: j }];
+        return null;
+      }
+      function useHint() {
+        if (won) return;
+        if (boost.hint <= 0) {
+          if (window.BTRewards && BTRewards.offer) BTRewards.offer({ reason: "hint-freecell-classic", label: "get 3 more hints", onReward: function () { boost.hint += 3; saveBoost(); say("3 hints added."); } });
+          return;
+        }
+        var h = findHint();
+        if (!h) { say("No useful hint right now. Try undo."); return; }
+        boost.hint--; saveBoost();
+        if (window.BTGames && BTGames.sfx) BTGames.sfx("click");
+        sel = null; render();
+        var s = h[0], d = h[1], el, de;
+        if (s.t === "cell") el = cellsEl.children[s.i].firstChild;
+        else { var cc = colsEl.children[s.i].children; el = cc[cc.length - s.n]; }
+        if (d.t === "found") de = foundsEl;
+        else if (d.t === "cell") de = cellsEl.children[d.i];
+        else de = colsEl.children[d.i];
+        if (el) el.classList.add("fc-hint-src");
+        if (de) de.classList.add("fc-hint-dst");
+        say("Hint: move the highlighted card to the glowing spot.");
+      }
+      $("fc-hint").addEventListener("click", useHint);
+      function confetti() {
+        if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        var b = document.createElement("div"); b.className = "fc-conf"; b.setAttribute("aria-hidden", "true");
+        var cols = ["#ff5252", "#ffd740", "#69f0ae", "#40c4ff", "#e040fb", "#fff"];
+        for (var i = 0; i < 50; i++) {
+          var p = document.createElement("i");
+          p.style.left = (Math.random() * 100) + "%"; p.style.background = cols[i % cols.length];
+          p.style.setProperty("--dx", (Math.random() * 200 - 100) + "px");
+          p.style.animationDelay = (Math.random() * .4) + "s";
+          b.appendChild(p);
+        }
+        document.body.appendChild(b);
+        setTimeout(function () { if (b.parentNode) b.parentNode.removeChild(b); }, 2800);
+      }
+      saveBoost();
       newGame(1);
     })();
     </script>

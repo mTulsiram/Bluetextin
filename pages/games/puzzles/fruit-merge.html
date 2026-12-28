@@ -2274,6 +2274,19 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       .fm-chain li { display: inline-flex; align-items: center; gap: .3rem; font-size: .78rem; color: #a9a6d6; }
       .fm-chain i { display: inline-block; border-radius: 50%; flex: 0 0 auto; border: 2px solid rgba(0, 0, 0, .35); }
       .fm-chain li + li::before { content: "\203A"; color: #5b50a8; margin-right: .1rem; }
+      .fm-boosters { display: flex; align-items: center; justify-content: center; gap: .8rem; margin-bottom: 1rem; }
+      .fm-level { display: inline-flex; align-items: center; min-height: 44px; padding: 0 .9rem; border-radius: 22px; font-weight: 800; background: #2e2470; color: #ffd23f; border: 2px solid #5b50a8; }
+      .fm-boost { position: relative; width: 52px; height: 52px; min-width: 44px; min-height: 44px; border-radius: 50%; border: 2px solid #1b1030; background: linear-gradient(160deg, #ffd23f, #ff8a1f); color: #1b1030; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+      .fm-boost svg { width: 26px; height: 26px; }
+      .fm-boost:focus-visible { outline: 3px solid #22e6ff; outline-offset: 2px; }
+      .fm-boost:disabled { opacity: .45; cursor: not-allowed; }
+      .fm-boost .fm-badge { position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 11px; background: #ff3d71; color: #fff; font-size: .75rem; font-weight: 800; line-height: 18px; text-align: center; border: 2px solid #fff; box-sizing: border-box; }
+      .fm-confetti { position: fixed; left: 0; top: 0; width: 100%; height: 0; pointer-events: none; z-index: 9999; }
+      .fm-confetti i { position: absolute; top: 0; width: 9px; height: 14px; border-radius: 2px; animation: fm-fall 1.4s ease-in forwards; }
+      @keyframes fm-fall { from { transform: translateY(20vh) rotate(0); opacity: 1; } to { transform: translateY(85vh) rotate(540deg); opacity: 0; } }
+      .fm-pop { animation: fm-pop .5s ease-out; }
+      @keyframes fm-pop { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
+      @media (prefers-reduced-motion: reduce) { .fm-confetti { display: none; } .fm-pop { animation: none; } }
     </style>
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
@@ -2290,6 +2303,12 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
             <canvas id="game-canvas" width="320" height="480" tabindex="0" role="application" aria-label="Fruit Merge jar. Move with the left and right arrow keys or by dragging, drop with Space or by releasing."></canvas>
           </div>
           <p id="fm-status" class="fm-status mb-0" role="status" aria-live="polite">Press Start to begin.</p>
+        </div>
+
+        <div class="fm-boosters" role="group" aria-label="Level and boosters">
+          <span class="fm-level" id="fm-level" aria-live="polite">Level 1</span>
+          <button type="button" class="fm-boost" id="fm-swap" aria-label="Swap current and next fruit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/></svg><span class="fm-badge" id="fm-swap-n">3</span></button>
+          <button type="button" class="fm-boost" id="fm-pop" aria-label="Remove the smallest fruit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg><span class="fm-badge" id="fm-pop-n">3</span></button>
         </div>
 
         <div class="fm-controls mb-4">
@@ -2444,7 +2463,55 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         var best = parseInt(lsGet(HI_KEY), 10) || 0, startBest = best, effects = [], shake = 0, announcedTop = 0, keys = { l: false, r: false };
 
         function setStatus(msg, cls) { statusEl.textContent = msg; statusEl.className = "fm-status mb-0" + (cls ? " " + cls : ""); }
-        function paintScore() { scoreEl.textContent = world.score; bestEl.textContent = Math.max(best, world.score); }
+        var LV_KEY = "bt_level_" + SLUG, BO_KEY = "bt_boost_" + SLUG, PER_LEVEL = 250;
+        var levelEl = document.getElementById("fm-level"), curLevel = 1;
+        var boost = { swap: 3, pop: 3 };
+        (function () { try { var b = JSON.parse(lsGet(BO_KEY) || "null"); if (b && b.swap >= 0 && b.pop >= 0) { boost.swap = b.swap | 0; boost.pop = b.pop | 0; } } catch (e) {} })();
+        var swapBtn = document.getElementById("fm-swap"), popBtn = document.getElementById("fm-pop");
+        function paintBoost() {
+          document.getElementById("fm-swap-n").textContent = boost.swap; document.getElementById("fm-pop-n").textContent = boost.pop;
+          var canAd = !!(window.BTRewards && window.BTRewards.offer);
+          swapBtn.disabled = state !== "play" || (boost.swap <= 0 && !canAd);
+          popBtn.disabled = state !== "play" || (boost.pop <= 0 && !canAd);
+          lsSet(BO_KEY, JSON.stringify(boost));
+        }
+        function confetti() {
+          if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          var box = document.createElement("div"), cols = ["#ff3d71", "#ffd23f", "#9dff3f", "#22e6ff", "#b79bff"];
+          box.className = "fm-confetti"; box.setAttribute("aria-hidden", "true");
+          for (var i = 0; i < 36; i++) { var c = document.createElement("i"); c.style.left = (Math.random() * 100) + "%"; c.style.background = cols[i % 5]; c.style.animationDelay = (Math.random() * 0.4) + "s"; box.appendChild(c); }
+          document.body.appendChild(box); setTimeout(function () { if (box.parentNode) box.parentNode.removeChild(box); }, 2200);
+        }
+        function paintLevel(celebrate) {
+          var lv = Math.floor(world.score / PER_LEVEL) + 1;
+          if (lv !== curLevel) {
+            var up = lv > curLevel; curLevel = lv; levelEl.textContent = "Level " + lv;
+            if (up && celebrate) {
+              levelEl.classList.remove("fm-pop"); void levelEl.offsetWidth; levelEl.classList.add("fm-pop");
+              confetti(); sfx("level"); setStatus("Level " + lv + "! Keep merging.", "win");
+              var bl = parseInt(lsGet(LV_KEY), 10) || 1; if (lv > bl) lsSet(LV_KEY, String(lv));
+            }
+          }
+        }
+        function useBoost(kind) {
+          if (state !== "play") return;
+          if (boost[kind] <= 0) {
+            if (window.BTRewards && window.BTRewards.offer) window.BTRewards.offer({ reason: "booster_" + kind, label: "get 2 more boosters", onReward: function () { boost[kind] += 2; paintBoost(); } });
+            return;
+          }
+          sfx("click");
+          if (kind === "swap") { var t = heldLevel; heldLevel = nextLevel; nextLevel = t; aimX = clampX(heldLevel, aimX); drawNext(); }
+          else {
+            var m = null, i; for (i = 0; i < world.fruits.length; i++) if (!m || world.fruits[i].level < m.level) m = world.fruits[i];
+            if (!m) { setStatus("No fruit to remove yet."); return; }
+            effects.push({ x: m.x, y: m.y, r: m.r, t: 0 });
+            world.fruits.splice(world.fruits.indexOf(m), 1);
+          }
+          boost[kind]--; paintBoost(); saveGame();
+        }
+        swapBtn.addEventListener("click", function () { useBoost("swap"); });
+        popBtn.addEventListener("click", function () { useBoost("pop"); });
+        function paintScore() { scoreEl.textContent = world.score; bestEl.textContent = Math.max(best, world.score); paintLevel(state === "play"); }
         function saveBest() { if (world.score > best) { best = world.score; lsSet(HI_KEY, String(best)); } }
 
         function saveGame() {
@@ -2477,7 +2544,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           state = "play"; aimX = clampX(heldLevel, W / 2);
           startLabel.textContent = "Restart";
           contBtn.hidden = true;
-          paintScore(); drawNext();
+          curLevel = Math.floor(world.score / PER_LEVEL) + 1; levelEl.textContent = "Level " + curLevel; paintScore(); paintBoost(); drawNext();
           setStatus(save ? "Game restored. Merge matching fruit." : "Go! Merge matching fruit.");
           sfx("start");
         }
@@ -2487,7 +2554,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           saveBest(); paintScore(); lsDel(SAVE_KEY);
           setStatus("Game over. Score " + world.score + (rec ? ". New best!" : ". Best " + best + ".") + " Press Restart to play again.", "over");
           startLabel.textContent = "Restart";
-          refreshContinue();
+          refreshContinue(); paintBoost();
           sfx("over");
         }
         function drop() {
@@ -2715,7 +2782,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           }
         })();
 
-        nextLevel = randomLevel(); drawNext(); paintScore(); refreshContinue();
+        nextLevel = randomLevel(); drawNext(); paintScore(); paintBoost(); refreshContinue();
         if (loadSave()) setStatus("Press Start for a new game, or Continue your saved one.");
         requestAnimationFrame(frame);
       })();

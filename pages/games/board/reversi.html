@@ -2266,6 +2266,20 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       .rv-score{display:flex;justify-content:center;gap:1.5rem;font-weight:600}
       .rv-score span{display:inline-flex;align-items:center;gap:.4rem}
       .rv-chip{display:inline-block;width:1em;height:1em;border-radius:50%;border:1px solid #888}
+      .rv-best{box-shadow:inset 0 0 0 4px #ffd34d,0 0 12px #ffd34d;animation:rvPulse 1s ease-in-out infinite}
+      @keyframes rvPulse{50%{filter:brightness(1.35)}}
+      .rv-boosts{display:flex;justify-content:center;gap:14px;margin:.75rem 0}
+      .rv-boost{position:relative;width:48px;height:48px;min-width:44px;min-height:44px;border-radius:50%;border:3px solid #1b1030;background:linear-gradient(#ffd34d,#ff9f1c);color:#1b1030;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+      .rv-boost svg{width:24px;height:24px}
+      .rv-boost:focus-visible{outline:3px solid #0052cc;outline-offset:2px}
+      .rv-boost[disabled]{opacity:.5;cursor:not-allowed}
+      .rv-badge{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:11px;background:#e11d48;color:#fff;font:800 12px/22px system-ui,sans-serif;text-align:center;border:2px solid #fff}
+      .rv-pop{display:inline-block;animation:rvPop .5s ease-out}
+      @keyframes rvPop{0%{transform:scale(1.6)}100%{transform:scale(1)}}
+      .rv-confetti{position:fixed;left:0;top:0;width:100%;height:0;pointer-events:none;z-index:9999}
+      .rv-confetti i{position:absolute;top:0;width:9px;height:14px;border-radius:2px;animation:rvFall 1.6s ease-in forwards}
+      @keyframes rvFall{to{transform:translateY(80vh) rotate(540deg);opacity:0}}
+      @media (prefers-reduced-motion:reduce){.rv-best,.rv-pop,.rv-confetti i{animation:none}.rv-confetti{display:none}}
     </style>
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
@@ -2282,6 +2296,10 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           <canvas id="game-canvas" width="1" height="1" hidden aria-hidden="true"></canvas>
         </div>
 
+        <div class="rv-boosts">
+          <button type="button" id="rv-undo" class="rv-boost" aria-label="Undo last move"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg><span class="rv-badge" id="rv-undo-n">3</span></button>
+          <button type="button" id="rv-hint" class="rv-boost" aria-label="Show a hint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0012 3z"/></svg><span class="rv-badge" id="rv-hint-n">3</span></button>
+        </div>
         <div class="d-flex justify-content-center gap-2 mb-4 flex-wrap">
           <button id="game-start" class="btn btn-success">New Game</button>
           <button id="game-reset" class="btn btn-outline-danger">Reset</button>
@@ -2364,7 +2382,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         if (!boardEl) return;
         var statusEl = document.getElementById("rv-status");
         var hintsEl = document.getElementById("rv-hints");
-        var board, turn, busy, last, focusR = 2, focusC = 3, timer = null, cells = [];
+        var history = [], hintMove = null, boost = { undo: 3, hint: 3 }, board, turn, busy, last, focusR = 2, focusC = 3, timer = null, cells = [];
 
         for (var r = 0; r < N; r++) {
           var rowEl = document.createElement("div");
@@ -2396,6 +2414,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
             else if (legalSet[r * N + c] && hintsEl.checked) inner.className = "rv-hint";
             if (inner.className) el.appendChild(inner);
             el.classList.toggle("rv-last", !!last && last.r === r && last.c === c);
+            el.classList.toggle("rv-best", !!hintMove && hintMove.r === r && hintMove.c === c && turn === BLACK);
             el.tabIndex = (r === focusR && c === focusC) ? 0 : -1;
             var label = colName(c) + (r + 1) + ": " + (v === BLACK ? "black disc" : v === WHITE ? "white disc" : legalSet[r * N + c] ? "empty, legal move" : "empty");
             el.setAttribute("aria-label", label);
@@ -2403,6 +2422,53 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           var s = count(board);
           document.getElementById("rv-black").textContent = s.black;
           document.getElementById("rv-white").textContent = s.white;
+          boostUI();
+        }
+        try { var sv = JSON.parse(localStorage.getItem("bt_boost_reversi")); if (sv && typeof sv.undo === "number" && typeof sv.hint === "number") boost = { undo: sv.undo, hint: sv.hint }; } catch (e) {}
+        function saveBoost() { try { localStorage.setItem("bt_boost_reversi", JSON.stringify(boost)); } catch (e) {} }
+        function boostUI() {
+          var u = document.getElementById("rv-undo"), h = document.getElementById("rv-hint");
+          document.getElementById("rv-undo-n").textContent = boost.undo;
+          document.getElementById("rv-hint-n").textContent = boost.hint;
+          var canOffer = !!(window.BTRewards && BTRewards.offer);
+          u.disabled = !history.length || (boost.undo <= 0 && !canOffer);
+          h.disabled = turn !== BLACK || busy || (boost.hint <= 0 && !canOffer);
+        }
+        function sfx(n) { try { window.BTGames && BTGames.sfx && BTGames.sfx(n); } catch (e) {} }
+        function useBoost(kind, fn) {
+          sfx("click");
+          if (boost[kind] > 0) { if (fn()) { boost[kind]--; saveBoost(); render(); } return; }
+          if (window.BTRewards && BTRewards.offer) BTRewards.offer({ reason: "reversi-" + kind, label: "get 3 more " + kind + "s", onReward: function() { boost[kind] += 3; saveBoost(); render(); } });
+        }
+        function doUndo() {
+          if (!history.length) return false;
+          if (timer) { clearTimeout(timer); timer = null; }
+          var h = history.pop();
+          board = h.board; last = h.last; turn = BLACK; busy = false; hintMove = null;
+          setStatus("Move undone. Your move (Black).");
+          return true;
+        }
+        function doHint() {
+          if (turn !== BLACK || busy) return false;
+          var m = chooseAI(board, BLACK);
+          if (!m) return false;
+          hintMove = { r: m.r, c: m.c };
+          setStatus("Hint: try " + colName(m.c) + (m.r + 1) + ".");
+          return true;
+        }
+        function celebrate() {
+          try { if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return; } catch (e) {}
+          var box = document.createElement("div"); box.className = "rv-confetti"; box.setAttribute("aria-hidden", "true");
+          var cols = ["#ff4d6d", "#ffd34d", "#4dd2ff", "#7cff6b", "#c77dff"];
+          for (var i = 0; i < 40; i++) {
+            var p = document.createElement("i");
+            p.style.left = Math.random() * 100 + "%";
+            p.style.background = cols[i % cols.length];
+            p.style.animationDelay = (Math.random() * 0.4) + "s";
+            box.appendChild(p);
+          }
+          document.body.appendChild(box);
+          setTimeout(function() { if (box.parentNode) box.parentNode.removeChild(box); }, 2400);
         }
         function setStatus(t) { statusEl.textContent = t; }
 
@@ -2411,6 +2477,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           turn = 0;
           setStatus(w === BLACK ? "You win " + s.black + " to " + s.white + "!" : w === WHITE ? "Computer wins " + s.white + " to " + s.black + "." : "Draw, " + s.black + " each.");
           render();
+          if (w === BLACK) { celebrate(); sfx("win"); var bs = document.getElementById("rv-black"); bs.classList.remove("rv-pop"); void bs.offsetWidth; bs.classList.add("rv-pop"); }
         }
         function nextTurn(justMoved) {
           if (isOver(board)) { finish(); return; }
@@ -2441,12 +2508,13 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           if (turn !== BLACK || busy) return;
           var nb = applyMove(board, r, c, BLACK);
           if (!nb) { setStatus("Not a legal move at " + colName(c) + (r + 1) + ". Pick a square that flips at least one White disc."); return; }
+          history.push({ board: board, last: last }); hintMove = null;
           board = nb; last = { r: r, c: c };
           nextTurn(BLACK);
         }
         function reset() {
           if (timer) { clearTimeout(timer); timer = null; }
-          board = newBoard(); turn = BLACK; busy = false; last = null;
+          board = newBoard(); turn = BLACK; busy = false; last = null; history = []; hintMove = null;
           setStatus("Your move (Black).");
           render();
         }
@@ -2468,6 +2536,8 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           if (moved) { e.preventDefault(); render(); cell(focusR, focusC).focus(); }
         });
         hintsEl.addEventListener("change", render);
+        document.getElementById("rv-undo").addEventListener("click", function() { useBoost("undo", doUndo); });
+        document.getElementById("rv-hint").addEventListener("click", function() { useBoost("hint", doHint); });
         document.getElementById("game-start").addEventListener("click", reset);
         document.getElementById("game-reset").addEventListener("click", reset);
         reset();

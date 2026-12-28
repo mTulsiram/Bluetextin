@@ -2254,6 +2254,21 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       .sb-stats{display:flex;justify-content:center;gap:1.5rem;flex-wrap:wrap;font-weight:600}
       .sb-howto{text-align:left}
       #game-canvas{display:none}
+      .sb-level{display:inline-block;padding:.25rem .9rem;border-radius:999px;background:linear-gradient(135deg,#f59e0b,#ef4444);color:#fff;font-weight:800;margin-bottom:.75rem}
+      .sb-boosts{display:flex;justify-content:center;gap:1rem;margin-bottom:1rem}
+      .sb-boost{position:relative;width:52px;height:52px;min-width:44px;min-height:44px;border-radius:50%;border:3px solid #1b1030;background:linear-gradient(145deg,#38bdf8,#6366f1);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+      .sb-boost:focus-visible{outline:3px solid #facc15;outline-offset:2px}
+      .sb-boost:disabled{opacity:.5;cursor:not-allowed}
+      .sb-boost svg{width:26px;height:26px}
+      .sb-badge{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;border-radius:11px;background:#ef4444;border:2px solid #fff;font-size:.75rem;font-weight:800;line-height:18px;text-align:center;padding:0 4px}
+      .sb-tile.sb-hint{outline:4px solid #facc15;outline-offset:-4px;animation:sb-pulse .7s ease-in-out 3}
+      @keyframes sb-pulse{50%{transform:scale(1.07)}}
+      .sb-confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2000}
+      .sb-confetti i{position:absolute;top:-12px;width:10px;height:14px;border-radius:2px;animation:sb-fall 1.6s ease-in forwards}
+      @keyframes sb-fall{to{transform:translateY(105vh) rotate(720deg);opacity:.9}}
+      .sb-pop{position:fixed;left:50%;top:35%;transform:translateX(-50%);font-size:2rem;font-weight:900;color:#facc15;text-shadow:0 2px 0 #1b1030;pointer-events:none;z-index:2001;animation:sb-up 1.2s ease-out forwards}
+      @keyframes sb-up{to{transform:translate(-50%,-60px);opacity:0}}
+      @media (prefers-reduced-motion:reduce){.sb-confetti{display:none}.sb-pop,.sb-tile.sb-hint{animation:none}}
     </style>
     <nav aria-label="Breadcrumb" class="mb-4">
       <ol class="breadcrumb">
@@ -2276,6 +2291,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           </select>
         </div>
 
+        <div><span class="sb-level" id="sb-level">Level 1</span></div>
         <div class="sb-stats mb-3" aria-live="polite">
           <span>Moves: <span id="sb-moves">0</span></span>
           <span>Time: <span id="sb-time">0:00</span></span>
@@ -2287,6 +2303,11 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           <div id="sb-board" class="sb-board" role="grid" aria-label="Sliding block puzzle board"></div>
         </div>
         <p id="sb-status" class="fw-semibold mb-3" role="status">Press New Shuffle to start.</p>
+
+        <div class="sb-boosts">
+          <button type="button" id="sb-undo" class="sb-boost" aria-label="Undo last move"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6L4 11l5 5"/><path d="M4 11h9a6 6 0 010 12h-3" transform="translate(0 -4)"/></svg><span class="sb-badge" id="sb-undo-n">3</span></button>
+          <button type="button" id="sb-hint" class="sb-boost" aria-label="Show a hint"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 00-4 12.7V17h8v-2.3A7 7 0 0012 2zM9 19h6v2H9z"/></svg><span class="sb-badge" id="sb-hint-n">3</span></button>
+        </div>
 
         <div class="d-flex justify-content-center gap-2 mb-4">
           <button id="game-start" class="btn btn-success">New Shuffle</button>
@@ -2355,6 +2376,37 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       var movesEl = document.getElementById("sb-moves"), timeEl = document.getElementById("sb-time");
       var bestEl = document.getElementById("sb-best"), statusEl = document.getElementById("sb-status");
       var n = 4, board = solved(4), moves = 0, playing = false, start = 0, timer = null;
+      var hist = [], lastFrom = -1, level = 1, boost = { undo: 3, hint: 3 };
+      var levelEl = document.getElementById("sb-level");
+      var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      try { level = Math.max(1, parseInt(localStorage.getItem("bt_level_sliding-block"), 10) || 1); } catch (e) {}
+      try { var bj = JSON.parse(localStorage.getItem("bt_boost_sliding-block")); if (bj) { boost.undo = Math.max(0, bj.undo | 0); boost.hint = Math.max(0, bj.hint | 0); } } catch (e) {}
+      function sizeFor(l) { return l <= 3 ? 3 : l <= 8 ? 4 : 5; }
+      function saveBoost() { try { localStorage.setItem("bt_boost_sliding-block", JSON.stringify(boost)); } catch (e) {} }
+      function updUI() {
+        levelEl.textContent = "Level " + level;
+        document.getElementById("sb-undo-n").textContent = boost.undo;
+        document.getElementById("sb-hint-n").textContent = boost.hint;
+      }
+      sizeEl.value = String(sizeFor(level));
+      function sfx(k) { try { window.BTGames && BTGames.sfx && BTGames.sfx(k); } catch (e) {} }
+      function useBoost(kind, fn) {
+        if (!playing) { statusEl.textContent = "Press New Shuffle to start a puzzle."; return; }
+        if (boost[kind] <= 0) {
+          if (window.BTRewards && BTRewards.offer) BTRewards.offer({ reason: "sliding-block-" + kind, label: "get 3 more " + kind + "s", onReward: function () { boost[kind] = 3; saveBoost(); updUI(); } });
+          return;
+        }
+        if (fn()) { boost[kind]--; saveBoost(); updUI(); sfx("click"); }
+      }
+      function celebrate(l) {
+        var pop = document.createElement("div"); pop.className = "sb-pop"; pop.textContent = "Level " + l + " clear!"; document.body.appendChild(pop);
+        setTimeout(function () { pop.remove(); }, 1300);
+        if (reduce) return;
+        var c = document.createElement("div"); c.className = "sb-confetti"; c.setAttribute("aria-hidden", "true");
+        var cols = ["#f59e0b", "#ef4444", "#22c55e", "#38bdf8", "#a855f7"];
+        for (var i = 0; i < 40; i++) { var p = document.createElement("i"); p.style.left = Math.random() * 100 + "%"; p.style.background = cols[i % 5]; p.style.animationDelay = (Math.random() * .5) + "s"; c.appendChild(p); }
+        document.body.appendChild(c); setTimeout(function () { c.remove(); }, 2400);
+      }
       function fmt(s) { return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
       function bestKey() { return "sliding-block-best-" + n; }
       function loadBest() { var v = null; try { v = localStorage.getItem(bestKey()); } catch (e) {} bestEl.textContent = v || "-"; return v ? parseInt(v, 10) : null; }
@@ -2373,10 +2425,10 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           }
           boardEl.appendChild(t);
         });
-        movesEl.textContent = moves;
+        movesEl.textContent = moves; updUI();
       }
       function newGame() {
-        stopTimer(); n = parseInt(sizeEl.value, 10); board = shuffle(n); moves = 0; playing = true; start = 0;
+        stopTimer(); n = parseInt(sizeEl.value, 10); board = shuffle(n); moves = 0; hist = []; lastFrom = -1; playing = true; start = 0;
         timeEl.textContent = "0:00"; loadBest(); statusEl.textContent = "Puzzle shuffled. Your move."; render();
       }
       function reset() {
@@ -2388,6 +2440,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         var res = slide(board, n, idx);
         if (!res) { statusEl.textContent = "That block is not in line with the empty space."; return; }
         if (!start) { start = Date.now(); timer = setInterval(function () { timeEl.textContent = fmt(Math.floor((Date.now() - start) / 1000)); }, 500); }
+        hist.push({ b: board, m: moves, f: lastFrom }); lastFrom = board.indexOf(0);
         board = res.board; moves += res.count; statusEl.textContent = "Keep going.";
         render();
         if (isSolved(board)) {
@@ -2395,7 +2448,10 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           var secs = Math.floor((Date.now() - start) / 1000); timeEl.textContent = fmt(secs);
           var best = loadBest(), msg = "Solved in " + moves + " moves and " + fmt(secs) + "!";
           if (best === null || moves < best) { try { localStorage.setItem(bestKey(), String(moves)); } catch (e) {} loadBest(); msg += " New best!"; }
-          statusEl.textContent = msg;
+          level++; try { localStorage.setItem("bt_level_sliding-block", String(level)); } catch (e) {}
+          sizeEl.value = String(sizeFor(level)); celebrate(level - 1); sfx("level");
+          statusEl.textContent = msg + " Press New Shuffle for Level " + level + ".";
+          updUI();
         }
       }
       boardEl.addEventListener("click", function (e) {
@@ -2412,6 +2468,25 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         else return;
         if (!playing) return;
         e.preventDefault(); if (src >= 0) tryMove(src);
+      });
+      document.getElementById("sb-undo").addEventListener("click", function () {
+        useBoost("undo", function () {
+          if (!hist.length) { statusEl.textContent = "Nothing to undo."; return false; }
+          var h = hist.pop(); board = h.b; moves = h.m; lastFrom = h.f; render(); statusEl.textContent = "Move undone."; return true;
+        });
+      });
+      document.getElementById("sb-hint").addEventListener("click", function () {
+        useBoost("hint", function () {
+          var e = board.indexOf(0), best = -1, bs = 1e9;
+          neighbors(n, e).forEach(function (t) {
+            if (t === lastFrom && neighbors(n, e).length > 1) return;
+            var nb = board.slice(); nb[e] = nb[t]; nb[t] = 0; var d = 0;
+            nb.forEach(function (v, i) { if (v) d += Math.abs(Math.floor(i / n) - Math.floor((v - 1) / n)) + Math.abs(i % n - (v - 1) % n); });
+            if (d < bs) { bs = d; best = t; }
+          });
+          var el = boardEl.querySelector('[data-idx="' + best + '"]');
+          if (!el) return false; el.classList.add("sb-hint"); statusEl.textContent = "Try moving block " + board[best] + "."; return true;
+        });
       });
       document.getElementById("game-start").addEventListener("click", newGame);
       document.getElementById("game-reset").addEventListener("click", reset);

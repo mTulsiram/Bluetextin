@@ -2269,6 +2269,18 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
           .sf-touch button.sf-flap { flex: 1; max-width: 280px; background: #ffb86c; color: #1e1e2e; border-color: #ffb86c; }
           .sf-touch button:active { transform: scale(0.97); }
           @media (pointer: coarse), (max-width: 768px) { .sf-touch { display: flex; } }
+          .sf-hud { display: flex; align-items: center; justify-content: center; gap: 0.75rem; margin-top: 0.5rem; flex-wrap: wrap; position: relative; }
+          .sf-level { background: #ffb86c; color: #1e1e2e; font-weight: 800; border-radius: 999px; padding: 0.3rem 0.9rem; min-height: 44px; display: inline-flex; align-items: center; }
+          .sf-level.sf-pop { animation: sf-pop 0.5s ease; }
+          .sf-boost { position: relative; width: 48px; height: 48px; min-width: 44px; min-height: 44px; border-radius: 50%; border: 2px solid #8be9fd; background: #282a36; color: #8be9fd; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; }
+          .sf-boost:disabled { opacity: 0.45; cursor: not-allowed; }
+          .sf-boost:focus-visible { outline: 3px solid #f1fa8c; outline-offset: 2px; }
+          .sf-boost-n { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; border-radius: 10px; background: #ff5555; color: #fff; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; padding: 0 4px; }
+          .sf-confetti { position: absolute; left: 0; right: 0; top: 0; height: 0; pointer-events: none; overflow: visible; }
+          .sf-confetti i { position: absolute; top: 0; width: 8px; height: 12px; border-radius: 2px; animation: sf-fall 1.3s ease-out forwards; }
+          @keyframes sf-fall { from { transform: translateY(0) rotate(0); opacity: 1; } to { transform: translate(var(--dx), 260px) rotate(540deg); opacity: 0; } }
+          @keyframes sf-pop { 0% { transform: scale(1); } 40% { transform: scale(1.3); } 100% { transform: scale(1); } }
+          @media (prefers-reduced-motion: reduce) { .sf-confetti { display: none; } .sf-level.sf-pop { animation: none; } }
           .sf-sound[aria-pressed="true"] { background: #50fa7b; color: #1e1e2e; border-color: #50fa7b; }
         </style>
         <div class="card shadow-sm border mb-4">
@@ -2277,6 +2289,11 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
               <canvas id="game-canvas" width="600" height="450" class="border rounded bg-black w-100" style="max-width: 600px; touch-action: none;" aria-label="Sky Flapper game area. Press Space or tap to flap." role="img"></canvas>
             </div>
             <p id="sf-status" class="sf-status" aria-live="polite" role="status">Press Start Game or tap the game area to play.</p>
+            <div class="sf-hud" id="sf-hud">
+              <span class="sf-level" id="sf-level" aria-live="polite">Level 1</span>
+              <button type="button" class="sf-boost" id="sf-boost-shield" aria-label="Shield: 1.5 seconds of safe flight"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg><span class="sf-boost-n" id="sf-boost-n">3</span></button>
+              <div class="sf-confetti" id="sf-confetti" aria-hidden="true"></div>
+            </div>
             <div class="sf-touch" id="sf-touch" aria-label="Touch controls">
               <button type="button" class="sf-flap" id="sf-touch-flap" aria-label="Flap"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 19V5M5 12l7-7 7 7"/></svg> Flap</button>
               <button type="button" id="sf-touch-pause" aria-label="Pause or resume"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
@@ -2494,6 +2511,41 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       var audioCtx = null;
       var lastStatus = "";
       var runId = 0, continued = false;
+      var LEVEL_KEY = "bt_level_sky-flapper", BOOST_KEY = "bt_boost_sky-flapper";
+      var bestLevel = Math.max(1, Math.floor(num(load(LEVEL_KEY), 1)));
+      var boosts = load(BOOST_KEY) === null ? 3 : Math.max(0, Math.floor(num(load(BOOST_KEY), 3)));
+      var levelEl = document.getElementById("sf-level"), boostBtn = document.getElementById("sf-boost-shield");
+      var boostN = document.getElementById("sf-boost-n"), confettiEl = document.getElementById("sf-confetti");
+      var reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      function sfx(n) { try { if (window.BTGames && window.BTGames.sfx) window.BTGames.sfx(n); } catch (e) {} }
+      function renderHud(pop) {
+        var lv = levelFor(state.score);
+        levelEl.textContent = "Level " + lv + (bestLevel > lv ? " (best " + bestLevel + ")" : "");
+        if (lv > bestLevel) { bestLevel = lv; save(LEVEL_KEY, bestLevel); }
+        boostN.textContent = String(boosts);
+        boostBtn.disabled = boosts <= 0 && !(window.BTRewards && window.BTRewards.offer);
+        boostBtn.setAttribute("aria-label", "Shield booster, " + boosts + " left. 1.5 seconds of safe flight" + (boosts <= 0 ? ". Watch an ad to get one" : ""));
+        if (pop && !reduceMotion) { levelEl.classList.remove("sf-pop"); void levelEl.offsetWidth; levelEl.classList.add("sf-pop"); }
+      }
+      function confetti() {
+        if (reduceMotion || !confettiEl) return;
+        var cols = ["#ffb86c", "#50fa7b", "#8be9fd", "#ff79c6", "#f1fa8c"], html = "";
+        for (var i = 0; i < 28; i++) html += '<i style="left:' + (20 + Math.random() * 60) + '%;background:' + cols[i % 5] + ';--dx:' + Math.round(Math.random() * 160 - 80) + 'px;animation-delay:' + (Math.random() * 0.2).toFixed(2) + 's"></i>';
+        confettiEl.innerHTML = html;
+        setTimeout(function() { confettiEl.innerHTML = ""; }, 1700);
+      }
+      function useShield() {
+        sfx("click");
+        if (boosts <= 0) {
+          if (window.BTRewards && window.BTRewards.offer) {
+            try { window.BTRewards.offer({ reason: "boost-sky-flapper", label: "get a free shield", onReward: function() { boosts = 1; save(BOOST_KEY, boosts); renderHud(false); } }); } catch (e) {}
+          }
+          return;
+        }
+        if (mode !== "playing" || state.grace > 0) { setStatus("Start flying, then tap Shield for 1.5 seconds of safe flight."); lastStatus = ""; return; }
+        boosts--; save(BOOST_KEY, boosts); state.grace = CONTINUE_GRACE; renderHud(false);
+      }
+      boostBtn.addEventListener("click", useShield);
       var CONTINUE_GRACE = 1.5, CLEAR_AHEAD = 160;
 
       function setStatus(t) { if (t !== lastStatus && statusEl) { lastStatus = t; statusEl.textContent = t; } }
@@ -2550,7 +2602,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         var ev = step(state, dt, Math.random);
         for (var i = 0; i < ev.length; i++) {
           if (ev[i] === "score") beep(880, 0.06);
-          else if (ev[i] === "level") beep(1320, 0.12, "triangle");
+          else if (ev[i] === "level") { beep(1320, 0.12, "triangle"); renderHud(true); }
           else if (ev[i] === "hit") gameOver();
         }
         draw();
@@ -2568,6 +2620,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         state = newState(Math.random);
         newHigh = false;
         mode = "playing";
+        renderHud(false);
         updateButtons(); setStatus(statusLine());
         startLoop();
       }
@@ -2576,6 +2629,8 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         stopLoop();
         if (state.score > highScore) { highScore = state.score; newHigh = true; save(HI_KEY, highScore); }
         beep(160, 0.3, "sawtooth");
+        if (newHigh) confetti();
+        renderHud(false);
         updateButtons(); setStatus(statusLine()); draw();
         offerContinue();
       }
@@ -2619,6 +2674,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
       pauseBtn.addEventListener("click", togglePause);
       resetBtn.addEventListener("click", function() {
         stopLoop(); runId++; continued = false; state = newState(Math.random); mode = "idle"; newHigh = false;
+        renderHud(false);
         updateButtons(); setStatus(statusLine()); draw();
       });
 
@@ -2738,7 +2794,7 @@ html.gx-gm-open #scroll-nav-dock, html.gx-gm-open .consent-banner, html.gx-gm-op
         }
       }
 
-      renderSound(); updateButtons(); setStatus(statusLine()); resize();
+      renderSound(); renderHud(false); updateButtons(); setStatus(statusLine()); resize();
     })();
   </script>
 <script data-inline="js/app.js">
