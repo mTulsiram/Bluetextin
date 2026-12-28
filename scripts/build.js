@@ -235,6 +235,13 @@ ${body}
 // Step 2: Generate index pages for all pages/ subdirectories
 // ─────────────────────────────────────────────────────────────────────────────
 
+// A hand-designed page opts out of index generation with a data-custom-page attribute on <body> or
+// <main>. Only a real attribute counts: the games kit inlined into every game page mentions the
+// same word in its code, which used to make the category index pages look hand-designed.
+function isCustomPage(html) {
+  return /<(?:body|main)\b[^>]*\sdata-custom-page\b/i.test(html);
+}
+
 async function generateIndexPages() {
   // Card data comes from the pages themselves: their <title>, meta description,
   // section (for icon/tag), or for folders a count of the pages inside.
@@ -414,7 +421,7 @@ ${cards}
     {
       file: "pages/software/index.html",
       title: "Software",
-      description: "Explore free and open-source software picks for Android, Apple, Linux, and Windows.",
+      description: "Explore free and open-source software picks for Android, Apple, Linux, and Windows, with official download links and short notes on each app.",
       breadcrumb: [{ label: "Home", href: "/" }, { label: "Pages", href: "/pages/" }, { label: "Software" }],
       relDepth: 2,
       staticChildren: [
@@ -455,7 +462,7 @@ ${cards}
     {
       file: "pages/software/android/index.html",
       title: "Android Software",
-      description: "Free and open-source Android app picks in productivity and utility categories.",
+      description: "Free and open-source Android app picks in the productivity and utility categories, each with a short guide and a link to the official download page.",
       breadcrumb: [{ label: "Home", href: "/" }, { label: "Pages", href: "/pages/" }, { label: "Software", href: "/pages/software/" }, { label: "Android" }],
       relDepth: 3,
       staticChildren: [
@@ -466,7 +473,7 @@ ${cards}
     {
       file: "pages/software/apple/index.html",
       title: "Apple Software",
-      description: "Free and open-source Apple app picks in productivity and utility categories.",
+      description: "Free and open-source Apple app picks in the productivity and utility categories, each with a short guide and a link to the official download page.",
       breadcrumb: [{ label: "Home", href: "/" }, { label: "Pages", href: "/pages/" }, { label: "Software", href: "/pages/software/" }, { label: "Apple" }],
       relDepth: 3,
       staticChildren: [
@@ -477,7 +484,7 @@ ${cards}
     {
       file: "pages/software/linux/index.html",
       title: "Linux Software",
-      description: "Free and open-source Linux app picks in games, productivity, and utility categories.",
+      description: "Free and open-source Linux app picks for games, productivity and utilities, each with a short guide and a link to the official download page.",
       breadcrumb: [{ label: "Home", href: "/" }, { label: "Pages", href: "/pages/" }, { label: "Software", href: "/pages/software/" }, { label: "Linux" }],
       relDepth: 3,
       staticChildren: [
@@ -489,7 +496,7 @@ ${cards}
     {
       file: "pages/software/windows/index.html",
       title: "Windows Software",
-      description: "Free and open-source Windows app picks in games, productivity, and utility categories.",
+      description: "Free and open-source Windows app picks for games, productivity and utilities, each with a short guide and a link to the official download page.",
       breadcrumb: [{ label: "Home", href: "/" }, { label: "Pages", href: "/pages/" }, { label: "Software", href: "/pages/software/" }, { label: "Windows" }],
       relDepth: 3,
       staticChildren: [
@@ -520,7 +527,7 @@ ${cards}
     const parts = toPosix(path.relative(path.join(ROOT, "pages"), dir)).split("/");
     const SECTION_NOUN = { tools: "Tools", games: "Games", tutorials: "Tutorials", education: "Lessons", blog: "Articles" };
     // Plural folder names read badly before a noun ("Videos Tools"), so use a singular/adjective form.
-    const FOLDER_LABEL = { pdf: "PDF", converters: "Converter", images: "Image", videos: "Video", utilities: "Utility", languages: "Language", "web-dev": "Web Development" };
+    const FOLDER_LABEL = { pdf: "PDF", cards: "Card", puzzles: "Puzzle", converters: "Converter", images: "Image", videos: "Video", utilities: "Utility", languages: "Language", "web-dev": "Web Development" };
     const folderLabel = FOLDER_LABEL[folderName] || titleCase(folderName);
     let title = titleCase(folderName);
     if (parts[0] === "software" && parts.length >= 3) {
@@ -545,7 +552,7 @@ ${cards}
 
     const isStatic = STATIC_PAGES.some(p => path.resolve(ROOT, p.file) === path.resolve(outPath));
     if (isStatic) return;
-    if ((await fs.readFile(outPath, "utf8").catch(() => "")).includes("data-custom-page")) return;
+    if (isCustomPage(await fs.readFile(outPath, "utf8").catch(() => ""))) return;
 
     const changed = await writeIfChanged(outPath, html);
     if (changed) {
@@ -611,7 +618,7 @@ ${cards}
       await fs.mkdir(dir, { recursive: true });
       // Hand-designed pages (e.g. the Games hub) opt out with data-custom-page.
       const existing = await fs.readFile(filePath, "utf8").catch(() => "");
-      if (existing.includes("data-custom-page")) return 0;
+      if (isCustomPage(existing)) return 0;
       const changed = await writeIfChanged(filePath, html);
       if (changed) {
         console.log(`  Seeded: ${page.file} (${children.length} links)`);
@@ -659,7 +666,7 @@ async function generateSearchIndex() {
 
   function extract(html, regex) {
     const m = html.match(regex);
-    return m ? stripHtml(m[1]) : "";
+    return m ? decodeEntities(stripHtml(m[1])) : "";
   }
 
   function toUrl(filePath) {
@@ -1613,4 +1620,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { minifyCss, ADSENSE_TAG, displayName, extractFaq, sectionThemeFor, SECTION_THEMES, toCanonicalPath, escapeHtml, escapeXml, decodeEntities, escapeInlineSource, inlineHtml, ROOT };
+module.exports = { isCustomPage, minifyCss, ADSENSE_TAG, displayName, extractFaq, sectionThemeFor, SECTION_THEMES, toCanonicalPath, escapeHtml, escapeXml, decodeEntities, escapeInlineSource, inlineHtml, ROOT };

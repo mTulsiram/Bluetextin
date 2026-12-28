@@ -119,9 +119,13 @@
         if (linkHit) {
           // If it's a dropdown toggle link with subitems, don't close immediately
           const parentDropdown = linkHit.closest(".nav-dropdown");
-          if (parentDropdown && linkHit.getAttribute("href") === "#") {
+          if (parentDropdown && (linkHit.getAttribute("href") === "#" ||
+              (linkHit.matches(".nav-link") && parentDropdown.querySelector(".dropdown-menu, .mega-menu-panel")))) {
             return;
           }
+          closeDrawer();
+        } else if (!menu.contains(e.target)) {
+          // Tap outside the drawer closes it
           closeDrawer();
         }
       }
@@ -589,10 +593,13 @@
         return res.json();
       })
       .then(data => {
+        const decodeEnt = (v) => { const t = document.createElement("textarea"); t.innerHTML = String(v || ""); return t.value; };
         allItems = data
           .filter(item => item && item.url && item.url !== "/" && !item.url.endsWith("/index.html"))
           .map(item => ({
             ...item,
+            title: decodeEnt(item.title).replace(/\s*\|\s*BlueTEXT(\.in)?\s*$/i, ""),
+            description: decodeEnt(item.description),
             // Pre-compute lowercased strings once on load to avoid repeated string conversions during search filtering
             _titleLower: (item.title || "").toLowerCase(),
             _descLower: (item.description || "").toLowerCase(),
