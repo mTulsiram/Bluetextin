@@ -73,7 +73,8 @@ test('page without shared assets is unchanged', async () => {
 
 test('escapeInlineSource neutralises closing tags and trims', () => {
   assert.equal(escapeInlineSource('js', '  s="</script>";x="</SCRIPT"  \n'), 's="<\\/script>";x="<\\/script"'); // case-insensitive match, replaced lowercase
-  assert.equal(escapeInlineSource('css', 'a{}/*</style>*/'), 'a{}/*<\\/style>*/');
+  assert.equal(escapeInlineSource('css', 'a{}/*</style>*/'), 'a{}'); // comments are dropped by the CSS compressor
+  assert.equal(escapeInlineSource('css', 'a{content:"</style>"}'), 'a{content:"<\\/style>"}');
   assert.equal(escapeInlineSource('css', '</script>'), '</script>');
 });
 

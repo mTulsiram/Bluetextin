@@ -964,7 +964,11 @@ const INLINE_EXTRA_JS = [
 ];
 
 const ADSENSE_CLIENT = "ca-pub-2549187779179978";
-const ADSENSE_TAG = `<script async data-bt-adsense src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}" crossorigin="anonymous"></script>`;
+// AdSense is loaded once the page has finished loading (plus a short pause), so the ad scripts
+// (about 650 KB of JavaScript) never compete with the page for the network or the main thread.
+const ADSENSE_SRC = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`;
+const ADSENSE_LOADER = `(function(){var d=document,n=0;function go(){if(n++)return;var s=d.createElement("script");s.async=true;s.crossOrigin="anonymous";s.src="${ADSENSE_SRC}";d.head.appendChild(s)}if(d.readyState==="complete")setTimeout(go,2500);else addEventListener("load",function(){setTimeout(go,2500)})})();`;
+const ADSENSE_TAG = `<script data-bt-adsense>${ADSENSE_LOADER}</script>`;
 
 // Section themes: extra CSS/JS inlined after main.css/app.js for a section.
 // "pages" limits a theme to listed pages while it is a prototype; remove the
@@ -983,8 +987,23 @@ function sectionThemeFor(rel) {
 }
 
 // Never let inlined code close its own tag early.
+// Conservative CSS compression: drops comments and layout whitespace, keeps strings and url(...) intact.
+function minifyCss(css) {
+  const keep = [];
+  const hold = (m) => { keep.push(m); return `\u0001${keep.length - 1}\u0002`; };
+  let out = css
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .replace(/"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|url\([^)]*\)/g, hold)
+    .replace(/\s+/g, " ")
+    .replace(/\s*([{};,>~])\s*/g, "$1")
+    .replace(/:\s+/g, ":")
+    .replace(/;}/g, "}");
+  out = out.replace(/\s*([{};,>~])\s*/g, "$1");
+  return out.replace(/\u0001(\d+)\u0002/g, (_, i) => keep[+i]).trim();
+}
+
 function escapeInlineSource(kind, text) {
-  text = kind === "js" ? text.replace(/<\/script/gi, "<\\/script") : text.replace(/<\/style/gi, "<\\/style");
+  text = kind === "js" ? text.replace(/<\/script/gi, "<\\/script") : minifyCss(text.replace(/<\/style/gi, "<\\/style"));
   return text.trim();
 }
 
@@ -993,7 +1012,7 @@ function escapeInlineSource(kind, text) {
 async function inlineHtml(html, rel, source) {
   const theme = sectionThemeFor(rel);
   // AdSense Auto ads tag for themed sections that enable it (managed tag only).
-  html = html.replace(/\n?[ \t]*<script async data-bt-adsense [^>]*><\/script>/g, "");
+  html = html.replace(/\n?[ \t]*<script (?:async )?data-bt-adsense[^>]*>(?:<\/script>|[\s\S]*?<\/script>)/g, "");
   if (theme && theme.adsense && !/<script\b[^>]*src=["'][^"']*adsbygoogle\.js/i.test(html)) {
     html = html.replace(/<\/head>/i, () => `  ${ADSENSE_TAG}\n</head>`);
   }
@@ -1594,4 +1613,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { displayName, extractFaq, sectionThemeFor, SECTION_THEMES, toCanonicalPath, escapeHtml, escapeXml, decodeEntities, escapeInlineSource, inlineHtml, ROOT };
+module.exports = { minifyCss, ADSENSE_TAG, displayName, extractFaq, sectionThemeFor, SECTION_THEMES, toCanonicalPath, escapeHtml, escapeXml, decodeEntities, escapeInlineSource, inlineHtml, ROOT };

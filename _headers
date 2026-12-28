@@ -7,6 +7,15 @@
   X-Frame-Options: SAMEORIGIN
   Permissions-Policy: geolocation=(), usb=()
 
+# Pages are self-contained HTML. Let browsers and Cloudflare reuse a page for a few minutes and
+# serve a slightly stale copy while fetching a fresh one in the background.
+/
+  Cache-Control: public, max-age=300, stale-while-revalidate=3600
+/pages/*
+  Cache-Control: public, max-age=300, stale-while-revalidate=3600
+/index.html
+  Cache-Control: public, max-age=300, stale-while-revalidate=3600
+
 /assets/css/*
   Cache-Control: public, max-age=86400
 
