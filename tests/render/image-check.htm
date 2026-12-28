@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BTPdfImage browser checks</title>
+<style>
+  body { font: 13px/1.4 system-ui, sans-serif; margin: 16px; color: #222; }
+  .ok { color: #070; font-weight: 600; } .bad { color: #c00; font-weight: 600; } .info { color: #555; }
+  pre { white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>BTPdfImage browser checks</h1>
+<p class="info">Loads the source files directly. Optional fixtures (gitignored) in /tests/render/fixtures/: img-*.jpg, pdf-*.pdf, vbox-manual.pdf. Results: window.__results, window.__done.</p>
+<pre id="log"></pre>
+<script src="/assets/js/pdf-core.js"></script>
+<script src="/assets/js/pdf-image.js"></script>
+<script>
+(async () => {
+  'use strict';
+  const B = window.BTPdf, I = window.BTPdfImage, N = B.N;
+  const results = []; window.__results = results;
+  const out = document.getElementById('log');
+  const log = (ok, name, detail) => {
+    results.push({ ok, name, detail: detail || '' });
+    const cls = ok === null ? 'info' : ok ? 'ok' : 'bad', tag = ok === null ? 'INFO' : ok ? 'PASS' : 'FAIL';
+    out.insertAdjacentHTML('beforeend', `<span class="${cls}">${tag}</span> ${name} ${detail || ''}\n`);
+  };
+  const psnr = (a, b, n) => { let se = 0; for (let i = 0; i < n; i++) { const e = a[i] - b[i]; se += e * e; } return se ? 10 * Math.log10(255 * 255 / (se / n)) : 99; };
+  const rgbOf = (rgba, n) => { const o = new Uint8Array(n * 3); for (let i = 0; i < n; i++) { o[i * 3] = rgba[i * 4]; o[i * 3 + 1] = rgba[i * 4 + 1]; o[i * 3 + 2] = rgba[i * 4 + 2]; } return o; };
+  const pixels = (bmp) => { const c = new OffscreenCanvas(bmp.width, bmp.height), x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(bmp, 0, 0); return x.getImageData(0, 0, bmp.width, bmp.height).data; };
+  const imageStream = (w, h, cs, bytes, extra) => new B.PdfStream(new Map([['Type', N('XObject')], ['Subtype', N('Image')], ['Width', w], ['Height', h], ['BitsPerComponent', 8], ['Filter', N('DCTDecode')], ...(cs ? [['ColorSpace', cs]] : []), ...(extra || [])]), bytes);
+  const fetchBytes = async (url) => { try { const r = await fetch(url); if (!r.ok) return null; return new Uint8Array(await r.arrayBuffer()); } catch (e) { return null; } };
+  const time = async (f) => { const t = performance.now(); const v = await f(); return [v, performance.now() - t]; };
+
+  // compact baseline JPEG encoder (same as tests/pdf-image.test.js) for CMYK / raw-RGB test images
+  function jpegEncode(pix, w, h, nc, o) {
+    o = o || {};
+    const q = o.q || 1, mcusX = Math.ceil(w / 8), mcusY = Math.ceil(h / 8);
+    const ZZ = []; for (let s = 0; s < 15; s++) { if (s & 1) { for (let r = Math.max(0, s - 7); r <= Math.min(s, 7); r++) ZZ.push(r * 8 + s - r); } else { for (let r = Math.min(s, 7); r >= Math.max(0, s - 7); r--) ZZ.push(r * 8 + s - r); } }
+    const COS = []; for (let x = 0; x < 8; x++) for (let u = 0; u < 8; u++) COS[x * 8 + u] = Math.cos((2 * x + 1) * u * Math.PI / 16);
+    const acVals = [0x00, 0xF0]; for (let r = 0; r < 16; r++) for (let s = 1; s <= 10; s++) acVals.push((r << 4) | s);
+    const acCode = {}; acVals.forEach((v, i) => { acCode[v] = i; });
+    const data = []; let acc = 0, nb = 0;
+    const put = (val, n) => { for (let i = n - 1; i >= 0; i--) { acc = (acc << 1) | ((val >> i) & 1); if (++nb === 8) { data.push(acc); if (acc === 0xFF) data.push(0); acc = 0; nb = 0; } } };
+    const cat = (v) => { let a = Math.abs(v), s = 0; while (a) { s++; a >>= 1; } return s; };
+    const preds = new Array(nc).fill(0);
+    for (let m = 0; m < mcusX * mcusY; m++) {
+      const bx = m % mcusX, by = Math.floor(m / mcusX);
+      for (let c = 0; c < nc; c++) {
+        const F = new Float64Array(64);
+        for (let v = 0; v < 8; v++) for (let u = 0; u < 8; u++) {
+          let s = 0;
+          for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) s += (pix[(Math.min(h - 1, by * 8 + y) * w + Math.min(w - 1, bx * 8 + x)) * nc + c] - 128) * COS[x * 8 + u] * COS[y * 8 + v];
+          F[v * 8 + u] = 0.25 * (u ? 1 : Math.SQRT1_2) * (v ? 1 : Math.SQRT1_2) * s;
+        }
+        const Q = ZZ.map((k) => Math.round(F[k] / q));
+        const diff = Q[0] - preds[c]; preds[c] = Q[0]; const s0 = cat(diff); put(s0, 4); if (s0) put(diff >= 0 ? diff : diff + (1 << s0) - 1, s0);
+        let run = 0;
+        for (let k = 1; k < 64; k++) {
+          if (!Q[k]) { run++; continue; }
+          while (run > 15) { put(acCode[0xF0], 8); run -= 16; }
+          const s = cat(Q[k]); put(acCode[(run << 4) | s], 8); put(Q[k] >= 0 ? Q[k] : Q[k] + (1 << s) - 1, s); run = 0;
+        }
+        if (run) put(acCode[0], 8);
+      }
+    }
+    while (nb) put(1, 1);
+    const seg = (m, body) => [0xFF, m, (body.length + 2) >> 8, (body.length + 2) & 255, ...body];
+    const head = [0xFF, 0xD8];
+    if (o.adobe !== undefined) head.push(...seg(0xEE, [0x41, 0x64, 0x6F, 0x62, 0x65, 0, 100, 0, 0, 0, 0, o.adobe]));
+    head.push(...seg(0xDB, [0, ...new Array(64).fill(q)]));
+    head.push(...seg(0xC0, [8, h >> 8, h & 255, w >> 8, w & 255, nc, ...Array.from({ length: nc }, (_, i) => [i + 1, 0x11, 0]).flat()]));
+    const counts = (len, n) => { const c = new Array(16).fill(0); c[len - 1] = n; return c; };
+    head.push(...seg(0xC4, [0x00, ...counts(4, 12), 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 0x10, ...counts(8, acVals.length), ...acVals]));
+    head.push(...seg(0xDA, [nc, ...Array.from({ length: nc }, (_, i) => [i + 1, 0]).flat(), 0, 63, 0]));
+    return Uint8Array.from(head.concat(data, [0xFF, 0xD9]));
+  }
+  const smooth = (w, h, nc) => { const p = new Uint8Array(w * h * nc); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) for (let c = 0; c < nc; c++) p[(y * w + x) * nc + c] = Math.round(127.5 + 120 * Math.sin((x * (c + 1) * 0.6 + y * (3 - c) * 0.5) / 30)); return p; };
+
+  try {
+    // 1. canvas JPEG: fast path returns an ImageBitmap; forceRgba gives the same pixels; JS decoder agrees
+    const W = 160, H = 96, cv = new OffscreenCanvas(W, H), cx = cv.getContext('2d');
+    const g = cx.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#e33'); g.addColorStop(0.5, '#3c6'); g.addColorStop(1, '#36f');
+    cx.fillStyle = g; cx.fillRect(0, 0, W, H); cx.fillStyle = '#fff'; cx.font = 'bold 40px sans-serif'; cx.fillText('JPEG', 20, 64);
+    const jpg = new Uint8Array(await (await cv.convertToBlob({ type: 'image/jpeg', quality: 0.92 })).arrayBuffer());
+    const st = imageStream(W, H, N('DeviceRGB'), jpg);
+    const fast = await I.decodeImage(null, st, {});
+    log(fast.kind === 'bitmap' && fast.bitmap.width === W && fast.bitmap.height === H, 'DCT fast path returns an ImageBitmap', fast.kind);
+    const forced = await I.decodeImage(null, st, { forceRgba: true });
+    const bp = pixels(fast.bitmap);
+    log(forced.kind === 'rgba' && psnr(forced.rgba, bp, bp.length) > 60, 'forceRgba gives the bitmap pixels', forced.kind + ' ' + psnr(forced.rgba, bp, bp.length).toFixed(1) + ' dB');
+    const js = I.decodeJpeg(jpg);
+    const p1 = psnr(js.data, rgbOf(bp, W * H), W * H * 3);
+    log(p1 > 33, 'built-in JPEG decoder vs browser (canvas JPEG, 4:2:0)', p1.toFixed(1) + ' dB');
+
+    // 2. fixture JPEGs (baseline/progressive, Adobe/JFIF, grey): built-in decoder vs browser decoder
+    for (const name of ['img-base-jfif.jpg', 'img-base-adobe.jpg', 'img-prog-jfif.jpg', 'img-prog-adobe.jpg', 'img-gray.jpg']) {
+      const bytes = await fetchBytes('/tests/render/fixtures/' + name);
+      if (!bytes) { log(null, 'fixture missing, skipped', name); continue; }
+      const [j, tJs] = await time(() => I.decodeJpeg(bytes));
+      const s = imageStream(j.width, j.height, j.numComps === 1 ? N('DeviceGray') : N('DeviceRGB'), bytes);
+      const [d, tBr] = await time(() => I.decodeImage(null, s, { forceRgba: true }));
+      const n = j.width * j.height;
+      const ref = j.numComps === 1 ? Uint8Array.from({ length: n }, (_, i) => d.rgba[i * 4]) : rgbOf(d.rgba, n);
+      const p = psnr(j.data, ref, n * j.numComps);
+      log(d.kind === 'rgba' && p > 33, `${name} ${j.width}x${j.height} nc${j.numComps}: built-in vs browser`, `${p.toFixed(1)} dB; built-in ${tJs.toFixed(0)} ms, browser+readback ${tBr.toFixed(0)} ms`);
+    }
+
+    // 3. CMYK JPEGs always use the built-in decoder (browsers convert CMYK themselves, lossy and inconsistent)
+    const cw = 48, ch = 32, c4 = smooth(cw, ch, 4), inv = c4.map((v) => 255 - v);
+    const expectErr = (rgba) => { let worst = 0; for (let i = 0; i < cw * ch; i++) { const e = I.cmykToRgb(c4[i * 4] / 255, c4[i * 4 + 1] / 255, c4[i * 4 + 2] / 255, c4[i * 4 + 3] / 255); for (let k = 0; k < 3; k++) worst = Math.max(worst, Math.abs(e[k] - rgba[i * 4 + k])); } return worst; };
+    for (const [label, data, decode] of [['raw CMYK, Adobe transform 0', c4, null], ['inverted CMYK + /Decode [1 0 ...]', inv, [1, 0, 1, 0, 1, 0, 1, 0]]]) {
+      const bytes = jpegEncode(data, cw, ch, 4, { adobe: 0 });
+      const d = await I.decodeImage(null, imageStream(cw, ch, N('DeviceCMYK'), bytes, decode ? [['Decode', decode]] : []), {});
+      log(d.kind === 'rgba' && expectErr(d.rgba) <= 12, 'CMYK JPEG: ' + label, 'max error ' + (d.rgba ? expectErr(d.rgba) : '-'));
+      if (!decode) { // what does this browser itself do with a CMYK JPEG? (informational)
+        try {
+          const bmp = await createImageBitmap(new Blob([bytes], { type: 'image/jpeg' }));
+          const px = pixels(bmp), i = (16 * cw + 24) * 4, c = [0, 1, 2, 3].map((k) => c4[(16 * cw + 24) * 4 + k]);
+          log(null, 'browser native CMYK JPEG decode', `pixel ${px[i]},${px[i + 1]},${px[i + 2]} for CMYK ${c} (naive inverted ${c.slice(0, 3).map((v) => Math.round(v * c[3] / 255))}, naive ${c.slice(0, 3).map((v) => Math.round((255 - v) * (255 - c[3]) / 255))})`);
+        } catch (e) { log(null, 'browser cannot decode CMYK JPEG', e.message); }
+      }
+    }
+
+    // 4. alpha, colour spaces and parameters on the browser path
+    const gray = new Uint8Array(W * H); for (let i = 0; i < gray.length; i++) gray[i] = i % W * 255 / (W - 1);
+    const sm = new B.PdfStream(new Map([['Type', N('XObject')], ['Subtype', N('Image')], ['Width', W], ['Height', H], ['ColorSpace', N('DeviceGray')], ['BitsPerComponent', 8]]), gray);
+    const withMask = await I.decodeImage(null, imageStream(W, H, N('DeviceRGB'), jpg, [['SMask', sm]]), {});
+    log(withMask.kind === 'rgba' && withMask.rgba[3] === 0 && withMask.rgba[(W - 1) * 4 + 3] === 255, 'JPEG + SMask -> rgba with alpha', withMask.kind);
+    const ramp = new Uint8Array(64 * 8); for (let i = 0; i < ramp.length; i++) ramp[i] = Math.round((i % 64) * 255 / 63);
+    const gjpg = jpegEncode(ramp, 64, 8, 1, {}); // canvas JPEGs always have 3 components; Separation images need 1
+    const sep = [N('Separation'), N('Spot'), N('DeviceRGB'), new Map([['FunctionType', 2], ['Domain', [0, 1]], ['C0', [1, 1, 1]], ['C1', [1, 0, 0]], ['N', 1]])];
+    const sepImg = await I.decodeImage(null, imageStream(64, 8, sep, gjpg), {});
+    log(sepImg.kind === 'rgba' && sepImg.rgba[0] > 245 && sepImg.rgba[1] > 245 && sepImg.rgba[63 * 4 + 1] < 15 && sepImg.rgba[63 * 4] > 245, 'JPEG in a Separation colour space', sepImg.kind + ' first ' + Array.from(sepImg.rgba.subarray(0, 3)) + ' last ' + Array.from(sepImg.rgba.subarray(63 * 4, 63 * 4 + 3)));
+    const rawRgb = smooth(48, 32, 3), rgbJpeg = jpegEncode(rawRgb, 48, 32, 3, {});
+    const ct0 = await I.decodeImage(null, imageStream(48, 32, N('DeviceRGB'), rgbJpeg, [['DecodeParms', new Map([['ColorTransform', 0]])]]), { forceRgba: true });
+    const pct = psnr(rgbOf(ct0.rgba, 48 * 32), rawRgb, 48 * 32 * 3);
+    log(pct > 35, 'ColorTransform 0 is honoured by the browser path', pct.toFixed(1) + ' dB');
+    const inv1 = await I.decodeImage(null, imageStream(W, H, N('DeviceRGB'), jpg, [['Decode', [1, 0, 1, 0, 1, 0]]]), {});
+    log(inv1.kind === 'rgba' && Math.abs(inv1.rgba[0] - (255 - bp[0])) <= 1, 'Decode [1 0 ...] on a browser-decoded JPEG', inv1.kind);
+    // EXIF orientation must be ignored (PDF places images itself)
+    const exif = [0xFF, 0xE1, 0, 34, 0x45, 0x78, 0x69, 0x66, 0, 0, 0x4D, 0x4D, 0, 0x2A, 0, 0, 0, 8, 0, 1, 0x01, 0x12, 0, 3, 0, 0, 0, 1, 0, 6, 0, 0, 0, 0, 0, 0];
+    const rotated = new Uint8Array(jpg.length + exif.length); rotated.set(jpg.subarray(0, 2)); rotated.set(exif, 2); rotated.set(jpg.subarray(2), 2 + exif.length);
+    const ex = await I.decodeImage(null, imageStream(W, H, N('DeviceRGB'), rotated), {});
+    log(ex.kind === 'bitmap' && ex.bitmap.width === W && ex.bitmap.height === H, 'EXIF orientation 6 is ignored', ex.kind + ' ' + ex.width + 'x' + ex.height);
+
+    // 5. speed: large raw images
+    const big = new Uint8Array(3000 * 3000 * 3); for (let i = 0; i < big.length; i++) big[i] = i * 7;
+    const [bigImg, tBig] = await time(() => I.decodeImage(null, new B.PdfStream(new Map([['Width', 3000], ['Height', 3000], ['ColorSpace', N('DeviceRGB')], ['BitsPerComponent', 8]]), big), { inline: false }));
+    log(bigImg.kind === 'rgba' && tBig < 1500, '3000x3000 RGB image', tBig.toFixed(0) + ' ms');
+    const bits = new Uint8Array(5000 * 7000 / 8); for (let i = 0; i < bits.length; i++) bits[i] = i % 97 < 50 ? 0xFF : 0x0F;
+    const [bw, tBw] = await time(() => I.decodeImage(null, new B.PdfStream(new Map([['Width', 5000], ['Height', 7000], ['ColorSpace', N('DeviceGray')], ['BitsPerComponent', 1]]), bits), { inline: false }));
+    log(bw.kind === 'rgba' && tBw < 1500, '5000x7000 1-bit scan', tBw.toFixed(0) + ' ms');
+    const cm = new Uint8Array(1500 * 1500 * 4); for (let i = 0; i < cm.length; i++) cm[i] = (i * 13) & 255;
+    const [cmImg, tCm] = await time(() => I.decodeImage(null, new B.PdfStream(new Map([['Width', 1500], ['Height', 1500], ['ColorSpace', N('DeviceCMYK')], ['BitsPerComponent', 8]]), cm), { inline: false }));
+    log(cmImg.kind === 'rgba' && tCm < 1500, '1500x1500 CMYK image', tCm.toFixed(0) + ' ms');
+
+    // 6. real PDFs (fixtures): decode every image; JPEGs on the fast path agree with the built-in decoder
+    for (const name of ['pdf-dct-rgb.pdf', 'pdf-dct-gray.pdf', 'pdf-dct-icc.pdf', 'vbox-manual.pdf']) {
+      const bytes = await fetchBytes('/tests/render/fixtures/' + name);
+      if (!bytes || bytes.length < 8) { log(null, 'fixture missing, skipped', name); continue; }
+      const doc = await B.load(bytes), seen = new Set(), list = doc.listImages().filter((im) => !seen.has(im.id) && seen.add(im.id)), kinds = {};
+      let worst = 99, t = 0, bad = 0;
+      for (const im of list) {
+        const res = doc.getPageDict(im.page).get('Resources');
+        const [d, dt] = await time(() => I.decodeImage(doc, doc.getObject(im.id), { resources: res }));
+        t += dt; kinds[d.kind] = (kinds[d.kind] || 0) + 1;
+        if (d.kind === 'unsupported') bad++;
+        if (d.kind === 'bitmap') {
+          const j = I.decodeJpeg(im.bytes), px = pixels(d.bitmap), n = j.width * j.height;
+          const ref = j.numComps === 1 ? Uint8Array.from({ length: n }, (_, i) => px[i * 4]) : rgbOf(px, n);
+          worst = Math.min(worst, psnr(j.data, ref, n * j.numComps));
+        }
+      }
+      log(bad === 0, `${name}: ${list.length} distinct images`, JSON.stringify(kinds) + ` in ${t.toFixed(0)} ms` + (worst < 99 ? `, built-in vs browser JPEG >= ${worst.toFixed(1)} dB` : ''));
+    }
+  } catch (e) {
+    log(false, 'exception', (e && e.stack) || String(e));
+  }
+  window.__done = true;
+})();
+</script>
+</body>
+</html>

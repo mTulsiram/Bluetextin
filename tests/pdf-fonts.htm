@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BTFonts browser check</title>
+<style>
+  body { font: 13px/1.4 system-ui, sans-serif; margin: 16px; }
+  .row { display: flex; flex-direction: column; gap: 8px; margin-bottom: 24px; }
+  canvas, img { border: 1px solid #ccc; width: 100%; height: auto; }
+  pre { white-space: pre-wrap; font-size: 12px; }
+</style>
+<script src="/assets/js/pdf-core.js"></script>
+<script src="/assets/js/pdf-fontprog.js"></script>
+<script src="/assets/js/pdf-fonts.js"></script>
+</head>
+<body>
+<h1>BTFonts browser check</h1>
+<p>Left: page 1 text drawn by this page with <code>BTFonts</code> (black = embedded outline from <code>getPath</code>, blue = fallback text with <code>fallbackFamily</code>). Right: CoreGraphics reference (<code>tests/render/out/*.ref.png</code>).</p>
+<details><summary>Summary (window.__fontCheck)</summary><pre id="summary">running...</pre></details>
+<div id="out"></div>
+<script>
+'use strict';
+const FILES = ['fonts-license-en', 'fonts-energystar', 'fonts-license-zhhk', 'fonts-word-id', 'fonts-license-ja', 'fonts-type3'];
+const SCALE = 1.5;
+const mul = (m, n) => [m[0] * n[0] + m[1] * n[2], m[0] * n[1] + m[1] * n[3], m[2] * n[0] + m[3] * n[2], m[2] * n[1] + m[3] * n[3], m[4] * n[0] + m[5] * n[2] + n[4], m[4] * n[1] + m[5] * n[3] + n[5]];
+function lexContent(b) {
+  const ops = [], stack = []; let args = [], p = 0;
+  const n = b.length, ws = (c) => c === 0 || c === 9 || c === 10 || c === 12 || c === 13 || c === 32, dl = (c) => '()<>[]{}/%'.indexOf(String.fromCharCode(c)) >= 0;
+  const push = (v) => { if (stack.length) stack[stack.length - 1].push(v); else args.push(v); };
+  const latin = (s, e) => { let o = ''; for (let i = s; i < e; i++) o += String.fromCharCode(b[i]); return o; };
+  while (p < n) {
+    const c = b[p];
+    if (ws(c)) { p++; continue; }
+    if (c === 37) { while (p < n && b[p] !== 10 && b[p] !== 13) p++; continue; }
+    if (c === 40) {
+      const out = []; let depth = 1; p++;
+      while (p < n) {
+        let ch = b[p++];
+        if (ch === 92) { ch = b[p++]; if (ch >= 48 && ch <= 55) { let v = ch - 48; for (let k = 0; k < 2 && b[p] >= 48 && b[p] <= 55; k++) v = v * 8 + b[p++] - 48; out.push(v & 255); } else if (ch === 110) out.push(10); else if (ch === 114) out.push(13); else if (ch === 116) out.push(9); else if (ch === 98) out.push(8); else if (ch === 102) out.push(12); else if (ch !== 10 && ch !== 13) out.push(ch); continue; }
+        if (ch === 40) depth++; else if (ch === 41 && --depth === 0) break;
+        out.push(ch);
+      }
+      push({ s: Uint8Array.from(out) }); continue;
+    }
+    if (c === 60 && b[p + 1] === 60) { let d = 0; do { if (b[p] === 60 && b[p + 1] === 60) { d++; p += 2; } else if (b[p] === 62 && b[p + 1] === 62) { d--; p += 2; } else p++; } while (d > 0 && p < n); push(null); continue; }
+    if (c === 60) { const s = ++p; while (p < n && b[p] !== 62) p++; const h = latin(s, p).replace(/[^0-9a-fA-F]/g, ''); p++; const hh = h.length % 2 ? h + '0' : h; const u = new Uint8Array(hh.length / 2); for (let i = 0; i < u.length; i++) u[i] = parseInt(hh.substr(i * 2, 2), 16); push({ s: u }); continue; }
+    if (c === 91) { stack.push([]); p++; continue; }
+    if (c === 93) { p++; const a = stack.pop() || []; push(a); continue; }
+    if (c === 47) { const s = ++p; while (p < n && !ws(b[p]) && !dl(b[p])) p++; push({ name: latin(s, p) }); continue; }
+    if (dl(c)) { p++; continue; }
+    const s = p; while (p < n && !ws(b[p]) && !dl(b[p])) p++;
+    const tok = latin(s, p);
+    if (/^[+-]?(\d+\.?\d*|\.\d+)$/.test(tok)) { push(+tok); continue; }
+    if (tok === 'BI') { while (p < n && !(b[p] === 69 && b[p + 1] === 73 && ws(b[p - 1]))) p++; p += 2; args = []; stack.length = 0; continue; }
+    ops.push({ op: tok, args }); args = []; stack.length = 0;
+  }
+  return ops;
+}
+function trace(ctx, cmds) {
+  for (const c of cmds) {
+    if (c[0] === 'M') ctx.moveTo(c[1], c[2]); else if (c[0] === 'L') ctx.lineTo(c[1], c[2]);
+    else if (c[0] === 'Q') ctx.quadraticCurveTo(c[1], c[2], c[3], c[4]); else if (c[0] === 'C') ctx.bezierCurveTo(c[1], c[2], c[3], c[4], c[5], c[6]);
+    else if (c[0] === 'Z') ctx.closePath();
+  }
+}
+async function contentBytes(doc, v) {
+  v = doc.resolve(v); const list = Array.isArray(v) ? v : [v]; const parts = []; let n = 0;
+  for (const s of list) { const st = doc.resolve(s); if (st instanceof BTPdf.PdfStream) { try { const d = await BTPdf.decodeStream(st, (x) => doc.resolve(x)); parts.push(d, new Uint8Array([10])); n += d.length + 1; } catch (e) { /* skip */ } } }
+  const out = new Uint8Array(n); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out;
+}
+async function drawContent(doc, bytes, res, ctm0, ctx, dev, stats, depth) {
+  const fonts = res instanceof Map ? doc.resolve(res.get('Font')) : null;
+  const xobjs = res instanceof Map ? doc.resolve(res.get('XObject')) : null;
+  let ctm = ctm0.slice(); const stack = [];
+  let tm = [1, 0, 0, 1, 0, 0], tlm = tm.slice(), font = null, fs = 1, tc = 0, tw = 0, th = 1, tl = 0, rise = 0;
+  const show = (bytes) => {
+    if (!font) return;
+    for (const g of font.decode(bytes)) {
+      stats.glyphs++; if (g.unicode) stats.unicode++;
+      const trm = mul([fs * th, 0, 0, fs, 0, rise], mul(tm, ctm)), full = mul(trm, dev);
+      const path = font.getPath(g);
+      if (path) { stats.paths++; if (path.length) { ctx.setTransform(full[0], full[1], full[2], full[3], full[4], full[5]); ctx.beginPath(); trace(ctx, path); ctx.fillStyle = '#000'; ctx.fill(); } }
+      else if (g.unicode && g.unicode.trim()) {
+        stats.text++;
+        const t = mul([0.01, 0, 0, -0.01, 0, 0], full);
+        ctx.setTransform(t[0], t[1], t[2], t[3], t[4], t[5]);
+        ctx.font = font.fallbackStyle + ' ' + font.fallbackWeight + ' 100px ' + font.fallbackFamily; ctx.fillStyle = '#1565c0';
+        ctx.fillText(g.unicode, 0, 0);
+      }
+      const tx = (g.width * fs + tc + (g.isSpace ? tw : 0)) * th;
+      tm = mul([1, 0, 0, 1, tx, 0], tm);
+    }
+  };
+  for (const { op, args } of lexContent(bytes)) {
+    switch (op) {
+      case 'q': stack.push(ctm.slice()); break;
+      case 'Q': if (stack.length) ctm = stack.pop(); break;
+      case 'cm': if (args.length >= 6) ctm = mul(args.slice(0, 6), ctm); break;
+      case 'BT': tm = [1, 0, 0, 1, 0, 0]; tlm = tm.slice(); break;
+      case 'Tf': if (args[0] && args[0].name && fonts instanceof Map) { const ref = fonts.get(args[0].name); font = ref ? await BTFonts.load(doc, ref) : null; if (font && !stats.fonts.includes(font)) stats.fonts.push(font); } fs = +args[1] || 0; break;
+      case 'Td': tlm = mul([1, 0, 0, 1, +args[0] || 0, +args[1] || 0], tlm); tm = tlm.slice(); break;
+      case 'TD': tl = -(+args[1] || 0); tlm = mul([1, 0, 0, 1, +args[0] || 0, +args[1] || 0], tlm); tm = tlm.slice(); break;
+      case 'Tm': if (args.length >= 6) { tlm = args.slice(0, 6); tm = tlm.slice(); } break;
+      case 'T*': tlm = mul([1, 0, 0, 1, 0, -tl], tlm); tm = tlm.slice(); break;
+      case 'TL': tl = +args[0] || 0; break;
+      case 'Tc': tc = +args[0] || 0; break;
+      case 'Tw': tw = +args[0] || 0; break;
+      case 'Tz': th = (+args[0] || 100) / 100; break;
+      case 'Ts': rise = +args[0] || 0; break;
+      case 'Tj': if (args[0] && args[0].s) show(args[0].s); break;
+      case "'": tlm = mul([1, 0, 0, 1, 0, -tl], tlm); tm = tlm.slice(); if (args[0] && args[0].s) show(args[0].s); break;
+      case '"': tw = +args[0] || 0; tc = +args[1] || 0; tlm = mul([1, 0, 0, 1, 0, -tl], tlm); tm = tlm.slice(); if (args[2] && args[2].s) show(args[2].s); break;
+      case 'TJ': for (const it of Array.isArray(args[0]) ? args[0] : []) { if (typeof it === 'number') tm = mul([1, 0, 0, 1, -it / 1000 * fs * th, 0], tm); else if (it && it.s) show(it.s); } break;
+      case 'Do': {
+        if (depth > 3 || !(xobjs instanceof Map) || !args[0] || !args[0].name) break;
+        const xo = doc.resolve(xobjs.get(args[0].name));
+        if (xo instanceof BTPdf.PdfStream && xo.dict.get('Subtype') && xo.dict.get('Subtype').name === 'Form') {
+          const m = doc.resolve(xo.dict.get('Matrix')); const fm = Array.isArray(m) && m.length === 6 ? m : [1, 0, 0, 1, 0, 0];
+          await drawContent(doc, await contentBytes(doc, xo), doc.resolve(xo.dict.get('Resources')) || res, mul(fm, ctm), ctx, dev, stats, depth + 1);
+        }
+        break;
+      }
+    }
+  }
+}
+async function check(name) {
+  const row = document.createElement('div'); row.className = 'row';
+  const canvas = document.createElement('canvas'); const img = new Image(); img.src = '/tests/render/out/' + name + '.ref.png';
+  row.append(canvas, img); document.getElementById('out').append(Object.assign(document.createElement('h3'), { textContent: name }), row);
+  const bytes = new Uint8Array(await (await fetch('/tests/render/fixtures/' + name + '.pdf')).arrayBuffer());
+  const doc = await BTPdf.load(bytes);
+  const pg = doc.getPages()[0], box = pg.box;
+  canvas.width = Math.round((box[2] - box[0]) * SCALE); canvas.height = Math.round((box[3] - box[1]) * SCALE);
+  const ctx = canvas.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const dev = [SCALE, 0, 0, -SCALE, -box[0] * SCALE, box[3] * SCALE];
+  const stats = { glyphs: 0, unicode: 0, paths: 0, text: 0, fonts: [] };
+  const page = doc.getPageDict(0);
+  const t0 = performance.now();
+  await drawContent(doc, await contentBytes(doc, page.get('Contents')), doc.resolve(page.get('Resources')), [1, 0, 0, 1, 0, 0], ctx, dev, stats, 0);
+  const ms = Math.round(performance.now() - t0);
+  return { name, ms, glyphs: stats.glyphs, unicode: stats.unicode, paths: stats.paths, text: stats.text,
+    fonts: stats.fonts.map((f) => ({ name: f.name, subtype: f.subtype, embedded: f.embedded, family: f.fallbackFamily.split(',')[0], warnings: f.warnings })) };
+}
+(async () => {
+  const results = { fontProg: !!window.BTFontProg, sjis: (() => { try { return new TextDecoder('shift_jis').decode(new Uint8Array([0x82, 0xA0])); } catch (e) { return null; } })(), files: [] };
+  // synthetic document: non-embedded standard font with Differences and a predefined CJK CMap
+  const N = BTPdf.N, d = BTPdf.createDocument();
+  const t1 = d.add(new Map([['Type', N('Font')], ['Subtype', N('Type1')], ['BaseFont', N('Times-Roman')], ['Encoding', new Map([['Differences', [65, N('B'), N('uni00E9')]]])]]));
+  const t2 = d.add(new Map([['Type', N('Font')], ['Subtype', N('Type0')], ['BaseFont', N('MS-Mincho')], ['Encoding', N('90ms-RKSJ-H')], ['DescendantFonts', [new Map([['Subtype', N('CIDFontType0')]])]]]));
+  const f1 = await BTFonts.load(d, t1), f2 = await BTFonts.load(d, t2);
+  results.synthetic = { times: f1.decode(new Uint8Array([65, 66, 67])).map((g) => g.unicode + ':' + g.width).join(' '), sjis: f2.decode(new Uint8Array([0x41, 0x82, 0xA0])).map((g) => g.unicode).join(''), family: f2.fallbackFamily };
+  const only = new URLSearchParams(location.search).get('only');
+  for (const n of FILES) { if (only && only !== n) continue; try { results.files.push(await check(n)); } catch (e) { results.files.push({ name: n, error: String(e && e.stack || e) }); } }
+  window.__fontCheck = results;
+  document.getElementById('summary').textContent = JSON.stringify(results, null, 1);
+})();
+</script>
+</body>
+</html>

@@ -72,6 +72,14 @@ async function walkHtmlFiles(rootDir, { exclude = DEFAULT_EXCLUDE_DIRS } = {}) {
   return out;
 }
 
+// --only=path[,path] limits the per-page steps (--inject, --canonical, --meta, --inline) to those
+// files, so one page can be refreshed while other pages are being edited. Aggregate steps refuse it.
+let ONLY = null;
+async function pageFiles() {
+  const all = await walkHtmlFiles(ROOT);
+  return ONLY ? all.filter((f) => ONLY.has(toPosix(path.relative(ROOT, f)))) : all;
+}
+
 const SITE_BASE_URL = (process.env.SITE_URL || "https://www.bluetext.in").replace(/\/$/, "");
 
 // Pages that exist only as internal directory listings; never canonical/sitemap targets.
@@ -120,6 +128,11 @@ async function runPool(items, worker, { concurrency = 25 } = {}) {
     }
   });
   await Promise.all(workers);
+}
+
+// Page titles may be "Name – longer search phrase | BlueTEXT.in"; the short name is the part before " – ".
+function displayName(title = "") {
+  return String(title).replace(/\s*\|\s*BlueTEXT(\.in)?(\s+Blog)?\s*$/i, "").split(" \u2013 ")[0].trim();
 }
 
 function titleCase(slug) {
@@ -269,7 +282,8 @@ async function generateIndexPages() {
       const title = decodeEntities(((html.match(/<title>([^<]*)<\/title>/i) || [])[1] || "").replace(/\s*\|\s*BlueTEXT(\.in)?\s*$/i, "").trim());
       const desc = decodeEntities(((html.match(/<meta\s+name=["']description["']\s+content=(["'])([\s\S]*?)\1/i) || [])[2] || "").trim());
       const sub = rel.split("/")[0] === "software" ? section.tag : (rel.split("/").length > 2 ? titleCase(rel.split("/")[1]) : section.tag);
-      return { ...c, label: title || c.label, desc, icon: section.icon || "article", tag: sub || "Page" };
+      // SEO titles read "Name – what it does"; cards show just the name.
+      return { ...c, label: displayName(title) || c.label, desc, icon: section.icon || "article", tag: sub || "Page" };
     }));
   }
 
@@ -981,7 +995,7 @@ async function inlineHtml(html, rel, source) {
   // AdSense Auto ads tag for themed sections that enable it (managed tag only).
   html = html.replace(/\n?[ \t]*<script async data-bt-adsense [^>]*><\/script>/g, "");
   if (theme && theme.adsense && !/<script\b[^>]*src=["'][^"']*adsbygoogle\.js/i.test(html)) {
-    html = html.replace(/<\/head>/i, `  ${ADSENSE_TAG}\n</head>`);
+    html = html.replace(/<\/head>/i, () => `  ${ADSENSE_TAG}\n</head>`);
   }
   // Drop theme blocks that no longer apply (page left the theme list).
   html = html.replace(/\n?<style data-inline="css\/theme-[\w.-]+">[\s\S]*?<\/style>/g, (m) =>
@@ -990,12 +1004,13 @@ async function inlineHtml(html, rel, source) {
     // Theme CSS goes right after the main stylesheet so it can override it.
     const mainCss = /(<style data-inline="css\/main\.css">[\s\S]*?<\/style>|<link\b[^>]*href=["']\/assets\/css\/main\.css["'][^>]*>)/;
     const tag = `<style data-inline="css/${theme.css}"></style>`;
-    html = mainCss.test(html) ? html.replace(mainCss, (m) => `${m}\n${tag}`) : html.replace(/<\/head>/i, `${tag}\n</head>`);
+    html = mainCss.test(html) ? html.replace(mainCss, (m) => `${m}\n${tag}`) : html.replace(/<\/head>/i, () => `${tag}\n</head>`);
   }
   // CSS: <link> -> <style data-inline>
   const cssLinks = [...html.matchAll(/<link\b[^>]*rel=["']stylesheet["'][^>]*href=["']\/assets\/css\/([\w.-]+\.css)["'][^>]*>/gi)];
   for (const m of cssLinks) {
-    html = html.replace(m[0], `<style data-inline="css/${m[1]}">\n${await source("css", m[1])}\n</style>`);
+    const block = `<style data-inline="css/${m[1]}">\n${await source("css", m[1])}\n</style>`;
+    html = html.replace(m[0], () => block);
   }
   // Refresh existing inline CSS
   html = await replaceAsync(html, /<style data-inline="css\/([\w.-]+)">[\s\S]*?<\/style>/g,
@@ -1040,7 +1055,7 @@ async function inlineSharedAssets() {
     return cache.get(key);
   }
 
-  const htmlFiles = await walkHtmlFiles(ROOT);
+  const htmlFiles = await pageFiles();
   let updated = 0;
   await runPool(htmlFiles, async (filePath) => {
     const rel = toPosix(path.relative(ROOT, filePath));
@@ -1084,7 +1099,7 @@ async function generateGamesData() {
       const slug = file.replace(/\.html$/, "");
       const title = decodeEntities(((html.match(/<title>([^<]*)<\/title>/i) || [])[1] || slug).replace(/\s*\|\s*BlueTEXT(\.in)?\s*$/i, "").trim());
       const desc = decodeEntities(((html.match(/<meta\s+name=["']description["']\s+content=(["'])([\s\S]*?)\1/i) || [])[2] || "").trim());
-      const entry = { slug, title, desc, category: cat, url: `/pages/games/${cat}/${file}`, cover: covers[slug] || null };
+      const entry = { slug, title: displayName(title), desc, category: cat, url: `/pages/games/${cat}/${file}`, cover: covers[slug] || null };
       // Optional per-game metadata (players, modes, keyboard, touch, pad...). Tolerates missing/invalid JSON.
       const metaMatch = html.match(/<script\s+type=["']application\/json["']\s+id=["']bt-game-meta["']\s*>([\s\S]*?)<\/script>/i);
       if (metaMatch) {
@@ -1115,8 +1130,57 @@ function decodeEntities(str = "") {
     ({ amp: "&", lt: "<", gt: ">", quot: '"', "#39": "'", "#x27": "'", nbsp: " " })[e]);
 }
 
+// FAQ questions/answers: consecutive <details><summary>Q</summary>A</details> blocks inside an
+// element whose class includes "bt-faq" or "pdf-faq".
+function extractFaq(html) {
+  const out = [];
+  const re = /<(?:div|section)\b[^>]*class=["'][^"']*\b(?:bt|pdf)-faq\b[^"']*["'][^>]*>/gi;
+  let m;
+  while ((m = re.exec(html))) {
+    let p = m.index + m[0].length;
+    for (;;) {
+      const rest = html.slice(p);
+      const h = rest.match(/^\s*(?:<h[23][^>]*>[\s\S]*?<\/h[23]>\s*)?<details\b[^>]*>\s*<summary\b[^>]*>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/i);
+      if (!h) break;
+      const clean = (t) => decodeEntities(t.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").replace(/\s+([.,;:!?)])/g, "$1").replace(/\(\s+/g, "(").trim());
+      const q = clean(h[1]), a = clean(h[2]);
+      if (q && a) out.push({ q, a });
+      p += h[0].length;
+    }
+  }
+  return out;
+}
+
+// hreflang alternates from assets/data/locales.json: {"groups": [{"en": "pages/...html", "es": "pages/es/...html"}]}.
+// Only files that exist are linked; English is also the x-default.
+async function loadLocales() {
+  try {
+    const data = JSON.parse(await fs.readFile(path.join(ROOT, "assets", "data", "locales.json"), "utf8"));
+    const byFile = new Map();
+    for (const g of data.groups || []) {
+      const present = {};
+      for (const [lang, rel] of Object.entries(g)) {
+        try { await fs.access(path.join(ROOT, rel)); present[lang] = rel; } catch { /* page not created yet */ }
+      }
+      if (Object.keys(present).length < 2) continue;
+      for (const rel of Object.values(present)) byFile.set(rel, present);
+    }
+    return byFile;
+  } catch { return new Map(); }
+}
+function hreflangFor(rel, locales) {
+  const g = locales.get(rel);
+  if (!g) return [];
+  const url = (r) => SITE_BASE_URL + toCanonicalPath(path.join(ROOT, r));
+  const out = Object.entries(g).sort(([a], [b]) => a.localeCompare(b))
+    .map(([lang, r]) => `<link rel="alternate" hreflang="${lang}" href="${escapeHtml(url(r))}">`);
+  if (g.en) out.push(`<link rel="alternate" hreflang="x-default" href="${escapeHtml(url(g.en))}">`);
+  return out;
+}
+
 async function injectSocialMeta() {
-  const htmlFiles = (await walkHtmlFiles(ROOT))
+  const locales = await loadLocales();
+  const htmlFiles = (await pageFiles())
     .filter((f) => !NON_PUBLIC_PAGES.has(toPosix(path.relative(ROOT, f))));
   let updated = 0;
   await runPool(htmlFiles, async (filePath) => {
@@ -1154,13 +1218,13 @@ async function injectSocialMeta() {
         graph.push({ "@type": "Article", headline: name, description: desc || undefined, url, inLanguage: "en",
           publisher: { "@type": "Organization", name: "BlueTEXT.in", url: SITE_BASE_URL + "/" } });
       } else if (/^pages\/(tools|games)\//.test(rel) && !isIndex) {
-        graph.push({ "@type": "WebApplication", name, description: desc || undefined, url,
+        graph.push({ "@type": "WebApplication", name: displayName(title) || name, description: desc || undefined, url,
           applicationCategory: rel.startsWith("pages/games/") ? "GameApplication" : "UtilitiesApplication",
           operatingSystem: "Any (web browser)", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" } });
       } else {
         graph.push({ "@type": "WebPage", name, description: desc || undefined, url });
       }
-      const crumbs = [...(html.match(/<ol class="breadcrumb">([\s\S]*?)<\/ol>/) || ["", ""])[1]
+      const crumbs = [...(html.match(/<ol class="breadcrumb">([\s\S]*?)<\/ol>/) || html.match(/<nav[^>]*aria-label=["']Breadcrumb["'][^>]*>\s*<ol[^>]*>([\s\S]*?)<\/ol>/i) || ["", ""])[1]
         .matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map((m) => {
           const href = (m[1].match(/href=["']([^"']+)["']/) || [])[1];
           const label = decodeEntities(m[1].replace(/<[^>]+>/g, "").trim());
@@ -1171,15 +1235,23 @@ async function injectSocialMeta() {
           "@type": "ListItem", position: i + 1, name: c.label,
           item: c.href ? new URL(c.href, url).href.replace(/\.html$/, "").replace(/\/index$/, "/") : url })) });
       }
+      const faq = extractFaq(html);
+      if (faq.length) {
+        graph.push({ "@type": "FAQPage", mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a } })) });
+      }
+      const lang = ((html.match(/<html[^>]*\blang=["']([\w-]+)["']/i) || [])[1] || "en").toLowerCase();
+      if (lang !== "en") for (const g of graph) if (g["@type"] !== "BreadcrumbList" && g["@type"] !== "FAQPage") g.inLanguage = lang;
       const json = JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
       lines.push(`<script type="application/ld+json">${json}</script>`);
     }
+    for (const alt of hreflangFor(rel, locales)) lines.push(alt);
     const block = lines.filter(Boolean);
     if (block.length) {
       const tag = `  <!-- META_START -->\n  ${block.join("\n  ")}\n  <!-- META_END -->`;
       html = /<link rel="canonical"[^>]*>/.test(html)
-        ? html.replace(/(<link rel="canonical"[^>]*>)/, `$1\n${tag}`)
-        : html.replace(/<\/head>/i, `${tag}\n</head>`);
+        ? html.replace(/(<link rel="canonical"[^>]*>)/, (m) => `${m}\n${tag}`)
+        : html.replace(/<\/head>/i, () => `${tag}\n</head>`);
     }
     if (html !== original) { await fs.writeFile(filePath, html, "utf8"); updated++; }
   }, { concurrency: 25 });
@@ -1191,7 +1263,7 @@ async function injectSocialMeta() {
 // ─────────────────────────────────────────────────────────────────────────────
 
 async function injectCanonicalLinks() {
-  const htmlFiles = (await walkHtmlFiles(ROOT))
+  const htmlFiles = (await pageFiles())
     .filter((f) => !NON_PUBLIC_PAGES.has(toPosix(path.relative(ROOT, f))));
   let updated = 0;
   await runPool(htmlFiles, async (filePath) => {
@@ -1203,7 +1275,7 @@ async function injectCanonicalLinks() {
     } else if (/<\/title>/i.test(html)) {
       next = html.replace(/(<\/title>)/i, `$1\n  ${tag}`);
     } else if (/<\/head>/i.test(html)) {
-      next = html.replace(/<\/head>/i, `  ${tag}\n</head>`);
+      next = html.replace(/<\/head>/i, () => `  ${tag}\n</head>`);
     } else {
       return;
     }
@@ -1303,41 +1375,41 @@ async function injectHeaderFooter() {
     modalsHtml = headerContent.slice(headerEndIndex + 9);
   }
 
-  const allFiles = await walkHtmlFiles(ROOT);
+  const allFiles = await pageFiles();
   let processedCount = 0;
 
   for (const file of allFiles) {
     if (file === HEADER_FILE || file === FOOTER_FILE) continue;
     const relPosix = toPosix(path.relative(ROOT, file));
     if (INJECTION_EXEMPTIONS.has(relPosix)) continue;
-    if (relPosix.startsWith("pages/tools/images/") || relPosix.startsWith("pages/tools/videos/")) continue;
+    // Full-screen editors carry no header/footer component divs, so injection leaves them alone.
 
     let content = await fs.readFile(file, "utf8");
     let original = content;
 
     // Inject Header Navbar
     if (content.includes("<!-- HEADER_START -->")) {
-      content = content.replace(/<!-- HEADER_START -->[\s\S]*?<!-- HEADER_END -->/, `<!-- HEADER_START -->\n${headerHtml}\n<!-- HEADER_END -->`);
+      content = content.replace(/<!-- HEADER_START -->[\s\S]*?<!-- HEADER_END -->/, () => `<!-- HEADER_START -->\n${headerHtml}\n<!-- HEADER_END -->`);
     } else {
       content = content.replace(/<div\s+id="header-component"[^>]*>\s*<\/div>/, (match) => {
-        return match.replace("></div", `><!-- HEADER_START -->\n${headerHtml}\n<!-- HEADER_END --></div`);
+        return match.replace("></div", () => `><!-- HEADER_START -->\n${headerHtml}\n<!-- HEADER_END --></div`);
       });
     }
 
     // Inject Modals (outside header-component to avoid stacking context locks)
     if (content.includes("<!-- MODALS_START -->")) {
-      content = content.replace(/<!-- MODALS_START -->[\s\S]*?<!-- MODALS_END -->/, `<!-- MODALS_START -->\n${modalsHtml}\n<!-- MODALS_END -->`);
+      content = content.replace(/<!-- MODALS_START -->[\s\S]*?<!-- MODALS_END -->/, () => `<!-- MODALS_START -->\n${modalsHtml}\n<!-- MODALS_END -->`);
     } else {
       // Find the header-component closing div and append modals after it
-      content = content.replace(/<!-- HEADER_END -->\s*<\/div>/i, `<!-- HEADER_END --></div>\n<!-- MODALS_START -->\n${modalsHtml}\n<!-- MODALS_END -->`);
+      content = content.replace(/<!-- HEADER_END -->\s*<\/div>/i, () => `<!-- HEADER_END --></div>\n<!-- MODALS_START -->\n${modalsHtml}\n<!-- MODALS_END -->`);
     }
 
     // Inject Footer
     if (content.includes("<!-- FOOTER_START -->")) {
-      content = content.replace(/<!-- FOOTER_START -->[\s\S]*?<!-- FOOTER_END -->/, `<!-- FOOTER_START -->\n${footerContent}\n<!-- FOOTER_END -->`);
+      content = content.replace(/<!-- FOOTER_START -->[\s\S]*?<!-- FOOTER_END -->/, () => `<!-- FOOTER_START -->\n${footerContent}\n<!-- FOOTER_END -->`);
     } else {
       content = content.replace(/<div\s+id="footer-component"[^>]*>\s*<\/div>/, (match) => {
-        return match.replace("></div", `><!-- FOOTER_START -->\n${footerContent}\n<!-- FOOTER_END --></div`);
+        return match.replace("></div", () => `><!-- FOOTER_START -->\n${footerContent}\n<!-- FOOTER_END --></div`);
       });
     }
 
@@ -1381,6 +1453,7 @@ function printHelp() {
 Usage:
   node scripts/build.js                 Run full pipeline
   node scripts/build.js --legal         Normalize legal pages
+  node scripts/build.js --locales       Generate language pages from i18n/<lang>/*.json
   node scripts/build.js --indexes       Generate index pages
   node scripts/build.js --inject        Inject header & footer into pages
   node scripts/build.js --css           Bundle CSS styles to bust cache
@@ -1390,6 +1463,8 @@ Usage:
   node scripts/build.js --inline        Inline assets/css + assets/js into every page
   node scripts/build.js --i18n          Generate translation catalog (opt-in, needs network)
   node scripts/build.js --sitemap       Generate sitemap
+  node scripts/build.js --only=pages/a.html[,pages/b.html]
+                                        Refresh only those pages (inject, canonical, meta, inline)
   node scripts/build.js --help
 You can combine flags, e.g.:
   node scripts/build.js --indexes --inject
@@ -1408,6 +1483,11 @@ async function main() {
   const steps = {
     "--css":     { name: "Bundle CSS Styles",            fn: bundleCss },
     "--legal":   { name: "Normalize Legal Pages",        fn: normalizeLegalPages },
+    "--locales": { name: "Generate Language Pages",      fn: async () => {
+      const rep = require("./locales.js").run({ quiet: true });
+      for (const r of rep) if (r.untranslated) console.log(`  ${r.page}: ${r.untranslated} untranslated string(s) (node scripts/locales.js --check)`);
+      console.log(`Language pages: ${rep.length} generated`);
+    } },
     "--indexes": { name: "Generate Index Pages",         fn: generateIndexPages },
     "--inject":  { name: "Inject Header & Footer",       fn: injectHeaderFooter },
     "--canonical": { name: "Inject Canonical Links",     fn: injectCanonicalLinks },
@@ -1420,7 +1500,15 @@ async function main() {
   };
 
   // Determine active steps
-  const activeKeys = Object.keys(steps).filter(k => has(k));
+  let activeKeys = Object.keys(steps).filter(k => has(k));
+  const onlyArg = args.find((a) => a.startsWith("--only="));
+  if (onlyArg) {
+    ONLY = new Set(onlyArg.slice(7).split(",").map((p) => p.trim().replace(/^\.\//, "")).filter(Boolean));
+    const PER_PAGE = ["--inject", "--canonical", "--meta", "--inline"];
+    const bad = activeKeys.filter((k) => !PER_PAGE.includes(k));
+    if (bad.length) throw new Error(`--only works with ${PER_PAGE.join(", ")} only (not ${bad.join(", ")})`);
+    if (!activeKeys.length) activeKeys = Object.keys(steps).filter((k) => PER_PAGE.includes(k));
+  }
   const runFullPipeline = activeKeys.length === 0;
   // Steps that hit the network only run when requested explicitly.
   const OPT_IN_STEPS = new Set(["--i18n"]);
@@ -1506,4 +1594,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { sectionThemeFor, SECTION_THEMES, toCanonicalPath, escapeHtml, escapeXml, decodeEntities, escapeInlineSource, inlineHtml, ROOT };
+module.exports = { displayName, extractFaq, sectionThemeFor, SECTION_THEMES, toCanonicalPath, escapeHtml, escapeXml, decodeEntities, escapeInlineSource, inlineHtml, ROOT };

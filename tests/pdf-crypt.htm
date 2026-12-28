@@ -1,0 +1,55 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>pdf-core crypto browser check</title>
+<!-- Browser check for BTPdf passwords/encryption. Serve the repo (e.g. http://localhost:8080/tests/pdf-crypt.htm)
+     and read window.__result (or the page text). Values below were computed with Node; they must match. -->
+<pre id="out">running...</pre>
+<script src="/assets/js/pdf-core.js"></script>
+<script>
+(async function () {
+  const out = [], ok = (cond, msg) => { out.push((cond ? 'PASS ' : 'FAIL ') + msg); return cond; };
+  const C = BTPdf.crypto, h = (b) => Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
+  const NODE = { md5: 'de809ff794e91b68f9e91a2b7030bcb0', sha256: '89f4ff56a25dd1db06a4ce6033603775d705fb96f30f8693733fef602a1ca532',
+    sha384: '81003a03bf67b8523ba96128e711facaac9f7a01ac065d3a2a83832eef6a237814d36ba50696e09a31424a2eaedd9e57',
+    sha512: '5c3d2be85b82f8ace3dbd4cf34e814cf68201a9f3e5730253ee42fd46fbe6db2e68ab158e76a103df431f3ad279d8fa3ff6b148e21ced56feb321a6d28d101f1',
+    aes: 'b09c8af97a2e1a03dfa4c689285fbc0e0523025724ff9c0bce9bf1efbc707d6703113e5b5e8b5ca141f3d4932ba26d42faa98bbf9bd8b77f9d5e744877459814ecd98605db7bf477ae03c10100287f0fe2901b20dfbb2c472c5a6569fa06533500ec1b8017ab3723d3305d0f4e91f190',
+    rc4: '19e4f16558c247dd590a940f00aec45dd39e190f16b5f2136fb0e0bfe9654f97cc9f7510e606cb05c9b3a6fba42ed5ec97d2d17ee1c400c09a7512b295b11f08' };
+  try {
+    const d = new Uint8Array(1000).map((_, i) => (i * 7) & 255);
+    ok(h(C.md5(d)) === NODE.md5, 'md5 same as Node');
+    ok(h(C.sha256(d)) === NODE.sha256, 'sha256 same as Node');
+    ok(h(C.sha384(d)) === NODE.sha384, 'sha384 same as Node');
+    ok(h(C.sha512(d)) === NODE.sha512, 'sha512 same as Node');
+    ok(h(C.aesCbcEncrypt(d.subarray(0, 32), d.subarray(32, 48), d.subarray(0, 100))) === NODE.aes, 'aes-256-cbc same as Node');
+    ok(h(C.rc4(d.subarray(0, 16), d.subarray(0, 64))) === NODE.rc4, 'rc4 same as Node');
+    const r = C.randomBytes(100000); ok(r.length === 100000 && r.some((x) => x), 'randomBytes (getRandomValues, > 64 KB)');
+    for (const algorithm of ['AES-256', 'AES-128']) {
+      const doc = BTPdf.createDocument(); doc.addPage(612, 792);
+      doc.drawText(0, { text: 'Browser secret '.repeat(20), x: 20, y: 700, size: 10 });
+      doc.drawEllipse(0, { cx: 300, cy: 300, rx: 100, ry: 50, fill: [1, 0, 0] });
+      doc.setInfo({ Title: 'Browser ✓' });
+      const t0 = performance.now();
+      const enc = await doc.save({ encrypt: { userPassword: 'pässwörd', ownerPassword: 'owner', algorithm, permissions: { copy: false } } });
+      const t1 = performance.now();
+      let code = null; try { await BTPdf.load(enc); } catch (e) { code = e.code; }
+      ok(code === 'ENCRYPTED', algorithm + ': needs a password');
+      code = null; try { await BTPdf.load(enc, { password: 'x' }); } catch (e) { code = e.code; }
+      ok(code === 'BAD_PASSWORD', algorithm + ': wrong password rejected');
+      const u = await BTPdf.load(enc, { password: 'pässwörd' }), o = await BTPdf.load(enc.buffer, { password: 'owner' });
+      const t2 = performance.now();
+      ok(u.encryption.openedWith === 'user' && o.encryption.openedWith === 'owner' && u.encryption.algorithm === algorithm, algorithm + ': user and owner passwords');
+      ok(u.getInfo().Title === 'Browser ✓' && u.encryption.permissions.copy === false, algorithm + ': strings decrypted, permissions read');
+      const list = u.resolve(u.getPageDict(0).get('Contents'));
+      const txt = new TextDecoder('latin1').decode(await u.decodeStreamById(list[list.length - 1].num));
+      ok(/Browser secret/.test(txt) || /42726f77736572/i.test(txt), algorithm + ': content stream decrypted + inflated (CompressionStream)');
+      const plain = await u.save();
+      ok(!/\/Encrypt/.test(new TextDecoder('latin1').decode(plain)) && (await BTPdf.load(plain)).encryption === null, algorithm + ': unlock writes a plain file');
+      out.push('     save ' + (t1 - t0).toFixed(0) + ' ms, two loads ' + (t2 - t1).toFixed(0) + ' ms');
+    }
+    const lz = BTPdf.lzwDecode(new Uint8Array([0x80, 0x0B, 0x60, 0x50, 0x22, 0x0C, 0x0C, 0x85, 0x01]));
+    ok(new TextDecoder().decode(lz) === '-----A---B', 'LZW spec example');
+  } catch (e) { out.push('FAIL exception ' + e.stack); }
+  window.__result = out.join('\n');
+  document.getElementById('out').textContent = window.__result;
+})();
+</script>

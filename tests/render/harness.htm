@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BTRender harness</title>
+<style>
+  :root { color-scheme: light; font: 13px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: #eef1f5; color: #1d2430; }
+  header { position: sticky; top: 0; z-index: 2; background: #fff; border-bottom: 1px solid #d5dbe3; padding: 6px 10px; display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+  header h1 { font-size: 14px; margin: 0 6px 0 0; }
+  label { display: inline-flex; gap: 4px; align-items: center; }
+  input[type=number] { width: 58px; }
+  select { max-width: 260px; }
+  button { padding: 3px 9px; border: 1px solid #2f6fdf; background: #2f6fdf; color: #fff; border-radius: 4px; cursor: pointer; }
+  button.alt { background: #fff; color: #2f6fdf; }
+  #mods { color: #5b6573; font-size: 11px; }
+  #summary { padding: 6px 10px; color: #33404f; }
+  table.sum { border-collapse: collapse; margin: 6px 10px; background: #fff; font-size: 12px; }
+  table.sum th, table.sum td { border: 1px solid #d5dbe3; padding: 2px 6px; text-align: right; }
+  table.sum td.l, table.sum th.l { text-align: left; }
+  .page { margin: 10px; background: #fff; border: 1px solid #d5dbe3; border-radius: 6px; padding: 8px; }
+  .page h2 { font-size: 13px; margin: 0 0 4px; }
+  .meta { color: #5b6573; font-size: 12px; margin-bottom: 6px; }
+  b.good { color: #157f3b; } b.mid { color: #a36b00; } b.bad { color: #c0262d; }
+  .row { display: flex; gap: 8px; align-items: flex-start; flex-wrap: wrap; }
+  .row figure { margin: 0; }
+  .row figcaption { font-size: 11px; color: #5b6573; }
+  .row canvas, .row img { border: 1px solid #c9d1db; background: #fff; max-width: 46vw; height: auto; display: block; }
+  .focus canvas { max-width: none; image-rendering: pixelated; display: block; }
+  body.focusmode header, body.focusmode #summary, body.focusmode #table { display: none; }
+  body.focusmode .page { margin: 0; padding: 0; border: 0; }
+  body.focusmode .page h2 { font-size: 11px; margin: 0; }
+  body.focusmode figure { margin: 0; }
+  body.focusmode figcaption { display: none; }
+  details { margin-top: 4px; }
+  pre { white-space: pre-wrap; background: #f6f8fa; border: 1px solid #e1e6ec; padding: 6px; max-height: 260px; overflow: auto; font-size: 11px; margin: 4px 0 0; }
+  .warn { color: #a36b00; }
+  .err { color: #c0262d; font-weight: 600; }
+</style>
+</head>
+<body>
+<header>
+  <h1>BTRender harness</h1>
+  <label>Fixture <select id="fixture"><option value="">(loading)</option></select></label>
+  <label>or file <input type="file" id="file" accept="application/pdf,.pdf"></label>
+  <label>Scale <input id="scale" type="number" value="" step="0.25" min="0.01" max="200" placeholder="auto"></label>
+  <label>First page <input id="first" type="number" value="1" min="1"></label>
+  <label>Pages <input id="maxPages" type="number" value="3" min="1"></label>
+  <label><input type="checkbox" id="showRef" checked> reference</label>
+  <label><input type="checkbox" id="showDiff"> diff map</label>
+  <label><input type="checkbox" id="annots" checked> annotations</label>
+  <button id="go">Render</button>
+  <button id="all" class="alt">All fixtures (reference pages)</button>
+  <span id="mods"></span>
+</header>
+<div id="summary"></div>
+<div id="table"></div>
+<main id="out"></main>
+<script src="/tests/render/textsim.js"></script>
+<script>
+/*
+ * Scores (computed in this page):
+ *   score = mean absolute difference (0-255) of 160 px wide greyscale thumbnails (box filter) of the render and the
+ *           CoreGraphics reference: insensitive to anti-aliasing, sensitive to misplaced/missing/wrong content.
+ *   mean  = full-resolution mean absolute RGB difference; bad% = pixels differing by more than 64.
+ *   text  = word LCS F1 of BTRender.getTextContent + groupLines against PDFKit's text (text fixtures).
+ * Console API: harness.runAll({pages: 'refs'|n, scale}), harness.runFixture(name, {first, pages, scale}),
+ *   harness.focus(name, page, [x0, y0, x1, y1] (fractions of the page), zoom), harness.perf(name, {pages, scale, first}).
+ */
+(function () {
+  'use strict';
+  const MODS = ['pdf-core.js', 'pdf-fontprog.js', 'pdf-fonts.js', 'pdf-image.js', 'pdf-render.js'];
+  const FIX = '/tests/render/fixtures/';
+  const $ = (id) => document.getElementById(id);
+  const state = { index: null, results: [] };
+  const stamp = Date.now();
+  const docs = new Map();
+
+  function loadScripts(i, done) { // cache-busting loader (the dev server marks .js immutable)
+    if (i >= MODS.length) { done(); return; }
+    const s = document.createElement('script');
+    s.src = '/assets/js/' + MODS[i] + '?v=' + stamp;
+    s.onload = s.onerror = () => loadScripts(i + 1, done);
+    document.head.appendChild(s);
+  }
+  const el = (tag, attrs, text) => { const e = document.createElement(tag); Object.assign(e, attrs || {}); if (text != null) e.textContent = text; return e; };
+  const fmt = (n, d) => (n == null || !isFinite(n) ? '-' : (Math.round(n * Math.pow(10, d || 0)) / Math.pow(10, d || 0)).toString());
+  const fixture = (name) => (state.index || []).find((f) => f.name === name) || null;
+
+  async function listFixtures() {
+    const idx = new URLSearchParams(location.search).get('index') || 'index.json'; // e.g. ?index=corpus/index.json
+    try { const r = await fetch(FIX + idx, { cache: 'no-store' }); if (r.ok) { const j = await r.json(); return j.fixtures || []; } } catch (e) { /* none */ }
+    return [];
+  }
+  function loadImage(url) {
+    return new Promise((res) => { if (!url) { res(null); return; } const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = url + '?v=' + stamp; });
+  }
+  async function loadDoc(fx) {
+    const key = fx.name;
+    if (docs.has(key)) return docs.get(key);
+    const resp = await fetch(FIX + fx.file + '?v=' + stamp);
+    if (!resp.ok) throw new Error('fixture not found: ' + fx.file);
+    const bytes = new Uint8Array(await resp.arrayBuffer());
+    const t0 = performance.now();
+    const doc = await BTPdf.load(bytes, fx.password ? { password: fx.password } : undefined);
+    const r = { doc, loadMs: performance.now() - t0 };
+    docs.set(key, r);
+    return r;
+  }
+  function pixels(src, w, h) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.drawImage(src, 0, 0, w, h);
+    return x.getImageData(0, 0, w, h).data;
+  }
+  function thumb(d, w, h, tw) { // greyscale box-filter thumbnail
+    const th = Math.max(1, Math.round(tw * h / w)), sum = new Float64Array(tw * th), cnt = new Float64Array(tw * th);
+    for (let y = 0; y < h; y++) {
+      const ty = Math.min(th - 1, (y * th / h) | 0);
+      for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4, k = ty * tw + Math.min(tw - 1, (x * tw / w) | 0);
+        sum[k] += 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2]; cnt[k]++;
+      }
+    }
+    for (let k = 0; k < sum.length; k++) sum[k] = cnt[k] ? sum[k] / cnt[k] : 255;
+    return sum;
+  }
+  function compare(canvas, img) {
+    const w = canvas.width, h = canvas.height, a = pixels(canvas, w, h), b = pixels(img, w, h);
+    const heat = document.createElement('canvas'); heat.width = w; heat.height = h;
+    const hx = heat.getContext('2d'), hd = hx.createImageData(w, h), hp = hd.data;
+    let sum = 0, bad = 0;
+    for (let i = 0; i < a.length; i += 4) {
+      const d = (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2])) / 3;
+      sum += d; if (d > 64) bad++;
+      const v = 255 - Math.min(255, d * 3); hp[i] = 255; hp[i + 1] = v; hp[i + 2] = v; hp[i + 3] = 255;
+    }
+    hx.putImageData(hd, 0, 0);
+    const tw = Math.min(160, w), ta = thumb(a, w, h, tw), tb = thumb(b, w, h, tw);
+    let ts = 0; for (let k = 0; k < ta.length; k++) ts += Math.abs(ta[k] - tb[k]);
+    return { score: ts / ta.length, mean: sum / (w * h), badPct: 100 * bad / (w * h), heat };
+  }
+  const cls = (s) => (s < 2 ? 'good' : s < 6 ? 'mid' : 'bad');
+
+  async function renderOne(fx, doc, n, o) {
+    const out = $('out'), box = el('section', { className: 'page' });
+    const scale = o.scale || +$('scale').value || (fx && fx.scale) || 1;
+    box.appendChild(el('h2', null, (fx ? fx.name : o.name) + ' - page ' + n + ' of ' + doc.pageCount + (fx && fx.note ? ' (' + fx.note + ')' : '')));
+    const meta = el('div', { className: 'meta' }), row = el('div', { className: 'row' });
+    box.appendChild(meta); box.appendChild(row); out.appendChild(box);
+    const canvas = el('canvas'), fig = el('figure'); fig.appendChild(canvas); fig.appendChild(el('figcaption', null, 'BTRender')); row.appendChild(fig);
+    const r = { name: fx ? fx.name : o.name, page: n, scale };
+    const annots = o.annotations != null ? o.annotations : (fx && !fx.refFile && fx.refs && fx.refs[n] ? false : $('annots').checked);
+    try {
+      const t1 = performance.now();
+      const info = await BTRender.renderPage(doc, n - 1, canvas, Object.assign({ scale, annotations: annots }, state.renderOpts || {}));
+      r.renderMs = performance.now() - t1; r.width = info.width; r.height = info.height; r.warnings = info.warnings;
+      const t2 = performance.now();
+      const tc = await BTRender.getTextContent(doc, n - 1);
+      r.textMs = performance.now() - t2;
+      r.text = BTRender.groupLines(tc.items).map((l) => l.text).join('\n');
+      r.items = tc.items.length;
+      let line = 'render ' + fmt(r.renderMs) + ' ms (' + info.width + 'x' + info.height + ' px, scale ' + fmt(info.scale, 3) + (annots ? '' : ', no annotations') + '), text ' + fmt(r.textMs) + ' ms, ' + r.items + ' items';
+      const refName = fx && fx.refs ? fx.refs[n] : null;
+      const img = $('showRef').checked && refName && Math.abs(scale - fx.scale) < 1e-9 ? await loadImage(FIX + refName) : null;
+      if (img) {
+        const fig2 = el('figure'); img.style.width = canvas.width + 'px'; fig2.appendChild(img); fig2.appendChild(el('figcaption', null, 'reference (CoreGraphics)')); row.appendChild(fig2);
+        const d = compare(canvas, img);
+        r.score = d.score; r.diff = d.mean; r.badPct = d.badPct;
+        line += ' | score <b class="' + cls(d.score) + '">' + fmt(d.score, 2) + '</b>, mean ' + fmt(d.mean, 2) + ', ' + fmt(d.badPct, 2) + '% off';
+        if ($('showDiff').checked) { const fig3 = el('figure'); fig3.appendChild(d.heat); fig3.appendChild(el('figcaption', null, 'difference')); row.appendChild(fig3); }
+      }
+      const txtName = fx && fx.texts ? fx.texts[n] : null;
+      if (txtName && window.TextSim) {
+        try { const ref = await (await fetch(FIX + txtName + '?v=' + stamp)).text(); const c = TextSim.compare(r.text, ref); r.textF1 = c.f1; r.textP = c.precision; r.textR = c.recall; line += ' | text F1 ' + fmt(c.f1 * 100, 1) + '% (P ' + fmt(c.precision * 100, 1) + ', R ' + fmt(c.recall * 100, 1) + ')'; } catch (e) { /* no reference text */ }
+      }
+      meta.innerHTML = line;
+      if (r.warnings.length) { const w = el('details'); w.appendChild(el('summary', { className: 'warn' }, r.warnings.length + ' warning(s)')); w.appendChild(el('pre', null, r.warnings.join('\n'))); box.appendChild(w); }
+      const t = el('details'); t.appendChild(el('summary', null, 'text (' + r.text.length + ' chars)')); t.appendChild(el('pre', null, r.text)); box.appendChild(t);
+    } catch (e) {
+      r.error = String(e && e.stack || e);
+      meta.appendChild(el('span', { className: 'err' }, 'FAILED: ' + r.error));
+    }
+    if (o.compact) { const cs = row.querySelectorAll('canvas, img'); cs.forEach((c) => { c.style.maxWidth = '22vw'; }); }
+    state.results.push(r);
+    return r;
+  }
+  async function runFixture(name, opts) {
+    opts = opts || {};
+    const fx = fixture(name);
+    if (!fx) throw new Error('unknown fixture ' + name);
+    const { doc } = await loadDoc(fx);
+    let pages;
+    if (opts.pages === 'refs') pages = Object.keys(fx.refs || {}).map(Number).filter((n) => n <= doc.pageCount);
+    else { const first = opts.first || 1, cnt = opts.pages || 1; pages = []; for (let n = first; n <= Math.min(doc.pageCount, first + cnt - 1); n++) pages.push(n); }
+    if (!pages.length) pages = [1];
+    const res = [];
+    for (const n of pages) res.push(await renderOne(fx, doc, n, opts));
+    summarize();
+    return res;
+  }
+  function summarize() {
+    const rs = state.results, d = rs.filter((r) => r.score != null), tx = rs.filter((r) => r.textF1 != null);
+    const tot = rs.reduce((s, r) => s + (r.renderMs || 0), 0);
+    $('summary').textContent = rs.length + ' page(s), render total ' + fmt(tot) + ' ms' + (d.length ? ', mean score ' + fmt(d.reduce((s, r) => s + r.score, 0) / d.length, 2) + ', mean full-res diff ' + fmt(d.reduce((s, r) => s + r.diff, 0) / d.length, 2) : '') +
+      (tx.length ? ', mean text F1 ' + fmt(100 * tx.reduce((s, r) => s + r.textF1, 0) / tx.length, 1) + '%' : '') +
+      ', errors ' + rs.filter((r) => r.error).length + ', warnings ' + rs.reduce((s, r) => s + ((r.warnings && r.warnings.length) || 0), 0);
+  }
+  function table(rows) {
+    const t = el('table', { className: 'sum' }), hd = el('tr');
+    for (const h of ['fixture', 'page', 'score', 'mean', 'bad%', 'text F1', 'ms', 'warn', 'error']) hd.appendChild(el('th', { className: h === 'fixture' || h === 'error' ? 'l' : '' }, h));
+    t.appendChild(hd);
+    for (const r of rows) {
+      const tr = el('tr');
+      const a = el('a', { href: '?fixture=' + encodeURIComponent(r.name) + '&page=' + r.page }, r.name);
+      const td0 = el('td', { className: 'l' }); td0.appendChild(a); tr.appendChild(td0);
+      tr.appendChild(el('td', null, String(r.page)));
+      const sc = el('td'); sc.innerHTML = r.score != null ? '<b class="' + cls(r.score) + '">' + fmt(r.score, 2) + '</b>' : '-'; tr.appendChild(sc);
+      tr.appendChild(el('td', null, fmt(r.diff, 2))); tr.appendChild(el('td', null, fmt(r.badPct, 2)));
+      tr.appendChild(el('td', null, r.textF1 != null ? fmt(r.textF1 * 100, 1) : '-'));
+      tr.appendChild(el('td', null, fmt(r.renderMs))); tr.appendChild(el('td', null, String((r.warnings || []).length)));
+      tr.appendChild(el('td', { className: 'l err' }, r.error ? r.error.slice(0, 120) : ''));
+      t.appendChild(tr);
+    }
+    $('table').textContent = ''; $('table').appendChild(t);
+  }
+  async function runAll(opts) {
+    opts = Object.assign({ pages: 'refs', compact: true }, opts || {});
+    $('out').textContent = ''; state.results = [];
+    for (const fx of state.index || []) {
+      if (opts.only && !opts.only.includes(fx.name)) continue;
+      try { await runFixture(fx.name, opts); } catch (e) { state.results.push({ name: fx.name, page: 0, error: String(e && e.message || e) }); }
+      if (opts.clearCanvases) $('out').textContent = '';
+    }
+    summarize();
+    const rows = state.results.slice().sort((a, b) => (b.error ? 1e9 : b.score || 0) - (a.error ? 1e9 : a.score || 0));
+    table(rows);
+    return state.results.map((r) => ({ name: r.name, page: r.page, ms: r.renderMs && Math.round(r.renderMs), score: r.score != null ? +r.score.toFixed(2) : null, mean: r.diff != null ? +r.diff.toFixed(2) : null,
+      bad: r.badPct != null ? +r.badPct.toFixed(2) : null, text: r.textF1 != null ? +(100 * r.textF1).toFixed(1) : null, warnings: (r.warnings || []).length, error: r.error ? r.error.slice(0, 200) : undefined }));
+  }
+  // zoomed comparison of one region: render at the fixture scale (or a scale with a matching @scale reference), crop, enlarge
+  async function focus(name, page, crop, zoom, opts) {
+    opts = opts || {};
+    const fx = fixture(name), { doc } = await loadDoc(fx), n = page || 1, scale = opts.scale || fx.scale;
+    const refName = opts.ref || (scale === fx.scale ? fx.refs[n] : name + '.p' + n + '@' + scale + '.png');
+    const canvas = document.createElement('canvas');
+    await BTRender.renderPage(doc, n - 1, canvas, Object.assign({ scale, annotations: opts.annotations != null ? opts.annotations : !!fx.refFile }, state.renderOpts || {}, opts.renderOpts || {}));
+    const img = await loadImage(FIX + refName);
+    const w = canvas.width, h = canvas.height, c = crop || [0, 0, 1, 1];
+    const sx = Math.floor(c[0] * w), sy = Math.floor(c[1] * h), sw = Math.max(1, Math.ceil((c[2] - c[0]) * w)), sh = Math.max(1, Math.ceil((c[3] - c[1]) * h));
+    const z = zoom || Math.max(0.25, Math.min((document.documentElement.clientWidth - 4) / sw, (window.innerHeight / 2 - 12) / sh));
+    document.body.classList.add('focusmode');
+    const out = $('out'); out.textContent = ''; $('table').textContent = ''; $('summary').textContent = '';
+    const sec = el('section', { className: 'page focus' });
+    sec.appendChild(el('h2', null, name + ' p' + n + ' crop ' + JSON.stringify(c) + ' zoom ' + z + ' scale ' + scale + (img ? '' : ' (no reference ' + refName + ')')));
+    const pair = [[canvas, 'BTRender'], [img, 'reference']];
+    if (opts.diff && img) pair.unshift([compare(canvas, img).heat, 'diff']);
+    for (const [src, label] of (opts.diff ? pair.slice(0, opts.diff === 'only' ? 1 : 2) : pair)) {
+      if (!src) continue;
+      const cv = document.createElement('canvas'); cv.width = Math.round(sw * z); cv.height = Math.round(sh * z);
+      const x = cv.getContext('2d'); x.imageSmoothingEnabled = z < 1; x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height);
+      if (src === img) { const full = document.createElement('canvas'); full.width = w; full.height = h; full.getContext('2d').drawImage(img, 0, 0, w, h); x.drawImage(full, sx, sy, sw, sh, 0, 0, sw * z, sh * z); }
+      else x.drawImage(src, sx, sy, sw, sh, 0, 0, sw * z, sh * z);
+      const f = el('figure'); f.appendChild(cv); f.appendChild(el('figcaption', null, label)); sec.appendChild(f);
+    }
+    out.appendChild(sec);
+    window.scrollTo(0, 0);
+    return { w, h, crop: [sx, sy, sw, sh] };
+  }
+  async function perf(name, opts) {
+    opts = opts || {};
+    const fx = fixture(name), { doc } = await loadDoc(fx), scale = opts.scale || 1.5, first = opts.first || 1, cnt = Math.min(opts.pages || 20, doc.pageCount - first + 1);
+    const canvas = document.createElement('canvas'), cold = [], warm = [];
+    for (let pass = 0; pass < 2; pass++) {
+      for (let n = first; n < first + cnt; n++) {
+        const t = performance.now();
+        await BTRender.renderPage(doc, n - 1, canvas, { scale });
+        canvas.getContext('2d').getImageData(0, 0, 1, 1); // wait for the GPU to finish drawing
+        (pass ? warm : cold).push(Math.round(performance.now() - t));
+      }
+    }
+    const st = (a) => ({ max: Math.max.apply(null, a), mean: Math.round(a.reduce((s, v) => s + v, 0) / a.length), total: a.reduce((s, v) => s + v, 0) });
+    return { name, scale, pages: cnt, size: canvas.width + 'x' + canvas.height, cold: st(cold), warm: st(warm), coldPages: cold, warmPages: warm };
+  }
+  function init() {
+    $('mods').textContent = 'modules: ' + ['BTPdf', 'BTFontProg', 'BTFonts', 'BTPdfImage', 'BTRender'].map((g) => g + (window[g] ? ' \u2713' : ' \u2717')).join('  ');
+    if (!window.BTPdf || !window.BTRender) { $('summary').textContent = 'pdf-core.js or pdf-render.js failed to load'; return; }
+    listFixtures().then((list) => {
+      state.index = list;
+      const sel = $('fixture');
+      sel.textContent = '';
+      sel.appendChild(el('option', { value: '' }, list.length ? '(choose)' : '(no fixtures: run node tests/render/make-fixtures.js)'));
+      for (const f of list) sel.appendChild(el('option', { value: f.name }, f.name + (f.pages ? ' (' + f.pages + 'p)' : '')));
+      const q = new URLSearchParams(location.search);
+      if (q.get('fixture')) { sel.value = q.get('fixture'); const p = +q.get('page') || 1; runFixture(q.get('fixture'), { first: p, pages: 1 }); }
+    });
+    $('go').onclick = () => {
+      $('out').textContent = ''; state.results = [];
+      const f = $('file').files[0];
+      if (f) f.arrayBuffer().then(async (b) => { const doc = await BTPdf.load(new Uint8Array(b)); for (let n = 1; n <= Math.min(doc.pageCount, +$('maxPages').value || 1); n++) await renderOne(null, doc, n, { name: f.name }); summarize(); });
+      else if ($('fixture').value) runFixture($('fixture').value, { first: +$('first').value || 1, pages: +$('maxPages').value || 1 });
+    };
+    $('fixture').onchange = () => { $('file').value = ''; $('go').onclick(); };
+    $('all').onclick = () => runAll();
+    window.harness = { runFixture, runAll, focus, perf, state, docs, compare, clear: () => { $('out').textContent = ''; state.results = []; docs.clear(); document.body.classList.remove('focusmode'); } };
+  }
+  loadScripts(0, init);
+})();
+</script>
+</body>
+</html>

@@ -206,3 +206,46 @@ test('real third-party PDF from cupsfilter (skipped if unavailable)', async (t) 
   assert.ok(r.getPages().every((p) => p.rotate === 270));
 });
 
+
+// ---- passwords / encryption / resize / paths (details in tests/pdf-crypt.test.js) ----
+test('unencrypted files: encryption is null and a password is ignored', async () => {
+  const doc = await BTPdf.load(buildClassic(), { password: 'whatever' });
+  assert.strictEqual(doc.encryption, null);
+  assert.deepStrictEqual(doc.warnings, []);
+  assert.strictEqual(doc.pageCount, 2);
+  assert.strictEqual(BTPdf.createDocument().encryption, null);
+  for (const k of ['md5', 'sha256', 'sha384', 'sha512', 'rc4', 'aesCbcEncrypt', 'aesCbcDecrypt', 'randomBytes']) assert.strictEqual(typeof BTPdf.crypto[k], 'function', k);
+});
+
+test('protect, then unlock: owner-only PDFs open without a password and save unencrypted', async () => {
+  const a = await BTPdf.load(buildClassic());
+  const locked = await a.save({ encrypt: { ownerPassword: 'boss', permissions: { modify: false } } });
+  assert.match(text(locked), /\/Encrypt \d+ 0 R/);
+  assertValid(locked);
+  const b = await BTPdf.load(locked);
+  assert.deepStrictEqual([b.encryption.algorithm, b.encryption.openedWith, b.encryption.permissions.modify], ['AES-256', 'empty', false]);
+  assert.strictEqual(b.getInfo().Title, 'Hand (made)');
+  const plain = await b.save();
+  assert.ok(!/\/Encrypt/.test(text(plain)));
+  assertValid(plain);
+  const c = await BTPdf.load(plain);
+  assert.strictEqual(c.encryption, null);
+  assert.deepStrictEqual(c.getPages().map((p) => [p.width, p.height, p.rotate]), [[300, 400, 0], [200, 500, 90]]);
+  const userLocked = await c.save({ encrypt: { userPassword: 'pw', algorithm: 'AES-128' } });
+  await assert.rejects(BTPdf.load(userLocked), (e) => e.code === 'ENCRYPTED' && e.needsPassword === true && /password-protected/.test(e.message));
+  await assert.rejects(BTPdf.load(userLocked, { password: 'nope' }), (e) => e.code === 'BAD_PASSWORD');
+  assert.strictEqual((await BTPdf.load(userLocked, { password: 'pw' })).getInfo().Author, 'AB');
+});
+
+test('resizePages, drawPath and drawEllipse survive a save/load round trip', async () => {
+  const doc = await BTPdf.load(buildClassic());
+  doc.resizePages(null, { width: 595.28, height: 841.89 });
+  doc.drawPath(1, { ops: [['M', 10, 10], ['L', 100, 10], ['L', 50, 80], ['Z']], fill: [0, 1, 0], stroke: [0, 0, 0] });
+  doc.drawEllipse(0, { cx: 100, cy: 100, rx: 50, ry: 25, stroke: [1, 0, 0], width: 2 });
+  const out = await doc.save();
+  assertValid(out);
+  const r = await BTPdf.load(out);
+  assert.deepStrictEqual(r.getPages().map((p) => [p.width, p.height, p.rotate]), [[595.28, 841.89, 0], [595.28, 841.89, 90]]);
+  const list = r.resolve(r.getPageDict(1).get('Contents'));
+  assert.match(text(await r.decodeStreamById(list[list.length - 1].num)), /10 10 m 100 10 l 50 80 l h B Q/);
+});
