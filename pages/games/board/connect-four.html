@@ -2216,6 +2216,15 @@ html.gx-gm-open .gx-stick-zone { background: none; }
   .gx-key, .gx-dp, .gx-rb, .gx-strip { transition: none !important; scroll-behavior: auto; }
   .gx-dp.is-down, .gx-rb.is-down { transform: none; }
 }
+
+/* Close (X) buttons on every popup */
+.gx-panel { position: relative; }
+.gx-k-x, .bt-reward-x { position: absolute; top: 8px; right: 8px; width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0; border-radius: 50%; border: 1px solid rgba(255,255,255,.28); background: rgba(10,6,34,.7); color: #fff; font: 700 18px/1 system-ui, sans-serif; cursor: pointer; z-index: 2; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.gx-k-x:hover, .bt-reward-x:hover { background: rgba(255,63,180,.85); border-color: #fff; }
+.gx-k-x:focus-visible, .bt-reward-x:focus-visible { outline: 3px solid #22e6ff; outline-offset: 2px; }
+.bt-reward-prompt { padding-right: 52px; }
+.gx-splash .gx-k-x { position: fixed; top: max(12px, env(safe-area-inset-top)); right: 12px; }
+.gx-panel > .gx-kick:first-of-type, .gx-panel > .gx-scr-title:first-of-type { padding-right: 36px; padding-left: 36px; }
 </style>
   <style>
 .c4-boost{display:flex;gap:14px;justify-content:center;margin-top:14px}
@@ -3633,6 +3642,10 @@ html.gx-gm-open .gx-stick-zone { background: none; }
       </div>
     `;
 
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button"; closeBtn.id = "consent-close-btn"; closeBtn.setAttribute("aria-label", "Close (keep essential only)"); closeBtn.title = "Close (keeps Essential Only)"; closeBtn.textContent = "\u2715";
+    closeBtn.style.cssText = "position:absolute;top:6px;right:8px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(128,128,128,.45);background:transparent;color:inherit;font:700 16px/1 system-ui,sans-serif;cursor:pointer";
+    banner.appendChild(closeBtn);
     document.body.appendChild(banner);
 
     function setConsent(choice) {
@@ -3652,6 +3665,7 @@ html.gx-gm-open .gx-stick-zone { background: none; }
     const essentialBtn = document.getElementById("consent-essential-btn");
     if (acceptBtn) acceptBtn.addEventListener("click", () => setConsent("all"));
     if (essentialBtn) essentialBtn.addEventListener("click", () => setConsent("essential"));
+    closeBtn.addEventListener("click", () => setConsent("essential"));
   }
 
   // -------------------------------------------------------------------------
@@ -4188,11 +4202,14 @@ html.gx-gm-open .gx-stick-zone { background: none; }
     var row = d.createElement("div"); row.className = "bt-reward-actions";
     row.appendChild(yes); row.appendChild(no);
     box.appendChild(msg); box.appendChild(row);
+    var rx = d.createElement("button"); rx.type = "button"; rx.className = "bt-reward-x"; rx.setAttribute("aria-label", "Close"); rx.textContent = "\u2715";
+    box.appendChild(rx);
     box._prev = d.activeElement;
     box._skip = onSkip;
     box._key = function (e) { if (e.key === "Escape" || e.key === "Esc") { e.preventDefault(); e.stopPropagation(); closePrompt(); onSkip(); } };
     yes.addEventListener("click", function () { closePrompt(); onWatch(); });
     no.addEventListener("click", function () { closePrompt(); onSkip(); });
+    rx.addEventListener("click", function () { closePrompt(); onSkip(); });
     d.addEventListener("keydown", box._key, true);
     (d.body || d.documentElement).appendChild(box);
     activePrompt = box;
@@ -4669,6 +4686,11 @@ html.gx-gm-open .gx-stick-zone { background: none; }
     var box = el("div", { "class": "gx-screen gx-screen-" + kind, role: "dialog", "aria-modal": "true", "aria-labelledby": "gx-scr-h" });
     var p = el("div", { "class": "gx-panel" }); box.appendChild(p);
     box.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+    // Every dialog can be dismissed: close button, backdrop click, or Escape (same action as Escape).
+    function dismiss() { if (openModal === box) { if (box._esc) box._esc(); else closeModal(); } }
+    var x = el("button", { type: "button", "class": "gx-k-x", "aria-label": "Close" }); x.textContent = "\u2715";
+    x.addEventListener("click", dismiss); p.appendChild(x);
+    box.addEventListener("click", function (e) { if (e.target === box) dismiss(); });
     return { box: box, p: p };
   }
   function kbtn(label, cls, fn, aria) {

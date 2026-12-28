@@ -508,11 +508,14 @@
     var row = d.createElement("div"); row.className = "bt-reward-actions";
     row.appendChild(yes); row.appendChild(no);
     box.appendChild(msg); box.appendChild(row);
+    var rx = d.createElement("button"); rx.type = "button"; rx.className = "bt-reward-x"; rx.setAttribute("aria-label", "Close"); rx.textContent = "\u2715";
+    box.appendChild(rx);
     box._prev = d.activeElement;
     box._skip = onSkip;
     box._key = function (e) { if (e.key === "Escape" || e.key === "Esc") { e.preventDefault(); e.stopPropagation(); closePrompt(); onSkip(); } };
     yes.addEventListener("click", function () { closePrompt(); onWatch(); });
     no.addEventListener("click", function () { closePrompt(); onSkip(); });
+    rx.addEventListener("click", function () { closePrompt(); onSkip(); });
     d.addEventListener("keydown", box._key, true);
     (d.body || d.documentElement).appendChild(box);
     activePrompt = box;
@@ -989,6 +992,11 @@
     var box = el("div", { "class": "gx-screen gx-screen-" + kind, role: "dialog", "aria-modal": "true", "aria-labelledby": "gx-scr-h" });
     var p = el("div", { "class": "gx-panel" }); box.appendChild(p);
     box.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+    // Every dialog can be dismissed: close button, backdrop click, or Escape (same action as Escape).
+    function dismiss() { if (openModal === box) { if (box._esc) box._esc(); else closeModal(); } }
+    var x = el("button", { type: "button", "class": "gx-k-x", "aria-label": "Close" }); x.textContent = "\u2715";
+    x.addEventListener("click", dismiss); p.appendChild(x);
+    box.addEventListener("click", function (e) { if (e.target === box) dismiss(); });
     return { box: box, p: p };
   }
   function kbtn(label, cls, fn, aria) {

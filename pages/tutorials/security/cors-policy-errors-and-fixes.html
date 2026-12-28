@@ -2849,6 +2849,10 @@ export default {
       </div>
     `;
 
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button"; closeBtn.id = "consent-close-btn"; closeBtn.setAttribute("aria-label", "Close (keep essential only)"); closeBtn.title = "Close (keeps Essential Only)"; closeBtn.textContent = "\u2715";
+    closeBtn.style.cssText = "position:absolute;top:6px;right:8px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(128,128,128,.45);background:transparent;color:inherit;font:700 16px/1 system-ui,sans-serif;cursor:pointer";
+    banner.appendChild(closeBtn);
     document.body.appendChild(banner);
 
     function setConsent(choice) {
@@ -2868,6 +2872,7 @@ export default {
     const essentialBtn = document.getElementById("consent-essential-btn");
     if (acceptBtn) acceptBtn.addEventListener("click", () => setConsent("all"));
     if (essentialBtn) essentialBtn.addEventListener("click", () => setConsent("essential"));
+    closeBtn.addEventListener("click", () => setConsent("essential"));
   }
 
   // -------------------------------------------------------------------------
