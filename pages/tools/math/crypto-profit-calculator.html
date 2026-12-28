@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Work out profit or loss on a crypto trade from your investment amount, buy price, sell price and exchange fee percentage. Calculated in your browser.">
+  <meta name="description" content="Work out profit or loss on a crypto trade from your investment, buy price, sell price and exchange fee. Works for Bitcoin or any coin. Free, in your browser.">
   <meta name="robots" content="index,follow">
-  <title>Crypto Profit Calculator | BlueTEXT.in</title>
+  <title>Crypto Profit Calculator – Gain or Loss After Fees | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/math/crypto-profit-calculator">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Crypto Profit Calculator">
-  <meta property="og:description" content="Work out profit or loss on a crypto trade from your investment amount, buy price, sell price and exchange fee percentage. Calculated in your browser.">
+  <meta property="og:title" content="Crypto Profit Calculator – Gain or Loss After Fees">
+  <meta property="og:description" content="Work out profit or loss on a crypto trade from your investment, buy price, sell price and exchange fee. Works for Bitcoin or any coin. Free, in your browser.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/math/crypto-profit-calculator">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Crypto Profit Calculator">
-  <meta name="twitter:description" content="Work out profit or loss on a crypto trade from your investment amount, buy price, sell price and exchange fee percentage. Calculated in your browser.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Crypto Profit Calculator","description":"Work out profit or loss on a crypto trade from your investment amount, buy price, sell price and exchange fee percentage. Calculated in your browser.","url":"https://www.bluetext.in/pages/tools/math/crypto-profit-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="Crypto Profit Calculator – Gain or Loss After Fees">
+  <meta name="twitter:description" content="Work out profit or loss on a crypto trade from your investment, buy price, sell price and exchange fee. Works for Bitcoin or any coin. Free, in your browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Crypto Profit Calculator","description":"Work out profit or loss on a crypto trade from your investment, buy price, sell price and exchange fee. Works for Bitcoin or any coin. Free, in your browser.","url":"https://www.bluetext.in/pages/tools/math/crypto-profit-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How is crypto profit calculated?","acceptedAnswer":{"@type":"Answer","text":"Coins bought = investment ÷ buy price, and sell value = coins × sell price. The fee percentage is charged on the buy amount and again on the sell value. Profit = sell value − investment − both fees, and the return is profit ÷ investment × 100."}},{"@type":"Question","name":"Does it use live crypto prices?","acceptedAnswer":{"@type":"Answer","text":"No. You type the buy and sell prices yourself, so it works for Bitcoin, Ethereum or any other coin, including prices you are only planning. Nothing is fetched from an exchange."}},{"@type":"Question","name":"What fee should I enter?","acceptedAnswer":{"@type":"Answer","text":"Enter your exchange's trading fee as a percentage, such as 0.1 or 0.2. It is applied once when you buy and once when you sell. Withdrawal and network fees are not included."}},{"@type":"Question","name":"Does it include tax on crypto gains?","acceptedAnswer":{"@type":"Answer","text":"No. The result is before tax. Crypto tax rules differ by country, so work out any tax separately."}},{"@type":"Question","name":"Is my trade data saved or shared?","acceptedAnswer":{"@type":"Answer","text":"No. The calculation runs in your browser, and nothing you enter is uploaded or stored."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
   .ide-container { display:flex;flex-direction:column;gap:1.5rem;background:#1e1e1e;color:#d4d4d4;border-radius:12px;padding:1.5rem;font-family:'Fira Code',monospace,Consolas,Courier;border:1px solid #333;box-shadow:0 10px 30px rgba(0,0,0,.3); }
@@ -1746,6 +1754,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .ide-status { font-size:.8rem;color:#98c379; }
   .ide-error { color:#e06c75; }
   .drop-zone { border:2px dashed #4b4e52;border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:#1e1e1e;transition:border-color .2s; }
+  .ide-lead { margin:-1rem 0 0;color:#abb2bf;font-size:.95rem;line-height:1.6; }
 </style>
 </head>
 <body>
@@ -1862,7 +1871,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1980,6 +1989,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         <h1 class="ide-title">Crypto Profit Calculator</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
+      <p class="ide-lead">Find the profit or loss on a crypto trade. Enter how much you invested, the buy and sell price per coin and the exchange fee, and the crypto profit calculator shows your net profit, return percentage, coins bought and total fees.</p>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Crypto Trade Details</div>
@@ -1991,13 +2001,21 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       <input id="crypto-sell" type="number" class="ide-input" placeholder="3500">
       <label for="crypto-fee" class="mt-2">Exchange Fee (%)</label>
       <input id="crypto-fee" type="number" class="ide-input" value="0.2">
-      <button id="crypto-calc" class="ide-btn ide-btn-primary mt-2">Calculate P&L</button>
+      <button id="crypto-calc" class="ide-btn ide-btn-primary mt-2" style="min-height:44px">Calculate P&L</button>
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">Profit / Loss</div>
       <div id="crypto-output" aria-live="polite" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 180px;"></div>
     </div></div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>How is crypto profit calculated?</summary><p>Coins bought = investment ÷ buy price, and sell value = coins × sell price. The fee percentage is charged on the buy amount and again on the sell value. Profit = sell value − investment − both fees, and the return is profit ÷ investment × 100.</p></details>
+      <details><summary>Does it use live crypto prices?</summary><p>No. You type the buy and sell prices yourself, so it works for Bitcoin, Ethereum or any other coin, including prices you are only planning. Nothing is fetched from an exchange.</p></details>
+      <details><summary>What fee should I enter?</summary><p>Enter your exchange's trading fee as a percentage, such as 0.1 or 0.2. It is applied once when you buy and once when you sell. Withdrawal and network fees are not included.</p></details>
+      <details><summary>Does it include tax on crypto gains?</summary><p>No. The result is before tax. Crypto tax rules differ by country, so work out any tax separately.</p></details>
+      <details><summary>Is my trade data saved or shared?</summary><p>No. The calculation runs in your browser, and nothing you enter is uploaded or stored.</p></details>
+    </section>
   </main>
   <div id="footer-component"><!-- FOOTER_START -->
 <!-- =========================================================================
@@ -2058,11 +2076,17 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     }
     
     document.getElementById('crypto-calc').addEventListener('click', () => {
-      const invest = parseFloat(document.getElementById('crypto-invest').value) || 0;
-      const buy = parseFloat(document.getElementById('crypto-buy').value) || 0;
-      const sell = parseFloat(document.getElementById('crypto-sell').value) || 0;
-      const fee = (parseFloat(document.getElementById('crypto-fee').value) || 0) / 100;
-      if (!invest || !buy || !sell) return;
+      const out = document.getElementById('crypto-output');
+      const fail = (m) => { out.innerHTML = '<div style="color:#e06c75">' + m + '</div>'; setStatus(m, true); };
+      const invest = parseFloat(document.getElementById('crypto-invest').value);
+      const buy = parseFloat(document.getElementById('crypto-buy').value);
+      const sell = parseFloat(document.getElementById('crypto-sell').value);
+      const feeRaw = document.getElementById('crypto-fee').value.trim();
+      const fee = (feeRaw === '' ? 0 : parseFloat(feeRaw)) / 100;
+      if (!isFinite(invest) || invest <= 0) { fail('Enter an investment amount greater than 0.'); return; }
+      if (!isFinite(buy) || buy <= 0) { fail('Enter a buy price greater than 0.'); return; }
+      if (!isFinite(sell) || sell < 0) { fail('Enter a sell price of 0 or more.'); return; }
+      if (!isFinite(fee) || fee < 0 || fee >= 1) { fail('Enter an exchange fee between 0% and 99.99%.'); return; }
       const coins = invest / buy;
       const sellVal = coins * sell;
       const buyFee = invest * fee;

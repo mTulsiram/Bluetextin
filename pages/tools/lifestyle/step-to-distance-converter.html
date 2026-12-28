@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Convert a step count into kilometres and miles using your stride length in centimetres, with a rough estimate of calories burned. Free in-browser calculator.">
+  <meta name="description" content="Convert steps to kilometres and miles using your stride length, with a rough calorie estimate. For example, 10,000 steps at a 75 cm stride is 7.5 km. Free tool.">
   <meta name="robots" content="index,follow">
-  <title>Step To Distance Converter | BlueTEXT.in</title>
+  <title>Steps to Km & Miles Converter – Walking Distance | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/lifestyle/step-to-distance-converter">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Step To Distance Converter">
-  <meta property="og:description" content="Convert a step count into kilometres and miles using your stride length in centimetres, with a rough estimate of calories burned. Free in-browser calculator.">
+  <meta property="og:title" content="Steps to Km &amp; Miles Converter – Walking Distance">
+  <meta property="og:description" content="Convert steps to kilometres and miles using your stride length, with a rough calorie estimate. For example, 10,000 steps at a 75 cm stride is 7.5 km. Free tool.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/lifestyle/step-to-distance-converter">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Step To Distance Converter">
-  <meta name="twitter:description" content="Convert a step count into kilometres and miles using your stride length in centimetres, with a rough estimate of calories burned. Free in-browser calculator.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Step To Distance Converter","description":"Convert a step count into kilometres and miles using your stride length in centimetres, with a rough estimate of calories burned. Free in-browser calculator.","url":"https://www.bluetext.in/pages/tools/lifestyle/step-to-distance-converter","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="Steps to Km &amp; Miles Converter – Walking Distance">
+  <meta name="twitter:description" content="Convert steps to kilometres and miles using your stride length, with a rough calorie estimate. For example, 10,000 steps at a 75 cm stride is 7.5 km. Free tool.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Steps to Km & Miles Converter","description":"Convert steps to kilometres and miles using your stride length, with a rough calorie estimate. For example, 10,000 steps at a 75 cm stride is 7.5 km. Free tool.","url":"https://www.bluetext.in/pages/tools/lifestyle/step-to-distance-converter","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How many km is 10,000 steps?","acceptedAnswer":{"@type":"Answer","text":"With the default 75 cm stride, 10,000 steps is 7.5 km, or about 4.66 miles. A shorter or longer stride changes the answer."}},{"@type":"Question","name":"How many steps are in a kilometre or a mile?","acceptedAnswer":{"@type":"Answer","text":"At a 75 cm stride, about 1,333 steps make 1 km and about 2,146 steps make 1 mile. Divide 100,000 (cm in a km) or 160,934 (cm in a mile) by your stride in cm."}},{"@type":"Question","name":"How do I find my stride length?","acceptedAnswer":{"@type":"Answer","text":"Walk 10 normal steps, measure the distance in centimetres and divide by 10. The calculator multiplies your steps by this length to get the distance."}},{"@type":"Question","name":"How are the calories worked out?","acceptedAnswer":{"@type":"Answer","text":"It uses a rough rule of 0.04 kcal per step, which is 40 kcal per 1,000 steps. Real calories burned depend on your weight, speed and the ground, so treat it as a ballpark figure."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
   .ide-container { display:flex;flex-direction:column;gap:1.5rem;background:#1e1e1e;color:#d4d4d4;border-radius:12px;padding:1.5rem;font-family:'Fira Code',monospace,Consolas,Courier;border:1px solid #333;box-shadow:0 10px 30px rgba(0,0,0,.3); }
@@ -1746,6 +1754,8 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .ide-status { font-size:.8rem;color:#98c379; }
   .ide-error { color:#e06c75; }
   .drop-zone { border:2px dashed #4b4e52;border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:#1e1e1e;transition:border-color .2s; }
+  /* Lead paragraph under the tool title: readable on the dark card in both themes. */
+  .ide-lead { margin: -1rem 0 0; color: #abb2bf; font-family: var(--font, system-ui, sans-serif); font-size: .95rem; line-height: 1.6; }
 </style>
 </head>
 <body>
@@ -1862,7 +1872,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1977,12 +1987,13 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <h1 class="ide-title">Step To Distance Converter</h1>
+        <h1 class="ide-title">Steps to Km &amp; Miles Converter</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
+      <p class="ide-lead">Enter your step count and stride length to convert steps to kilometres and miles. The default stride is 75 cm, and you also get a rough estimate of the calories burned.</p>
       <div class="ide-body">
     <div class="ide-panel">
-      <div class="ide-panel-title">Step Counter</div>
+      <div class="ide-panel-title">Steps and Stride</div>
       <label for="step-count">Steps Taken</label>
       <input id="step-count" type="number" class="ide-input" placeholder="10000" min="0" step="1">
       <label class="mt-2" for="step-stride">Stride Length (cm)</label>
@@ -1998,6 +2009,13 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       <input id="step-cal" class="ide-input" readonly>
     </div></div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>How many km is 10,000 steps?</summary><p>With the default 75 cm stride, 10,000 steps is 7.5 km, or about 4.66 miles. A shorter or longer stride changes the answer.</p></details>
+      <details><summary>How many steps are in a kilometre or a mile?</summary><p>At a 75 cm stride, about 1,333 steps make 1 km and about 2,146 steps make 1 mile. Divide 100,000 (cm in a km) or 160,934 (cm in a mile) by your stride in cm.</p></details>
+      <details><summary>How do I find my stride length?</summary><p>Walk 10 normal steps, measure the distance in centimetres and divide by 10. The calculator multiplies your steps by this length to get the distance.</p></details>
+      <details><summary>How are the calories worked out?</summary><p>It uses a rough rule of 0.04 kcal per step, which is 40 kcal per 1,000 steps. Real calories burned depend on your weight, speed and the ground, so treat it as a ballpark figure.</p></details>
+    </section>
   </main>
   <div id="footer-component"><!-- FOOTER_START -->
 <!-- =========================================================================
@@ -2058,8 +2076,16 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     }
     
     function calcSteps() {
-      const steps = parseFloat(document.getElementById('step-count').value) || 0;
-      const stride = parseFloat(document.getElementById('step-stride').value) || 75;
+      const outs = ['step-km','step-miles','step-cal'].map(id => document.getElementById(id));
+      const clear = () => outs.forEach(o => { o.value = ''; });
+      const rawSteps = document.getElementById('step-count').value.trim();
+      const rawStride = document.getElementById('step-stride').value.trim();
+      if (rawSteps === '') { clear(); setStatus('Enter your steps.'); return; }
+      const steps = Number(rawSteps);
+      const stride = rawStride === '' ? 75 : Number(rawStride);
+      if (!isFinite(steps) || steps < 0) { clear(); setStatus('Steps must be zero or more.', true); return; }
+      if (!isFinite(stride) || stride <= 0) { clear(); setStatus('Stride length must be more than 0 cm.', true); return; }
+      if (stride > 300) { clear(); setStatus('Stride length looks too long. Enter a value up to 300 cm.', true); return; }
       const meters = steps * stride / 100;
       document.getElementById('step-km').value = Number((meters/1000).toPrecision(5));
       document.getElementById('step-miles').value = Number((meters/1609.34).toPrecision(5));

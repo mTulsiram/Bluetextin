@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Type LaTeX math such as fractions, roots and sums, load example formulas, and preview your source. Full rendering needs MathJax in your browser.">
+  <meta name="description" content="Write LaTeX for equations with fractions, roots, powers and sums, or start from an example. Free LaTeX equation editor that shows source, not rendered math.">
   <meta name="robots" content="index,follow">
-  <title>Latex Equation Editor | BlueTEXT.in</title>
+  <title>LaTeX Equation Editor – Write LaTeX Math Formulas | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/data/latex-equation-editor">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Latex Equation Editor">
-  <meta property="og:description" content="Type LaTeX math such as fractions, roots and sums, load example formulas, and preview your source. Full rendering needs MathJax in your browser.">
+  <meta property="og:title" content="LaTeX Equation Editor – Write LaTeX Math Formulas">
+  <meta property="og:description" content="Write LaTeX for equations with fractions, roots, powers and sums, or start from an example. Free LaTeX equation editor that shows source, not rendered math.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/data/latex-equation-editor">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Latex Equation Editor">
-  <meta name="twitter:description" content="Type LaTeX math such as fractions, roots and sums, load example formulas, and preview your source. Full rendering needs MathJax in your browser.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Latex Equation Editor","description":"Type LaTeX math such as fractions, roots and sums, load example formulas, and preview your source. Full rendering needs MathJax in your browser.","url":"https://www.bluetext.in/pages/tools/data/latex-equation-editor","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="LaTeX Equation Editor – Write LaTeX Math Formulas">
+  <meta name="twitter:description" content="Write LaTeX for equations with fractions, roots, powers and sums, or start from an example. Free LaTeX equation editor that shows source, not rendered math.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"LaTeX Equation Editor","description":"Write LaTeX for equations with fractions, roots, powers and sums, or start from an example. Free LaTeX equation editor that shows source, not rendered math.","url":"https://www.bluetext.in/pages/tools/data/latex-equation-editor","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does this editor render the equation?","acceptedAnswer":{"@type":"Answer","text":"No. It shows your LaTeX source as plain text. To see the finished equation, paste the code into a LaTeX document or any editor that supports MathJax or KaTeX."}},{"@type":"Question","name":"How do I write a fraction in LaTeX?","acceptedAnswer":{"@type":"Answer","text":"Use \\frac with the top part in the first pair of braces and the bottom part in the second. For example, \\frac{1}{2} gives one half, and \\frac{a+b}{c} gives a plus b over c."}},{"@type":"Question","name":"How do I write a square root or a cube root?","acceptedAnswer":{"@type":"Answer","text":"Type \\sqrt{x} for the square root of x. For other roots, put the number in square brackets: \\sqrt[3]{x} is the cube root of x."}},{"@type":"Question","name":"How do I write powers and subscripts?","acceptedAnswer":{"@type":"Answer","text":"Use ^ for a power and _ for a subscript: x^2 is x squared and a_1 is a with a small 1. If the part is longer than one character, wrap it in braces, for example x^{10} for x to the power of 10."}},{"@type":"Question","name":"How do I write a sum or an integral?","acceptedAnswer":{"@type":"Answer","text":"\\sum_{n=1}^{\\infty} gives a sum from n = 1 to infinity, and \\int_0^1 f(x)\\,dx gives the integral of f(x) from 0 to 1."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
   .ide-container { display:flex;flex-direction:column;gap:1.5rem;background:#1e1e1e;color:#d4d4d4;border-radius:12px;padding:1.5rem;font-family:'Fira Code',monospace,Consolas,Courier;border:1px solid #333;box-shadow:0 10px 30px rgba(0,0,0,.3); }
@@ -1746,6 +1754,10 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .ide-status { font-size:.8rem;color:#98c379; }
   .ide-error { color:#e06c75; }
   .drop-zone { border:2px dashed #4b4e52;border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:#1e1e1e;transition:border-color .2s; }
+  .ide-body > .ide-panel { min-width:0; }
+  #latex-output { overflow-wrap:anywhere; max-width:100%; box-sizing:border-box; overflow:auto; }
+  #latex-eg1, #latex-eg2 { min-height:44px; }
+  .ide-lead { margin:0; font-size:.9rem; line-height:1.6; color:#abb2bf; }
 </style>
 </head>
 <body>
@@ -1862,7 +1874,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1977,9 +1989,10 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <h1 class="ide-title">Latex Equation Editor</h1>
+        <h1 class="ide-title">LaTeX Equation Editor</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
+      <p class="ide-lead">Type LaTeX code for math equations, such as fractions, square roots, powers and sums, or load the quadratic formula or E = mc² as a starting point. The preview shows your LaTeX source as plain text; it does not draw the finished equation.</p>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">LaTeX Equation Input</div>
@@ -1990,10 +2003,17 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       </div>
     </div>
     <div class="ide-panel">
-      <div class="ide-panel-title">Rendered Preview</div>
+      <div class="ide-panel-title">Source Preview</div>
       <div id="latex-output" aria-live="polite" style="background: #fff; border-radius: 6px; padding: 1.5rem; min-height: 120px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;"></div>
     </div></div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title"><h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>Does this editor render the equation?</summary><p>No. It shows your LaTeX source as plain text. To see the finished equation, paste the code into a LaTeX document or any editor that supports MathJax or KaTeX.</p></details>
+      <details><summary>How do I write a fraction in LaTeX?</summary><p>Use <code>\frac</code> with the top part in the first pair of braces and the bottom part in the second. For example, <code>\frac{1}{2}</code> gives one half, and <code>\frac{a+b}{c}</code> gives a plus b over c.</p></details>
+      <details><summary>How do I write a square root or a cube root?</summary><p>Type <code>\sqrt{x}</code> for the square root of x. For other roots, put the number in square brackets: <code>\sqrt[3]{x}</code> is the cube root of x.</p></details>
+      <details><summary>How do I write powers and subscripts?</summary><p>Use ^ for a power and _ for a subscript: <code>x^2</code> is x squared and <code>a_1</code> is a with a small 1. If the part is longer than one character, wrap it in braces, for example <code>x^{10}</code> for x to the power of 10.</p></details>
+      <details><summary>How do I write a sum or an integral?</summary><p><code>\sum_{n=1}^{\infty}</code> gives a sum from n = 1 to infinity, and <code>\int_0^1 f(x)\,dx</code> gives the integral of f(x) from 0 to 1.</p></details>
+    </section>
   </main>
   <div id="footer-component"><!-- FOOTER_START -->
 <!-- =========================================================================
@@ -2062,6 +2082,11 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     function renderLatex() {
       const input = document.getElementById('latex-input').value.trim();
       const out = document.getElementById('latex-output');
+      if (!input) {
+        out.innerHTML = '<div style="color:#888; font-size:0.85rem;">Type some LaTeX on the left and its source will appear here.</div>';
+        setStatus('Ready');
+        return;
+      }
       out.innerHTML = '<div style="color:#888; font-size:0.85rem;">Tip: Install MathJax browser extension or use a MathJax-enabled environment to render LaTeX. Your input: <pre style="background:#111;color:#9cdcfe;padding:0.5rem;border-radius:4px;margin-top:0.5rem;white-space:pre-wrap">' + escapeHtml(input) + '</pre></div>';
       setStatus('LaTeX source ready — ' + input.length + ' chars.');
     }

@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Enter P(A) and P(B) to calculate P(A and B), P(A or B) and the complements P(not A) and P(not B), assuming the two events are independent of each other.">
+  <meta name="description" content="Enter the probabilities of two independent events to get P(A and B), P(A or B), P(not A) and P(not B). A free probability calculator that runs in your browser.">
   <meta name="robots" content="index,follow">
-  <title>Probability Calculator | BlueTEXT.in</title>
+  <title>Probability Calculator – Two Independent Events | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/math/probability-calculator">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Probability Calculator">
-  <meta property="og:description" content="Enter P(A) and P(B) to calculate P(A and B), P(A or B) and the complements P(not A) and P(not B), assuming the two events are independent of each other.">
+  <meta property="og:title" content="Probability Calculator – Two Independent Events">
+  <meta property="og:description" content="Enter the probabilities of two independent events to get P(A and B), P(A or B), P(not A) and P(not B). A free probability calculator that runs in your browser.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/math/probability-calculator">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Probability Calculator">
-  <meta name="twitter:description" content="Enter P(A) and P(B) to calculate P(A and B), P(A or B) and the complements P(not A) and P(not B), assuming the two events are independent of each other.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Probability Calculator","description":"Enter P(A) and P(B) to calculate P(A and B), P(A or B) and the complements P(not A) and P(not B), assuming the two events are independent of each other.","url":"https://www.bluetext.in/pages/tools/math/probability-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="Probability Calculator – Two Independent Events">
+  <meta name="twitter:description" content="Enter the probabilities of two independent events to get P(A and B), P(A or B), P(not A) and P(not B). A free probability calculator that runs in your browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Probability Calculator","description":"Enter the probabilities of two independent events to get P(A and B), P(A or B), P(not A) and P(not B). A free probability calculator that runs in your browser.","url":"https://www.bluetext.in/pages/tools/math/probability-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What formulas does the probability calculator use?","acceptedAnswer":{"@type":"Answer","text":"P(A and B) = P(A) × P(B). P(A or B) = P(A) + P(B) − P(A and B). P(not A) = 1 − P(A), and the same for B. Results are rounded to 4 significant digits."}},{"@type":"Question","name":"What does independent mean?","acceptedAnswer":{"@type":"Answer","text":"Two events are independent when one happening does not change the chance of the other, like two separate coin flips. If the events affect each other, the \"and\" and \"or\" results here will not be correct."}},{"@type":"Question","name":"Can I enter percentages?","acceptedAnswer":{"@type":"Answer","text":"Enter probabilities as decimals from 0 to 1, so type 0.3 for 30%. Values outside 0 to 1 show an error."}},{"@type":"Question","name":"What is the chance of two heads in two coin flips?","acceptedAnswer":{"@type":"Answer","text":"Enter 0.5 for both events. P(A and B) is 0.25, a 25% chance of two heads. P(A or B) is 0.75, the chance of at least one head."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,8 +1727,17 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
+  .ide-btn,.ide-input:not([type=checkbox]){ min-height:44px; }
   .ide-container { display:flex;flex-direction:column;gap:1.5rem;background:#1e1e1e;color:#d4d4d4;border-radius:12px;padding:1.5rem;font-family:'Fira Code',monospace,Consolas,Courier;border:1px solid #333;box-shadow:0 10px 30px rgba(0,0,0,.3); }
   .ide-header { display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #333;padding-bottom:.8rem;margin-bottom:1rem; }
   .ide-title { font-size:1.25rem;color:#61afef;font-weight:bold;display:flex;align-items:center;gap:.5rem; }
@@ -1746,6 +1755,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .ide-status { font-size:.8rem;color:#98c379; }
   .ide-error { color:#e06c75; }
   .drop-zone { border:2px dashed #4b4e52;border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:#1e1e1e;transition:border-color .2s; }
+  .ide-lead { margin:-1rem 0 0;color:#abb2bf;font-size:.95rem;line-height:1.6; }
 </style>
 </head>
 <body>
@@ -1862,7 +1872,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1980,6 +1990,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         <h1 class="ide-title">Probability Calculator</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
+      <p class="ide-lead">Enter the probability of event A and of event B as decimals from 0 to 1. The probability calculator works out the chance that both happen, that at least one happens and that each one does not happen, assuming the two events are independent.</p>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Probability Calculator</div>
@@ -1994,6 +2005,13 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       <div id="prob-output" aria-live="polite" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 180px;"></div>
     </div></div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>What formulas does the probability calculator use?</summary><p>P(A and B) = P(A) × P(B). P(A or B) = P(A) + P(B) − P(A and B). P(not A) = 1 − P(A), and the same for B. Results are rounded to 4 significant digits.</p></details>
+      <details><summary>What does independent mean?</summary><p>Two events are independent when one happening does not change the chance of the other, like two separate coin flips. If the events affect each other, the "and" and "or" results here will not be correct.</p></details>
+      <details><summary>Can I enter percentages?</summary><p>Enter probabilities as decimals from 0 to 1, so type 0.3 for 30%. Values outside 0 to 1 show an error.</p></details>
+      <details><summary>What is the chance of two heads in two coin flips?</summary><p>Enter 0.5 for both events. P(A and B) is 0.25, a 25% chance of two heads. P(A or B) is 0.75, the chance of at least one head.</p></details>
+    </section>
   </main>
   <div id="footer-component"><!-- FOOTER_START -->
 <!-- =========================================================================
@@ -2056,9 +2074,13 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     document.getElementById('prob-calc').addEventListener('click', () => {
       const a = parseFloat(document.getElementById('prob-a').value);
       const b = parseFloat(document.getElementById('prob-b').value);
-      if (isNaN(a) || isNaN(b) || a < 0 || a > 1 || b < 0 || b > 1) { setStatus('Enter valid probabilities (0–1).', true); return; }
+      if (isNaN(a) || isNaN(b) || a < 0 || a > 1 || b < 0 || b > 1) {
+        setStatus('Enter valid probabilities (0–1).', true);
+        document.getElementById('prob-output').innerHTML = '<div style="color:#e06c75">Enter both P(A) and P(B) as numbers from 0 to 1 (for example 0.3 for 30%).</div>';
+        return;
+      }
       const and = Number((a * b).toPrecision(4)); // P(A∩B) assuming independence
-      const or  = Number((a + b - and).toPrecision(4)); // P(A∪B)
+      const or  = Number((a + b - a * b).toPrecision(4)); // P(A∪B)
       const notA = Number((1 - a).toPrecision(4));
       const notB = Number((1 - b).toPrecision(4));
       document.getElementById('prob-output').innerHTML =
@@ -2071,6 +2093,9 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         '<div style="padding:3px 0;display:flex;justify-content:space-between"><span>P(not B)</span><span style="color:#d19a66">' + notB + '</span></div>';
       setStatus('P(A∩B)=' + and + ' P(A∪B)=' + or);
     });
+    ['prob-a','prob-b'].forEach(id => document.getElementById(id).addEventListener('keydown', ev => {
+      if (ev.key === 'Enter') document.getElementById('prob-calc').click();
+    }));
   })();
   </script>
 <script data-inline="js/app.js">

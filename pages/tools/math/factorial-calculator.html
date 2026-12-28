@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Calculate the factorial n! of a whole number from 0 to 170, the largest n whose factorial fits in a standard JavaScript number, in your browser.">
+  <meta name="description" content="Calculate the factorial n! of any whole number from 0 to 170 and see every digit of the exact result, plus how many digits it has. Free, runs in your browser.">
   <meta name="robots" content="index,follow">
-  <title>Factorial Calculator | BlueTEXT.in</title>
+  <title>Factorial Calculator – Exact n! up to 170 | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/math/factorial-calculator">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Factorial Calculator">
-  <meta property="og:description" content="Calculate the factorial n! of a whole number from 0 to 170, the largest n whose factorial fits in a standard JavaScript number, in your browser.">
+  <meta property="og:title" content="Factorial Calculator – Exact n! up to 170">
+  <meta property="og:description" content="Calculate the factorial n! of any whole number from 0 to 170 and see every digit of the exact result, plus how many digits it has. Free, runs in your browser.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/math/factorial-calculator">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Factorial Calculator">
-  <meta name="twitter:description" content="Calculate the factorial n! of a whole number from 0 to 170, the largest n whose factorial fits in a standard JavaScript number, in your browser.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Factorial Calculator","description":"Calculate the factorial n! of a whole number from 0 to 170, the largest n whose factorial fits in a standard JavaScript number, in your browser.","url":"https://www.bluetext.in/pages/tools/math/factorial-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="Factorial Calculator – Exact n! up to 170">
+  <meta name="twitter:description" content="Calculate the factorial n! of any whole number from 0 to 170 and see every digit of the exact result, plus how many digits it has. Free, runs in your browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Factorial Calculator","description":"Calculate the factorial n! of any whole number from 0 to 170 and see every digit of the exact result, plus how many digits it has. Free, runs in your browser.","url":"https://www.bluetext.in/pages/tools/math/factorial-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is a factorial?","acceptedAnswer":{"@type":"Answer","text":"The factorial of n, written n!, is the product of all whole numbers from 1 to n. For example, 5! = 5 × 4 × 3 × 2 × 1 = 120."}},{"@type":"Question","name":"What is 0 factorial?","acceptedAnswer":{"@type":"Answer","text":"0! equals 1 by definition, and so does 1!. The calculator returns 1 for both."}},{"@type":"Question","name":"Is the result exact?","acceptedAnswer":{"@type":"Answer","text":"Yes. The tool multiplies using big whole numbers, so every digit is shown with no rounding and no scientific notation."}},{"@type":"Question","name":"What is the largest factorial it can calculate?","acceptedAnswer":{"@type":"Answer","text":"170!, which has 307 digits. Larger numbers show a message instead of a result."}},{"@type":"Question","name":"Can I find the factorial of a decimal or negative number?","acceptedAnswer":{"@type":"Answer","text":"No. It works with whole numbers from 0 upward. A decimal is cut to its whole part, and a negative number shows an error."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
   .ide-container { display:flex;flex-direction:column;gap:1.5rem;background:#1e1e1e;color:#d4d4d4;border-radius:12px;padding:1.5rem;font-family:'Fira Code',monospace,Consolas,Courier;border:1px solid #333;box-shadow:0 10px 30px rgba(0,0,0,.3); }
@@ -1746,6 +1754,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .ide-status { font-size:.8rem;color:#98c379; }
   .ide-error { color:#e06c75; }
   .drop-zone { border:2px dashed #4b4e52;border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:#1e1e1e;transition:border-color .2s; }
+  .ide-lead { margin:-1rem 0 0;color:#abb2bf;font-size:.95rem;line-height:1.6; }
 </style>
 </head>
 <body>
@@ -1862,7 +1871,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1980,18 +1989,27 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         <h1 class="ide-title">Factorial Calculator</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
+      <p class="ide-lead">Type a whole number n and the factorial calculator works out n! exactly, showing every digit and the digit count. It accepts numbers from 0 to 170.</p>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Factorial Input</div>
       <label for="fact-n">Number (n)</label>
       <input id="fact-n" type="number" class="ide-input" placeholder="10" min="0" max="170">
-      <button id="fact-calc" class="ide-btn ide-btn-primary mt-2">Calculate n!</button>
+      <button id="fact-calc" class="ide-btn ide-btn-primary mt-2" style="min-height:44px">Calculate n!</button>
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">Result</div>
       <div id="fact-output" aria-live="polite" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 150px; word-break: break-all; color: #9cdcfe; font-family: monospace;"></div>
     </div></div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>What is a factorial?</summary><p>The factorial of n, written n!, is the product of all whole numbers from 1 to n. For example, 5! = 5 × 4 × 3 × 2 × 1 = 120.</p></details>
+      <details><summary>What is 0 factorial?</summary><p>0! equals 1 by definition, and so does 1!. The calculator returns 1 for both.</p></details>
+      <details><summary>Is the result exact?</summary><p>Yes. The tool multiplies using big whole numbers, so every digit is shown with no rounding and no scientific notation.</p></details>
+      <details><summary>What is the largest factorial it can calculate?</summary><p>170!, which has 307 digits. Larger numbers show a message instead of a result.</p></details>
+      <details><summary>Can I find the factorial of a decimal or negative number?</summary><p>No. It works with whole numbers from 0 upward. A decimal is cut to its whole part, and a negative number shows an error.</p></details>
+    </section>
   </main>
   <div id="footer-component"><!-- FOOTER_START -->
 <!-- =========================================================================
@@ -2051,13 +2069,20 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       if (el) { el.textContent = text; el.className = isError ? 'ide-status ide-error' : 'ide-status'; }
     }
     
+    document.getElementById('fact-n').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); document.getElementById('fact-calc').click(); } });
     document.getElementById('fact-calc').addEventListener('click', () => {
-      const n = parseInt(document.getElementById('fact-n').value);
-      if (isNaN(n) || n < 0) { setStatus('Enter a non-negative integer.', true); return; }
-      if (n > 170) { document.getElementById('fact-output').innerHTML = '<span style="color:#e06c75">Too large (> 170). JavaScript numbers overflow.</span>'; return; }
+      const outEl = document.getElementById('fact-output');
+      const fail = (m) => { outEl.innerHTML = '<span style="color:#e06c75">' + m + '</span>'; setStatus(m, true); };
+      const raw = document.getElementById('fact-n').value.trim();
+      const v = Number(raw);
+      if (raw === '' || !isFinite(v)) { fail('Enter a whole number from 0 to 170.'); return; }
+      if (!Number.isInteger(v)) { fail('Enter a whole number: factorials are only defined for integers.'); return; }
+      if (v < 0) { fail('Factorial is not defined for negative numbers. Enter 0 or more.'); return; }
+      if (v > 170) { fail('Too large: this calculator accepts numbers from 0 to 170.'); return; }
+      const n = v;
       let result = 1n;
       for (let i = 2n; i <= BigInt(n); i++) result *= i;
-      document.getElementById('fact-output').innerHTML = '<div style="color:#61afef;font-size:1.2rem">' + n + '! =</div><div style="margin-top:0.5rem">' + result.toString() + '</div><div style="color:#abb2bf;margin-top:0.5rem;font-size:0.8rem">' + result.toString().length + ' digits</div>';
+      outEl.innerHTML = '<div style="color:#61afef;font-size:1.2rem">' + n + '! =</div><div style="margin-top:0.5rem">' + result.toString() + '</div><div style="color:#abb2bf;margin-top:0.5rem;font-size:0.8rem">' + result.toString().length + ' digits</div>';
       setStatus(n + '! computed (' + result.toString().length + ' digits).');
     });
   })();

@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Estimate how inflation changes money over time: enter an amount, annual inflation rate and years to see the future cost and today's reduced purchasing power.">
+  <meta name="description" content="See how inflation affects your money. Enter an amount, yearly inflation rate and years to get the future cost and lower purchasing power. Free, in your browser.">
   <meta name="robots" content="index,follow">
-  <title>Inflation Calculator | BlueTEXT.in</title>
+  <title>Inflation Calculator – Future Cost and Buying Power | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/math/inflation-calculator">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Inflation Calculator">
-  <meta property="og:description" content="Estimate how inflation changes money over time: enter an amount, annual inflation rate and years to see the future cost and today&#39;s reduced purchasing power.">
+  <meta property="og:title" content="Inflation Calculator – Future Cost and Buying Power">
+  <meta property="og:description" content="See how inflation affects your money. Enter an amount, yearly inflation rate and years to get the future cost and lower purchasing power. Free, in your browser.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/math/inflation-calculator">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Inflation Calculator">
-  <meta name="twitter:description" content="Estimate how inflation changes money over time: enter an amount, annual inflation rate and years to see the future cost and today&#39;s reduced purchasing power.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Inflation Calculator","description":"Estimate how inflation changes money over time: enter an amount, annual inflation rate and years to see the future cost and today's reduced purchasing power.","url":"https://www.bluetext.in/pages/tools/math/inflation-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="Inflation Calculator – Future Cost and Buying Power">
+  <meta name="twitter:description" content="See how inflation affects your money. Enter an amount, yearly inflation rate and years to get the future cost and lower purchasing power. Free, in your browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Inflation Calculator","description":"See how inflation affects your money. Enter an amount, yearly inflation rate and years to get the future cost and lower purchasing power. Free, in your browser.","url":"https://www.bluetext.in/pages/tools/math/inflation-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How does the inflation calculator work?","acceptedAnswer":{"@type":"Answer","text":"It compounds the inflation rate every year. Future cost = amount × (1 + rate)^years. Value in today's terms = amount ÷ (1 + rate)^years."}},{"@type":"Question","name":"What will 10,000 be worth in 10 years at 6% inflation?","acceptedAnswer":{"@type":"Answer","text":"Things that cost 10,000 today would cost about 17,908 in 10 years. Put the other way, 10,000 then would buy only what about 5,584 buys today."}},{"@type":"Question","name":"What inflation rate should I use?","acceptedAnswer":{"@type":"Answer","text":"Use the average rate you expect over the period, such as your country's recent average. The calculator applies one fixed rate to every year and does not look up official inflation data."}},{"@type":"Question","name":"Which currency does it use?","acceptedAnswer":{"@type":"Answer","text":"Pick the currency at the top of the form: rupees, dollars, euros, pounds and more. It changes the symbol and number format only, because the inflation maths is the same for any currency."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
   .ide-container { display:flex;flex-direction:column;gap:1.5rem;background:#1e1e1e;color:#d4d4d4;border-radius:12px;padding:1.5rem;font-family:'Fira Code',monospace,Consolas,Courier;border:1px solid #333;box-shadow:0 10px 30px rgba(0,0,0,.3); }
@@ -1746,6 +1754,16 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .ide-status { font-size:.8rem;color:#98c379; }
   .ide-error { color:#e06c75; }
   .drop-zone { border:2px dashed #4b4e52;border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:#1e1e1e;transition:border-color .2s; }
+  .ide-lead { margin:-1rem 0 0;color:#abb2bf;font-size:.95rem;line-height:1.6; }
+  .ide-body > * { min-width:0; }
+  select.ide-input { max-width:100%; }
+  .ide-btn, .ide-input { min-height:44px; }
+  .money-hint { color:#abb2bf;font-size:.78rem;margin-top:-.6rem; }
+  .fin-big { font-size:1.5rem;font-weight:bold;color:#61afef;word-break:break-word; }
+  .fin-row { display:flex;justify-content:space-between;gap:1rem;padding:.3rem 0;border-bottom:1px solid #333; }
+  .fin-row span:first-child { color:#abb2bf; }
+  .fin-row span:last-child { text-align:right;word-break:break-word; }
+  .fin-muted { color:#abb2bf;font-size:.85rem; }
 </style>
 </head>
 <body>
@@ -1862,7 +1880,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1980,10 +1998,24 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         <h1 class="ide-title">Inflation Calculator</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
+      <p class="ide-lead">Enter an amount, an average yearly inflation rate and a number of years. The inflation calculator shows how much the same things will cost in the future and what your money will be worth in today's terms.</p>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Inflation Calculator</div>
-      <label for="inf-amount">Initial Amount</label>
+      <label for="money-currency">Currency</label>
+      <select id="money-currency" class="ide-input" aria-describedby="money-hint">
+        <option value="INR" selected>₹ Indian rupee (INR)</option>
+        <option value="USD">$ US dollar (USD)</option>
+        <option value="EUR">€ Euro (EUR)</option>
+        <option value="GBP">£ British pound (GBP)</option>
+        <option value="AED">AED UAE dirham</option>
+        <option value="AUD">A$ Australian dollar (AUD)</option>
+        <option value="CAD">CA$ Canadian dollar (CAD)</option>
+        <option value="SGD">SGD Singapore dollar</option>
+        <option value="JPY">¥ Japanese yen (JPY)</option>
+      </select>
+      <small id="money-hint" class="money-hint">Changes the symbol only. Amounts are not converted.</small>
+      <label for="inf-amount">Amount (<span class="money-sym">₹</span>)</label>
       <input id="inf-amount" type="number" class="ide-input" placeholder="100000">
       <label for="inf-rate" class="mt-2">Annual Inflation Rate (%)</label>
       <input id="inf-rate" type="number" class="ide-input" placeholder="6">
@@ -1996,6 +2028,13 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       <div id="inf-output" aria-live="polite" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 180px;"></div>
     </div></div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>How does the inflation calculator work?</summary><p>It compounds the inflation rate every year. Future cost = amount × (1 + rate)^years. Value in today's terms = amount ÷ (1 + rate)^years.</p></details>
+      <details><summary>What will 10,000 be worth in 10 years at 6% inflation?</summary><p>Things that cost 10,000 today would cost about 17,908 in 10 years. Put the other way, 10,000 then would buy only what about 5,584 buys today.</p></details>
+      <details><summary>What inflation rate should I use?</summary><p>Use the average rate you expect over the period, such as your country's recent average. The calculator applies one fixed rate to every year and does not look up official inflation data.</p></details>
+      <details><summary>Which currency does it use?</summary><p>Pick the currency at the top of the form: rupees, dollars, euros, pounds and more. It changes the symbol and number format only, because the inflation maths is the same for any currency.</p></details>
+    </section>
   </main>
   <div id="footer-component"><!-- FOOTER_START -->
 <!-- =========================================================================
@@ -2051,27 +2090,68 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   (function(){
     "use strict";
     function setStatus(text, isError) {
-      const el = document.getElementById('global-status');
+      var el = document.getElementById('global-status');
       if (el) { el.textContent = text; el.className = isError ? 'ide-status ide-error' : 'ide-status'; }
     }
-    
-    document.getElementById('inf-calc').addEventListener('click', () => {
-      const amount = parseFloat(document.getElementById('inf-amount').value);
-      const rate = parseFloat(document.getElementById('inf-rate').value) / 100;
-      const years = parseFloat(document.getElementById('inf-years').value);
+    // Currency selector: changes only the symbol and digit grouping, never the amounts.
+    var moneySel = document.getElementById('money-currency');
+    var MONEY_CODES = ['INR', 'USD', 'EUR', 'GBP', 'AED', 'AUD', 'CAD', 'SGD', 'JPY'];
+    function moneyCode() { return moneySel && MONEY_CODES.indexOf(moneySel.value) >= 0 ? moneySel.value : 'INR'; }
+    function moneyFormat(code, dec) {
+      return new Intl.NumberFormat(code === 'INR' ? 'en-IN' : 'en-US', { style: 'currency', currency: code, minimumFractionDigits: dec, maximumFractionDigits: dec });
+    }
+    function money(x, dec) {
+      var c = moneyCode(), d = c === 'JPY' ? 0 : (dec || 0);
+      try { return moneyFormat(c, d).format(x); } catch (e) { return c + ' ' + Number(x).toFixed(d); }
+    }
+    function moneySymbol() {
+      try {
+        var part = moneyFormat(moneyCode(), 0).formatToParts(1).filter(function (q) { return q.type === 'currency'; })[0];
+        return part ? part.value : moneyCode();
+      } catch (e) { return moneyCode(); }
+    }
+    function initMoney(onChange) {
+      if (!moneySel) return;
+      try { var saved = localStorage.getItem('bt-money-currency'); if (saved && MONEY_CODES.indexOf(saved) >= 0) moneySel.value = saved; } catch (e) { /* storage blocked */ }
+      var sync = function () {
+        var s = moneySymbol();
+        document.querySelectorAll('.money-sym').forEach(function (el) { el.textContent = s; });
+        document.querySelectorAll('[data-money-placeholder]').forEach(function (el) { el.placeholder = el.getAttribute('data-money-placeholder').replace('{sym}', s); });
+      };
+      moneySel.addEventListener('change', function () {
+        try { localStorage.setItem('bt-money-currency', moneySel.value); } catch (e) { /* storage blocked */ }
+        sync();
+        if (onChange) onChange();
+      });
+      sync();
+    }
+
+    var out = document.getElementById('inf-output');
+    var lastOk = false;
+    function calc() {
+      var amount = parseFloat(document.getElementById('inf-amount').value);
+      var rate = parseFloat(document.getElementById('inf-rate').value) / 100;
+      var years = parseFloat(document.getElementById('inf-years').value);
       if (isNaN(amount) || isNaN(rate) || isNaN(years) || amount <= 0 || rate < 0 || years <= 0) {
+        out.innerHTML = '<div class="ide-error">Enter an amount greater than 0, an inflation rate of 0% or more and a number of years greater than 0.</div>';
         setStatus('Enter valid amounts, rate ≥ 0, and years > 0', true);
+        lastOk = false;
         return;
       }
-      const future = amount * Math.pow(1 + rate, years);
-      const purchasing = amount / Math.pow(1 + rate, years);
-      document.getElementById('inf-output').innerHTML =
-        '<div style="color:#abb2bf;font-size:0.85rem">To buy ₹' + amount.toLocaleString('en-IN') + ' worth of goods today, you will need:</div>' +
-        '<div style="font-size:1.5rem;font-weight:bold;color:#e06c75;margin-top:0.5rem">₹' + future.toLocaleString('en-IN', {maximumFractionDigits:0}) + ' in ' + years + ' years</div>' +
+      var future = amount * Math.pow(1 + rate, years);
+      var purchasing = amount / Math.pow(1 + rate, years);
+      out.innerHTML =
+        '<div class="fin-muted">To buy ' + money(amount) + ' worth of goods today, you will need:</div>' +
+        '<div class="fin-big" style="color:#e06c75;margin-top:0.5rem">' + money(future) + ' in ' + years + ' years</div>' +
         '<div style="margin-top:0.5rem;color:#abb2bf">Today&#39;s money will only be worth:</div>' +
-        '<div style="font-size:1.2rem;color:#61afef">₹' + purchasing.toLocaleString('en-IN', {maximumFractionDigits:0}) + ' in real terms</div>';
-      setStatus('Future cost: ₹' + Math.round(future).toLocaleString('en-IN'));
-    });
+        '<div style="font-size:1.2rem;color:#61afef">' + money(purchasing) + ' in real terms</div>' +
+        '<div class="fin-muted" style="margin-top:0.5rem">Loss of buying power: ' + ((1 - purchasing / amount) * 100).toFixed(1) + '%</div>';
+      setStatus('Future cost: ' + money(future));
+      lastOk = true;
+    }
+    if (!out) return;
+    document.getElementById('inf-calc').addEventListener('click', calc);
+    initMoney(function () { if (lastOk) calc(); });
   })();
   </script>
 <script data-inline="js/app.js">

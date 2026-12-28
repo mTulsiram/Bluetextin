@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Calculate a credit-weighted GPA or CGPA on a 10-point scale: add subjects with grades and credits, then get your average instantly in the browser.">
+  <meta name="description" content="Calculate your credit-weighted GPA, SGPA or CGPA on a 10-point scale. Add each subject with its grade point and credits to get your average and grade. Free.">
   <meta name="robots" content="index,follow">
-  <title>Gpa Calculator | BlueTEXT.in</title>
+  <title>GPA Calculator – SGPA and CGPA on a 10-Point Scale | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/math/gpa-calculator">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Gpa Calculator">
-  <meta property="og:description" content="Calculate a credit-weighted GPA or CGPA on a 10-point scale: add subjects with grades and credits, then get your average instantly in the browser.">
+  <meta property="og:title" content="GPA Calculator – SGPA and CGPA on a 10-Point Scale">
+  <meta property="og:description" content="Calculate your credit-weighted GPA, SGPA or CGPA on a 10-point scale. Add each subject with its grade point and credits to get your average and grade. Free.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/math/gpa-calculator">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Gpa Calculator">
-  <meta name="twitter:description" content="Calculate a credit-weighted GPA or CGPA on a 10-point scale: add subjects with grades and credits, then get your average instantly in the browser.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Gpa Calculator","description":"Calculate a credit-weighted GPA or CGPA on a 10-point scale: add subjects with grades and credits, then get your average instantly in the browser.","url":"https://www.bluetext.in/pages/tools/math/gpa-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="GPA Calculator – SGPA and CGPA on a 10-Point Scale">
+  <meta name="twitter:description" content="Calculate your credit-weighted GPA, SGPA or CGPA on a 10-point scale. Add each subject with its grade point and credits to get your average and grade. Free.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"GPA Calculator","description":"Calculate your credit-weighted GPA, SGPA or CGPA on a 10-point scale. Add each subject with its grade point and credits to get your average and grade. Free.","url":"https://www.bluetext.in/pages/tools/math/gpa-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How is GPA calculated?","acceptedAnswer":{"@type":"Answer","text":"Each subject's grade point is multiplied by its credits. The calculator adds these up and divides by the total credits. For example, 9 in a 4-credit subject and 7 in a 3-credit subject give (36 + 21) ÷ 7 = 8.14."}},{"@type":"Question","name":"How do I calculate my CGPA?","acceptedAnswer":{"@type":"Answer","text":"Add every subject from all your semesters as separate rows, each with its grade point and credits. The result is your credit-weighted CGPA."}},{"@type":"Question","name":"How are letter grades given?","acceptedAnswer":{"@type":"Answer","text":"The page uses this scale: O for 9 and above, A+ from 8, A from 7, B+ from 6, B from 5.5, C from 5 and F below 5. Your university may use different cut-offs."}},{"@type":"Question","name":"Can I use a 4.0 GPA scale?","acceptedAnswer":{"@type":"Answer","text":"The average itself works for any scale, but the result is labelled out of 10 and the letter grade assumes a 10-point scale, so ignore those if you enter 4.0-scale grades."}},{"@type":"Question","name":"Why is my GPA lower than expected?","acceptedAnswer":{"@type":"Answer","text":"Check for empty rows. A row with no grade still counts its credits with a grade of 0, which pulls the average down."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
   .ide-container { display:flex;flex-direction:column;gap:1.5rem;background:#1e1e1e;color:#d4d4d4;border-radius:12px;padding:1.5rem;font-family:'Fira Code',monospace,Consolas,Courier;border:1px solid #333;box-shadow:0 10px 30px rgba(0,0,0,.3); }
@@ -1739,13 +1747,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .ide-input { width:100%;background:#1e1e1e;color:#9cdcfe;border:1px solid #3c3c3c;border-radius:6px;padding:.8rem;font-family:inherit;font-size:.9rem;resize:vertical; }
   .ide-input:focus { outline:none;border-color:#61afef; }
   .ide-control-group { display:flex;flex-wrap:wrap;gap:.6rem; }
-  .ide-btn { background:#3a3d41;color:#fff;border:1px solid #4b4e52;border-radius:6px;padding:.5rem 1rem;cursor:pointer;font-family:inherit;font-size:.85rem;transition:background .2s; }
+  .ide-btn { min-height:44px;background:#3a3d41;color:#fff;border:1px solid #4b4e52;border-radius:6px;padding:.5rem 1rem;cursor:pointer;font-family:inherit;font-size:.85rem;transition:background .2s; }
   .ide-btn:hover { background:#4b4e52; }
   .ide-btn-primary { background:#007acc;border-color:#0062a3; }
   .ide-btn-primary:hover { background:#0062a3; }
   .ide-status { font-size:.8rem;color:#98c379; }
   .ide-error { color:#e06c75; }
   .drop-zone { border:2px dashed #4b4e52;border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:#1e1e1e;transition:border-color .2s; }
+  .ide-lead { margin:-1rem 0 0;color:#abb2bf;font-size:.95rem;line-height:1.6; }
 </style>
 </head>
 <body>
@@ -1862,7 +1871,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1977,9 +1986,10 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <h1 class="ide-title">Gpa Calculator</h1>
+        <h1 class="ide-title">GPA Calculator</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
+      <p class="ide-lead">Add your subjects with their grade points (0 to 10) and credits, and the GPA calculator works out your credit-weighted average on a 10-point scale, with a letter grade. Use it for a semester GPA (SGPA) or an overall CGPA.</p>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">GPA / CGPA Calculator</div>
@@ -1998,6 +2008,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       <button id="gpa-calc" class="ide-btn ide-btn-primary mt-2">Calculate GPA</button>
     </div></div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>How is GPA calculated?</summary><p>Each subject's grade point is multiplied by its credits. The calculator adds these up and divides by the total credits. For example, 9 in a 4-credit subject and 7 in a 3-credit subject give (36 + 21) ÷ 7 = 8.14.</p></details>
+      <details><summary>How do I calculate my CGPA?</summary><p>Add every subject from all your semesters as separate rows, each with its grade point and credits. The result is your credit-weighted CGPA.</p></details>
+      <details><summary>How are letter grades given?</summary><p>The page uses this scale: O for 9 and above, A+ from 8, A from 7, B+ from 6, B from 5.5, C from 5 and F below 5. Your university may use different cut-offs.</p></details>
+      <details><summary>Can I use a 4.0 GPA scale?</summary><p>The average itself works for any scale, but the result is labelled out of 10 and the letter grade assumes a 10-point scale, so ignore those if you enter 4.0-scale grades.</p></details>
+      <details><summary>Why is my GPA lower than expected?</summary><p>Check for empty rows. A row with no grade still counts its credits with a grade of 0, which pulls the average down.</p></details>
+    </section>
   </main>
   <div id="footer-component"><!-- FOOTER_START -->
 <!-- =========================================================================
@@ -2067,13 +2085,22 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       const grades = document.querySelectorAll('.gpa-grade');
       const credits = document.querySelectorAll('.gpa-credits');
       let totalPoints = 0, totalCredits = 0;
+      if (![...grades].some(g => g.value.trim() !== '')) {
+        document.getElementById('gpa-output').innerHTML = '';
+        setStatus('Enter at least one grade', true);
+        return;
+      }
       grades.forEach((g, i) => {
         const grade = parseFloat(g.value) || 0;
         const credit = parseInt(credits[i].value) || 0;
         totalPoints += grade * credit;
         totalCredits += credit;
       });
-      if (!totalCredits) return;
+      if (!totalCredits) {
+        document.getElementById('gpa-output').innerHTML = '';
+        setStatus('Enter credits of at least 1 for one subject', true);
+        return;
+      }
       const gpa = totalPoints / totalCredits;
       const col = gpa >= 8 ? '#98c379' : gpa >= 6 ? '#d19a66' : '#e06c75';
       document.getElementById('gpa-output').innerHTML =

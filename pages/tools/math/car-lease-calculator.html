@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Estimate a monthly car lease payment from the vehicle price, residual value percentage, money factor and lease term in months. Runs in your browser.">
+  <meta name="description" content="Estimate a monthly car lease payment from car price, residual value, money factor and term, split into depreciation and a finance charge. Free, in your browser.">
   <meta name="robots" content="index,follow">
-  <title>Car Lease Calculator | BlueTEXT.in</title>
+  <title>Car Lease Calculator – Monthly Lease Payment | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/math/car-lease-calculator">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Car Lease Calculator">
-  <meta property="og:description" content="Estimate a monthly car lease payment from the vehicle price, residual value percentage, money factor and lease term in months. Runs in your browser.">
+  <meta property="og:title" content="Car Lease Calculator – Monthly Lease Payment">
+  <meta property="og:description" content="Estimate a monthly car lease payment from car price, residual value, money factor and term, split into depreciation and a finance charge. Free, in your browser.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/math/car-lease-calculator">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Car Lease Calculator">
-  <meta name="twitter:description" content="Estimate a monthly car lease payment from the vehicle price, residual value percentage, money factor and lease term in months. Runs in your browser.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Car Lease Calculator","description":"Estimate a monthly car lease payment from the vehicle price, residual value percentage, money factor and lease term in months. Runs in your browser.","url":"https://www.bluetext.in/pages/tools/math/car-lease-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="Car Lease Calculator – Monthly Lease Payment">
+  <meta name="twitter:description" content="Estimate a monthly car lease payment from car price, residual value, money factor and term, split into depreciation and a finance charge. Free, in your browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Car Lease Calculator","description":"Estimate a monthly car lease payment from car price, residual value, money factor and term, split into depreciation and a finance charge. Free, in your browser.","url":"https://www.bluetext.in/pages/tools/math/car-lease-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How is a car lease payment calculated?","acceptedAnswer":{"@type":"Answer","text":"The monthly payment is depreciation plus a finance charge. Depreciation = (car price − residual value) ÷ lease term in months. Finance charge = (car price + residual value) × money factor."}},{"@type":"Question","name":"What is a money factor and how do I get it from an APR?","acceptedAnswer":{"@type":"Answer","text":"The money factor is the interest rate used in a lease, written as a small decimal. Divide the APR by 2,400 to get it: 4.2% APR ÷ 2,400 = 0.00175."}},{"@type":"Question","name":"What is residual value?","acceptedAnswer":{"@type":"Answer","text":"Residual value is what the car is expected to be worth when the lease ends, entered as a percentage of the price. A higher residual leaves less depreciation to pay, so the monthly payment is usually lower."}},{"@type":"Question","name":"Does it include sales tax, fees or a down payment?","acceptedAnswer":{"@type":"Answer","text":"No. The calculator uses only the car price, residual value, money factor and term. Sales tax, dealer fees and any down payment are not included, so your real payment may differ."}},{"@type":"Question","name":"Does it work in dollars or other currencies?","acceptedAnswer":{"@type":"Answer","text":"Yes. Pick your currency at the top of the form, such as US dollars, euros or pounds. It changes the symbol and number format only: the formula is the same for every currency, so nothing is converted."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
   .ide-container { display:flex;flex-direction:column;gap:1.5rem;background:#1e1e1e;color:#d4d4d4;border-radius:12px;padding:1.5rem;font-family:'Fira Code',monospace,Consolas,Courier;border:1px solid #333;box-shadow:0 10px 30px rgba(0,0,0,.3); }
@@ -1746,6 +1754,16 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .ide-status { font-size:.8rem;color:#98c379; }
   .ide-error { color:#e06c75; }
   .drop-zone { border:2px dashed #4b4e52;border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:#1e1e1e;transition:border-color .2s; }
+  .ide-lead { margin:-1rem 0 0;color:#abb2bf;font-size:.95rem;line-height:1.6; }
+  .ide-body > * { min-width:0; }
+  select.ide-input { max-width:100%; }
+  .ide-btn, .ide-input { min-height:44px; }
+  .money-hint { color:#abb2bf;font-size:.78rem;margin-top:-.6rem; }
+  .fin-big { font-size:1.5rem;font-weight:bold;color:#61afef;word-break:break-word; }
+  .fin-row { display:flex;justify-content:space-between;gap:1rem;padding:.3rem 0;border-bottom:1px solid #333; }
+  .fin-row span:first-child { color:#abb2bf; }
+  .fin-row span:last-child { text-align:right;word-break:break-word; }
+  .fin-muted { color:#abb2bf;font-size:.85rem; }
 </style>
 </head>
 <body>
@@ -1862,7 +1880,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1980,10 +1998,24 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         <h1 class="ide-title">Car Lease Calculator</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
+      <p class="ide-lead">Work out a monthly car lease payment from the car price, the residual value percentage, the money factor and the lease term. The car lease calculator splits the payment into depreciation and a finance charge.</p>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Car Lease Details</div>
-      <label for="lease-price">Car Price (MSRP)</label>
+      <label for="money-currency">Currency</label>
+      <select id="money-currency" class="ide-input" aria-describedby="money-hint">
+        <option value="INR" selected>₹ Indian rupee (INR)</option>
+        <option value="USD">$ US dollar (USD)</option>
+        <option value="EUR">€ Euro (EUR)</option>
+        <option value="GBP">£ British pound (GBP)</option>
+        <option value="AED">AED UAE dirham</option>
+        <option value="AUD">A$ Australian dollar (AUD)</option>
+        <option value="CAD">CA$ Canadian dollar (CAD)</option>
+        <option value="SGD">SGD Singapore dollar</option>
+        <option value="JPY">¥ Japanese yen (JPY)</option>
+      </select>
+      <small id="money-hint" class="money-hint">Changes the symbol only. Amounts are not converted.</small>
+      <label for="lease-price">Car Price (MSRP, <span class="money-sym">₹</span>)</label>
       <input id="lease-price" type="number" class="ide-input" placeholder="1000000">
       <label for="lease-residual" class="mt-2">Residual Value (%)</label>
       <input id="lease-residual" type="number" class="ide-input" placeholder="55">
@@ -1998,6 +2030,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       <div id="lease-output" aria-live="polite" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 180px;"></div>
     </div></div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>How is a car lease payment calculated?</summary><p>The monthly payment is depreciation plus a finance charge. Depreciation = (car price − residual value) ÷ lease term in months. Finance charge = (car price + residual value) × money factor.</p></details>
+      <details><summary>What is a money factor and how do I get it from an APR?</summary><p>The money factor is the interest rate used in a lease, written as a small decimal. Divide the APR by 2,400 to get it: 4.2% APR ÷ 2,400 = 0.00175.</p></details>
+      <details><summary>What is residual value?</summary><p>Residual value is what the car is expected to be worth when the lease ends, entered as a percentage of the price. A higher residual leaves less depreciation to pay, so the monthly payment is usually lower.</p></details>
+      <details><summary>Does it include sales tax, fees or a down payment?</summary><p>No. The calculator uses only the car price, residual value, money factor and term. Sales tax, dealer fees and any down payment are not included, so your real payment may differ.</p></details>
+      <details><summary>Does it work in dollars or other currencies?</summary><p>Yes. Pick your currency at the top of the form, such as US dollars, euros or pounds. It changes the symbol and number format only: the formula is the same for every currency, so nothing is converted.</p></details>
+    </section>
   </main>
   <div id="footer-component"><!-- FOOTER_START -->
 <!-- =========================================================================
@@ -2053,38 +2093,78 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   (function(){
     "use strict";
     function setStatus(text, isError) {
-      const el = document.getElementById('global-status');
+      var el = document.getElementById('global-status');
       if (el) { el.textContent = text; el.className = isError ? 'ide-status ide-error' : 'ide-status'; }
     }
-    
-    document.getElementById('lease-calc').addEventListener('click', () => {
-      const price = parseFloat(document.getElementById('lease-price').value) || 0;
-      const resPct = (parseFloat(document.getElementById('lease-residual').value) || 0) / 100;
-      const mf = parseFloat(document.getElementById('lease-mf').value) || 0;
-      const termRaw = document.getElementById('lease-term').value.trim();
-      const term = termRaw === '' ? 36 : parseInt(termRaw, 10);
-      const outEl = document.getElementById('lease-output');
-      let err = '';
+    // Currency selector: changes only the symbol and digit grouping, never the amounts.
+    var moneySel = document.getElementById('money-currency');
+    var MONEY_CODES = ['INR', 'USD', 'EUR', 'GBP', 'AED', 'AUD', 'CAD', 'SGD', 'JPY'];
+    function moneyCode() { return moneySel && MONEY_CODES.indexOf(moneySel.value) >= 0 ? moneySel.value : 'INR'; }
+    function moneyFormat(code, dec) {
+      return new Intl.NumberFormat(code === 'INR' ? 'en-IN' : 'en-US', { style: 'currency', currency: code, minimumFractionDigits: dec, maximumFractionDigits: dec });
+    }
+    function money(x, dec) {
+      var c = moneyCode(), d = c === 'JPY' ? 0 : (dec || 0);
+      try { return moneyFormat(c, d).format(x); } catch (e) { return c + ' ' + Number(x).toFixed(d); }
+    }
+    function moneySymbol() {
+      try {
+        var part = moneyFormat(moneyCode(), 0).formatToParts(1).filter(function (q) { return q.type === 'currency'; })[0];
+        return part ? part.value : moneyCode();
+      } catch (e) { return moneyCode(); }
+    }
+    function initMoney(onChange) {
+      if (!moneySel) return;
+      try { var saved = localStorage.getItem('bt-money-currency'); if (saved && MONEY_CODES.indexOf(saved) >= 0) moneySel.value = saved; } catch (e) { /* storage blocked */ }
+      var sync = function () {
+        var s = moneySymbol();
+        document.querySelectorAll('.money-sym').forEach(function (el) { el.textContent = s; });
+        document.querySelectorAll('[data-money-placeholder]').forEach(function (el) { el.placeholder = el.getAttribute('data-money-placeholder').replace('{sym}', s); });
+      };
+      moneySel.addEventListener('change', function () {
+        try { localStorage.setItem('bt-money-currency', moneySel.value); } catch (e) { /* storage blocked */ }
+        sync();
+        if (onChange) onChange();
+      });
+      sync();
+    }
+
+    var out = document.getElementById('lease-output');
+    var lastOk = false;
+    function calc() {
+      var price = parseFloat(document.getElementById('lease-price').value) || 0;
+      var resPct = (parseFloat(document.getElementById('lease-residual').value) || 0) / 100;
+      var mf = parseFloat(document.getElementById('lease-mf').value) || 0;
+      var termRaw = document.getElementById('lease-term').value.trim();
+      var term = termRaw === '' ? 36 : parseInt(termRaw, 10);
+      var err = '';
       if (!(price > 0)) err = 'Enter a vehicle price greater than 0.';
       else if (!(term > 0)) err = 'Lease term must be greater than 0 months.';
       else if (resPct < 0 || resPct > 1) err = 'Residual must be between 0 and 100%.';
       else if (mf < 0) err = 'Money factor cannot be negative.';
       if (err) {
-        outEl.innerHTML = '<div class="ide-error">' + err + '</div>';
+        out.innerHTML = '<div class="ide-error">' + err + '</div>';
         setStatus(err, true);
+        lastOk = false;
         return;
       }
-      const residual = price * resPct;
-      const depreciation = (price - residual) / term;
-      const finance = (price + residual) * mf;
-      const monthly = depreciation + finance;
-      document.getElementById('lease-output').innerHTML =
-        '<div style="font-size:1.5rem;font-weight:bold;color:#61afef">Monthly: ₹' + Math.round(monthly).toLocaleString('en-IN') + '</div>' +
-        '<div style="padding:2px 0;border-bottom:1px solid #333;display:flex;justify-content:space-between;margin-top:0.5rem"><span>Depreciation/mo</span><span style="color:#e06c75">₹' + Math.round(depreciation).toLocaleString('en-IN') + '</span></div>' +
-        '<div style="padding:2px 0;border-bottom:1px solid #333;display:flex;justify-content:space-between"><span>Finance charge/mo</span><span style="color:#e06c75">₹' + Math.round(finance).toLocaleString('en-IN') + '</span></div>' +
-        '<div style="padding:2px 0;display:flex;justify-content:space-between"><span>Residual Value</span><span style="color:#98c379">₹' + Math.round(residual).toLocaleString('en-IN') + '</span></div>';
-      setStatus('Monthly payment: ₹' + Math.round(monthly).toLocaleString('en-IN'));
-    });
+      var residual = price * resPct;
+      var depreciation = (price - residual) / term;
+      var finance = (price + residual) * mf;
+      var monthly = depreciation + finance;
+      out.innerHTML =
+        '<div class="fin-big">Monthly: ' + money(monthly, 2) + '</div>' +
+        '<div class="fin-row" style="margin-top:0.5rem"><span>Depreciation/mo</span><span style="color:#e06c75">' + money(depreciation, 2) + '</span></div>' +
+        '<div class="fin-row"><span>Finance charge/mo</span><span style="color:#e06c75">' + money(finance, 2) + '</span></div>' +
+        '<div class="fin-row"><span>Residual Value</span><span style="color:#98c379">' + money(residual) + '</span></div>' +
+        '<div class="fin-row"><span>Total of ' + term + ' payments</span><span>' + money(monthly * term) + '</span></div>' +
+        '<div class="fin-muted" style="margin-top:0.5rem">Approximate APR: ' + (mf * 2400).toFixed(2) + '%</div>';
+      setStatus('Monthly payment: ' + money(monthly, 2));
+      lastOk = true;
+    }
+    if (!out) return;
+    document.getElementById('lease-calc').addEventListener('click', calc);
+    initMoney(function () { if (lastOk) calc(); });
   })();
   </script>
 <script data-inline="js/app.js">

@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Convert between 12-hour AM/PM time and 24-hour military time in either direction, with a live clock showing the current time in military format.">
+  <meta name="description" content="Convert 12-hour AM/PM time to 24-hour military time and back. Type 2:30 PM, 1430 or 14:30 to convert instantly, with a live clock and a full conversion chart.">
   <meta name="robots" content="index,follow">
-  <title>Military Time Converter | BlueTEXT.in</title>
+  <title>Military Time Converter – 12-Hour to 24-Hour Time | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/lifestyle/military-time-converter">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Military Time Converter">
-  <meta property="og:description" content="Convert between 12-hour AM/PM time and 24-hour military time in either direction, with a live clock showing the current time in military format.">
+  <meta property="og:title" content="Military Time Converter – 12-Hour to 24-Hour Time">
+  <meta property="og:description" content="Convert 12-hour AM/PM time to 24-hour military time and back. Type 2:30 PM, 1430 or 14:30 to convert instantly, with a live clock and a full conversion chart.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/lifestyle/military-time-converter">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Military Time Converter">
-  <meta name="twitter:description" content="Convert between 12-hour AM/PM time and 24-hour military time in either direction, with a live clock showing the current time in military format.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Military Time Converter","description":"Convert between 12-hour AM/PM time and 24-hour military time in either direction, with a live clock showing the current time in military format.","url":"https://www.bluetext.in/pages/tools/lifestyle/military-time-converter","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="Military Time Converter – 12-Hour to 24-Hour Time">
+  <meta name="twitter:description" content="Convert 12-hour AM/PM time to 24-hour military time and back. Type 2:30 PM, 1430 or 14:30 to convert instantly, with a live clock and a full conversion chart.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Military Time Converter","description":"Convert 12-hour AM/PM time to 24-hour military time and back. Type 2:30 PM, 1430 or 14:30 to convert instantly, with a live clock and a full conversion chart.","url":"https://www.bluetext.in/pages/tools/lifestyle/military-time-converter","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I convert to military time?","acceptedAnswer":{"@type":"Answer","text":"For 1 PM to 11 PM, add 12 to the hour, so 2:30 PM becomes 1430. Midnight (12 AM) is 0000 and noon (12 PM) stays 1200. Morning times keep their hour with a leading zero, so 9:15 AM is 0915."}},{"@type":"Question","name":"How do I convert military time to standard time?","acceptedAnswer":{"@type":"Answer","text":"For hours 13 to 23, subtract 12 and add PM, so 1845 is 6:45 PM. 0000 is 12:00 AM, 1200 is 12:00 PM, and hours 01 to 11 are AM."}},{"@type":"Question","name":"What format should I type?","acceptedAnswer":{"@type":"Answer","text":"Almost any common format works. In the 12-hour box type 2:30 PM, 2.30pm, 230pm, 2pm, noon or midnight. In the 24-hour box type 1430, 14:30, 14.30, 0930 or 1430 hours. Seconds such as 14:30:15 work too."}},{"@type":"Question","name":"Is 2400 the same as 0000?","acceptedAnswer":{"@type":"Answer","text":"Both mean midnight. 0000 is the start of a day and 2400 is the end of the same day, so 2400 on Monday is the same moment as 0000 on Tuesday. The converter shows 2400 as 12:00 AM (midnight, end of day)."}},{"@type":"Question","name":"How do you say military time out loud?","acceptedAnswer":{"@type":"Answer","text":"Say the hours and minutes as numbers: 1430 is fourteen thirty, 0900 is zero nine hundred, 1405 is fourteen zero five and 1500 is fifteen hundred, usually followed by hours."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
   .ide-container { display:flex;flex-direction:column;gap:1.5rem;background:#1e1e1e;color:#d4d4d4;border-radius:12px;padding:1.5rem;font-family:'Fira Code',monospace,Consolas,Courier;border:1px solid #333;box-shadow:0 10px 30px rgba(0,0,0,.3); }
@@ -1746,6 +1754,23 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .ide-status { font-size:.8rem;color:#98c379; }
   .ide-error { color:#e06c75; }
   .drop-zone { border:2px dashed #4b4e52;border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:#1e1e1e;transition:border-color .2s; }
+  /* Lead paragraph under the tool title: readable on the dark card in both themes. */
+  .ide-lead { margin: -1rem 0 0; color: #abb2bf; font-family: var(--font, system-ui, sans-serif); font-size: .95rem; line-height: 1.6; }
+  /* page-tools-v2 */
+  .ide-input { min-height: 44px; }
+  .mil-help { margin: 0; color: #abb2bf; font-size: .8rem; font-family: var(--font, system-ui, sans-serif); line-height: 1.5; }
+  .mil-result { background: #111; border-radius: 8px; padding: 1rem; min-height: 110px; }
+  .mil-big { font-size: 1.8rem; font-weight: bold; color: #61afef; line-height: 1.25; }
+  .mil-facts { display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: .35rem 1rem; margin: .6rem 0 0; font-size: .88rem; }
+  .mil-facts dt { color: #abb2bf; }
+  .mil-facts dd { margin: 0; color: #d4d4d4; overflow-wrap: anywhere; }
+  .mil-error { color: #e06c75; margin: 0; }
+  .mil-chart { background: #1e1e1e; border: 1px solid #3c3c3c; border-radius: 8px; padding: .4rem .9rem .8rem; }
+  .mil-chart summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; color: #abb2bf; font-weight: 600; }
+  .mil-chart table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+  .mil-chart th, .mil-chart td { text-align: left; padding: .3rem .4rem; border-bottom: 1px solid #333; }
+  .mil-chart th { color: #abb2bf; }
+  @media (max-width: 480px) { #mil-clock { font-size: 1.8rem !important; padding: 1rem !important; } .ide-container { padding: 1rem; } }
 </style>
 </head>
 <body>
@@ -1862,7 +1887,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1980,19 +2005,62 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         <h1 class="ide-title">Military Time Converter</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
+      <p class="ide-lead">Type a time in either box, such as 2:30 PM, 2pm, 1430 or 14:30, to convert between 12-hour and 24-hour military time. You also see how the time is written and spoken in military time, a live military time clock and a full conversion chart.</p>
       <div class="ide-body">
     <div class="ide-panel">
-      <div class="ide-panel-title">Time Input</div>
-      <label for="mil-12h">12-Hour Format (AM/PM)</label>
-      <input id="mil-12h" type="text" class="ide-input" placeholder="2:30 PM">
-      <label class="mt-2" for="mil-24h">24-Hour / Military Format</label>
-      <input id="mil-24h" type="text" class="ide-input" placeholder="14:30">
+      <div class="ide-panel-title">Convert a time</div>
+      <label for="mil-12h">12-hour time (AM/PM)</label>
+      <input id="mil-12h" type="text" class="ide-input" placeholder="2:30 PM" autocomplete="off" spellcheck="false" aria-describedby="mil-help">
+      <label class="mt-2" for="mil-24h">24-hour / military time</label>
+      <input id="mil-24h" type="text" class="ide-input" placeholder="1430 or 14:30" autocomplete="off" spellcheck="false" inputmode="numeric" aria-describedby="mil-help">
+      <p id="mil-help" class="mil-help">Accepted: 2:30 PM, 2.30pm, 2pm, noon, midnight, 1430, 14:30, 0930, 1430 hours and 24:00.</p>
+      <div id="mil-result" class="mil-result" aria-live="polite"></div>
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">Current Time</div>
       <div id="mil-clock" style="font-size:2.5rem;font-weight:bold;color:#61afef;background:#111;border-radius:8px;padding:1.5rem;text-align:center;"></div>
+      <div id="mil-clock-detail" class="mil-help"></div>
+      <details class="mil-chart" open>
+        <summary>Military time chart</summary>
+        <table>
+          <thead><tr><th scope="col">12-hour</th><th scope="col">Military</th><th scope="col">24-hour</th></tr></thead>
+          <tbody>
+            <tr><td>12:00 AM (midnight)</td><td>0000</td><td>00:00</td></tr>
+            <tr><td>1:00 AM</td><td>0100</td><td>01:00</td></tr>
+            <tr><td>2:00 AM</td><td>0200</td><td>02:00</td></tr>
+            <tr><td>3:00 AM</td><td>0300</td><td>03:00</td></tr>
+            <tr><td>4:00 AM</td><td>0400</td><td>04:00</td></tr>
+            <tr><td>5:00 AM</td><td>0500</td><td>05:00</td></tr>
+            <tr><td>6:00 AM</td><td>0600</td><td>06:00</td></tr>
+            <tr><td>7:00 AM</td><td>0700</td><td>07:00</td></tr>
+            <tr><td>8:00 AM</td><td>0800</td><td>08:00</td></tr>
+            <tr><td>9:00 AM</td><td>0900</td><td>09:00</td></tr>
+            <tr><td>10:00 AM</td><td>1000</td><td>10:00</td></tr>
+            <tr><td>11:00 AM</td><td>1100</td><td>11:00</td></tr>
+            <tr><td>12:00 PM (noon)</td><td>1200</td><td>12:00</td></tr>
+            <tr><td>1:00 PM</td><td>1300</td><td>13:00</td></tr>
+            <tr><td>2:00 PM</td><td>1400</td><td>14:00</td></tr>
+            <tr><td>3:00 PM</td><td>1500</td><td>15:00</td></tr>
+            <tr><td>4:00 PM</td><td>1600</td><td>16:00</td></tr>
+            <tr><td>5:00 PM</td><td>1700</td><td>17:00</td></tr>
+            <tr><td>6:00 PM</td><td>1800</td><td>18:00</td></tr>
+            <tr><td>7:00 PM</td><td>1900</td><td>19:00</td></tr>
+            <tr><td>8:00 PM</td><td>2000</td><td>20:00</td></tr>
+            <tr><td>9:00 PM</td><td>2100</td><td>21:00</td></tr>
+            <tr><td>10:00 PM</td><td>2200</td><td>22:00</td></tr>
+            <tr><td>11:00 PM</td><td>2300</td><td>23:00</td></tr>          </tbody>
+        </table>
+      </details>
     </div></div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>How do I convert to military time?</summary><p>For 1 PM to 11 PM, add 12 to the hour, so 2:30 PM becomes 1430. Midnight (12 AM) is 0000 and noon (12 PM) stays 1200. Morning times keep their hour with a leading zero, so 9:15 AM is 0915.</p></details>
+      <details><summary>How do I convert military time to standard time?</summary><p>For hours 13 to 23, subtract 12 and add PM, so 1845 is 6:45 PM. 0000 is 12:00 AM, 1200 is 12:00 PM, and hours 01 to 11 are AM.</p></details>
+      <details><summary>What format should I type?</summary><p>Almost any common format works. In the 12-hour box type 2:30 PM, 2.30pm, 230pm, 2pm, noon or midnight. In the 24-hour box type 1430, 14:30, 14.30, 0930 or 1430 hours. Seconds such as 14:30:15 work too.</p></details>
+      <details><summary>Is 2400 the same as 0000?</summary><p>Both mean midnight. 0000 is the start of a day and 2400 is the end of the same day, so 2400 on Monday is the same moment as 0000 on Tuesday. The converter shows 2400 as 12:00 AM (midnight, end of day).</p></details>
+      <details><summary>How do you say military time out loud?</summary><p>Say the hours and minutes as numbers: 1430 is fourteen thirty, 0900 is zero nine hundred, 1405 is fourteen zero five and 1500 is fifteen hundred, usually followed by hours.</p></details>
+    </section>
   </main>
   <div id="footer-component"><!-- FOOTER_START -->
 <!-- =========================================================================
@@ -2051,39 +2119,61 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       const el = document.getElementById('global-status');
       if (el) { el.textContent = text; el.className = isError ? 'ide-status ide-error' : 'ide-status'; }
     }
-    
-    document.getElementById('mil-12h').addEventListener('input', function() {
-      const v = this.value.trim().toUpperCase();
-      const m = v.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/);
-      if (!m) return;
-      let h = parseInt(m[1]);
-      const min = m[2];
-      if (m[3]==='AM' && h===12) h=0;
-      else if (m[3]==='PM' && h<12) h+=12;
-      document.getElementById('mil-24h').value = String(h).padStart(2,'0') + ':' + min;
-      setStatus('Converted to military time.');
-    });
-    document.getElementById('mil-24h').addEventListener('input', function() {
-      const v = this.value.trim();
-      const m = v.match(/^(\d{1,2}):(\d{2})$/);
-      if (!m) return;
-      let h = parseInt(m[1]);
-      const min = m[2];
-      const ampm = h < 12 ? 'AM' : 'PM';
-      if (h > 12) h -= 12;
-      if (h === 0) h = 12;
-      document.getElementById('mil-12h').value = h + ':' + min + ' ' + ampm;
-      setStatus('Converted to 12-hour format.');
-    });
-    function updateClock() {
-      const now = new Date();
-      const h = String(now.getHours()).padStart(2,'0');
-      const m = String(now.getMinutes()).padStart(2,'0');
-      const s = String(now.getSeconds()).padStart(2,'0');
-      document.getElementById('mil-clock').textContent = h + ':' + m + ':' + s + ' MILITARY';
+
+    function init() {
+      const E = window.LifestyleEngine;
+      const in12 = document.getElementById('mil-12h');
+      const in24 = document.getElementById('mil-24h');
+      const result = document.getElementById('mil-result');
+      const clock = document.getElementById('mil-clock');
+      const clockDetail = document.getElementById('mil-clock-detail');
+      if (!E || typeof E.parseTime !== 'function') { setStatus('The converter did not load. Please reload the page.', true); return; }
+      const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+      function show(t, typed, note) {
+        if (!result) return;
+        if (!t) { result.innerHTML = typed ? '<p class="mil-error">"' + esc(typed) + '" is not a time this converter understands. Try 2:30 PM or 1430.</p>' : ''; return; }
+        const military = t.endOfDay ? '2400' : E.format24({ h: t.h, m: t.m }, false);
+        result.innerHTML =
+          '<div class="mil-big">' + military + ' hours</div>' +
+          '<dl class="mil-facts">' +
+            '<dt>12-hour</dt><dd>' + E.format12(t) + (t.endOfDay ? ' (midnight, end of day)' : t.h === 0 && !t.m && !t.s ? ' (midnight)' : t.h === 12 && !t.m && !t.s ? ' (noon)' : '') + '</dd>' +
+            '<dt>24-hour</dt><dd>' + (t.endOfDay ? '24:00' : E.format24(t)) + '</dd>' +
+            '<dt>Spoken</dt><dd>' + E.militarySpoken(t) + '</dd>' +
+          '</dl>' +
+          (note ? '<p class="mil-help">' + esc(note) + '</p>' : '');
+      }
+
+      function convert(source) {
+        const other = source === in12 ? in24 : in12;
+        const typed = source.value.trim();
+        // Never leave an old conversion in the other box next to a time that is not valid.
+        if (!typed) { if (other) other.value = ''; show(null, ''); setStatus('Ready'); return; }
+        const t = E.parseTime(typed);
+        if (!t) { if (other) other.value = ''; show(null, typed); setStatus('Time not recognised.', true); return; }
+        if (source === in12 && in24) in24.value = t.endOfDay ? '2400' : t.hasSeconds ? E.format24(t) : E.format24(t, false);
+        if (source === in24 && in12) in12.value = E.format12(t);
+        // 2:30 typed in the 12-hour box has no AM or PM, so it is read as 24-hour time: say so.
+        const ambiguous = source === in12 && !t.endOfDay && t.h >= 1 && t.h <= 12 && !/[ap]\.?\s*m\b|[0-9]\s*[ap]\.?$|noon|midnight|midday/i.test(typed);
+        show(t, '', ambiguous ? 'No AM or PM given, so this is read as 24-hour time (' + E.format12(t) + '). Add AM or PM to be sure.' : '');
+        setStatus(source === in12 ? 'Converted to military time.' : 'Converted to 12-hour time.');
+      }
+      if (in12) in12.addEventListener('input', () => convert(in12));
+      if (in24) in24.addEventListener('input', () => convert(in24));
+
+      function updateClock() {
+        const now = new Date();
+        const t = { h: now.getHours(), m: now.getMinutes(), s: now.getSeconds(), hasSeconds: true };
+        if (clock) clock.textContent = E.format24(t) + ' MILITARY';
+        if (clockDetail) clockDetail.textContent = E.format24(t, false).slice(0, 4) + ' hours · ' + E.format12({ h: t.h, m: t.m, s: 0, hasSeconds: false }) + ' · ' + E.militarySpoken({ h: t.h, m: t.m });
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+      setStatus('Ready');
     }
-    updateClock();
-    setInterval(updateClock, 1000);
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
   })();
   </script>
 <script data-inline="js/app.js">
@@ -2789,6 +2879,470 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   } else {
     boot();
   }
+})();
+</script>
+<script data-inline="js/lifestyle-engine.js">
+window.LifestyleEngine = (function () {
+  'use strict';
+
+  function num(v) {
+    const n = typeof v === 'number' ? v : parseFloat(v);
+    return Number.isFinite(n) ? n : NaN;
+  }
+  function pad2(n) { return String(n).padStart(2, '0'); }
+
+  // ── Body measurements ─────────────────────────────────────────────────────
+
+  function mifflinStJeor(weight, height, age, gender) {
+    if (gender === 'male') {
+      return 10 * weight + 6.25 * height - 5 * age + 5;
+    }
+    return 10 * weight + 6.25 * height - 5 * age - 161;
+  }
+
+  function duboisBSA(weight, height) {
+    const w = Number(weight);
+    const h = Number(height);
+    if (isNaN(w) || isNaN(h) || w <= 0 || h <= 0) {
+      return 0;
+    }
+    return 0.007184 * Math.pow(w, 0.425) * Math.pow(h, 0.725);
+  }
+
+  function usNavyBodyFat(waist, neck, hip, height, gender) {
+    if (gender === 'male') {
+      return 86.010 * Math.log10(waist - neck) - 70.041 * Math.log10(height) + 36.76;
+    }
+    return 163.205 * Math.log10(waist + hip - neck) - 97.684 * Math.log10(height) - 78.387;
+  }
+
+  const LB_KG = 0.45359237;
+  const IN_CM = 2.54;
+  function lbToKg(lb) { return num(lb) * LB_KG; }
+  function kgToLb(kg) { return num(kg) / LB_KG; }
+  function feetInchesToCm(feet, inches) { return ((num(feet) || 0) * 12 + (num(inches) || 0)) * IN_CM; }
+
+  // Body mass index: kg / m². NaN when an input is missing or out of a human range.
+  function bmi(weightKg, heightCm) {
+    const w = num(weightKg), h = num(heightCm);
+    if (!(w > 0) || !(h > 0) || w > 700 || h < 40 || h > 280) return NaN;
+    const m = h / 100;
+    return w / (m * m);
+  }
+
+  // Adult BMI categories. 'who' = WHO international classification; 'asian' = the lower cut-offs
+  // WHO's Western Pacific office (2000) and the Indian consensus (2009) use for Asian adults.
+  const BMI_SCHEMES = {
+    who: [
+      { max: 16, key: 'under', label: 'Underweight (severe thinness)' },
+      { max: 17, key: 'under', label: 'Underweight (moderate thinness)' },
+      { max: 18.5, key: 'under', label: 'Underweight (mild thinness)' },
+      { max: 25, key: 'normal', label: 'Normal weight' },
+      { max: 30, key: 'over', label: 'Overweight (pre-obese)' },
+      { max: 35, key: 'obese', label: 'Obesity class I' },
+      { max: 40, key: 'obese', label: 'Obesity class II' },
+      { max: Infinity, key: 'obese', label: 'Obesity class III' }
+    ],
+    asian: [
+      { max: 18.5, key: 'under', label: 'Underweight' },
+      { max: 23, key: 'normal', label: 'Normal weight' },
+      { max: 25, key: 'over', label: 'Overweight (at risk)' },
+      { max: 30, key: 'obese', label: 'Obesity class I' },
+      { max: Infinity, key: 'obese', label: 'Obesity class II' }
+    ]
+  };
+  function bmiCategory(value, scheme) {
+    const v = num(value);
+    if (!Number.isFinite(v) || v <= 0) return null;
+    const table = BMI_SCHEMES[scheme] || BMI_SCHEMES.who;
+    let lo = 0;
+    for (const row of table) {
+      if (v < row.max) return { key: row.key, label: row.label, min: lo, max: row.max };
+      lo = row.max;
+    }
+    return null;
+  }
+  // One decimal place, unless rounding up would cross into the next category (24.98 shows as
+  // 24.98, not 25.0, because it is still below the 25 cut-off).
+  function formatBmi(value, scheme) {
+    const v = num(value);
+    if (!Number.isFinite(v)) return '';
+    const cat = bmiCategory(v, scheme);
+    const same = (text) => { const c = bmiCategory(parseFloat(text), scheme); return !!c && c.label === cat.label; };
+    const one = v.toFixed(1);
+    if (!cat || same(one)) return one;
+    const two = v.toFixed(2);
+    return same(two) ? two : (Math.floor(v * 100) / 100).toFixed(2);
+  }
+  // Weight range (kg) that gives a normal BMI at this height.
+  function healthyWeightRange(heightCm, scheme) {
+    const h = num(heightCm) / 100;
+    if (!(h > 0)) return null;
+    const top = scheme === 'asian' ? 22.9 : 24.9;
+    return { min: 18.5 * h * h, max: top * h * h };
+  }
+
+  const ACTIVITY_FACTORS = { sedentary: 1.2, light: 1.375, moderate: 1.55, active: 1.725, very: 1.9 };
+  // Total daily energy expenditure: Mifflin-St Jeor BMR × activity factor.
+  function tdee(weightKg, heightCm, age, sex, activity) {
+    const w = num(weightKg), h = num(heightCm), a = num(age);
+    if (!(w > 0) || !(h > 0) || !(a > 0)) return NaN;
+    const factor = typeof activity === 'number' ? activity : ACTIVITY_FACTORS[activity] || ACTIVITY_FACTORS.sedentary;
+    return mifflinStJeor(w, h, a, sex) * factor;
+  }
+  // Calorie targets around maintenance. Targets under the usual unsupervised minimum
+  // (1,200 kcal women, 1,500 kcal men) are returned as null so the page never suggests them.
+  function calorieTargets(maintenance, sex) {
+    const t = num(maintenance);
+    if (!(t > 0)) return null;
+    const floor = sex === 'male' ? 1500 : 1200;
+    const safe = (v) => (v >= floor ? Math.round(v) : null);
+    return {
+      floor: floor,
+      maintain: Math.round(t),
+      mildLoss: safe(t - 250),
+      loss: safe(t - 500),
+      mildGain: Math.round(t + 250),
+      gain: Math.round(t + 500)
+    };
+  }
+
+  // ── Blood alcohol (Widmark) ───────────────────────────────────────────────
+
+  const ETHANOL_G_PER_ML = 0.789;
+  const BAC_ELIMINATION = 0.015; // % BAC per hour (average)
+  // Grams of pure alcohol in a drink: volume (ml) × strength (% ABV) × density of ethanol.
+  function alcoholGrams(volumeMl, abvPercent) {
+    const v = num(volumeMl), abv = num(abvPercent);
+    if (!(v >= 0) || !(abv >= 0) || abv > 100) return NaN;
+    return v * (abv / 100) * ETHANOL_G_PER_ML;
+  }
+  // Widmark: BAC% = grams / (body weight in grams × r) × 100 − 0.015 × hours, never below 0.
+  // r is about 0.68 for men and 0.55 for women.
+  function widmarkBAC(grams, weightKg, r, hours) {
+    const g = num(grams), w = num(weightKg), rr = num(r), h = num(hours);
+    if (!(g >= 0) || !(w > 0) || !(rr > 0)) return NaN;
+    const peak = (g / (w * 1000 * rr)) * 100;
+    return Math.max(0, peak - BAC_ELIMINATION * (h > 0 ? h : 0));
+  }
+  function bacDetails(grams, weightKg, r, hours) {
+    const peak = widmarkBAC(grams, weightKg, r, 0);
+    if (!Number.isFinite(peak)) return null;
+    const now = widmarkBAC(grams, weightKg, r, hours);
+    return {
+      peak: peak,
+      now: now,
+      perMille: now * 10,
+      hoursUntilZero: now / BAC_ELIMINATION,
+      hoursFromFirstDrinkToZero: peak / BAC_ELIMINATION
+    };
+  }
+  // Typical effects at a given BAC (%), for information only.
+  function bacEffects(bac) {
+    const b = num(bac);
+    if (!(b >= 0)) return '';
+    if (b === 0) return 'No alcohol left by this estimate. Some people still feel effects or have alcohol in their blood.';
+    if (b < 0.03) return 'Mild relaxation; judgement can already be affected.';
+    if (b < 0.06) return 'Lowered alertness, impaired judgement and slower reactions.';
+    if (b < 0.10) return 'Clear loss of coordination, balance and reaction time. Over the driving limit in most countries.';
+    if (b < 0.20) return 'Major loss of balance and control; nausea is common.';
+    if (b < 0.30) return 'Confusion and memory blackouts are likely. Get help if someone is this drunk.';
+    return 'Risk of loss of consciousness, alcohol poisoning and death. This is a medical emergency.';
+  }
+
+  // ── Calendar dates (time-zone safe) ───────────────────────────────────────
+  // A civil date {y, m, d} (m = 1–12) is never parsed as UTC, so a date picked in an
+  // <input type="date"> is the same day in every time zone.
+
+  function isLeapYear(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+  function daysInMonth(y, m) { return [31, isLeapYear(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+  function parseDate(value) {
+    const mt = /^\s*(\d{4})-(\d{1,2})-(\d{1,2})\s*$/.exec(String(value == null ? '' : value));
+    if (!mt) return null;
+    const y = +mt[1], m = +mt[2], d = +mt[3];
+    if (y < 1 || m < 1 || m > 12 || d < 1 || d > daysInMonth(y, m)) return null;
+    return { y: y, m: m, d: d };
+  }
+  function fromLocalDate(dt) { return { y: dt.getFullYear(), m: dt.getMonth() + 1, d: dt.getDate() }; }
+  function toLocalDate(c) {
+    const dt = new Date(2000, 0, 1);
+    dt.setFullYear(c.y, c.m - 1, c.d);
+    return dt;
+  }
+  function today(now) { return fromLocalDate(now instanceof Date ? now : new Date()); }
+  function dayNumber(c) {
+    const t = new Date(0);
+    t.setUTCFullYear(c.y, c.m - 1, c.d);
+    return Math.round(t.getTime() / 86400000);
+  }
+  function fromDayNumber(n) {
+    const t = new Date(n * 86400000);
+    return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() };
+  }
+  function addDays(c, n) { return fromDayNumber(dayNumber(c) + n); }
+  // Calendar months, clamped to the end of the month: 31 Jan + 1 month = 28 (or 29) Feb.
+  function addMonths(c, n) {
+    const total = c.y * 12 + (c.m - 1) + n;
+    const y = Math.floor(total / 12), m = total - y * 12 + 1;
+    return { y: y, m: m, d: Math.min(c.d, daysInMonth(y, m)) };
+  }
+  function diffDays(a, b) { return dayNumber(b) - dayNumber(a); }
+  function formatISO(c) { return String(c.y).padStart(4, '0') + '-' + pad2(c.m) + '-' + pad2(c.d); }
+  function weekday(c) { return ((dayNumber(c) % 7) + 7 + 4) % 7; } // 0 = Sunday (1 Jan 1970 was a Thursday)
+  const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  // "Saturday, 29 August 2026" (or "Sat 29 Aug 2026" when short).
+  function formatDate(c, short) {
+    if (!c) return '';
+    const wd = WEEKDAYS[weekday(c)], mo = MONTHS[c.m - 1];
+    return short ? wd.slice(0, 3) + ' ' + c.d + ' ' + mo.slice(0, 3) + ' ' + c.y : wd + ', ' + c.d + ' ' + mo + ' ' + c.y;
+  }
+  function localDayKey(date) { return formatISO(today(date)); }
+
+  // Age between two civil dates in whole years, months and days. A month (or year) is complete on
+  // the same day of the month, or on the last day of a shorter month, so someone born on
+  // 29 February completes a year on 28 February in common years and on 29 February in leap years.
+  function ageBetween(birth, on) {
+    if (!birth || !on || dayNumber(on) < dayNumber(birth)) return null;
+    let months = (on.y - birth.y) * 12 + (on.m - birth.m);
+    if (dayNumber(addMonths(birth, months)) > dayNumber(on)) months--;
+    const anchor = addMonths(birth, months);
+    const totalDays = diffDays(birth, on);
+    return {
+      years: Math.floor(months / 12),
+      months: months % 12,
+      days: diffDays(anchor, on),
+      totalMonths: months,
+      totalDays: totalDays,
+      totalWeeks: Math.floor(totalDays / 7),
+      weekRemainderDays: totalDays % 7
+    };
+  }
+  // The next birthday on or after `on` (same rule as ageBetween: 29 Feb → 28 Feb in common years).
+  function nextBirthday(birth, on) {
+    if (!birth || !on) return null;
+    let y = on.y;
+    let date = { y: y, m: birth.m, d: Math.min(birth.d, daysInMonth(y, birth.m)) };
+    if (dayNumber(date) < dayNumber(on)) {
+      y += 1;
+      date = { y: y, m: birth.m, d: Math.min(birth.d, daysInMonth(y, birth.m)) };
+    }
+    return { date: date, daysUntil: diffDays(on, date), turning: y - birth.y };
+  }
+
+  // ── Menstrual cycle, ovulation and due date ───────────────────────────────
+
+  function clampInt(v, lo, hi, dflt) {
+    const n = Math.round(num(v));
+    if (!Number.isFinite(n)) return dflt;
+    return Math.min(hi, Math.max(lo, n));
+  }
+  // The luteal phase (ovulation to the next period) is usually 9 to 18 days, and it cannot fill a
+  // short cycle: ovulation is kept on cycle day 9 or later, so the fertile window never starts
+  // before the period it follows (a 20-day cycle allows at most 12 days).
+  function lutealFor(cycle, luteal) { return Math.min(clampInt(luteal, 9, 18, 14), cycle - 8); }
+  // Estimates from the first day of the last period (LMP). Ovulation is taken as `luteal` days
+  // (default 14) before the next period; the fertile window is the 5 days before ovulation plus
+  // the day of ovulation. Each cycle in `cycles` starts with a period.
+  function cycleForecast(lmp, options) {
+    if (!lmp) return null;
+    const o = options || {};
+    const cycle = clampInt(o.cycleLength, 20, 45, 28);
+    const luteal = lutealFor(cycle, o.lutealLength);
+    const period = clampInt(o.periodLength, 1, 10, 5);
+    const count = clampInt(o.count, 1, 24, 6);
+    const cycles = [];
+    for (let i = 0; i < count; i++) {
+      const start = addDays(lmp, i * cycle);
+      const nextStart = addDays(start, cycle);
+      const ovulation = addDays(nextStart, -luteal);
+      cycles.push({
+        start: start,
+        periodEnd: addDays(start, period - 1),
+        ovulation: ovulation,
+        fertileStart: addDays(ovulation, -5),
+        fertileEnd: ovulation,
+        nextStart: nextStart
+      });
+    }
+    return { cycleLength: cycle, lutealLength: luteal, periodLength: period, cycles: cycles };
+  }
+  // Due date: ovulation in the LMP cycle + 266 days. For a 28-day cycle with a 14-day luteal phase
+  // this is Naegele's rule (LMP + 280 days); longer or shorter cycles move it by the difference.
+  function dueDate(lmp, cycleLength, lutealLength) {
+    if (!lmp) return null;
+    const cycle = clampInt(cycleLength, 20, 45, 28);
+    const luteal = lutealFor(cycle, lutealLength);
+    const conception = addDays(lmp, cycle - luteal);
+    return { dueDate: addDays(conception, 266), conception: conception };
+  }
+  // Gestational age on `on`, counted the usual way (from the LMP, as if the cycle were 28 days):
+  // 280 days before the due date is week 0 day 0.
+  function gestationalAge(due, on) {
+    if (!due || !on) return null;
+    const days = 280 - diffDays(on, due);
+    if (days < 0) return null;
+    const weeks = Math.floor(days / 7);
+    return {
+      days: days,
+      weeks: weeks,
+      extraDays: days % 7,
+      trimester: weeks < 14 ? 1 : weeks < 28 ? 2 : 3,
+      daysToGo: diffDays(on, due)
+    };
+  }
+
+  // ── Military (24-hour) time ───────────────────────────────────────────────
+
+  // Accepts 1430, 14:30, 14.30, 14h30, 930, 14, 14:30:15 and an optional "hours"/"hrs" suffix.
+  // 24:00 (or 2400) is accepted as midnight at the end of the day.
+  function parse24(value) {
+    let s = String(value == null ? '' : value).trim().toLowerCase();
+    s = s.replace(/\s*(hours|hour|hrs|hr)\.?$/, '').trim();
+    const mt = /^(\d{1,2})(?:[:.h]?(\d{2}))?(?:[:.]?(\d{2}))?$/.exec(s);
+    if (!mt) return null;
+    const h = +mt[1], m = mt[2] ? +mt[2] : 0, sec = mt[3] ? +mt[3] : 0;
+    if (m > 59 || sec > 59 || h > 24) return null;
+    if (h === 24 && (m || sec)) return null;
+    return { h: h % 24, m: m, s: sec, hasSeconds: !!mt[3], endOfDay: h === 24 };
+  }
+  // Accepts 2:30 PM, 2:30pm, 2.30 p.m., 230pm, 2 PM, 12 noon, noon and midnight.
+  function parse12(value) {
+    let s = String(value == null ? '' : value).trim().toLowerCase();
+    s = s.replace(/\b([ap])\.\s*m\.?/g, '$1m').replace(/\s+/g, ' ');
+    if (s === 'noon' || s === '12 noon' || s === 'midday') return { h: 12, m: 0, s: 0, hasSeconds: false };
+    if (s === 'midnight' || s === '12 midnight') return { h: 0, m: 0, s: 0, hasSeconds: false };
+    const mt = /^(\d{1,2})(?:[:.]?(\d{2}))?(?:[:.](\d{2}))?\s*(am|pm|a|p)$/.exec(s);
+    if (!mt) return null;
+    let h = +mt[1];
+    const m = mt[2] ? +mt[2] : 0, sec = mt[3] ? +mt[3] : 0;
+    if (h < 1 || h > 12 || m > 59 || sec > 59) return null;
+    const pm = mt[4][0] === 'p';
+    if (h === 12) h = pm ? 12 : 0;
+    else if (pm) h += 12;
+    return { h: h, m: m, s: sec, hasSeconds: !!mt[3] };
+  }
+  // Either format: anything with AM/PM, noon or midnight is 12-hour, the rest is 24-hour.
+  function parseTime(value) {
+    const s = String(value == null ? '' : value).trim().toLowerCase();
+    if (!s) return null;
+    return /[ap]\.?\s*m\b|[0-9]\s*[ap]\.?$|noon|midnight|midday/.test(s) ? parse12(s) : parse24(s);
+  }
+  function format24(t, withColon) {
+    if (!t) return '';
+    const base = pad2(t.h) + (withColon === false ? '' : ':') + pad2(t.m);
+    return t.hasSeconds ? base + (withColon === false ? '' : ':') + pad2(t.s) : base;
+  }
+  function format12(t) {
+    if (!t) return '';
+    const h = t.h % 12 || 12;
+    return h + ':' + pad2(t.m) + (t.hasSeconds ? ':' + pad2(t.s) : '') + ' ' + (t.h < 12 ? 'AM' : 'PM');
+  }
+  const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
+    'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+  const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty'];
+  function words(n) { return n < 20 ? ONES[n] : TENS[Math.floor(n / 10)] + (n % 10 ? '-' + ONES[n % 10] : ''); }
+  // How the time is said aloud: 1430 "fourteen thirty", 0900 "zero nine hundred", 1405 "fourteen zero five".
+  function militarySpoken(t) {
+    if (!t) return '';
+    if (t.endOfDay) return 'twenty-four hundred hours';
+    const hour = t.h === 0 ? (t.m === 0 ? 'zero' : 'zero zero') : t.h < 10 ? 'zero ' + ONES[t.h] : words(t.h);
+    const minute = t.m === 0 ? 'hundred' : t.m < 10 ? 'zero ' + ONES[t.m] : words(t.m);
+    return hour + ' ' + minute + ' hours';
+  }
+
+  // ── Interval timer ────────────────────────────────────────────────────────
+
+  // 90 → "01:30", 3725 → "1:02:05". Negative or missing values show 00:00.
+  function formatClock(seconds) {
+    const s = Math.max(0, Math.floor(num(seconds) || 0));
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    return (h ? h + ':' + pad2(m) : pad2(m)) + ':' + pad2(sec);
+  }
+  // A workout as a list of timed phases (ms). Rest is skipped after the last round.
+  function intervalPlan(options) {
+    const o = options || {};
+    const work = clampInt(o.work, 1, 3600, 30) * 1000;
+    const rest = clampInt(o.rest, 0, 3600, 15) * 1000;
+    const rounds = clampInt(o.rounds, 1, 100, 8);
+    const prepare = clampInt(o.prepare, 0, 60, 0) * 1000;
+    const phases = [];
+    let t = 0;
+    const push = (type, round, ms) => { phases.push({ type: type, round: round, start: t, end: t + ms, duration: ms }); t += ms; };
+    if (prepare) push('prepare', 0, prepare);
+    for (let r = 1; r <= rounds; r++) {
+      push('work', r, work);
+      if (rest && r < rounds) push('rest', r, rest);
+    }
+    return { phases: phases, total: t, rounds: rounds, work: work, rest: rest, prepare: prepare };
+  }
+  // Where the workout is after `elapsedMs` of running time.
+  function intervalState(plan, elapsedMs) {
+    const e = Math.max(0, num(elapsedMs) || 0);
+    if (!plan || !plan.phases.length) return null;
+    if (e >= plan.total) {
+      const last = plan.phases[plan.phases.length - 1];
+      return { done: true, index: plan.phases.length, phase: null, type: 'done', round: last.round, remainingMs: 0, totalRemainingMs: 0 };
+    }
+    let i = 0;
+    while (i < plan.phases.length - 1 && e >= plan.phases[i].end) i++;
+    const p = plan.phases[i];
+    return { done: false, index: i, phase: p, type: p.type, round: p.round, remainingMs: p.end - e, totalRemainingMs: plan.total - e };
+  }
+
+  return {
+    // body
+    mifflinStJeor: mifflinStJeor,
+    duboisBSA: duboisBSA,
+    usNavyBodyFat: usNavyBodyFat,
+    lbToKg: lbToKg,
+    kgToLb: kgToLb,
+    feetInchesToCm: feetInchesToCm,
+    bmi: bmi,
+    bmiCategory: bmiCategory,
+    formatBmi: formatBmi,
+    healthyWeightRange: healthyWeightRange,
+    ACTIVITY_FACTORS: ACTIVITY_FACTORS,
+    tdee: tdee,
+    calorieTargets: calorieTargets,
+    // alcohol
+    alcoholGrams: alcoholGrams,
+    widmarkBAC: widmarkBAC,
+    bacDetails: bacDetails,
+    bacEffects: bacEffects,
+    // dates
+    isLeapYear: isLeapYear,
+    daysInMonth: daysInMonth,
+    parseDate: parseDate,
+    toLocalDate: toLocalDate,
+    fromLocalDate: fromLocalDate,
+    today: today,
+    dayNumber: dayNumber,
+    fromDayNumber: fromDayNumber,
+    addDays: addDays,
+    addMonths: addMonths,
+    diffDays: diffDays,
+    formatISO: formatISO,
+    formatDate: formatDate,
+    weekday: weekday,
+    localDayKey: localDayKey,
+    ageBetween: ageBetween,
+    nextBirthday: nextBirthday,
+    // cycle
+    cycleForecast: cycleForecast,
+    dueDate: dueDate,
+    gestationalAge: gestationalAge,
+    // time
+    parse24: parse24,
+    parse12: parse12,
+    parseTime: parseTime,
+    format24: format24,
+    format12: format12,
+    militarySpoken: militarySpoken,
+    formatClock: formatClock,
+    intervalPlan: intervalPlan,
+    intervalState: intervalState
+  };
 })();
 </script>
 </body>

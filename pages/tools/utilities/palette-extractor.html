@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Load an image and pull out 4 to 12 color swatches with their hex codes. The image is processed locally on a canvas in your browser and is never uploaded.">
+  <meta name="description" content="Extract the main colors of any image as hex and RGB codes, ranked by how much of the image they cover. Drag and drop, copy or download. Free, no upload.">
   <meta name="robots" content="index,follow">
-  <title>Palette Extractor | BlueTEXT.in</title>
+  <title>Image Color Extractor – Get Hex Codes from Images | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/utilities/palette-extractor">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Palette Extractor">
-  <meta property="og:description" content="Load an image and pull out 4 to 12 color swatches with their hex codes. The image is processed locally on a canvas in your browser and is never uploaded.">
+  <meta property="og:title" content="Image Color Extractor – Get Hex Codes from Images">
+  <meta property="og:description" content="Extract the main colors of any image as hex and RGB codes, ranked by how much of the image they cover. Drag and drop, copy or download. Free, no upload.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/utilities/palette-extractor">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Palette Extractor">
-  <meta name="twitter:description" content="Load an image and pull out 4 to 12 color swatches with their hex codes. The image is processed locally on a canvas in your browser and is never uploaded.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Palette Extractor","description":"Load an image and pull out 4 to 12 color swatches with their hex codes. The image is processed locally on a canvas in your browser and is never uploaded.","url":"https://www.bluetext.in/pages/tools/utilities/palette-extractor","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="Image Color Extractor – Get Hex Codes from Images">
+  <meta name="twitter:description" content="Extract the main colors of any image as hex and RGB codes, ranked by how much of the image they cover. Drag and drop, copy or download. Free, no upload.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Image Color Extractor","description":"Extract the main colors of any image as hex and RGB codes, ranked by how much of the image they cover. Drag and drop, copy or download. Free, no upload.","url":"https://www.bluetext.in/pages/tools/utilities/palette-extractor","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I extract colors from an image?","acceptedAnswer":{"@type":"Answer","text":"Drop an image on the box, click it to choose a file, or paste an image. Move the slider to pick 2 to 12 colors. Click a swatch to copy its hex code, or use Copy all, Download PNG or Download CSS to save the whole palette."}},{"@type":"Question","name":"How are the colors picked?","acceptedAnswer":{"@type":"Answer","text":"The tool reads an even grid of up to 200 × 200 real pixels spread across the whole picture. Similar colors are then grouped with k-means clustering in the Lab color space, which follows how people see color, and each group's average color is shown. The largest areas come first, with the share of the image each color covers."}},{"@type":"Question","name":"Why is a small accent color missing?","acceptedAnswer":{"@type":"Answer","text":"Colors that cover only a tiny part of the image can be merged into a bigger group. Move the slider up to ask for more colors and small accents get their own swatch."}},{"@type":"Question","name":"Is my image uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. The image is read and processed on a canvas in your browser. It is never sent to a server."}},{"@type":"Question","name":"Which image files can I use?","acceptedAnswer":{"@type":"Answer","text":"Any image your browser can open, such as JPG, PNG, WebP, GIF or SVG, up to 10 MB. Transparent pixels are skipped, and for animated GIFs the first frame is used."}},{"@type":"Question","name":"Can I get RGB values instead of hex?","acceptedAnswer":{"@type":"Answer","text":"Yes. Each swatch shows the hex code and the rgb() value, and Download CSS saves the palette as CSS custom properties, such as --color-1: #ff8800."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
   .ide-container { display:flex;flex-direction:column;gap:1.5rem;background:#1e1e1e;color:#d4d4d4;border-radius:12px;padding:1.5rem;font-family:'Fira Code',monospace,Consolas,Courier;border:1px solid #333;box-shadow:0 10px 30px rgba(0,0,0,.3); }
@@ -1746,6 +1754,29 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .ide-status { font-size:.8rem;color:#98c379; }
   .ide-error { color:#e06c75; }
   .drop-zone { border:2px dashed #4b4e52;border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:#1e1e1e;transition:border-color .2s; }
+  .ide-lead { margin:0; font-size:.9rem; line-height:1.6; color:#abb2bf; }
+  .ide-btn { min-height:44px; }
+  .ide-btn:disabled { opacity:.5; cursor:not-allowed; }
+  .drop-zone { display:flex; flex-direction:column; align-items:center; gap:.4rem; min-height:140px; justify-content:center; }
+  .drop-zone * { pointer-events:none; }
+  .drop-zone:hover, .drop-zone:focus-visible, .drop-zone.is-dragover { border-color:#61afef; background:#20252b; }
+  .drop-zone:focus-visible { outline:2px solid #61afef; outline-offset:2px; }
+  .pe-drop-icon { width:36px; height:36px; color:#61afef; }
+  .pe-drop-main { font-weight:bold; color:#d4d4d4; }
+  .pe-drop-hint { font-size:.8rem; color:#abb2bf; }
+  .pe-preview { display:block; max-width:100%; max-height:220px; margin:0 auto; border-radius:6px; object-fit:contain; background:repeating-conic-gradient(#2b2b2b 0 25%, #1e1e1e 0 50%) 0 0/16px 16px; }
+  .pe-preview[hidden] { display:none; }
+  #pe-count { padding:.4rem 0; min-height:44px; accent-color:#61afef; }
+  .pe-bar { display:flex; height:16px; border-radius:6px; overflow:hidden; }
+  .pe-bar[hidden] { display:none; }
+  .pe-bar span { min-width:2px; }
+  .pe-swatches { min-height:150px; align-content:flex-start; }
+  .pe-swatch { flex:1 1 140px; min-height:72px; border:1px solid rgba(255,255,255,.15); border-radius:6px; padding:.5rem; cursor:pointer; display:flex; flex-direction:column; justify-content:flex-end; align-items:flex-start; text-align:left; font-family:inherit; }
+  .pe-swatch:focus-visible { outline:2px solid #61afef; outline-offset:2px; }
+  .pe-hex { font-weight:bold; font-size:.95rem; }
+  .pe-meta { font-size:.72rem; opacity:.85; }
+  .pe-empty { margin:auto; color:#abb2bf; font-size:.85rem; }
+  @media (max-width:480px) { .ide-container { padding:1rem; } .pe-swatch { flex-basis:120px; } }
 </style>
 </head>
 <body>
@@ -1862,7 +1893,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1977,22 +2008,43 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <h1 class="ide-title">Palette Extractor</h1>
+        <h1 class="ide-title">Image Color Extractor</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
+      <p class="ide-lead">Get the main colors of a photo, logo or screenshot as hex and RGB codes. Drop an image, choose one or paste it, set how many colors you want, then click a swatch to copy its code. Colors are listed by how much of the image they cover.</p>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Image Palette Extractor</div>
-      <div class="drop-zone" id="pe-drop" role="button" tabindex="0" aria-label="Click or drag an image file to extract colors">Click / Drag Image</div>
+      <div class="drop-zone" id="pe-drop" role="button" tabindex="0" aria-label="Choose or drop an image to extract colors" aria-describedby="pe-drop-hint">
+        <svg class="pe-drop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5 5"/><path d="M12 3v12"/></svg>
+        <span class="pe-drop-main">Drop an image here or click to choose</span>
+        <span class="pe-drop-hint" id="pe-drop-hint">JPG, PNG, WebP or GIF up to 10 MB. You can also paste an image with Ctrl+V.</span>
+      </div>
       <input type="file" id="pe-file" style="display: none;" accept="image/*" aria-label="Choose an image file">
-      <label class="mt-2" for="pe-count">Colors to Extract</label>
-      <input id="pe-count" type="range" class="ide-input" min="4" max="12" value="6">
+      <img id="pe-preview" class="pe-preview" alt="" hidden>
+      <label class="mt-2" for="pe-count">Colors to extract: <output id="pe-count-out" for="pe-count">6</output></label>
+      <input id="pe-count" type="range" class="ide-input" min="2" max="12" value="6">
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">Extracted Palette</div>
-      <div id="pe-swatches" aria-live="polite" class="d-flex flex-wrap gap-2 p-3 border rounded bg-dark" style="min-height: 150px;"></div>
+      <div id="pe-bar" class="pe-bar" aria-hidden="true" hidden></div>
+      <div id="pe-swatches" aria-live="polite" class="pe-swatches d-flex flex-wrap gap-2 p-3 border rounded bg-dark"><p class="pe-empty">Your palette appears here.</p></div>
+      <div class="ide-control-group">
+        <button type="button" class="ide-btn" id="pe-copy-all" disabled>Copy all hex codes</button>
+        <button type="button" class="ide-btn" id="pe-download-png" disabled>Download PNG</button>
+        <button type="button" class="ide-btn" id="pe-download-css" disabled>Download CSS</button>
+      </div>
     </div></div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>How do I extract colors from an image?</summary><p>Drop an image on the box, click it to choose a file, or paste an image. Move the slider to pick 2 to 12 colors. Click a swatch to copy its hex code, or use Copy all, Download PNG or Download CSS to save the whole palette.</p></details>
+      <details><summary>How are the colors picked?</summary><p>The tool reads an even grid of up to 200 × 200 real pixels spread across the whole picture. Similar colors are then grouped with k-means clustering in the Lab color space, which follows how people see color, and each group's average color is shown. The largest areas come first, with the share of the image each color covers.</p></details>
+      <details><summary>Why is a small accent color missing?</summary><p>Colors that cover only a tiny part of the image can be merged into a bigger group. Move the slider up to ask for more colors and small accents get their own swatch.</p></details>
+      <details><summary>Is my image uploaded?</summary><p>No. The image is read and processed on a canvas in your browser. It is never sent to a server.</p></details>
+      <details><summary>Which image files can I use?</summary><p>Any image your browser can open, such as JPG, PNG, WebP, GIF or SVG, up to 10 MB. Transparent pixels are skipped, and for animated GIFs the first frame is used.</p></details>
+      <details><summary>Can I get RGB values instead of hex?</summary><p>Yes. Each swatch shows the hex code and the rgb() value, and Download CSS saves the palette as CSS custom properties, such as --color-1: #ff8800.</p></details>
+    </section>
   </main>
   <div id="footer-component"><!-- FOOTER_START -->
 <!-- =========================================================================
@@ -2048,57 +2100,222 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   (function(){
     "use strict";
     const MAX_FILE_SIZE = 10 * 1024 * 1024; // 10 MB
+    const MAX_SIDE = 200; // the image is scaled to fit 200 x 200 and every pixel of that grid is read
     function setStatus(text, isError) {
       const el = document.getElementById('global-status');
       if (el) { el.textContent = text; el.className = isError ? 'ide-status ide-error' : 'ide-status'; }
     }
-
-    let peImg = null;
-    document.getElementById('pe-drop').addEventListener('click', () => document.getElementById('pe-file').click());
-    document.getElementById('pe-drop').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); document.getElementById('pe-file').click(); } });
-    document.getElementById('pe-file').addEventListener('change', e => {
-      const f = e.target.files[0];
-      if (!f) return;
-      if (f.size > MAX_FILE_SIZE) {
-        setStatus('File too large (max 10 MB)', true);
-        return;
-      }
-      const r = new FileReader();
-      r.onload = evt => {
-        const img = new Image();
-        img.onload = () => { peImg = img; extractPalette(); };
-        img.onerror = () => { setStatus('Invalid image file', true); };
-        img.src = evt.target.result;
-      };
-      r.onerror = () => { setStatus('Failed to read file', true); };
-      r.readAsDataURL(f);
-    });
-    document.getElementById('pe-count').addEventListener('input', extractPalette);
-    function extractPalette() {
-      if (!peImg) return;
-      const count = parseInt(document.getElementById('pe-count').value);
-      const cvs = document.createElement('canvas');
-      cvs.width = 60; cvs.height = 60;
-      const ctx = cvs.getContext('2d');
-      ctx.drawImage(peImg, 0, 0, 60, 60);
-      const d = ctx.getImageData(0, 0, 60, 60).data;
-      const step = Math.floor(d.length / 4 / count);
-      const colors = [];
-      for (let i = 0; i < count; i++) {
-        const idx = i * step * 4;
-        colors.push('#' + ((1<<24)+(d[idx]<<16)+(d[idx+1]<<8)+d[idx+2]).toString(16).slice(1));
-      }
-      const container = document.getElementById('pe-swatches');
-      container.innerHTML = '';
-      colors.forEach(hex => {
-        const s = document.createElement('div');
-        s.style.cssText = 'flex:1 1 70px;height:50px;background:' + hex + ';border-radius:6px;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;padding:2px;font-size:10px;color:#fff;text-shadow:0 1px 2px #000;font-weight:bold;';
-        s.textContent = hex; s.title = 'Click to copy'; s.role = 'button';
-        s.addEventListener('click', () => { navigator.clipboard.writeText(hex); setStatus('Copied ' + hex + '!'); });
-        container.appendChild(s);
-      });
-      setStatus('Extracted ' + count + ' colors.');
+    function ready(fn) {
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn, { once: true });
+      else fn();
     }
+    const $ = (id) => document.getElementById(id);
+
+    // UtilsEngine (colour clustering) is inlined after this script.
+    ready(function () {
+      const UE = window.UtilsEngine;
+      const drop = $('pe-drop'), file = $('pe-file'), count = $('pe-count'), countOut = $('pe-count-out');
+      const swatches = $('pe-swatches'), preview = $('pe-preview'), bar = $('pe-bar');
+      const buttons = [$('pe-copy-all'), $('pe-download-png'), $('pe-download-css')];
+      if (!UE || !drop || !file || !count || !swatches) { setStatus('The color extractor could not start. Please reload the page.', true); return; }
+
+      let pixels = null, palette = [], previewUrl = null, baseName = 'image', timer = 0;
+
+      drop.addEventListener('click', () => file.click());
+      drop.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); file.click(); } });
+      file.addEventListener('change', () => { if (file.files && file.files[0]) loadFile(file.files[0]); file.value = ''; });
+
+      // Drag and drop. Without preventDefault the browser opens the dropped file instead of this page.
+      const hasFiles = (e) => !!(e.dataTransfer && Array.prototype.indexOf.call(e.dataTransfer.types || [], 'Files') !== -1);
+      ['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (e) => {
+        if (!hasFiles(e)) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'copy';
+        drop.classList.add('is-dragover');
+      }));
+      ['dragleave', 'dragend'].forEach((t) => drop.addEventListener(t, () => drop.classList.remove('is-dragover')));
+      drop.addEventListener('drop', (e) => {
+        e.preventDefault();
+        drop.classList.remove('is-dragover');
+        const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) loadFile(f);
+      });
+      // A file dropped just outside the box should not replace the page either; use it as well.
+      window.addEventListener('dragover', (e) => { if (hasFiles(e)) e.preventDefault(); });
+      window.addEventListener('drop', (e) => {
+        if (!hasFiles(e)) return;
+        e.preventDefault();
+        if (drop.contains(e.target)) return;
+        const f = e.dataTransfer.files && e.dataTransfer.files[0];
+        if (f) loadFile(f);
+      });
+      document.addEventListener('paste', (e) => {
+        const files = e.clipboardData && e.clipboardData.files;
+        const f = files && Array.prototype.find.call(files, (x) => /^image\//.test(x.type));
+        if (f) { e.preventDefault(); loadFile(f); }
+      });
+
+      function loadFile(f) {
+        if (f.type && !/^image\//.test(f.type)) { setStatus('That file is not an image. Choose a JPG, PNG, WebP or GIF file.', true); return; }
+        if (f.size > MAX_FILE_SIZE) { setStatus('File too large (max 10 MB)', true); return; }
+        setStatus('Reading image...');
+        const url = URL.createObjectURL(f);
+        const img = new Image();
+        img.onload = () => {
+          baseName = String(f.name || 'image').replace(/\.[^.]+$/, '').replace(/[^\w.-]+/g, '-').slice(0, 60) || 'image';
+          if (previewUrl) URL.revokeObjectURL(previewUrl);
+          previewUrl = url;
+          if (preview) { preview.src = url; preview.alt = 'Preview of ' + (f.name || 'your image'); preview.hidden = false; }
+          readPixels(img);
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); setStatus('Could not open this image. Try a JPG, PNG, WebP or GIF file.', true); };
+        img.src = url;
+      }
+
+      function readPixels(img) {
+        const w0 = img.naturalWidth || img.width || 300, h0 = img.naturalHeight || img.height || 150;
+        const scale = Math.min(1, MAX_SIDE / Math.max(w0, h0));
+        const w = Math.max(1, Math.round(w0 * scale)), h = Math.max(1, Math.round(h0 * scale));
+        const cvs = document.createElement('canvas');
+        cvs.width = w; cvs.height = h;
+        const ctx = cvs.getContext('2d', { willReadFrequently: true });
+        if (!ctx) { setStatus('Your browser cannot read image pixels.', true); return; }
+        // Nearest-pixel scaling: every grid sample is a real pixel of the image, not a blend of neighbours.
+        ctx.imageSmoothingEnabled = false;
+        try {
+          ctx.drawImage(img, 0, 0, w, h);
+          pixels = ctx.getImageData(0, 0, w, h).data;
+        } catch (err) {
+          pixels = null;
+          setStatus('Could not read the pixels of this image.', true);
+          return;
+        }
+        extract();
+      }
+
+      function extract() {
+        if (!pixels) return;
+        const k = parseInt(count.value, 10) || 6;
+        setStatus('Finding the main colors...');
+        clearTimeout(timer);
+        timer = setTimeout(() => { // lets the status paint before the clustering runs
+          palette = UE.extractPalette(pixels, k);
+          render(k);
+        }, 30);
+      }
+
+      const pct = (share) => { const p = share * 100; return p < 0.1 ? '<0.1%' : p < 10 ? p.toFixed(1) + '%' : Math.round(p) + '%'; };
+
+      function render(asked) {
+        swatches.textContent = '';
+        if (bar) bar.textContent = '';
+        if (!palette.length) {
+          const p = document.createElement('p');
+          p.className = 'pe-empty';
+          p.textContent = 'No colors found: the image may be fully transparent.';
+          swatches.appendChild(p);
+          if (bar) bar.hidden = true;
+          buttons.forEach((b) => { if (b) b.disabled = true; });
+          setStatus('No visible pixels in this image.', true);
+          return;
+        }
+        palette.forEach((c) => {
+          const hex = c.hex.toUpperCase();
+          if (bar) {
+            const seg = document.createElement('span');
+            seg.style.background = c.hex;
+            seg.style.flexGrow = String(c.count);
+            bar.appendChild(seg);
+          }
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'pe-swatch';
+          b.style.background = c.hex;
+          b.style.color = UE.textColorFor(c.r, c.g, c.b);
+          b.setAttribute('aria-label', 'Copy ' + hex + ', ' + pct(c.share) + ' of the image');
+          b.title = 'Click to copy ' + hex;
+          const name = document.createElement('span');
+          name.className = 'pe-hex';
+          name.textContent = hex;
+          const meta = document.createElement('span');
+          meta.className = 'pe-meta';
+          meta.textContent = 'rgb(' + c.r + ', ' + c.g + ', ' + c.b + ') · ' + pct(c.share);
+          b.append(name, meta);
+          b.addEventListener('click', () => copyText(hex, 'Copied ' + hex));
+          swatches.appendChild(b);
+        });
+        if (bar) bar.hidden = false;
+        buttons.forEach((b) => { if (b) b.disabled = false; });
+        setStatus(palette.length < asked
+          ? 'Found ' + palette.length + (palette.length === 1 ? ' distinct color' : ' distinct colors') + ' (fewer than ' + asked + ' in this image).'
+          : 'Extracted ' + palette.length + ' colors, largest area first. Click one to copy it.');
+      }
+
+      function copyText(text, done) {
+        const fallback = () => {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.cssText = 'position:fixed;left:-9999px;top:0';
+          document.body.appendChild(ta);
+          ta.select();
+          let ok = false;
+          try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+          ta.remove();
+          setStatus(ok ? done : 'Copy is blocked here. The code is ' + text, !ok);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => setStatus(done), fallback);
+        else fallback();
+      }
+
+      function download(blob, name) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = name;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        setStatus('Saved ' + name);
+      }
+
+      $('pe-copy-all')?.addEventListener('click', () => {
+        if (palette.length) copyText(palette.map((c) => c.hex.toUpperCase()).join('\n'), 'Copied ' + palette.length + ' hex codes');
+      });
+      $('pe-download-css')?.addEventListener('click', () => {
+        if (!palette.length) return;
+        const lines = palette.map((c, i) => '  --color-' + (i + 1) + ': ' + c.hex + '; /* rgb(' + c.r + ', ' + c.g + ', ' + c.b + '), ' + pct(c.share) + ' */');
+        download(new Blob([':root {\n' + lines.join('\n') + '\n}\n'], { type: 'text/css' }), baseName + '-palette.css');
+      });
+      $('pe-download-png')?.addEventListener('click', () => {
+        if (!palette.length) return;
+        const colW = 160, swatchH = 160, labelH = 56;
+        const cvs = document.createElement('canvas');
+        cvs.width = colW * palette.length;
+        cvs.height = swatchH + labelH;
+        const ctx = cvs.getContext('2d');
+        if (!ctx) return;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, cvs.width, cvs.height);
+        palette.forEach((c, i) => {
+          ctx.fillStyle = c.hex;
+          ctx.fillRect(i * colW, 0, colW, swatchH);
+          ctx.fillStyle = '#1e1e1e';
+          ctx.font = 'bold 18px monospace';
+          ctx.fillText(c.hex.toUpperCase(), i * colW + 12, swatchH + 26);
+          ctx.font = '14px monospace';
+          ctx.fillText(pct(c.share), i * colW + 12, swatchH + 46);
+        });
+        cvs.toBlob((blob) => { if (blob) download(blob, baseName + '-palette.png'); else setStatus('Could not create the PNG.', true); }, 'image/png');
+      });
+
+      count.addEventListener('input', () => {
+        if (countOut) countOut.textContent = count.value;
+        extract();
+      });
+      if (countOut) countOut.textContent = count.value;
+    });
   })();
   </script>
 <script data-inline="js/app.js">
@@ -2805,6 +3022,264 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     boot();
   }
 })();
+</script>
+<script data-inline="js/utils-engine.js">
+/*
+ * UtilsEngine: shared logic for the utility pages (pages/tools/utilities/*).
+ * Source file only; `node scripts/build.js --only=<pages>` inlines it into each page.
+ * Pure functions are unit-tested in tests/utils-engine.test.js.
+ */
+(function (window) {
+  "use strict";
+
+  function isNum(n) { return typeof n === "number" && isFinite(n); }
+  function digitsOnly(val) { return String(val == null ? "" : val).replace(/\D/g, ""); }
+
+  /* -------------------------------------------------------------- luhn check */
+
+  // Luhn total: from the right, every second digit is doubled (minus 9 when over 9), then all are added.
+  function luhnSum(val) {
+    var s = digitsOnly(val), sum = 0, dbl = false;
+    for (var i = s.length - 1; i >= 0; i--) {
+      var d = s.charCodeAt(i) - 48;
+      if (dbl) { d *= 2; if (d > 9) d -= 9; }
+      sum += d;
+      dbl = !dbl;
+    }
+    return sum;
+  }
+
+  // True when the digits pass the Luhn (mod 10) checksum. Spaces, dashes and letters are ignored.
+  function luhnCheck(val) {
+    var s = digitsOnly(val);
+    return s.length >= 2 && luhnSum(s) % 10 === 0;
+  }
+
+  // The digit to append to `partial` so the whole number passes; -1 when there are no digits.
+  function luhnCheckDigit(partial) {
+    var s = digitsOnly(partial);
+    if (!s) return -1;
+    var sum = 0, dbl = true;
+    for (var i = s.length - 1; i >= 0; i--) {
+      var d = s.charCodeAt(i) - 48;
+      if (dbl) { d *= 2; if (d > 9) d -= 9; }
+      sum += d;
+      dbl = !dbl;
+    }
+    return (10 - (sum % 10)) % 10;
+  }
+
+  function between(s, len, lo, hi) { var p = Number(s.slice(0, len)); return s.length >= len && p >= lo && p <= hi; }
+
+  // Card network guessed from the first digits (issuer identification number). First match wins.
+  var NETWORKS = [
+    { name: "American Express", lengths: [15], test: function (s) { return /^3[47]/.test(s); } },
+    { name: "RuPay", lengths: [16], test: function (s) {
+      return between(s, 6, 508500, 508999) || between(s, 6, 606985, 607984) || between(s, 6, 608001, 608500) ||
+        between(s, 6, 652150, 653149) || between(s, 6, 817200, 820199);
+    } },
+    { name: "Visa", lengths: [13, 16, 19], test: function (s) { return /^4/.test(s); } },
+    { name: "Mastercard", lengths: [16], test: function (s) { return between(s, 2, 51, 55) || between(s, 4, 2221, 2720); } },
+    { name: "Mir", lengths: [16, 17, 18, 19], test: function (s) { return between(s, 4, 2200, 2204); } },
+    { name: "Discover", lengths: [16, 17, 18, 19], test: function (s) { return /^(6011|64[4-9]|65)/.test(s); } },
+    { name: "JCB", lengths: [16, 17, 18, 19], test: function (s) { return between(s, 4, 3528, 3589); } },
+    { name: "Diners Club", lengths: [14, 15, 16, 17, 18, 19], test: function (s) { return /^(30[0-5]|309|36|3[89])/.test(s); } },
+    { name: "UnionPay", lengths: [16, 17, 18, 19], test: function (s) { return /^62/.test(s); } },
+    { name: "Maestro", lengths: [12, 13, 14, 15, 16, 17, 18, 19], test: function (s) { return /^(5018|5020|5038|5893|6304|6759|676[1-3])/.test(s); } }
+  ];
+  function cardNetwork(val) {
+    var s = digitsOnly(val);
+    for (var i = 0; i < NETWORKS.length; i++) if (s && NETWORKS[i].test(s)) return NETWORKS[i];
+    return null;
+  }
+  function listLengths(a) { return a.length > 2 ? a.slice(0, -1).join(", ") + " or " + a[a.length - 1] : a.join(" or "); }
+
+  // Plain-English result for the Luhn checker page.
+  function describeNumber(input) {
+    var digits = digitsOnly(input);
+    var out = { digits: digits, length: digits.length, valid: false, network: "", kind: "", checkDigit: -1, summary: "", details: [] };
+    if (!digits) { out.summary = "Type or paste a number to check it."; return out; }
+    if (digits.length < 2) { out.summary = "Too short: enter at least 2 digits."; return out; }
+    out.valid = luhnCheck(digits);
+    out.sum = luhnSum(digits);
+    out.checkDigit = luhnCheckDigit(digits.slice(0, -1));
+    var last = Number(digits.charAt(digits.length - 1));
+    if (/[^\d\s\-]/.test(String(input))) out.details.push("Letters and symbols were ignored; only the digits were checked.");
+    out.summary = out.valid
+      ? "Valid: the number passes the Luhn check."
+      : "Not valid: the number fails the Luhn check.";
+    out.details.push(out.valid
+      ? "The last digit (" + last + ") is the correct check digit for the digits before it."
+      : "If the other digits are right, the last digit should be " + out.checkDigit + ", not " + last + ".");
+    var net = cardNetwork(digits);
+    var lengthNote = net ? net.name + " numbers have " + listLengths(net.lengths) + " digits, and this one has " + digits.length + "." : "";
+    if (net && net.lengths.indexOf(digits.length) !== -1) {
+      out.network = net.name;
+      out.kind = "card";
+      out.details.push("Looks like " + (/^[AEIOU]/.test(net.name) ? "an " : "a ") + net.name + " card number (guessed from the first digits).");
+    } else if (digits.length === 15) {
+      out.kind = "imei";
+      out.details.push("15 digits: this could be an IMEI, the serial number of a mobile phone (dial *#06# to see yours)." +
+        (net ? " It also starts like a " + net.name + " card, but " + lengthNote : ""));
+    } else if (net) {
+      out.network = net.name;
+      out.kind = "card";
+      out.details.push("Starts like " + (/^[AEIOU]/.test(net.name) ? "an " : "a ") + net.name + " card number, but " + lengthNote);
+    } else if (digits.length >= 12 && digits.length <= 19) {
+      out.kind = "card";
+      out.details.push("The length fits a payment card (12 to 19 digits), but the first digits do not match a well-known card network.");
+    }
+    if (out.valid && out.kind === "card") out.details.push("A pass only means the digits have no typing mistake. It does not show that the card exists or can be charged.");
+    return out;
+  }
+
+  /* --------------------------------------------------------- palette extraction */
+
+  function srgbToLinear(c) { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+  function labF(t) { return t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116; }
+  // sRGB (0-255) to CIE L*a*b* (D65), where distances match how different colours look.
+  function rgbToLab(r, g, b) {
+    var R = srgbToLinear(r), G = srgbToLinear(g), B = srgbToLinear(b);
+    var x = labF((R * 0.4124564 + G * 0.3575761 + B * 0.1804375) / 0.95047);
+    var y = labF(R * 0.2126729 + G * 0.7151522 + B * 0.0721750);
+    var z = labF((R * 0.0193339 + G * 0.1191920 + B * 0.9503041) / 1.08883);
+    return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+  }
+  function rgbToHex(r, g, b) {
+    return "#" + [r, g, b].map(function (v) { var h = Math.max(0, Math.min(255, Math.round(v))).toString(16); return h.length < 2 ? "0" + h : h; }).join("");
+  }
+  // Black or white text, whichever reads better on the colour.
+  function textColorFor(r, g, b) {
+    var L = 0.2126 * srgbToLinear(r) + 0.7152 * srgbToLinear(g) + 0.0722 * srgbToLinear(b);
+    return L > 0.179 ? "#000000" : "#ffffff";
+  }
+  function seededRandom(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function dist2(a, b) { var d0 = a[0] - b[0], d1 = a[1] - b[1], d2 = a[2] - b[2]; return d0 * d0 + d1 * d1 + d2 * d2; }
+
+  // Dominant colours of RGBA pixel data (every pixel of a 2D grid, e.g. a scaled-down canvas).
+  // Pixels are binned (5 bits per channel, keeping each bin's true average), then grouped with
+  // weighted k-means++ in Lab space. Returns up to k colours sorted by how much of the image they cover.
+  function extractPalette(data, k, opts) {
+    opts = opts || {};
+    k = Math.max(1, Math.min(32, Math.floor(k) || 6));
+    var minAlpha = isNum(opts.minAlpha) ? opts.minAlpha : 125;
+    var count = new Uint32Array(32768), sr = new Float64Array(32768), sg = new Float64Array(32768), sb = new Float64Array(32768);
+    var total = 0, i, j;
+    for (i = 0; i + 3 < data.length; i += 4) {
+      if (data[i + 3] < minAlpha) continue;
+      var r = data[i], g = data[i + 1], b = data[i + 2], key = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+      count[key]++; sr[key] += r; sg[key] += g; sb[key] += b; total++;
+    }
+    if (!total) return [];
+    var pts = [];
+    for (i = 0; i < 32768; i++) {
+      if (!count[i]) continue;
+      var c = count[i], pr = sr[i] / c, pg = sg[i] / c, pb = sb[i] / c;
+      pts.push({ w: c, rgb: [pr, pg, pb], lab: rgbToLab(pr, pg, pb), d: Infinity, cl: -1 });
+    }
+    // k-means++ seeding (deterministic): heaviest bin first, then far-away bins weighted by pixel count.
+    var rnd = seededRandom(opts.seed == null ? 12345 : opts.seed);
+    var centers = [], heaviest = pts[0];
+    for (i = 1; i < pts.length; i++) if (pts[i].w > heaviest.w) heaviest = pts[i];
+    centers.push(heaviest.lab.slice());
+    while (centers.length < Math.min(k, pts.length)) {
+      var sum = 0, newest = centers[centers.length - 1];
+      for (i = 0; i < pts.length; i++) {
+        var dd = dist2(pts[i].lab, newest);
+        if (dd < pts[i].d) pts[i].d = dd;
+        sum += pts[i].w * pts[i].d;
+      }
+      if (sum <= 1e-9) break; // fewer distinct colours than requested
+      var target = rnd() * sum, acc = 0, pick = pts[pts.length - 1];
+      for (i = 0; i < pts.length; i++) { acc += pts[i].w * pts[i].d; if (acc >= target && pts[i].d > 0) { pick = pts[i]; break; } }
+      centers.push(pick.lab.slice());
+    }
+    // Lloyd iterations
+    var K = centers.length, maxIter = opts.maxIterations || 30;
+    for (var iter = 0; iter < maxIter; iter++) {
+      var changed = false, acc3 = [];
+      for (j = 0; j < K; j++) acc3.push([0, 0, 0, 0]);
+      for (i = 0; i < pts.length; i++) {
+        var best = 0, bestD = Infinity;
+        for (j = 0; j < K; j++) { var dj = dist2(pts[i].lab, centers[j]); if (dj < bestD) { bestD = dj; best = j; } }
+        if (pts[i].cl !== best) { pts[i].cl = best; changed = true; }
+        pts[i].d = bestD;
+        var a3 = acc3[best], w = pts[i].w;
+        a3[0] += pts[i].lab[0] * w; a3[1] += pts[i].lab[1] * w; a3[2] += pts[i].lab[2] * w; a3[3] += w;
+      }
+      for (j = 0; j < K; j++) {
+        if (acc3[j][3] > 0) { centers[j] = [acc3[j][0] / acc3[j][3], acc3[j][1] / acc3[j][3], acc3[j][2] / acc3[j][3]]; continue; }
+        // empty cluster: restart it on the point that is worst served
+        var worst = null;
+        for (i = 0; i < pts.length; i++) if (!worst || pts[i].w * pts[i].d > worst.w * worst.d) worst = pts[i];
+        if (worst && worst.d > 0) { centers[j] = worst.lab.slice(); worst.d = 0; changed = true; }
+      }
+      if (!changed) break;
+    }
+    // Final colours: the pixel-weighted average RGB of each cluster.
+    var groups = [];
+    for (j = 0; j < K; j++) groups.push({ w: 0, r: 0, g: 0, b: 0 });
+    for (i = 0; i < pts.length; i++) {
+      var gr = groups[pts[i].cl < 0 ? 0 : pts[i].cl];
+      gr.w += pts[i].w; gr.r += pts[i].rgb[0] * pts[i].w; gr.g += pts[i].rgb[1] * pts[i].w; gr.b += pts[i].rgb[2] * pts[i].w;
+    }
+    var out = [];
+    groups.forEach(function (gp) {
+      if (!gp.w) return;
+      var R = Math.round(gp.r / gp.w), G = Math.round(gp.g / gp.w), B = Math.round(gp.b / gp.w);
+      out.push({ r: R, g: G, b: B, hex: rgbToHex(R, G, B), count: gp.w, share: gp.w / total });
+    });
+    out.sort(function (a, b) { return b.count - a.count; });
+    return out;
+  }
+
+  /* ---------------------------------------------------------------- bubble level */
+
+  // Device orientation (beta, gamma in degrees) to a spirit-level reading on screen.
+  // The bubble floats to the HIGHER side, like a real level. screenAngle is screen.orientation.angle
+  // (0, 90, 180, 270): the page rotates with the phone, so the tilt is turned into screen directions.
+  // Returns lr (> 0: right side lower), fb (> 0: top edge higher), and dx, dy: the bubble offset as a
+  // fraction of the vial radius in CSS directions (x right, y down), clamped to the vial.
+  function levelReading(beta, gamma, screenAngle, opts) {
+    if (!isNum(beta) || !isNum(gamma)) return null;
+    opts = opts || {};
+    var range = opts.range > 0 ? opts.range : 10;
+    var tol = isNum(opts.tolerance) ? opts.tolerance : 0.5;
+    var th = (isNum(screenAngle) ? screenAngle : 0) * Math.PI / 180;
+    var ux = -gamma, uy = beta; // uphill direction in device axes (x to the right edge, y to the top edge)
+    var sx = ux * Math.cos(th) - uy * Math.sin(th);
+    var sy = ux * Math.sin(th) + uy * Math.cos(th);
+    var dx = sx / range, dy = -sy / range, len = Math.sqrt(dx * dx + dy * dy);
+    if (len > 1) { dx /= len; dy /= len; }
+    var lr = -sx, fb = sy;
+    return {
+      lr: lr === 0 ? 0 : lr, fb: fb === 0 ? 0 : fb, dx: dx === 0 ? 0 : dx, dy: dy === 0 ? 0 : dy,
+      level: Math.abs(lr) <= tol && Math.abs(fb) <= tol,
+      flat: Math.abs(beta) <= 45 && Math.abs(gamma) <= 45
+    };
+  }
+
+  window.UtilsEngine = {
+    luhnCheck: luhnCheck,
+    luhnSum: luhnSum,
+    luhnCheckDigit: luhnCheckDigit,
+    cardNetwork: cardNetwork,
+    describeNumber: describeNumber,
+    rgbToLab: rgbToLab,
+    rgbToHex: rgbToHex,
+    textColorFor: textColorFor,
+    extractPalette: extractPalette,
+    levelReading: levelReading
+  };
+})(window);
 </script>
 </body>
 </html>

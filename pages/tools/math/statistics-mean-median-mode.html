@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Enter a comma or space separated list of numbers to calculate the mean, median and mode, with mode frequency and the count of values.">
+  <meta name="description" content="Find the mean (average), median and mode of a list of numbers. Paste numbers separated by commas or spaces to see results and mode frequency as you type. Free.">
   <meta name="robots" content="index,follow">
-  <title>Statistics Mean Median Mode | BlueTEXT.in</title>
+  <title>Mean, Median and Mode Calculator – Find the Average | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/math/statistics-mean-median-mode">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Statistics Mean Median Mode">
-  <meta property="og:description" content="Enter a comma or space separated list of numbers to calculate the mean, median and mode, with mode frequency and the count of values.">
+  <meta property="og:title" content="Mean, Median and Mode Calculator – Find the Average">
+  <meta property="og:description" content="Find the mean (average), median and mode of a list of numbers. Paste numbers separated by commas or spaces to see results and mode frequency as you type. Free.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/math/statistics-mean-median-mode">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Statistics Mean Median Mode">
-  <meta name="twitter:description" content="Enter a comma or space separated list of numbers to calculate the mean, median and mode, with mode frequency and the count of values.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Statistics Mean Median Mode","description":"Enter a comma or space separated list of numbers to calculate the mean, median and mode, with mode frequency and the count of values.","url":"https://www.bluetext.in/pages/tools/math/statistics-mean-median-mode","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="Mean, Median and Mode Calculator – Find the Average">
+  <meta name="twitter:description" content="Find the mean (average), median and mode of a list of numbers. Paste numbers separated by commas or spaces to see results and mode frequency as you type. Free.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Mean, Median and Mode Calculator","description":"Find the mean (average), median and mode of a list of numbers. Paste numbers separated by commas or spaces to see results and mode frequency as you type. Free.","url":"https://www.bluetext.in/pages/tools/math/statistics-mean-median-mode","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the difference between mean, median and mode?","acceptedAnswer":{"@type":"Answer","text":"The mean is the average: add all the numbers and divide by how many there are. The median is the middle value when the numbers are sorted. The mode is the value that appears most often."}},{"@type":"Question","name":"How is the median found for an even number of values?","acceptedAnswer":{"@type":"Answer","text":"It is the average of the two middle values. For 1, 3, 5, 7 the median is (3 + 5) ÷ 2 = 4."}},{"@type":"Question","name":"What if two numbers appear equally often?","acceptedAnswer":{"@type":"Answer","text":"All tied values are shown as modes, with how many times each appears. If every number appears only once, the calculator says there is no mode."}},{"@type":"Question","name":"What are the mean, median and mode of 1, 2, 2, 3, 4, 4, 4, 5?","acceptedAnswer":{"@type":"Answer","text":"The mean is 3.125, the median is 3.5 and the mode is 4, which appears 3 times."}},{"@type":"Question","name":"How should I enter the numbers?","acceptedAnswer":{"@type":"Answer","text":"Separate them with commas, spaces, semicolons or line breaks, or paste a column from a spreadsheet. Decimals (with a dot), negative numbers and values like 2.5e3 work. Extra separators and blank lines are ignored, and any entry that is not a number, such as \"abc\", is listed as ignored instead of being counted."}},{"@type":"Question","name":"Can I use a comma as the decimal separator?","acceptedAnswer":{"@type":"Answer","text":"No. A comma always separates two numbers, so 3,5 is read as 3 and 5. Write decimals with a dot, like 3.5, and leave out thousands separators."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
   .ide-container { display:flex;flex-direction:column;gap:1.5rem;background:#1e1e1e;color:#d4d4d4;border-radius:12px;padding:1.5rem;font-family:'Fira Code',monospace,Consolas,Courier;border:1px solid #333;box-shadow:0 10px 30px rgba(0,0,0,.3); }
@@ -1746,6 +1754,17 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .ide-status { font-size:.8rem;color:#98c379; }
   .ide-error { color:#e06c75; }
   .drop-zone { border:2px dashed #4b4e52;border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:#1e1e1e;transition:border-color .2s; }
+  .ide-lead { margin:-1rem 0 0;color:#abb2bf;font-size:.95rem;line-height:1.6; }
+  .ide-body > * { min-width:0; }
+  select.ide-input { max-width:100%; }
+  .ide-btn { min-height:44px; }
+  .st-row { display:flex;justify-content:space-between;gap:1rem;padding:.35rem 0;border-bottom:1px solid #333; }
+  .st-row span { color:#abb2bf; }
+  .st-row b { font-weight:600;text-align:right;word-break:break-word; }
+  .st-big { font-size:1.15rem; }
+  .st-muted { color:#abb2bf; }
+  .st-warn { color:#e5c07b;font-size:.85rem;margin-bottom:.6rem;word-break:break-word; }
+  .st-sorted { color:#9cdcfe;font-size:.8rem;margin-top:.6rem;word-break:break-word; }
 </style>
 </head>
 <body>
@@ -1862,7 +1881,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1977,19 +1996,33 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <h1 class="ide-title">Statistics Mean Median Mode</h1>
+        <h1 class="ide-title">Mean, Median and Mode Calculator</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
+      <p class="ide-lead">Type or paste a list of numbers separated by commas, spaces, semicolons or new lines. The mean, median and mode calculator shows the average, the middle value, the most common value, the range and how many numbers you entered. Anything that is not a number is listed and left out.</p>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Dataset Input</div>
       <textarea id="stats-input" aria-label="Dataset numbers" class="ide-input" rows="8" placeholder="1, 2, 2, 3, 4, 4, 4, 5"></textarea>
+      <div class="ide-control-group">
+        <button type="button" id="stats-example" class="ide-btn">Load example</button>
+        <button type="button" id="stats-clear" class="ide-btn">Clear</button>
+      </div>
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">Mean · Median · Mode</div>
       <div id="stats-output" aria-live="polite" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 180px;"></div>
     </div></div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>What is the difference between mean, median and mode?</summary><p>The mean is the average: add all the numbers and divide by how many there are. The median is the middle value when the numbers are sorted. The mode is the value that appears most often.</p></details>
+      <details><summary>How is the median found for an even number of values?</summary><p>It is the average of the two middle values. For 1, 3, 5, 7 the median is (3 + 5) ÷ 2 = 4.</p></details>
+      <details><summary>What if two numbers appear equally often?</summary><p>All tied values are shown as modes, with how many times each appears. If every number appears only once, the calculator says there is no mode.</p></details>
+      <details><summary>What are the mean, median and mode of 1, 2, 2, 3, 4, 4, 4, 5?</summary><p>The mean is 3.125, the median is 3.5 and the mode is 4, which appears 3 times.</p></details>
+      <details><summary>How should I enter the numbers?</summary><p>Separate them with commas, spaces, semicolons or line breaks, or paste a column from a spreadsheet. Decimals (with a dot), negative numbers and values like 2.5e3 work. Extra separators and blank lines are ignored, and any entry that is not a number, such as "abc", is listed as ignored instead of being counted.</p></details>
+      <details><summary>Can I use a comma as the decimal separator?</summary><p>No. A comma always separates two numbers, so 3,5 is read as 3 and 5. Write decimals with a dot, like 3.5, and leave out thousands separators.</p></details>
+    </section>
   </main>
   <div id="footer-component"><!-- FOOTER_START -->
 <!-- =========================================================================
@@ -2041,36 +2074,117 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
 </footer>
 <!-- FOOTER_END --></div>
   
+  <script id="stats-logic">
+  /* Pure statistics helpers (no DOM). The same code is used by the standard deviation
+     calculator and is tested in tests/math-tools.test.js. */
+  window.BTStats = (function () {
+    "use strict";
+    var NUM = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
+    // Split on commas, semicolons and any whitespace (spaces, tabs, line breaks); empty pieces are skipped.
+    function parseNumbers(text) {
+      var tokens = String(text == null ? "" : text).replace(/\u2212/g, "-").split(/[\s,;\uff0c\uff1b]+/);
+      var values = [], invalid = [];
+      for (var i = 0; i < tokens.length; i++) {
+        var t = tokens[i];
+        if (!t) continue;
+        var v = NUM.test(t) ? Number(t) : NaN;
+        if (isFinite(v)) values.push(v); else invalid.push(t);
+      }
+      return { values: values, invalid: invalid };
+    }
+    // Neumaier compensated summation: 0.1 + 0.2 + 0.3 stays 0.6.
+    function sum(values) {
+      var s = 0, c = 0;
+      for (var i = 0; i < values.length; i++) {
+        var v = values[i], t = s + v;
+        c += Math.abs(s) >= Math.abs(v) ? (s - t) + v : (v - t) + s;
+        s = t;
+      }
+      return s + c;
+    }
+    function describe(values) {
+      var n = values ? values.length : 0;
+      if (!n) return null;
+      var sorted = values.slice().sort(function (a, b) { return a - b; });
+      var total = sum(values), mean = total / n, mid = n >> 1;
+      var median = n % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+      var counts = new Map(), maxFreq = 0;
+      sorted.forEach(function (v) { var c = (counts.get(v) || 0) + 1; counts.set(v, c); if (c > maxFreq) maxFreq = c; });
+      var modes = [];
+      if (maxFreq > 1) counts.forEach(function (c, v) { if (c === maxFreq) modes.push(v); });
+      var sq = sum(values.map(function (v) { var d = v - mean; return d * d; }));
+      return {
+        count: n, sum: total, mean: mean, median: median,
+        min: sorted[0], max: sorted[n - 1], range: sorted[n - 1] - sorted[0],
+        modes: modes, modeFrequency: maxFreq, distinct: counts.size,
+        populationVariance: sq / n, sampleVariance: n > 1 ? sq / (n - 1) : NaN,
+        populationSD: Math.sqrt(sq / n), sampleSD: n > 1 ? Math.sqrt(sq / (n - 1)) : NaN,
+        standardError: n > 1 ? Math.sqrt(sq / (n - 1)) / Math.sqrt(n) : NaN,
+        sorted: sorted
+      };
+    }
+    // 12 significant digits hides binary rounding noise such as 0.30000000000000004.
+    function format(x) {
+      if (typeof x !== "number" || !isFinite(x)) return "\u2013";
+      return x === 0 ? "0" : String(parseFloat(x.toPrecision(12)));
+    }
+    return { parseNumbers: parseNumbers, sum: sum, describe: describe, format: format };
+  })();
+  </script>
   <script>
   (function(){
     "use strict";
+    var input = document.getElementById('stats-input');
+    var out = document.getElementById('stats-output');
+    var S = window.BTStats;
+    if (!input || !out || !S) return;
     function setStatus(text, isError) {
-      const el = document.getElementById('global-status');
+      var el = document.getElementById('global-status');
       if (el) { el.textContent = text; el.className = isError ? 'ide-status ide-error' : 'ide-status'; }
     }
-    
-    document.getElementById('stats-input').addEventListener('input', function() {
-      const vals = this.value.split(/[,\s]+/).map(Number).filter((n, _, a) => !isNaN(n) && a.length);
-      if (!vals.length) {
-        document.getElementById('stats-output').innerHTML = '';
-        setStatus('Enter numbers to calculate');
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
+    }
+    function row(label, value, color, big) {
+      return '<div class="st-row' + (big ? ' st-big' : '') + '"><span>' + label + '</span><b style="color:' + color + '">' + value + '</b></div>';
+    }
+    function render() {
+      var parsed = S.parseNumbers(input.value);
+      var d = S.describe(parsed.values);
+      var warn = '';
+      if (parsed.invalid.length) {
+        var shown = parsed.invalid.slice(0, 10).map(function (t) { return '"' + esc(t.length > 24 ? t.slice(0, 24) + '…' : t) + '"'; }).join(', ');
+        warn = '<div class="st-warn">Ignored ' + parsed.invalid.length + (parsed.invalid.length === 1 ? ' entry that is' : ' entries that are') +
+          ' not a number: ' + shown + (parsed.invalid.length > 10 ? ', …' : '') + '</div>';
+      }
+      if (!d) {
+        out.innerHTML = warn + '<div class="st-muted">Enter numbers to see the mean, median and mode.</div>';
+        setStatus(parsed.invalid.length ? 'No numbers found' : 'Ready', parsed.invalid.length > 0);
         return;
       }
-      const mean = vals.reduce((a,b) => a+b, 0) / vals.length;
-      const sorted = [...vals].sort((a,b) => a-b);
-      const n = vals.length;
-      const median = n%2===0 ? (sorted[n/2-1]+sorted[n/2])/2 : sorted[Math.floor(n/2)];
-      const freq = {};
-      vals.forEach(v => freq[v] = (freq[v]||0)+1);
-      const maxFreq = Math.max(...Object.values(freq));
-      const modes = Object.keys(freq).filter(k => freq[k]===maxFreq).map(Number);
-      document.getElementById('stats-output').innerHTML =
-        '<div style="margin:0.5rem 0;font-size:1.2rem"><b style="color:#61afef">Mean:</b> ' + Number(mean.toPrecision(8)) + '</div>' +
-        '<div style="margin:0.5rem 0;font-size:1.2rem"><b style="color:#98c379">Median:</b> ' + median + '</div>' +
-        '<div style="margin:0.5rem 0;font-size:1.2rem"><b style="color:#d19a66">Mode:</b> ' + modes.join(', ') + ' (freq: ' + maxFreq + ')</div>' +
-        '<div style="color:#abb2bf;font-size:0.85rem;margin-top:0.5rem">N = ' + n + '</div>';
-      setStatus('Mean=' + Number(mean.toPrecision(4)) + ' Median=' + median);
-    });
+      var mode = d.modes.length
+        ? d.modes.map(S.format).join(', ') + ' <span class="st-muted">(' + d.modeFrequency + ' times each)</span>'
+        : 'No mode <span class="st-muted">(every value appears once)</span>';
+      if (d.modes.length === 1) mode = S.format(d.modes[0]) + ' <span class="st-muted">(appears ' + d.modeFrequency + ' times)</span>';
+      var sorted = d.sorted.length <= 200 ? d.sorted.map(S.format).join(', ') : d.sorted.slice(0, 200).map(S.format).join(', ') + ', … (' + (d.count - 200) + ' more)';
+      out.innerHTML = warn +
+        row('Mean (average)', S.format(d.mean), '#61afef', true) +
+        row('Median', S.format(d.median), '#98c379', true) +
+        row('Mode', mode, '#d19a66', true) +
+        row('Count', d.count, '#9cdcfe') +
+        row('Sum', S.format(d.sum), '#9cdcfe') +
+        row('Minimum', S.format(d.min), '#9cdcfe') +
+        row('Maximum', S.format(d.max), '#9cdcfe') +
+        row('Range', S.format(d.range), '#9cdcfe') +
+        '<div class="st-sorted"><span class="st-muted">Sorted:</span> ' + sorted + '</div>';
+      setStatus('Mean ' + S.format(d.mean) + ', median ' + S.format(d.median) + ' (' + d.count + ' numbers)');
+    }
+    input.addEventListener('input', render);
+    var ex = document.getElementById('stats-example');
+    if (ex) ex.addEventListener('click', function () { input.value = '1, 2, 2, 3, 4, 4, 4, 5'; render(); input.focus(); });
+    var clr = document.getElementById('stats-clear');
+    if (clr) clr.addEventListener('click', function () { input.value = ''; render(); input.focus(); });
+    render();
   })();
   </script>
 <script data-inline="js/app.js">

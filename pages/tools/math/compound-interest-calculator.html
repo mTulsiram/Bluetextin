@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Calculate how a principal grows with compound interest given an annual rate, years and annual, semi-annual, quarterly, monthly or daily compounding.">
+  <meta name="description" content="Calculate compound interest on a lump sum with yearly, quarterly, monthly or daily compounding. See the final amount and interest earned. Free, in your browser.">
   <meta name="robots" content="index,follow">
-  <title>Compound Interest Calculator | BlueTEXT.in</title>
+  <title>Compound Interest Calculator – Future Value | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/math/compound-interest-calculator">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Compound Interest Calculator">
-  <meta property="og:description" content="Calculate how a principal grows with compound interest given an annual rate, years and annual, semi-annual, quarterly, monthly or daily compounding.">
+  <meta property="og:title" content="Compound Interest Calculator – Future Value">
+  <meta property="og:description" content="Calculate compound interest on a lump sum with yearly, quarterly, monthly or daily compounding. See the final amount and interest earned. Free, in your browser.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/math/compound-interest-calculator">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Compound Interest Calculator">
-  <meta name="twitter:description" content="Calculate how a principal grows with compound interest given an annual rate, years and annual, semi-annual, quarterly, monthly or daily compounding.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Compound Interest Calculator","description":"Calculate how a principal grows with compound interest given an annual rate, years and annual, semi-annual, quarterly, monthly or daily compounding.","url":"https://www.bluetext.in/pages/tools/math/compound-interest-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="Compound Interest Calculator – Future Value">
+  <meta name="twitter:description" content="Calculate compound interest on a lump sum with yearly, quarterly, monthly or daily compounding. See the final amount and interest earned. Free, in your browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Compound Interest Calculator","description":"Calculate compound interest on a lump sum with yearly, quarterly, monthly or daily compounding. See the final amount and interest earned. Free, in your browser.","url":"https://www.bluetext.in/pages/tools/math/compound-interest-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What formula does the compound interest calculator use?","acceptedAnswer":{"@type":"Answer","text":"It uses A = P(1 + r/n)^(nt). P is the principal, r is the annual rate as a decimal, n is how many times interest compounds each year and t is the number of years. Interest earned is A − P."}},{"@type":"Question","name":"How does compounding frequency change the result?","acceptedAnswer":{"@type":"Answer","text":"The more often interest compounds, the more you earn, because interest starts earning interest sooner. For example, 10,000 at 8% for 10 years grows to about 21,589 with yearly compounding and about 22,196 with monthly compounding."}},{"@type":"Question","name":"Can I add monthly deposits?","acceptedAnswer":{"@type":"Answer","text":"No. This calculator works out growth on a single lump sum. For a fixed amount invested every month, use the Retirement Calculator, which works like a SIP calculator."}},{"@type":"Question","name":"Can I use it for a fixed deposit (FD)?","acceptedAnswer":{"@type":"Answer","text":"Yes, for an FD that adds the interest back to the deposit. Many banks compound FD interest quarterly, so choose Quarterly. The result is before any tax on the interest."}},{"@type":"Question","name":"Is anything I enter saved or uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. The calculation runs in your browser, and nothing you enter is uploaded or stored."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
   .ide-container { display:flex;flex-direction:column;gap:1.5rem;background:#1e1e1e;color:#d4d4d4;border-radius:12px;padding:1.5rem;font-family:'Fira Code',monospace,Consolas,Courier;border:1px solid #333;box-shadow:0 10px 30px rgba(0,0,0,.3); }
@@ -1746,6 +1754,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .ide-status { font-size:.8rem;color:#98c379; }
   .ide-error { color:#e06c75; }
   .drop-zone { border:2px dashed #4b4e52;border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:#1e1e1e;transition:border-color .2s; }
+  .ide-lead { margin:-1rem 0 0;color:#abb2bf;font-size:.95rem;line-height:1.6; }
 </style>
 </head>
 <body>
@@ -1862,7 +1871,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1980,6 +1989,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         <h1 class="ide-title">Compound Interest Calculator</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
+      <p class="ide-lead">Find out how much a one-time deposit grows with compound interest. Enter the principal, annual interest rate, number of years and how often interest is added, and the compound interest calculator shows the final amount and the interest earned.</p>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Compound Interest Inputs</div>
@@ -1997,13 +2007,21 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         <option value="12">Monthly</option>
         <option value="365">Daily</option>
       </select>
-      <button id="ci-calc" class="ide-btn ide-btn-primary mt-2">Calculate</button>
+      <button id="ci-calc" class="ide-btn ide-btn-primary mt-2" style="min-height:44px">Calculate</button>
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">Results</div>
       <div id="ci-output" aria-live="polite" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 180px;"></div>
     </div></div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>What formula does the compound interest calculator use?</summary><p>It uses A = P(1 + r/n)^(nt). P is the principal, r is the annual rate as a decimal, n is how many times interest compounds each year and t is the number of years. Interest earned is A − P.</p></details>
+      <details><summary>How does compounding frequency change the result?</summary><p>The more often interest compounds, the more you earn, because interest starts earning interest sooner. For example, 10,000 at 8% for 10 years grows to about 21,589 with yearly compounding and about 22,196 with monthly compounding.</p></details>
+      <details><summary>Can I add monthly deposits?</summary><p>No. This calculator works out growth on a single lump sum. For a fixed amount invested every month, use the <a href="/pages/tools/math/retirement-planner">Retirement Calculator</a>, which works like a SIP calculator.</p></details>
+      <details><summary>Can I use it for a fixed deposit (FD)?</summary><p>Yes, for an FD that adds the interest back to the deposit. Many banks compound FD interest quarterly, so choose Quarterly. The result is before any tax on the interest.</p></details>
+      <details><summary>Is anything I enter saved or uploaded?</summary><p>No. The calculation runs in your browser, and nothing you enter is uploaded or stored.</p></details>
+    </section>
   </main>
   <div id="footer-component"><!-- FOOTER_START -->
 <!-- =========================================================================
@@ -2064,12 +2082,17 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     }
     
     document.getElementById('ci-calc').addEventListener('click', () => {
-      const P = parseFloat(document.getElementById('ci-principal').value) || 0;
-      const r = parseFloat(document.getElementById('ci-rate').value) / 100 || 0;
-      const t = parseFloat(document.getElementById('ci-years').value) || 0;
+      const out = document.getElementById('ci-output');
+      const fail = (m) => { out.innerHTML = '<div style="color:#e06c75">' + m + '</div>'; setStatus(m, true); };
+      const P = parseFloat(document.getElementById('ci-principal').value);
+      const r = parseFloat(document.getElementById('ci-rate').value) / 100;
+      const t = parseFloat(document.getElementById('ci-years').value);
       const n = parseInt(document.getElementById('ci-freq').value);
-      if (!P || !r || !t) { setStatus('Enter all fields.', true); return; }
+      if (!isFinite(P) || P <= 0) { fail('Enter a principal amount greater than 0.'); return; }
+      if (!isFinite(r) || r < 0) { fail('Enter an annual interest rate of 0% or more.'); return; }
+      if (!isFinite(t) || t <= 0) { fail('Enter a time period greater than 0 years.'); return; }
       const A = P * Math.pow(1 + r/n, n*t);
+      if (!isFinite(A)) { fail('The result is too large to calculate. Try smaller values.'); return; }
       const interest = A - P;
       document.getElementById('ci-output').innerHTML =
         '<div style="font-size:1.5rem;color:#61afef;font-weight:bold">Final Amount: ' + A.toLocaleString('en-IN', {maximumFractionDigits:2}) + '</div>' +

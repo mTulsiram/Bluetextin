@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Roll up to 10 virtual dice with 4, 6, 8, 10, 12, 20 or 100 sides in your browser and see each individual result plus the total of the roll.">
+  <meta name="description" content="Roll virtual dice online: 1 to 100 dice from D4 to D100, with modifiers and notation like 2d6+3. See every die, the total and your recent rolls. Free and fair.">
   <meta name="robots" content="index,follow">
-  <title>Dice Roll Simulator | BlueTEXT.in</title>
+  <title>Dice Roller – Roll Virtual Dice Online (D4 to D100) | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/miscellaneous/dice-roll-simulator">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Dice Roll Simulator">
-  <meta property="og:description" content="Roll up to 10 virtual dice with 4, 6, 8, 10, 12, 20 or 100 sides in your browser and see each individual result plus the total of the roll.">
+  <meta property="og:title" content="Dice Roller – Roll Virtual Dice Online (D4 to D100)">
+  <meta property="og:description" content="Roll virtual dice online: 1 to 100 dice from D4 to D100, with modifiers and notation like 2d6+3. See every die, the total and your recent rolls. Free and fair.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/miscellaneous/dice-roll-simulator">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Dice Roll Simulator">
-  <meta name="twitter:description" content="Roll up to 10 virtual dice with 4, 6, 8, 10, 12, 20 or 100 sides in your browser and see each individual result plus the total of the roll.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Dice Roll Simulator","description":"Roll up to 10 virtual dice with 4, 6, 8, 10, 12, 20 or 100 sides in your browser and see each individual result plus the total of the roll.","url":"https://www.bluetext.in/pages/tools/miscellaneous/dice-roll-simulator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="Dice Roller – Roll Virtual Dice Online (D4 to D100)">
+  <meta name="twitter:description" content="Roll virtual dice online: 1 to 100 dice from D4 to D100, with modifiers and notation like 2d6+3. See every die, the total and your recent rolls. Free and fair.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Dice Roller","description":"Roll virtual dice online: 1 to 100 dice from D4 to D100, with modifiers and notation like 2d6+3. See every die, the total and your recent rolls. Free and fair.","url":"https://www.bluetext.in/pages/tools/miscellaneous/dice-roll-simulator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is this dice roller fair?","acceptedAnswer":{"@type":"Answer","text":"Yes. Every face has exactly the same chance of coming up. Each roll uses your browser's cryptographic random number generator, and values that would favour some faces are thrown away and drawn again."}},{"@type":"Question","name":"Which dice can I roll?","acceptedAnswer":{"@type":"Answer","text":"D2 (a coin flip), D4, D6, D8, D10, D12, D20 and D100, from 1 to 100 dice at a time. With dice notation you can use any die from 2 to 1,000 sides. All dice in one roll have the same number of sides."}},{"@type":"Question","name":"How do I roll 2d6?","acceptedAnswer":{"@type":"Answer","text":"Set Number of Dice to 2, choose D6 and press Roll Dice, or type 2d6 in the dice notation box and press Enter. You see both dice and their total, which is between 2 and 12."}},{"@type":"Question","name":"Can I add a modifier, like +3?","acceptedAnswer":{"@type":"Answer","text":"Yes. Enter it in the Modifier box, or type notation such as 1d20+3 or 4d6-1. The modifier is added once to the total of all dice, and the result shows the dice sum and the final total."}},{"@type":"Question","name":"Are my rolls saved?","acceptedAnswer":{"@type":"Answer","text":"Your last 10 rolls are listed under Recent rolls while the page is open. They are not uploaded or kept after you close the page."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
   .ide-container { display:flex;flex-direction:column;gap:1.5rem;background:#1e1e1e;color:#d4d4d4;border-radius:12px;padding:1.5rem;font-family:'Fira Code',monospace,Consolas,Courier;border:1px solid #333;box-shadow:0 10px 30px rgba(0,0,0,.3); }
@@ -1746,6 +1754,24 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .ide-status { font-size:.8rem;color:#98c379; }
   .ide-error { color:#e06c75; }
   .drop-zone { border:2px dashed #4b4e52;border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:#1e1e1e;transition:border-color .2s; }
+  /* Lead paragraph under the tool title: readable on the dark card in both themes. */
+  .ide-lead { margin: -1rem 0 0; color: #abb2bf; font-family: var(--font, system-ui, sans-serif); font-size: .95rem; line-height: 1.6; }
+  /* page-tools-v2 */
+  .ide-btn { min-height: 44px; }
+  .ide-input { min-height: 44px; }
+  .dice-help { margin: 0; color: #abb2bf; font-size: .82rem; font-family: var(--font, system-ui, sans-serif); line-height: 1.5; }
+  .dice-label { font-size: 1rem; color: #abb2bf; margin-bottom: .6rem; }
+  .dice-faces { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; max-height: 320px; overflow-y: auto; }
+  .dice-face { min-width: 48px; height: 48px; padding: 0 .3rem; border: 2px solid #61afef; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; font-weight: bold; color: #61afef; box-sizing: border-box; }
+  .dice-face.max { border-color: #98c379; color: #98c379; }
+  .dice-face.min { border-color: #e06c75; color: #e06c75; }
+  .dice-faces.small .dice-face { min-width: 36px; height: 36px; font-size: 1rem; }
+  .dice-total { font-size: 2rem; font-weight: bold; color: #98c379; margin-top: 1rem; }
+  .dice-sub { color: #abb2bf; font-size: .85rem; margin-top: .3rem; }
+  .dice-history-head { display: flex; justify-content: space-between; align-items: center; gap: .5rem; color: #abb2bf; font-size: .85rem; text-transform: uppercase; letter-spacing: .05em; }
+  .dice-history { margin: 0; padding-left: 1.4rem; font-size: .88rem; color: #d4d4d4; display: flex; flex-direction: column; gap: .25rem; }
+  .dice-history li { overflow-wrap: anywhere; }
+  @media (max-width: 480px) { .ide-container { padding: 1rem; } }
 </style>
 </head>
 <body>
@@ -1862,7 +1888,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1977,16 +2003,18 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <h1 class="ide-title">Dice Roll Simulator</h1>
+        <h1 class="ide-title">Dice Roller</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
+      <p class="ide-lead">Pick how many dice to roll and how many sides each die has, add a modifier if you need one, then press Roll Dice. This online dice roller shows every die, the total and your recent rolls, for board games, tabletop RPGs such as D&amp;D and classroom games.</p>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Dice Settings</div>
-      <label for="dice-count">Number of Dice</label>
-      <input id="dice-count" type="number" class="ide-input" value="2" min="1" max="10">
+      <label for="dice-count">Number of Dice (1 to 100)</label>
+      <input id="dice-count" type="number" class="ide-input" value="2" min="1" max="100" step="1" inputmode="numeric">
       <label class="mt-2" for="dice-sides">Sides per Die</label>
       <select id="dice-sides" class="ide-input">
+        <option value="2">D2 (coin)</option>
         <option value="4">D4</option>
         <option value="6" selected>D6</option>
         <option value="8">D8</option>
@@ -1995,13 +2023,31 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         <option value="20">D20</option>
         <option value="100">D100</option>
       </select>
+      <label class="mt-2" for="dice-mod">Modifier (added to the total)</label>
+      <input id="dice-mod" type="number" class="ide-input" value="0" min="-1000" max="1000" step="1" inputmode="numeric">
+      <label class="mt-2" for="dice-notation">Or type dice notation</label>
+      <input id="dice-notation" type="text" class="ide-input" placeholder="2d6+3" autocomplete="off" spellcheck="false" aria-describedby="dice-notation-help">
+      <p id="dice-notation-help" class="dice-help">For example 2d6+3, d20 or 4d6-1. Press Enter to roll.</p>
       <button id="dice-roll" class="ide-btn ide-btn-primary mt-2"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="vertical-align:-0.125em"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8" cy="8" r="1" fill="currentColor"/><circle cx="16" cy="16" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg> Roll Dice</button>
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">Roll Result</div>
-      <div id="dice-output" aria-live="polite" style="padding: 1.5rem; background: #111; border-radius: 8px; text-align: center; min-height: 180px;"></div>
+      <div id="dice-output" aria-live="polite" style="padding: 1.5rem; background: #111; border-radius: 8px; text-align: center; min-height: 180px;"><p class="dice-help">Press Roll Dice to roll.</p></div>
+      <div class="dice-history-head">
+        <span>Recent rolls</span>
+        <button id="dice-clear" type="button" class="ide-btn">Clear history</button>
+      </div>
+      <ol id="dice-history" class="dice-history"></ol>
     </div></div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>Is this dice roller fair?</summary><p>Yes. Every face has exactly the same chance of coming up. Each roll uses your browser's cryptographic random number generator, and values that would favour some faces are thrown away and drawn again.</p></details>
+      <details><summary>Which dice can I roll?</summary><p>D2 (a coin flip), D4, D6, D8, D10, D12, D20 and D100, from 1 to 100 dice at a time. With dice notation you can use any die from 2 to 1,000 sides. All dice in one roll have the same number of sides.</p></details>
+      <details><summary>How do I roll 2d6?</summary><p>Set Number of Dice to 2, choose D6 and press Roll Dice, or type 2d6 in the dice notation box and press Enter. You see both dice and their total, which is between 2 and 12.</p></details>
+      <details><summary>Can I add a modifier, like +3?</summary><p>Yes. Enter it in the Modifier box, or type notation such as 1d20+3 or 4d6-1. The modifier is added once to the total of all dice, and the result shows the dice sum and the final total.</p></details>
+      <details><summary>Are my rolls saved?</summary><p>Your last 10 rolls are listed under Recent rolls while the page is open. They are not uploaded or kept after you close the page.</p></details>
+    </section>
   </main>
   <div id="footer-component"><!-- FOOTER_START -->
 <!-- =========================================================================
@@ -2060,21 +2106,98 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       const el = document.getElementById('global-status');
       if (el) { el.textContent = text; el.className = isError ? 'ide-status ide-error' : 'ide-status'; }
     }
-    
-    document.getElementById('dice-roll').addEventListener('click', () => {
-      const count = parseInt(document.getElementById('dice-count').value) || 1;
-      const sides = parseInt(document.getElementById('dice-sides').value) || 6;
-      const rolls = [];
-      for (let i = 0; i < count; i++) rolls.push(Math.floor(Math.random() * sides) + 1);
-      const total = rolls.reduce((a,b) => a+b, 0);
-      document.getElementById('dice-output').innerHTML =
-        '<div style="font-size:1rem;color:#abb2bf;margin-bottom:0.5rem">Rolling ' + count + 'd' + sides + '</div>' +
-        '<div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">' +
-        rolls.map(r => '<div style="width:50px;height:50px;border:2px solid #61afef;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:bold;color:#61afef">' + r + '</div>').join('') +
-        '</div>' +
-        '<div style="font-size:2rem;font-weight:bold;color:#98c379;margin-top:1rem">Total: ' + total + '</div>';
-      setStatus('Rolled ' + count + 'd' + sides + ' = ' + total);
-    });
+
+    function init() {
+      const M = window.MiscEngine;
+      const $ = (id) => document.getElementById(id);
+      const countIn = $('dice-count'), sidesIn = $('dice-sides'), modIn = $('dice-mod'), notationIn = $('dice-notation');
+      const rollBtn = $('dice-roll'), out = $('dice-output'), historyEl = $('dice-history'), clearBtn = $('dice-clear');
+      if (!rollBtn || !out || !countIn || !sidesIn) return;
+      if (!M || typeof M.rollDice !== 'function') { setStatus('The dice roller did not load. Please reload the page.', true); return; }
+      const history = [];
+      const MAX = M.MAX_DICE;
+
+      // A notation such as 2d6+3 fills in the boxes; sides that are not in the list are added to it.
+      function applyNotation() {
+        const text = notationIn ? notationIn.value.trim() : '';
+        if (!text) return true;
+        const n = M.parseDiceNotation(text);
+        if (!n) { setStatus('Write dice notation like 2d6+3: up to ' + MAX + ' dice with 2 to ' + M.MAX_SIDES + ' sides.', true); return false; }
+        countIn.value = String(n.count);
+        if (![].some.call(sidesIn.options, (o) => o.value === String(n.sides))) {
+          const opt = document.createElement('option');
+          opt.value = String(n.sides);
+          opt.textContent = 'D' + n.sides;
+          sidesIn.appendChild(opt);
+        }
+        sidesIn.value = String(n.sides);
+        if (modIn) modIn.value = String(n.modifier);
+        return true;
+      }
+
+      function roll() {
+        if (!applyNotation()) return;
+        const raw = parseInt(countIn.value, 10);
+        const count = M.clampDiceCount(raw);
+        if (raw !== count) {
+          countIn.value = String(count);
+          setStatus(raw > MAX ? 'Up to ' + MAX + ' dice per roll, so ' + MAX + ' dice were rolled.' : 'At least 1 die is rolled.', raw > MAX);
+        }
+        const sides = parseInt(sidesIn.value, 10) || 6;
+        let mod = parseInt(modIn && modIn.value, 10) || 0;
+        if (Math.abs(mod) > 100000) { mod = Math.sign(mod) * 100000; if (modIn) modIn.value = String(mod); }
+        const r = M.rollDice(count, sides, mod);
+        const label = M.diceLabel(r.count, r.sides, r.modifier);
+        out.innerHTML = '';
+        const head = document.createElement('div');
+        head.className = 'dice-label';
+        head.textContent = 'Rolling ' + label;
+        const faces = document.createElement('div');
+        faces.className = 'dice-faces' + (r.count > 12 ? ' small' : '');
+        faces.setAttribute('role', 'list');
+        faces.setAttribute('aria-label', 'Dice results');
+        r.rolls.forEach((v) => {
+          const f = document.createElement('div');
+          f.className = 'dice-face' + (r.sides > 2 && v === r.sides ? ' max' : r.sides > 2 && v === 1 ? ' min' : '');
+          f.setAttribute('role', 'listitem');
+          f.textContent = r.sides === 2 ? (v === 1 ? 'H' : 'T') : String(v);
+          if (r.sides === 2) f.setAttribute('aria-label', v === 1 ? 'Heads' : 'Tails');
+          faces.appendChild(f);
+        });
+        const total = document.createElement('div');
+        total.className = 'dice-total';
+        total.textContent = 'Total: ' + r.total.toLocaleString('en-US');
+        const sub = document.createElement('div');
+        sub.className = 'dice-sub';
+        sub.textContent = (r.modifier ? 'Dice sum ' + r.sum + (r.modifier > 0 ? ' + ' : ' − ') + Math.abs(r.modifier) + ' = ' + r.total + '. ' : '') +
+          'Possible range ' + r.min + ' to ' + r.max + '.';
+        // For coin flips a count of heads and tails means more than a total.
+        const heads = r.rolls.filter((v) => v === 1).length;
+        if (r.sides === 2) {
+          total.textContent = 'Heads: ' + heads + ' · Tails: ' + (r.count - heads);
+          sub.textContent = 'H = heads, T = tails. Counted as dice (heads 1, tails 2), the total is ' + r.total + '.';
+        }
+        out.append(head, faces, total, sub);
+        const shownRolls = r.sides === 2 ? r.rolls.map((v) => (v === 1 ? 'H' : 'T')) : r.rolls;
+        history.unshift(label + ': ' + (r.count <= 20 ? '[' + shownRolls.join(', ') + '] ' : '') + (r.sides === 2 ? heads + ' H, ' + (r.count - heads) + ' T' : '= ' + r.total));
+        history.length = Math.min(history.length, 10);
+        if (historyEl) {
+          historyEl.innerHTML = '';
+          history.forEach((h) => { const li = document.createElement('li'); li.textContent = h; historyEl.appendChild(li); });
+        }
+        if (raw === count) setStatus('Rolled ' + label + ' = ' + r.total + '.');
+      }
+
+      rollBtn.addEventListener('click', roll);
+      [countIn, modIn, notationIn].forEach((el) => {
+        if (el) el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); roll(); } });
+      });
+      [countIn, sidesIn, modIn].forEach((el) => { if (el) el.addEventListener('input', () => { if (notationIn) notationIn.value = ''; }); });
+      if (clearBtn) clearBtn.addEventListener('click', () => { history.length = 0; if (historyEl) historyEl.innerHTML = ''; setStatus('History cleared.'); });
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
   })();
   </script>
 <script data-inline="js/app.js">
@@ -2781,6 +2904,147 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     boot();
   }
 })();
+</script>
+<script data-inline="js/misc-engine.js">
+window.MiscEngine = {
+  // One shared AudioContext. Browsers start it "suspended" until the page gets a click or key
+  // press, so it is resumed here; call this from a user gesture (a button handler) the first time.
+  getAudioContext: function() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!this.audioCtx) {
+      try { this.audioCtx = new AC(); } catch (e) { return null; }
+    }
+    // 'suspended' before a click; iOS Safari uses 'interrupted' after a call or the lock screen.
+    const st = this.audioCtx.state;
+    if (st !== 'running' && st !== 'closed' && typeof this.audioCtx.resume === 'function') {
+      try { this.audioCtx.resume().catch(function() {}); } catch (e) { /* ignore */ }
+    }
+    return this.audioCtx;
+  },
+  // Plays a short tone now or at an AudioContext time `when`. Returns the oscillator so a
+  // scheduled tone can be cancelled with stopTone().
+  tone: function(freq, durationSec, when, volume) {
+    const ctx = this.getAudioContext();
+    if (!ctx) return null;
+    try {
+      const start = Math.max(ctx.currentTime, when || 0);
+      const dur = durationSec || 0.2;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq || 880;
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(volume || 0.3, start + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + dur + 0.02);
+      return osc;
+    } catch (e) { return null; }
+  },
+  stopTone: function(osc) {
+    if (!osc) return;
+    try { osc.stop(); } catch (e) { /* not started or already stopped */ }
+    try { osc.disconnect(); } catch (e) { /* ignore */ }
+  },
+  detectPitch: function(buffer) {
+    // Basic Autocorrelation implementation
+    let SIZE = buffer.length;
+    let sum = 0;
+    let r = new Float32Array(SIZE);
+    for (let i = 0; i < SIZE; i++) {
+      for (let j = 0; j < SIZE - i; j++) {
+        r[i] += buffer[j] * buffer[j + i];
+      }
+    }
+    let d = 0;
+    while (r[d] > r[d + 1]) d++;
+    let maxval = -1, maxpos = -1;
+    for (let i = d; i < SIZE; i++) {
+      if (r[i] > maxval) {
+        maxval = r[i];
+        maxpos = i;
+      }
+    }
+    return maxpos;
+  },
+
+  // ── Timers ──────────────────────────────────────────────────────────────
+  // 90 → "01:30", 3725 → "1:02:05".
+  formatClock: function(seconds) {
+    const n = Number(seconds);
+    const s = Math.max(0, Math.floor(Number.isFinite(n) ? n : 0));
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    const p = function(v) { return String(v).padStart(2, '0'); };
+    return (h ? h + ':' + p(m) : p(m)) + ':' + p(sec);
+  },
+  // Whole minutes for a Pomodoro setting, kept between 1 and 180.
+  clampMinutes: function(value, fallback) {
+    const n = Math.round(Number(value));
+    if (!Number.isFinite(n) || n < 1) return fallback;
+    return Math.min(180, n);
+  },
+  // What comes after `phase` ('focus' | 'short' | 'long') when `completedFocus` focus sessions are
+  // done (counting the one that just ended). A long break follows every `longEvery` focus sessions.
+  pomodoroNext: function(phase, completedFocus, longEvery) {
+    const every = Math.max(1, Math.round(Number(longEvery)) || 4);
+    if (phase !== 'focus') return 'focus';
+    return completedFocus > 0 && completedFocus % every === 0 ? 'long' : 'short';
+  },
+
+  // ── Dice ────────────────────────────────────────────────────────────────
+  MAX_DICE: 100,
+  MAX_SIDES: 1000,
+  // Unbiased whole number from 1 to n. `rng` (optional) returns a 32-bit unsigned integer.
+  randomInt: function(n, rng) {
+    const sides = Math.floor(n);
+    if (!(sides >= 1)) return NaN;
+    if (!rng && !this.defaultRng) {
+      const c = window.crypto;
+      const buf = new Uint32Array(1);
+      this.defaultRng = c && c.getRandomValues
+        ? function() { c.getRandomValues(buf); return buf[0]; }
+        : function() { return Math.floor(Math.random() * 4294967296); };
+    }
+    const next = rng || this.defaultRng;
+    // Reject the top partial range so every face has exactly the same chance.
+    const limit = 4294967296 - (4294967296 % sides);
+    let x;
+    do { x = next(); } while (x >= limit);
+    return (x % sides) + 1;
+  },
+  // "2d6+3", "d20", "4d6-1", "1d100" → { count, sides, modifier } or null.
+  parseDiceNotation: function(text) {
+    const m = /^\s*(\d*)\s*d\s*(\d+)\s*(?:([+-])\s*(\d+))?\s*$/i.exec(String(text == null ? '' : text));
+    if (!m) return null;
+    const count = m[1] === '' ? 1 : parseInt(m[1], 10);
+    const sides = parseInt(m[2], 10);
+    const modifier = m[3] ? (m[3] === '-' ? -1 : 1) * parseInt(m[4], 10) : 0;
+    if (count < 1 || count > this.MAX_DICE || sides < 2 || sides > this.MAX_SIDES || Math.abs(modifier) > 100000) return null;
+    return { count: count, sides: sides, modifier: modifier };
+  },
+  clampDiceCount: function(value) {
+    const n = Math.floor(Number(value));
+    if (!Number.isFinite(n) || n < 1) return 1;
+    return Math.min(this.MAX_DICE, n);
+  },
+  rollDice: function(count, sides, modifier, rng) {
+    const c = this.clampDiceCount(count);
+    const s = Math.max(2, Math.min(this.MAX_SIDES, Math.floor(Number(sides)) || 6));
+    const mod = Math.round(Number(modifier)) || 0;
+    const rolls = [];
+    for (let i = 0; i < c; i++) rolls.push(this.randomInt(s, rng));
+    const sum = rolls.reduce(function(a, b) { return a + b; }, 0);
+    return { count: c, sides: s, modifier: mod, rolls: rolls, sum: sum, total: sum + mod, min: c + mod, max: c * s + mod };
+  },
+  // "3d6+2" style label for a roll.
+  diceLabel: function(count, sides, modifier) {
+    const mod = Math.round(Number(modifier)) || 0;
+    return count + 'd' + sides + (mod > 0 ? '+' + mod : mod < 0 ? String(mod) : '');
+  }
+};
 </script>
 </body>
 </html>

@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Calculate the monthly EMI for a loan from principal, annual interest rate and tenure in months, plus a monthly amortization table of interest and balance.">
+  <meta name="description" content="Calculate the monthly EMI on a loan from the amount, interest rate and tenure in months, with a month-by-month amortization table. Free loan calculator.">
   <meta name="robots" content="index,follow">
-  <title>Loan EMI & Mortgage Studio | BlueTEXT.in</title>
+  <title>Loan EMI Calculator – With Amortization Schedule | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/math/loan-emi-calculator">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Loan EMI &amp; Mortgage Studio">
-  <meta property="og:description" content="Calculate the monthly EMI for a loan from principal, annual interest rate and tenure in months, plus a monthly amortization table of interest and balance.">
+  <meta property="og:title" content="Loan EMI Calculator – With Amortization Schedule">
+  <meta property="og:description" content="Calculate the monthly EMI on a loan from the amount, interest rate and tenure in months, with a month-by-month amortization table. Free loan calculator.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/math/loan-emi-calculator">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Loan EMI &amp; Mortgage Studio">
-  <meta name="twitter:description" content="Calculate the monthly EMI for a loan from principal, annual interest rate and tenure in months, plus a monthly amortization table of interest and balance.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Loan EMI & Mortgage Studio","description":"Calculate the monthly EMI for a loan from principal, annual interest rate and tenure in months, plus a monthly amortization table of interest and balance.","url":"https://www.bluetext.in/pages/tools/math/loan-emi-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="Loan EMI Calculator – With Amortization Schedule">
+  <meta name="twitter:description" content="Calculate the monthly EMI on a loan from the amount, interest rate and tenure in months, with a month-by-month amortization table. Free loan calculator.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Loan EMI Calculator","description":"Calculate the monthly EMI on a loan from the amount, interest rate and tenure in months, with a month-by-month amortization table. Free loan calculator.","url":"https://www.bluetext.in/pages/tools/math/loan-emi-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the EMI formula?","acceptedAnswer":{"@type":"Answer","text":"EMI = P × r × (1 + r)^n ÷ ((1 + r)^n − 1). P is the loan amount, r is the monthly interest rate (annual rate ÷ 12 ÷ 100) and n is the number of monthly payments."}},{"@type":"Question","name":"How do I find the total interest I will pay?","acceptedAnswer":{"@type":"Answer","text":"Multiply the EMI by the number of months and subtract the loan amount. For a loan of 50,000 at 12% for 12 months, the EMI is 4,442.44, so you repay about 53,309 and pay about 3,309 in interest."}},{"@type":"Question","name":"Can I enter the tenure in years?","acceptedAnswer":{"@type":"Answer","text":"The tenure box takes months, so multiply years by 12: 5 years is 60 months and 20 years is 240 months."}},{"@type":"Question","name":"Does it work for home, car and personal loans?","acceptedAnswer":{"@type":"Answer","text":"Yes, for any loan with a fixed interest rate and equal monthly payments. For a home loan with a down payment, the Mortgage Calculator may be easier."}},{"@type":"Question","name":"Is my loan information saved?","acceptedAnswer":{"@type":"Answer","text":"No. The calculation runs in your browser, and nothing you enter is uploaded or stored."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
     
@@ -1838,6 +1846,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     color: #e06c75;
   }
 
+  .ide-lead { margin:-1rem 0 0;color:#abb2bf;font-size:.95rem;line-height:1.6; }
   </style>
 </head>
 <body>
@@ -1954,7 +1963,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -2070,9 +2079,10 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <h1 class="ide-title">Loan EMI & Mortgage Studio</h1>
+        <h1 class="ide-title">Loan EMI Calculator</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Mathematical Engine Active</div>
       </div>
+      <p class="ide-lead">Enter the loan amount, annual interest rate and tenure in months to get your monthly EMI. The loan EMI calculator also builds an amortization table that splits each payment into interest and principal and shows the balance left.</p>
       
       <div class="ide-body">
         
@@ -2100,6 +2110,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     
       </div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>What is the EMI formula?</summary><p>EMI = P × r × (1 + r)^n ÷ ((1 + r)^n − 1). P is the loan amount, r is the monthly interest rate (annual rate ÷ 12 ÷ 100) and n is the number of monthly payments.</p></details>
+      <details><summary>How do I find the total interest I will pay?</summary><p>Multiply the EMI by the number of months and subtract the loan amount. For a loan of 50,000 at 12% for 12 months, the EMI is 4,442.44, so you repay about 53,309 and pay about 3,309 in interest.</p></details>
+      <details><summary>Can I enter the tenure in years?</summary><p>The tenure box takes months, so multiply years by 12: 5 years is 60 months and 20 years is 240 months.</p></details>
+      <details><summary>Does it work for home, car and personal loans?</summary><p>Yes, for any loan with a fixed interest rate and equal monthly payments. For a home loan with a down payment, the <a href="/pages/tools/math/mortgage-calculator">Mortgage Calculator</a> may be easier.</p></details>
+      <details><summary>Is my loan information saved?</summary><p>No. The calculation runs in your browser, and nothing you enter is uploaded or stored.</p></details>
+    </section>
   </main>
 
   <div id="footer-component"><!-- FOOTER_START -->
@@ -2178,13 +2196,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         const rate = (parseFloat(r.value) || 0) / 1200;
         const tenure = parseInt(t.value) || 0;
 
-        if (principal <= 0 || rate <= 0 || tenure <= 0) {
+        if (principal <= 0 || rate < 0 || tenure <= 0 || tenure > 1200) {
           monthly.value = '';
           tbody.innerHTML = '';
+          setStatus(tenure > 1200 ? 'Tenure must be 1200 months or less' : 'Enter an amount above 0, a rate of 0% or more and a tenure of at least 1 month', true);
           return;
         }
 
-        const emi = (principal * rate * Math.pow(1 + rate, tenure)) / (Math.pow(1 + rate, tenure) - 1);
+        const emi = rate === 0 ? principal / tenure : (principal * rate * Math.pow(1 + rate, tenure)) / (Math.pow(1 + rate, tenure) - 1);
         monthly.value = emi.toFixed(2);
 
         tbody.innerHTML = '';

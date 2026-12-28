@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Paste raw email headers to parse fields such as From, To, Subject, Date and Received hops into a readable list. Parsing runs locally in your browser.">
+  <meta name="description" content="Paste raw email headers to read From, To, Subject, Date and Return-Path, see SPF, DKIM and DMARC results, and count Received hops. Free, parsed in your browser.">
   <meta name="robots" content="index,follow">
-  <title>Email Header Analyzer | BlueTEXT.in</title>
+  <title>Email Header Analyzer – SPF, DKIM &amp; DMARC Results | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/network/email-header-analyzer">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Email Header Analyzer">
-  <meta property="og:description" content="Paste raw email headers to parse fields such as From, To, Subject, Date and Received hops into a readable list. Parsing runs locally in your browser.">
+  <meta property="og:title" content="Email Header Analyzer – SPF, DKIM &amp; DMARC Results">
+  <meta property="og:description" content="Paste raw email headers to read From, To, Subject, Date and Return-Path, see SPF, DKIM and DMARC results, and count Received hops. Free, parsed in your browser.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/network/email-header-analyzer">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Email Header Analyzer">
-  <meta name="twitter:description" content="Paste raw email headers to parse fields such as From, To, Subject, Date and Received hops into a readable list. Parsing runs locally in your browser.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Email Header Analyzer","description":"Paste raw email headers to parse fields such as From, To, Subject, Date and Received hops into a readable list. Parsing runs locally in your browser.","url":"https://www.bluetext.in/pages/tools/network/email-header-analyzer","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="Email Header Analyzer – SPF, DKIM &amp; DMARC Results">
+  <meta name="twitter:description" content="Paste raw email headers to read From, To, Subject, Date and Return-Path, see SPF, DKIM and DMARC results, and count Received hops. Free, parsed in your browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Email Header Analyzer","description":"Paste raw email headers to read From, To, Subject, Date and Return-Path, see SPF, DKIM and DMARC results, and count Received hops. Free, parsed in your browser.","url":"https://www.bluetext.in/pages/tools/network/email-header-analyzer","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I get the full header of an email?","acceptedAnswer":{"@type":"Answer","text":"In Gmail, open the email, click the three-dot menu and choose Show original. In the Outlook desktop app, open the email in its own window, choose File, then Properties, and copy the text in the Internet headers box. Paste the whole header here."}},{"@type":"Question","name":"What do the SPF, DKIM and DMARC results mean?","acceptedAnswer":{"@type":"Answer","text":"They come from the receiving mail server. Pass means the check succeeded. Fail or softfail means the sender was not authorized or the signature did not match, which can point to a spoofed email or a setup problem on the sender's side. The tool shows the first result it finds for each check."}},{"@type":"Question","name":"What are Received headers?","acceptedAnswer":{"@type":"Answer","text":"Every mail server that handles a message adds a Received line at the top of the header. The tool counts them so you can see how many hops the email took. To follow the route, read them in the raw header from the bottom up."}},{"@type":"Question","name":"Which header fields does it show?","acceptedAnswer":{"@type":"Answer","text":"From, To, Subject, Date, Message-ID, Reply-To, Return-Path, X-Mailer, MIME-Version and Content-Type when they are present, plus the SPF, DKIM and DMARC results. A field that runs over several lines shows only its first line."}},{"@type":"Question","name":"Is my email header uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. The header is read in your browser and is not sent to any server."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
   .ide-container { display:flex;flex-direction:column;gap:1.5rem;background:var(--surface);color:var(--fg);border-radius:12px;padding:1.5rem;font-family:'Fira Code',monospace,Consolas,Courier;border:1px solid var(--border);box-shadow:0 10px 30px rgba(0,0,0,.3); }
@@ -1751,6 +1759,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .header-field-value { color:var(--fg);word-break:break-all; }
   .header-received-info { margin-top:0.5rem;color:var(--muted);font-size:0.8rem; }
   .header-empty { color:var(--muted); }
+  .ide-lead { margin:0; font-size:.9rem; line-height:1.6; color:var(--muted); }
 </style>
 </head>
 <body>
@@ -1867,7 +1876,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1985,6 +1994,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         <h1 class="ide-title">Email Header Analyzer</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
+      <p class="ide-lead">Paste the raw header of an email to see its main fields in a clear list: sender, recipient, subject, date and Return-Path. It also shows the SPF, DKIM and DMARC results and counts the Received hops, which helps you check whether an email is genuine.</p>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Email Header Input</div>
@@ -1995,6 +2005,13 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       <div id="eh-output" aria-live="polite" style="padding: 1rem; background: var(--surface); border-radius: 6px; min-height: 250px; overflow-y:auto; color: var(--fg); border: 1px solid var(--border);"></div>
     </div></div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title"><h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>How do I get the full header of an email?</summary><p>In Gmail, open the email, click the three-dot menu and choose Show original. In the Outlook desktop app, open the email in its own window, choose File, then Properties, and copy the text in the Internet headers box. Paste the whole header here.</p></details>
+      <details><summary>What do the SPF, DKIM and DMARC results mean?</summary><p>They come from the receiving mail server. Pass means the check succeeded. Fail or softfail means the sender was not authorized or the signature did not match, which can point to a spoofed email or a setup problem on the sender's side. The tool shows the first result it finds for each check.</p></details>
+      <details><summary>What are Received headers?</summary><p>Every mail server that handles a message adds a Received line at the top of the header. The tool counts them so you can see how many hops the email took. To follow the route, read them in the raw header from the bottom up.</p></details>
+      <details><summary>Which header fields does it show?</summary><p>From, To, Subject, Date, Message-ID, Reply-To, Return-Path, X-Mailer, MIME-Version and Content-Type when they are present, plus the SPF, DKIM and DMARC results. A field that runs over several lines shows only its first line.</p></details>
+      <details><summary>Is my email header uploaded?</summary><p>No. The header is read in your browser and is not sent to any server.</p></details>
+    </section>
   </main>
   <div id="footer-component"><!-- FOOTER_START -->
 <!-- =========================================================================

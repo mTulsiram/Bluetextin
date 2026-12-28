@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Build a year-by-year asset depreciation schedule from initial value, salvage value and useful life using the straight-line or declining balance method.">
+  <meta name="description" content="Make a yearly depreciation schedule from asset cost, salvage value and useful life using straight-line or double declining balance. Free, runs in your browser.">
   <meta name="robots" content="index,follow">
-  <title>Depreciation Calculator | BlueTEXT.in</title>
+  <title>Depreciation Calculator – Straight-Line and DDB | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/math/depreciation-calculator">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Depreciation Calculator">
-  <meta property="og:description" content="Build a year-by-year asset depreciation schedule from initial value, salvage value and useful life using the straight-line or declining balance method.">
+  <meta property="og:title" content="Depreciation Calculator – Straight-Line and DDB">
+  <meta property="og:description" content="Make a yearly depreciation schedule from asset cost, salvage value and useful life using straight-line or double declining balance. Free, runs in your browser.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/math/depreciation-calculator">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Depreciation Calculator">
-  <meta name="twitter:description" content="Build a year-by-year asset depreciation schedule from initial value, salvage value and useful life using the straight-line or declining balance method.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Depreciation Calculator","description":"Build a year-by-year asset depreciation schedule from initial value, salvage value and useful life using the straight-line or declining balance method.","url":"https://www.bluetext.in/pages/tools/math/depreciation-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="Depreciation Calculator – Straight-Line and DDB">
+  <meta name="twitter:description" content="Make a yearly depreciation schedule from asset cost, salvage value and useful life using straight-line or double declining balance. Free, runs in your browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Depreciation Calculator","description":"Make a yearly depreciation schedule from asset cost, salvage value and useful life using straight-line or double declining balance. Free, runs in your browser.","url":"https://www.bluetext.in/pages/tools/math/depreciation-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How is straight-line depreciation calculated?","acceptedAnswer":{"@type":"Answer","text":"Straight-line spreads the cost evenly over the asset's life. Yearly depreciation = (initial value − salvage value) ÷ useful life in years. For example, (500,000 − 50,000) ÷ 5 = 90,000 a year."}},{"@type":"Question","name":"How does the declining balance option work?","acceptedAnswer":{"@type":"Answer","text":"It uses the double declining balance (DDB) method. Each year's depreciation is the current book value × 2 ÷ useful life, so the charge is biggest in the early years. The book value never drops below the salvage value, and the final year is adjusted so the asset ends exactly at its salvage value."}},{"@type":"Question","name":"What is salvage value?","acceptedAnswer":{"@type":"Answer","text":"Salvage value is what you expect the asset to be worth at the end of its useful life, such as its resale or scrap value. Depreciation stops once the book value reaches it."}},{"@type":"Question","name":"Does it support MACRS, units of production or part years?","acceptedAnswer":{"@type":"Answer","text":"No. It covers straight-line and double declining balance in whole years only, and amounts are rounded to whole numbers."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
   .ide-container { display:flex;flex-direction:column;gap:1.5rem;background:#1e1e1e;color:#d4d4d4;border-radius:12px;padding:1.5rem;font-family:'Fira Code',monospace,Consolas,Courier;border:1px solid #333;box-shadow:0 10px 30px rgba(0,0,0,.3); }
@@ -1746,6 +1754,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .ide-status { font-size:.8rem;color:#98c379; }
   .ide-error { color:#e06c75; }
   .drop-zone { border:2px dashed #4b4e52;border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:#1e1e1e;transition:border-color .2s; }
+  .ide-lead { margin:-1rem 0 0;color:#abb2bf;font-size:.95rem;line-height:1.6; }
 </style>
 </head>
 <body>
@@ -1862,7 +1871,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1980,6 +1989,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         <h1 class="ide-title">Depreciation Calculator</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
+      <p class="ide-lead">Build a yearly depreciation schedule for an asset. Enter its initial value, salvage value and useful life, choose straight-line or declining balance, and the depreciation calculator lists each year's depreciation and the book value left.</p>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Asset Details</div>
@@ -1994,13 +2004,20 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         <option value="sl">Straight Line</option>
         <option value="db">Declining Balance</option>
       </select>
-      <button id="dep-calc" class="ide-btn ide-btn-primary mt-2">Calculate</button>
+      <button id="dep-calc" class="ide-btn ide-btn-primary mt-2" style="min-height:44px">Calculate</button>
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">Depreciation Schedule</div>
       <div id="dep-output" aria-live="polite" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 180px; overflow-y: auto;"></div>
     </div></div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>How is straight-line depreciation calculated?</summary><p>Straight-line spreads the cost evenly over the asset's life. Yearly depreciation = (initial value − salvage value) ÷ useful life in years. For example, (500,000 − 50,000) ÷ 5 = 90,000 a year.</p></details>
+      <details><summary>How does the declining balance option work?</summary><p>It uses the double declining balance (DDB) method. Each year's depreciation is the current book value × 2 ÷ useful life, so the charge is biggest in the early years. The book value never drops below the salvage value, and the final year is adjusted so the asset ends exactly at its salvage value.</p></details>
+      <details><summary>What is salvage value?</summary><p>Salvage value is what you expect the asset to be worth at the end of its useful life, such as its resale or scrap value. Depreciation stops once the book value reaches it.</p></details>
+      <details><summary>Does it support MACRS, units of production or part years?</summary><p>No. It covers straight-line and double declining balance in whole years only, and amounts are rounded to whole numbers.</p></details>
+    </section>
   </main>
   <div id="footer-component"><!-- FOOTER_START -->
 <!-- =========================================================================
@@ -2061,23 +2078,29 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     }
     
     document.getElementById('dep-calc').addEventListener('click', () => {
-      const init = parseFloat(document.getElementById('dep-init').value) || 0;
-      const salv = parseFloat(document.getElementById('dep-salv').value) || 0;
-      const life = parseInt(document.getElementById('dep-life').value) || 0;
+      const outEl = document.getElementById('dep-output');
+      const fail = (m) => { outEl.innerHTML = '<div style="color:#e06c75">' + m + '</div>'; setStatus(m, true); };
+      const init = parseFloat(document.getElementById('dep-init').value);
+      const salvRaw = document.getElementById('dep-salv').value.trim();
+      const salv = salvRaw === '' ? 0 : parseFloat(salvRaw);
+      const life = parseFloat(document.getElementById('dep-life').value);
       const method = document.getElementById('dep-method').value;
-      if (!init || !life) return;
+      if (!isFinite(init) || init <= 0) { fail('Enter an initial value greater than 0.'); return; }
+      if (!isFinite(salv) || salv < 0) { fail('Enter a salvage value of 0 or more.'); return; }
+      if (salv >= init) { fail('Salvage value must be less than the initial value.'); return; }
+      if (!isFinite(life) || life < 1 || life !== Math.floor(life) || life > 100) { fail('Enter a useful life in whole years, from 1 to 100.'); return; }
       let rows = '';
       let bookVal = init;
       for (let y = 1; y <= life; y++) {
         let dep;
         if (method === 'sl') dep = (init - salv) / life;
-        else dep = bookVal * (2 / life);
+        else dep = (y === life) ? bookVal - salv : bookVal * (2 / life);
         bookVal -= dep;
         if (bookVal < salv) { dep += bookVal - salv; bookVal = salv; }
         rows += '<div style="display:flex;justify-content:space-between;padding:2px 0;border-bottom:1px solid #333"><span style="color:#abb2bf">Year ' + y + '</span><span style="color:#e06c75">-' + Math.abs(dep).toFixed(0) + '</span><span style="color:#9cdcfe">BV: ' + bookVal.toFixed(0) + '</span></div>';
         if (bookVal <= salv) break;
       }
-      document.getElementById('dep-output').innerHTML = rows;
+      outEl.innerHTML = rows;
       setStatus('Depreciation schedule generated.');
     });
   })();

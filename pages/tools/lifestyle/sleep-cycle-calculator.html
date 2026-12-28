@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Find bedtimes for a chosen wake-up time, or wake-up times for a chosen bedtime, based on 90-minute sleep cycles so you wake between cycles. Runs in-browser.">
+  <meta name="description" content="Find the best time to go to bed or wake up. This sleep cycle calculator counts 90-minute cycles plus 15 minutes to fall asleep. Free, runs in your browser.">
   <meta name="robots" content="index,follow">
-  <title>Sleep Cycle Calculator | BlueTEXT.in</title>
+  <title>Sleep Cycle Calculator – Bedtime & Wake-Up Times | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/lifestyle/sleep-cycle-calculator">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Sleep Cycle Calculator">
-  <meta property="og:description" content="Find bedtimes for a chosen wake-up time, or wake-up times for a chosen bedtime, based on 90-minute sleep cycles so you wake between cycles. Runs in-browser.">
+  <meta property="og:title" content="Sleep Cycle Calculator – Bedtime &amp; Wake-Up Times">
+  <meta property="og:description" content="Find the best time to go to bed or wake up. This sleep cycle calculator counts 90-minute cycles plus 15 minutes to fall asleep. Free, runs in your browser.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/lifestyle/sleep-cycle-calculator">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Sleep Cycle Calculator">
-  <meta name="twitter:description" content="Find bedtimes for a chosen wake-up time, or wake-up times for a chosen bedtime, based on 90-minute sleep cycles so you wake between cycles. Runs in-browser.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Sleep Cycle Calculator","description":"Find bedtimes for a chosen wake-up time, or wake-up times for a chosen bedtime, based on 90-minute sleep cycles so you wake between cycles. Runs in-browser.","url":"https://www.bluetext.in/pages/tools/lifestyle/sleep-cycle-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="Sleep Cycle Calculator – Bedtime &amp; Wake-Up Times">
+  <meta name="twitter:description" content="Find the best time to go to bed or wake up. This sleep cycle calculator counts 90-minute cycles plus 15 minutes to fall asleep. Free, runs in your browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Sleep Cycle Calculator","description":"Find the best time to go to bed or wake up. This sleep cycle calculator counts 90-minute cycles plus 15 minutes to fall asleep. Free, runs in your browser.","url":"https://www.bluetext.in/pages/tools/lifestyle/sleep-cycle-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How does the sleep cycle calculator work?","acceptedAnswer":{"@type":"Answer","text":"It assumes each sleep cycle lasts about 90 minutes and that you take about 15 minutes to fall asleep. It counts back from your wake-up time, or forward from your bedtime, for 3, 4, 5 and 6 cycles."}},{"@type":"Question","name":"How long is a sleep cycle?","acceptedAnswer":{"@type":"Answer","text":"About 90 minutes on average, but it varies between people and through the night, roughly from 70 to 120 minutes. Treat the times as a guide."}},{"@type":"Question","name":"How many sleep cycles do I need?","acceptedAnswer":{"@type":"Answer","text":"Most adults are advised to sleep 7 to 9 hours a night, which is about 5 or 6 cycles. Five cycles is 7.5 hours of sleep and six cycles is 9 hours."}},{"@type":"Question","name":"Does this track my sleep?","acceptedAnswer":{"@type":"Answer","text":"No. It only does the time maths. It does not use your microphone or any sensor, and nothing is saved."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
   .ide-container { display:flex;flex-direction:column;gap:1.5rem;background:#1e1e1e;color:#d4d4d4;border-radius:12px;padding:1.5rem;font-family:'Fira Code',monospace,Consolas,Courier;border:1px solid #333;box-shadow:0 10px 30px rgba(0,0,0,.3); }
@@ -1746,6 +1754,8 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .ide-status { font-size:.8rem;color:#98c379; }
   .ide-error { color:#e06c75; }
   .drop-zone { border:2px dashed #4b4e52;border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:#1e1e1e;transition:border-color .2s; }
+  /* Lead paragraph under the tool title: readable on the dark card in both themes. */
+  .ide-lead { margin: -1rem 0 0; color: #abb2bf; font-family: var(--font, system-ui, sans-serif); font-size: .95rem; line-height: 1.6; }
 </style>
 </head>
 <body>
@@ -1862,7 +1872,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1980,6 +1990,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         <h1 class="ide-title">Sleep Cycle Calculator</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
+      <p class="ide-lead">Choose when you want to wake up to see bedtimes that fit 3 to 6 full sleep cycles, or enter a bedtime to see good wake-up times. The aim is to wake at the end of a cycle, not in the middle of one.</p>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Sleep Calculator</div>
@@ -1987,14 +1998,21 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       <input id="sleep-wakeup" type="time" class="ide-input" value="07:00">
       <label class="form-label mt-2" for="sleep-bedtime">OR: I plan to sleep at</label>
       <input id="sleep-bedtime" type="time" class="ide-input" value="23:00">
-      <button id="sleep-calc-wake" class="ide-btn ide-btn-primary mt-2">When should I sleep?</button>
-      <button id="sleep-calc-bed" class="ide-btn mt-2">When will I wake up?</button>
+      <button id="sleep-calc-wake" class="ide-btn ide-btn-primary mt-2" style="min-height:44px">When should I sleep?</button>
+      <button id="sleep-calc-bed" class="ide-btn mt-2" style="min-height:44px">When will I wake up?</button>
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">Optimal Times (3–6 Sleep Cycles)</div>
       <div id="sleep-output" aria-live="polite" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 180px;"></div>
     </div></div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>How does the sleep cycle calculator work?</summary><p>It assumes each sleep cycle lasts about 90 minutes and that you take about 15 minutes to fall asleep. It counts back from your wake-up time, or forward from your bedtime, for 3, 4, 5 and 6 cycles.</p></details>
+      <details><summary>How long is a sleep cycle?</summary><p>About 90 minutes on average, but it varies between people and through the night, roughly from 70 to 120 minutes. Treat the times as a guide.</p></details>
+      <details><summary>How many sleep cycles do I need?</summary><p>Most adults are advised to sleep 7 to 9 hours a night, which is about 5 or 6 cycles. Five cycles is 7.5 hours of sleep and six cycles is 9 hours.</p></details>
+      <details><summary>Does this track my sleep?</summary><p>No. It only does the time maths. It does not use your microphone or any sensor, and nothing is saved.</p></details>
+    </section>
   </main>
   <div id="footer-component"><!-- FOOTER_START -->
 <!-- =========================================================================
@@ -2069,6 +2087,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     document.getElementById('sleep-calc-wake').addEventListener('click', () => {
       const wakeup = document.getElementById('sleep-wakeup').value;
       if (!wakeup) {
+        document.getElementById('sleep-output').innerHTML = '';
         setStatus('Please enter a wake-up time', true);
         return;
       }
@@ -2081,6 +2100,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     document.getElementById('sleep-calc-bed').addEventListener('click', () => {
       const bedtime = document.getElementById('sleep-bedtime').value;
       if (!bedtime) {
+        document.getElementById('sleep-output').innerHTML = '';
         setStatus('Please enter a bedtime', true);
         return;
       }

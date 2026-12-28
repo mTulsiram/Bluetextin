@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Solve three common percentage problems: find X% of Y, work out what percent X is of Y, and calculate the percentage increase or decrease between two values.">
+  <meta name="description" content="Work out X% of Y, what percent one number is of another, and the percent increase or decrease between two values. Free percentage calculator, instant results.">
   <meta name="robots" content="index,follow">
-  <title>Percentage Calculator | BlueTEXT.in</title>
+  <title>Percentage Calculator – % Change and % of a Number | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/math/percentage-calculator">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Percentage Calculator">
-  <meta property="og:description" content="Solve three common percentage problems: find X% of Y, work out what percent X is of Y, and calculate the percentage increase or decrease between two values.">
+  <meta property="og:title" content="Percentage Calculator – % Change and % of a Number">
+  <meta property="og:description" content="Work out X% of Y, what percent one number is of another, and the percent increase or decrease between two values. Free percentage calculator, instant results.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/math/percentage-calculator">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Percentage Calculator">
-  <meta name="twitter:description" content="Solve three common percentage problems: find X% of Y, work out what percent X is of Y, and calculate the percentage increase or decrease between two values.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Percentage Calculator","description":"Solve three common percentage problems: find X% of Y, work out what percent X is of Y, and calculate the percentage increase or decrease between two values.","url":"https://www.bluetext.in/pages/tools/math/percentage-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="Percentage Calculator – % Change and % of a Number">
+  <meta name="twitter:description" content="Work out X% of Y, what percent one number is of another, and the percent increase or decrease between two values. Free percentage calculator, instant results.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Percentage Calculator","description":"Work out X% of Y, what percent one number is of another, and the percent increase or decrease between two values. Free percentage calculator, instant results.","url":"https://www.bluetext.in/pages/tools/math/percentage-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I calculate a percentage of a number?","acceptedAnswer":{"@type":"Answer","text":"Multiply the number by the percentage and divide by 100. For example, 15% of 200 = 15 × 200 ÷ 100 = 30."}},{"@type":"Question","name":"How do I find what percent one number is of another?","acceptedAnswer":{"@type":"Answer","text":"Divide the part by the whole and multiply by 100. For example, 30 ÷ 200 × 100 = 15, so 30 is 15% of 200."}},{"@type":"Question","name":"How is percentage increase or decrease calculated?","acceptedAnswer":{"@type":"Answer","text":"Subtract the old value from the new value, divide by the old value and multiply by 100. Going from 50 to 65 is a 30% increase, and going from 65 to 50 is about a 23.08% decrease."}},{"@type":"Question","name":"Why does a 50% rise not undo a 50% drop?","acceptedAnswer":{"@type":"Answer","text":"Each percentage is taken from a different starting value. 100 down 50% is 50, but 50 up 50% is only 75. To get from 50 back to 100 you need a 100% increase."}},{"@type":"Question","name":"How do I work out a discount or sales tax?","acceptedAnswer":{"@type":"Answer","text":"Use the Discount Calculator for a price after a percentage off, or the Sales Tax Calculator to add GST, VAT or sales tax."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,8 +1727,17 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
+  .ide-btn,.ide-input:not([type=checkbox]){ min-height:44px; }
   .ide-container { display:flex;flex-direction:column;gap:1.5rem;background:#1e1e1e;color:#d4d4d4;border-radius:12px;padding:1.5rem;font-family:'Fira Code',monospace,Consolas,Courier;border:1px solid #333;box-shadow:0 10px 30px rgba(0,0,0,.3); }
   .ide-header { display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #333;padding-bottom:.8rem;margin-bottom:1rem; }
   .ide-title { font-size:1.25rem;color:#61afef;font-weight:bold;display:flex;align-items:center;gap:.5rem; }
@@ -1748,6 +1757,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .ide-error { color:#e06c75; }
   .drop-zone { border:2px dashed #4b4e52;border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:#1e1e1e;transition:border-color .2s; }
   @media(max-width:360px) { .d-flex.gap-2 { flex-wrap:wrap; } .d-flex.gap-2 input { flex:1 1 auto;min-width:60px; } .d-flex.gap-2 span { flex:0 0 100%;margin:.35rem 0 .35rem 0; } }
+  .ide-lead { margin:-1rem 0 0;color:#abb2bf;font-size:.95rem;line-height:1.6; }
 </style>
 </head>
 <body>
@@ -1864,7 +1874,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1982,6 +1992,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         <h1 class="ide-title">Percentage Calculator</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
+      <p class="ide-lead">This percentage calculator solves the three most common percent questions: what is X% of Y, X is what percent of Y, and the percentage change from one value to another. Answers appear as you type.</p>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Percentage Calculations</div>
@@ -2011,6 +2022,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       <div id="pct-result3" aria-live="polite" role="status" class="ide-status mt-1"></div>
     </div></div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>How do I calculate a percentage of a number?</summary><p>Multiply the number by the percentage and divide by 100. For example, 15% of 200 = 15 × 200 ÷ 100 = 30.</p></details>
+      <details><summary>How do I find what percent one number is of another?</summary><p>Divide the part by the whole and multiply by 100. For example, 30 ÷ 200 × 100 = 15, so 30 is 15% of 200.</p></details>
+      <details><summary>How is percentage increase or decrease calculated?</summary><p>Subtract the old value from the new value, divide by the old value and multiply by 100. Going from 50 to 65 is a 30% increase, and going from 65 to 50 is about a 23.08% decrease.</p></details>
+      <details><summary>Why does a 50% rise not undo a 50% drop?</summary><p>Each percentage is taken from a different starting value. 100 down 50% is 50, but 50 up 50% is only 75. To get from 50 back to 100 you need a 100% increase.</p></details>
+      <details><summary>How do I work out a discount or sales tax?</summary><p>Use the <a href="/pages/tools/math/discount-calculator">Discount Calculator</a> for a price after a percentage off, or the <a href="/pages/tools/math/sales-tax-vat-calculator">Sales Tax Calculator</a> to add GST, VAT or sales tax.</p></details>
+    </section>
   </main>
   <div id="footer-component"><!-- FOOTER_START -->
 <!-- =========================================================================
@@ -2070,25 +2089,39 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       if (el) { el.textContent = text; el.className = isError ? 'ide-status ide-error' : 'ide-status'; }
     }
     
-    ['pct-x','pct-y'].forEach(id => document.getElementById(id).addEventListener('input', () => {
-      const x = parseFloat(document.getElementById('pct-x').value);
-      const y = parseFloat(document.getElementById('pct-y').value);
-      if (isNaN(x) || isNaN(y)) return;
-      document.getElementById('pct-result1').textContent = x + '% of ' + y + ' = ' + Number((x/100*y).toPrecision(6));
-    }));
-    ['pct-a','pct-b'].forEach(id => document.getElementById(id).addEventListener('input', () => {
-      const a = parseFloat(document.getElementById('pct-a').value);
-      const b = parseFloat(document.getElementById('pct-b').value);
-      if (isNaN(a) || isNaN(b) || b === 0) return;
-      document.getElementById('pct-result2').textContent = a + ' is ' + Number((a/b*100).toPrecision(6)) + '% of ' + b;
-    }));
-    ['pct-from','pct-to'].forEach(id => document.getElementById(id).addEventListener('input', () => {
-      const from = parseFloat(document.getElementById('pct-from').value);
-      const to = parseFloat(document.getElementById('pct-to').value);
-      if (isNaN(from) || isNaN(to) || from === 0) return;
-      const change = ((to - from) / Math.abs(from) * 100);
-      document.getElementById('pct-result3').textContent = (change >= 0 ? '+' : '') + Number(change.toPrecision(4)) + '% change';
-    }));
+    function num(id){ const v = document.getElementById(id).value; return v === '' ? NaN : parseFloat(v); }
+    function show(id, text, isError){
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.style.color = isError ? 'var(--error, #d33)' : '';
+    }
+    function fmt(n){ return Number(n.toPrecision(6)); }
+    function calc1(){
+      const x = num('pct-x'), y = num('pct-y');
+      if (isNaN(x) || isNaN(y)) { show('pct-result1', ''); return; }
+      const r = x/100*y;
+      if (!isFinite(r)) { show('pct-result1', 'Result is too large to display.', true); return; }
+      show('pct-result1', x + '% of ' + y + ' = ' + fmt(r));
+    }
+    function calc2(){
+      const a = num('pct-a'), b = num('pct-b');
+      if (isNaN(a) || isNaN(b)) { show('pct-result2', ''); return; }
+      if (b === 0) { show('pct-result2', 'Y cannot be zero.', true); return; }
+      const r = a/b*100;
+      if (!isFinite(r)) { show('pct-result2', 'Result is too large to display.', true); return; }
+      show('pct-result2', a + ' is ' + fmt(r) + '% of ' + b);
+    }
+    function calc3(){
+      const from = num('pct-from'), to = num('pct-to');
+      if (isNaN(from) || isNaN(to)) { show('pct-result3', ''); return; }
+      if (from === 0) { show('pct-result3', 'Percentage change from 0 is undefined.', true); return; }
+      const change = (to - from) / Math.abs(from) * 100;
+      if (!isFinite(change)) { show('pct-result3', 'Result is too large to display.', true); return; }
+      show('pct-result3', (change >= 0 ? '+' : '') + Number(change.toPrecision(4)) + '% change');
+    }
+    ['pct-x','pct-y'].forEach(id => document.getElementById(id).addEventListener('input', calc1));
+    ['pct-a','pct-b'].forEach(id => document.getElementById(id).addEventListener('input', calc2));
+    ['pct-from','pct-to'].forEach(id => document.getElementById(id).addEventListener('input', calc3));
   })();
   </script>
 <script data-inline="js/app.js">

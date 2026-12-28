@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Add sales tax, VAT or GST to a pre-tax price to get the tax amount and total, or work back from a tax-inclusive total to the original pre-tax price.">
+  <meta name="description" content="Add sales tax, GST or VAT to a price to get the tax and total, or remove it from a tax-inclusive price to find the pre-tax amount. Free, runs in your browser.">
   <meta name="robots" content="index,follow">
-  <title>Sales Tax Vat Calculator | BlueTEXT.in</title>
+  <title>Sales Tax Calculator – Add or Remove GST and VAT | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/math/sales-tax-vat-calculator">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Sales Tax Vat Calculator">
-  <meta property="og:description" content="Add sales tax, VAT or GST to a pre-tax price to get the tax amount and total, or work back from a tax-inclusive total to the original pre-tax price.">
+  <meta property="og:title" content="Sales Tax Calculator – Add or Remove GST and VAT">
+  <meta property="og:description" content="Add sales tax, GST or VAT to a price to get the tax and total, or remove it from a tax-inclusive price to find the pre-tax amount. Free, runs in your browser.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/math/sales-tax-vat-calculator">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Sales Tax Vat Calculator">
-  <meta name="twitter:description" content="Add sales tax, VAT or GST to a pre-tax price to get the tax amount and total, or work back from a tax-inclusive total to the original pre-tax price.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Sales Tax Vat Calculator","description":"Add sales tax, VAT or GST to a pre-tax price to get the tax amount and total, or work back from a tax-inclusive total to the original pre-tax price.","url":"https://www.bluetext.in/pages/tools/math/sales-tax-vat-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="Sales Tax Calculator – Add or Remove GST and VAT">
+  <meta name="twitter:description" content="Add sales tax, GST or VAT to a price to get the tax and total, or remove it from a tax-inclusive price to find the pre-tax amount. Free, runs in your browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Sales Tax Calculator","description":"Add sales tax, GST or VAT to a price to get the tax and total, or remove it from a tax-inclusive price to find the pre-tax amount. Free, runs in your browser.","url":"https://www.bluetext.in/pages/tools/math/sales-tax-vat-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I add tax to a price?","acceptedAnswer":{"@type":"Answer","text":"Tax = price × rate ÷ 100, and total = price + tax. For example, 18% GST on 1,000 is 180, so the total is 1,180."}},{"@type":"Question","name":"How do I remove GST or VAT from a price that includes it?","acceptedAnswer":{"@type":"Answer","text":"Divide the tax-inclusive amount by (1 + rate ÷ 100). With 18% GST, 1,180 ÷ 1.18 = 1,000 before tax. Enter the tax rate first, then type the total in the reverse box."}},{"@type":"Question","name":"Why not just subtract 18% to remove GST?","acceptedAnswer":{"@type":"Answer","text":"Because the tax was worked out on the lower pre-tax price. 18% of 1,180 is 212.40, which is more than the 180 of tax actually included. Dividing by 1.18 gives the right answer."}},{"@type":"Question","name":"Does it split GST into CGST and SGST?","acceptedAnswer":{"@type":"Answer","text":"No, it shows the total tax only. For a sale within one Indian state, CGST and SGST are each half of the GST rate, so 18% GST is 9% CGST plus 9% SGST."}},{"@type":"Question","name":"Which tax rates can I use?","acceptedAnswer":{"@type":"Answer","text":"Any rate. Type the percentage for your country or product, such as a GST slab, a VAT rate or a local sales tax rate."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
   .ide-container { display:flex;flex-direction:column;gap:1.5rem;background:#1e1e1e;color:#d4d4d4;border-radius:12px;padding:1.5rem;font-family:'Fira Code',monospace,Consolas,Courier;border:1px solid #333;box-shadow:0 10px 30px rgba(0,0,0,.3); }
@@ -1746,6 +1754,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .ide-status { font-size:.8rem;color:#98c379; }
   .ide-error { color:#e06c75; }
   .drop-zone { border:2px dashed #4b4e52;border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:#1e1e1e;transition:border-color .2s; }
+  .ide-lead { margin:-1rem 0 0;color:#abb2bf;font-size:.95rem;line-height:1.6; }
 </style>
 </head>
 <body>
@@ -1862,7 +1871,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1977,9 +1986,10 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <h1 class="ide-title">Sales Tax Vat Calculator</h1>
+        <h1 class="ide-title">Sales Tax, GST and VAT Calculator</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
+      <p class="ide-lead">Enter a price and a tax rate to add sales tax, GST or VAT and see the tax amount and the total. To remove tax, type a tax-inclusive amount in the reverse box and the sales tax calculator finds the pre-tax price.</p>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Price & Tax Rate</div>
@@ -2000,6 +2010,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       <input id="tax-exc" class="ide-input" readonly placeholder="Pre-tax price">
     </div></div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>How do I add tax to a price?</summary><p>Tax = price × rate ÷ 100, and total = price + tax. For example, 18% GST on 1,000 is 180, so the total is 1,180.</p></details>
+      <details><summary>How do I remove GST or VAT from a price that includes it?</summary><p>Divide the tax-inclusive amount by (1 + rate ÷ 100). With 18% GST, 1,180 ÷ 1.18 = 1,000 before tax. Enter the tax rate first, then type the total in the reverse box.</p></details>
+      <details><summary>Why not just subtract 18% to remove GST?</summary><p>Because the tax was worked out on the lower pre-tax price. 18% of 1,180 is 212.40, which is more than the 180 of tax actually included. Dividing by 1.18 gives the right answer.</p></details>
+      <details><summary>Does it split GST into CGST and SGST?</summary><p>No, it shows the total tax only. For a sale within one Indian state, CGST and SGST are each half of the GST rate, so 18% GST is 9% CGST plus 9% SGST.</p></details>
+      <details><summary>Which tax rates can I use?</summary><p>Any rate. Type the percentage for your country or product, such as a GST slab, a VAT rate or a local sales tax rate.</p></details>
+    </section>
   </main>
   <div id="footer-component"><!-- FOOTER_START -->
 <!-- =========================================================================
@@ -2059,20 +2077,25 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       if (el) { el.textContent = text; el.className = isError ? 'ide-status ide-error' : 'ide-status'; }
     }
     
+    function money(x) { return Number(x.toFixed(2)); }
     function calcTax() {
       const p = parseFloat(document.getElementById('tax-price').value) || 0;
       const r = parseFloat(document.getElementById('tax-rate').value) || 0;
-      const amount = Number((p * r / 100).toPrecision(6));
-      const total = Number((p + amount).toPrecision(6));
+      const amount = money(p * r / 100);
+      const total = money(p + p * r / 100);
       document.getElementById('tax-amount').value = amount;
       document.getElementById('tax-total').value = total;
       setStatus('Tax: ' + amount + ' | Total: ' + total);
+      calcRev();
     }
-    document.getElementById('tax-inc').addEventListener('input', function() {
-      const inc = parseFloat(this.value) || 0;
+    function calcRev() {
+      const inc = parseFloat(document.getElementById('tax-inc').value) || 0;
       const r = parseFloat(document.getElementById('tax-rate').value) || 0;
-      document.getElementById('tax-exc').value = Number((inc / (1 + r/100)).toPrecision(6));
-    });
+      const out = document.getElementById('tax-exc');
+      if (1 + r/100 <= 0) { out.value = ''; setStatus('Tax rate must be greater than -100%', true); return; }
+      out.value = money(inc / (1 + r/100));
+    }
+    document.getElementById('tax-inc').addEventListener('input', calcRev);
     ['tax-price','tax-rate'].forEach(id => document.getElementById(id).addEventListener('input', calcTax));
   })();
   </script>

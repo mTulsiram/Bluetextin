@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Convert a fraction to its decimal value and percentage, and reduce it to its simplest form, by entering a numerator and denominator. Runs in your browser.">
+  <meta name="description" content="Convert a fraction to a decimal and a percentage, and reduce it to simplest form. Enter the numerator and denominator to see results as you type. Free.">
   <meta name="robots" content="index,follow">
-  <title>Fraction To Decimal | BlueTEXT.in</title>
+  <title>Fraction to Decimal Calculator – Simplify Fractions | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/math/fraction-to-decimal">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Fraction To Decimal">
-  <meta property="og:description" content="Convert a fraction to its decimal value and percentage, and reduce it to its simplest form, by entering a numerator and denominator. Runs in your browser.">
+  <meta property="og:title" content="Fraction to Decimal Calculator – Simplify Fractions">
+  <meta property="og:description" content="Convert a fraction to a decimal and a percentage, and reduce it to simplest form. Enter the numerator and denominator to see results as you type. Free.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/math/fraction-to-decimal">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Fraction To Decimal">
-  <meta name="twitter:description" content="Convert a fraction to its decimal value and percentage, and reduce it to its simplest form, by entering a numerator and denominator. Runs in your browser.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Fraction To Decimal","description":"Convert a fraction to its decimal value and percentage, and reduce it to its simplest form, by entering a numerator and denominator. Runs in your browser.","url":"https://www.bluetext.in/pages/tools/math/fraction-to-decimal","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="Fraction to Decimal Calculator – Simplify Fractions">
+  <meta name="twitter:description" content="Convert a fraction to a decimal and a percentage, and reduce it to simplest form. Enter the numerator and denominator to see results as you type. Free.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Fraction to Decimal Calculator","description":"Convert a fraction to a decimal and a percentage, and reduce it to simplest form. Enter the numerator and denominator to see results as you type. Free.","url":"https://www.bluetext.in/pages/tools/math/fraction-to-decimal","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do you convert a fraction to a decimal?","acceptedAnswer":{"@type":"Answer","text":"Divide the numerator (top number) by the denominator (bottom number). For example, 3/4 = 3 ÷ 4 = 0.75. Multiply by 100 to get the percentage: 75%."}},{"@type":"Question","name":"How does it simplify a fraction?","acceptedAnswer":{"@type":"Answer","text":"It divides the top and bottom numbers by their greatest common divisor (GCD). For example, 18/24 has a GCD of 6, so it simplifies to 3/4."}},{"@type":"Question","name":"What about repeating decimals like 1/3?","acceptedAnswer":{"@type":"Answer","text":"The decimal is shown to 10 significant digits, so 1/3 appears as 0.3333333333. The repeating part is not marked."}},{"@type":"Question","name":"How do I convert a mixed number like 2 1/2?","acceptedAnswer":{"@type":"Answer","text":"Turn it into an improper fraction first: multiply the whole number by the denominator and add the numerator. 2 1/2 becomes 5/2, which is 2.5."}},{"@type":"Question","name":"Can I type decimals in the boxes?","acceptedAnswer":{"@type":"Answer","text":"Use whole numbers. A decimal entry is cut to its whole part, and a denominator of 0 shows an error."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
   .ide-container { display:flex;flex-direction:column;gap:1.5rem;background:#1e1e1e;color:#d4d4d4;border-radius:12px;padding:1.5rem;font-family:'Fira Code',monospace,Consolas,Courier;border:1px solid #333;box-shadow:0 10px 30px rgba(0,0,0,.3); }
@@ -1746,6 +1754,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .ide-status { font-size:.8rem;color:#98c379; }
   .ide-error { color:#e06c75; }
   .drop-zone { border:2px dashed #4b4e52;border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:#1e1e1e;transition:border-color .2s; }
+  .ide-lead { margin:-1rem 0 0;color:#abb2bf;font-size:.95rem;line-height:1.6; }
 </style>
 </head>
 <body>
@@ -1862,7 +1871,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1977,9 +1986,10 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <h1 class="ide-title">Fraction To Decimal</h1>
+        <h1 class="ide-title">Fraction to Decimal Calculator</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
+      <p class="ide-lead">Enter a numerator and a denominator to convert the fraction to a decimal and a percentage. The fraction to decimal calculator also reduces the fraction to its simplest form.</p>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Fraction Input</div>
@@ -1998,6 +2008,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       <input id="frac-simp" class="ide-input" readonly>
     </div></div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>How do you convert a fraction to a decimal?</summary><p>Divide the numerator (top number) by the denominator (bottom number). For example, 3/4 = 3 ÷ 4 = 0.75. Multiply by 100 to get the percentage: 75%.</p></details>
+      <details><summary>How does it simplify a fraction?</summary><p>It divides the top and bottom numbers by their greatest common divisor (GCD). For example, 18/24 has a GCD of 6, so it simplifies to 3/4.</p></details>
+      <details><summary>What about repeating decimals like 1/3?</summary><p>The decimal is shown to 10 significant digits, so 1/3 appears as 0.3333333333. The repeating part is not marked.</p></details>
+      <details><summary>How do I convert a mixed number like 2 1/2?</summary><p>Turn it into an improper fraction first: multiply the whole number by the denominator and add the numerator. 2 1/2 becomes 5/2, which is 2.5.</p></details>
+      <details><summary>Can I type decimals in the boxes?</summary><p>Use whole numbers. A decimal entry is cut to its whole part, and a denominator of 0 shows an error.</p></details>
+    </section>
   </main>
   <div id="footer-component"><!-- FOOTER_START -->
 <!-- =========================================================================
@@ -2075,7 +2093,8 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       const g = gcd(Math.abs(num), Math.abs(den));
       document.getElementById('frac-dec').value = dec;
       document.getElementById('frac-pct').value = pct + '%';
-      document.getElementById('frac-simp').value = (num/g) + ' / ' + (den/g);
+      const sg = den < 0 ? -1 : 1;
+      document.getElementById('frac-simp').value = (sg*num/g) + ' / ' + (sg*den/g);
       setStatus(num + '/' + den + ' = ' + dec);
     }
     ['frac-num','frac-den'].forEach(id => document.getElementById(id).addEventListener('input', calcFrac));

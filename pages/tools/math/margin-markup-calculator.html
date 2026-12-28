@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Enter cost price and selling price to calculate profit, profit margin percentage and markup percentage, showing clearly how margin and markup differ.">
+  <meta name="description" content="Calculate profit, profit margin and markup from cost price and selling price, and see how margin and markup differ for the same sale. Free, in your browser.">
   <meta name="robots" content="index,follow">
-  <title>Margin Markup Calculator | BlueTEXT.in</title>
+  <title>Margin Calculator – Profit Margin and Markup | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/math/margin-markup-calculator">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Margin Markup Calculator">
-  <meta property="og:description" content="Enter cost price and selling price to calculate profit, profit margin percentage and markup percentage, showing clearly how margin and markup differ.">
+  <meta property="og:title" content="Margin Calculator – Profit Margin and Markup">
+  <meta property="og:description" content="Calculate profit, profit margin and markup from cost price and selling price, and see how margin and markup differ for the same sale. Free, in your browser.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/math/margin-markup-calculator">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Margin Markup Calculator">
-  <meta name="twitter:description" content="Enter cost price and selling price to calculate profit, profit margin percentage and markup percentage, showing clearly how margin and markup differ.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Margin Markup Calculator","description":"Enter cost price and selling price to calculate profit, profit margin percentage and markup percentage, showing clearly how margin and markup differ.","url":"https://www.bluetext.in/pages/tools/math/margin-markup-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="Margin Calculator – Profit Margin and Markup">
+  <meta name="twitter:description" content="Calculate profit, profit margin and markup from cost price and selling price, and see how margin and markup differ for the same sale. Free, in your browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Margin Calculator","description":"Calculate profit, profit margin and markup from cost price and selling price, and see how margin and markup differ for the same sale. Free, in your browser.","url":"https://www.bluetext.in/pages/tools/math/margin-markup-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the difference between margin and markup?","acceptedAnswer":{"@type":"Answer","text":"Both start from the same profit but divide by different numbers. Margin is profit as a percentage of the selling price. Markup is profit as a percentage of the cost. Buying at 800 and selling at 1,000 is a 20% margin but a 25% markup."}},{"@type":"Question","name":"What formulas does it use?","acceptedAnswer":{"@type":"Answer","text":"Profit = selling price − cost price. Margin % = profit ÷ selling price × 100. Markup % = profit ÷ cost price × 100."}},{"@type":"Question","name":"What if I sell below cost?","acceptedAnswer":{"@type":"Answer","text":"Profit, margin and markup show as negative numbers, which means you made a loss."}},{"@type":"Question","name":"How do I find the selling price for a target margin?","acceptedAnswer":{"@type":"Answer","text":"Divide the cost by (1 − margin ÷ 100). For a 25% margin on a cost of 750, the price is 750 ÷ 0.75 = 1,000. You can then check it with this calculator."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
   .ide-container { display:flex;flex-direction:column;gap:1.5rem;background:#1e1e1e;color:#d4d4d4;border-radius:12px;padding:1.5rem;font-family:'Fira Code',monospace,Consolas,Courier;border:1px solid #333;box-shadow:0 10px 30px rgba(0,0,0,.3); }
@@ -1739,13 +1747,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .ide-input { width:100%;background:#1e1e1e;color:#9cdcfe;border:1px solid #3c3c3c;border-radius:6px;padding:.8rem;font-family:inherit;font-size:.9rem;resize:vertical; }
   .ide-input:focus { outline:none;border-color:#61afef; }
   .ide-control-group { display:flex;flex-wrap:wrap;gap:.6rem; }
-  .ide-btn { background:#3a3d41;color:#fff;border:1px solid #4b4e52;border-radius:6px;padding:.5rem 1rem;cursor:pointer;font-family:inherit;font-size:.85rem;transition:background .2s; }
+  .ide-btn { min-height:44px;background:#3a3d41;color:#fff;border:1px solid #4b4e52;border-radius:6px;padding:.5rem 1rem;cursor:pointer;font-family:inherit;font-size:.85rem;transition:background .2s; }
   .ide-btn:hover { background:#4b4e52; }
   .ide-btn-primary { background:#007acc;border-color:#0062a3; }
   .ide-btn-primary:hover { background:#0062a3; }
   .ide-status { font-size:.8rem;color:#98c379; }
   .ide-error { color:#e06c75; }
   .drop-zone { border:2px dashed #4b4e52;border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:#1e1e1e;transition:border-color .2s; }
+  .ide-lead { margin:-1rem 0 0;color:#abb2bf;font-size:.95rem;line-height:1.6; }
 </style>
 </head>
 <body>
@@ -1862,7 +1871,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1977,9 +1986,10 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <h1 class="ide-title">Margin Markup Calculator</h1>
+        <h1 class="ide-title">Margin and Markup Calculator</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
+      <p class="ide-lead">Enter the cost price and the selling price, and the margin calculator shows your profit, your profit margin percentage and your markup percentage side by side.</p>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Cost & Selling Price</div>
@@ -1994,6 +2004,13 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       <div id="mm-output" aria-live="polite" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 180px;"></div>
     </div></div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>What is the difference between margin and markup?</summary><p>Both start from the same profit but divide by different numbers. Margin is profit as a percentage of the selling price. Markup is profit as a percentage of the cost. Buying at 800 and selling at 1,000 is a 20% margin but a 25% markup.</p></details>
+      <details><summary>What formulas does it use?</summary><p>Profit = selling price − cost price. Margin % = profit ÷ selling price × 100. Markup % = profit ÷ cost price × 100.</p></details>
+      <details><summary>What if I sell below cost?</summary><p>Profit, margin and markup show as negative numbers, which means you made a loss.</p></details>
+      <details><summary>How do I find the selling price for a target margin?</summary><p>Divide the cost by (1 − margin ÷ 100). For a 25% margin on a cost of 750, the price is 750 ÷ 0.75 = 1,000. You can then check it with this calculator.</p></details>
+    </section>
   </main>
   <div id="footer-component"><!-- FOOTER_START -->
 <!-- =========================================================================

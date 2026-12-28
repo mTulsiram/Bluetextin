@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Interval timer for HIIT and circuits: set work seconds, rest seconds and number of rounds, then start, pause or reset a countdown that tracks each round.">
+  <meta name="description" content="Free HIIT, Tabata and EMOM interval timer with beeps and a 3-2-1 countdown. Set work time, rest time and rounds or pick a preset, then start, pause or reset.">
   <meta name="robots" content="index,follow">
-  <title>Workout Interval Timer | BlueTEXT.in</title>
+  <title>Interval Timer – HIIT &amp; Tabata Workout Timer | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/lifestyle/workout-interval-timer">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Workout Interval Timer">
-  <meta property="og:description" content="Interval timer for HIIT and circuits: set work seconds, rest seconds and number of rounds, then start, pause or reset a countdown that tracks each round.">
+  <meta property="og:title" content="Interval Timer – HIIT &amp; Tabata Workout Timer">
+  <meta property="og:description" content="Free HIIT, Tabata and EMOM interval timer with beeps and a 3-2-1 countdown. Set work time, rest time and rounds or pick a preset, then start, pause or reset.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/lifestyle/workout-interval-timer">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Workout Interval Timer">
-  <meta name="twitter:description" content="Interval timer for HIIT and circuits: set work seconds, rest seconds and number of rounds, then start, pause or reset a countdown that tracks each round.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Workout Interval Timer","description":"Interval timer for HIIT and circuits: set work seconds, rest seconds and number of rounds, then start, pause or reset a countdown that tracks each round.","url":"https://www.bluetext.in/pages/tools/lifestyle/workout-interval-timer","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="Interval Timer – HIIT &amp; Tabata Workout Timer">
+  <meta name="twitter:description" content="Free HIIT, Tabata and EMOM interval timer with beeps and a 3-2-1 countdown. Set work time, rest time and rounds or pick a preset, then start, pause or reset.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Interval Timer","description":"Free HIIT, Tabata and EMOM interval timer with beeps and a 3-2-1 countdown. Set work time, rest time and rounds or pick a preset, then start, pause or reset.","url":"https://www.bluetext.in/pages/tools/lifestyle/workout-interval-timer","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I set up a Tabata timer?","acceptedAnswer":{"@type":"Answer","text":"Press the Tabata 20/10 × 8 preset, or set Work to 20 seconds, Rest to 10 seconds and Rounds to 8, then press Start. That is the classic Tabata workout of about 4 minutes. The total shown is 3 minutes 50 seconds plus the get-ready countdown, as there is no rest after the last round."}},{"@type":"Question","name":"What interval should I use for HIIT?","acceptedAnswer":{"@type":"Answer","text":"There is no single best interval. Common choices are 20 seconds on and 10 off (Tabata), 30 on and 30 off, or 40 on and 20 off. For EMOM (every minute on the minute), set Work to 60 seconds and Rest to 0."}},{"@type":"Question","name":"Can I pause and resume the timer?","acceptedAnswer":{"@type":"Answer","text":"Yes. Pause stops the countdown and Start carries on from where it stopped. Reset ends the workout and takes you back to round 1. You can also press Space to start or pause."}},{"@type":"Question","name":"Why can I not hear the beeps?","acceptedAnswer":{"@type":"Answer","text":"Browsers only allow sound after you press a button on the page, so the beeps start when you press Start. Check that Beeps is ticked, your volume is up and, on an iPhone, that the silent switch is off."}},{"@type":"Question","name":"Does the timer keep running if I switch apps?","acceptedAnswer":{"@type":"Answer","text":"Yes. The countdown is worked out from your device clock rather than counted tick by tick, so it is still correct when you come back, and the beeps are scheduled in advance. Some phones pause sound from web pages when the screen is locked, so keep the screen on while you train."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
   .ide-container { display:flex;flex-direction:column;gap:1.5rem;background:#1e1e1e;color:#d4d4d4;border-radius:12px;padding:1.5rem;font-family:'Fira Code',monospace,Consolas,Courier;border:1px solid #333;box-shadow:0 10px 30px rgba(0,0,0,.3); }
@@ -1748,6 +1756,23 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .drop-zone { border:2px dashed #4b4e52;border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:#1e1e1e;transition:border-color .2s; }
   #wt-time { font-size:4rem;font-weight:bold;color:#61afef; }
   @media(max-width:480px){ #wt-time { font-size:2.5rem; } }
+  /* Lead paragraph under the tool title: readable on the dark card in both themes. */
+  .ide-lead { margin: -1rem 0 0; color: #abb2bf; font-family: var(--font, system-ui, sans-serif); font-size: .95rem; line-height: 1.6; }
+  /* page-tools-v2 */
+  .ide-btn { min-height: 44px; }
+  .ide-input { min-height: 44px; }
+  .wt-presets { display: flex; flex-wrap: wrap; gap: .5rem; }
+  .wt-check { display: flex; align-items: center; gap: .6rem; min-height: 44px; font-size: .9rem; }
+  .wt-check input { width: 1.2rem; height: 1.2rem; flex: 0 0 auto; }
+  .wt-help { margin: 0; color: #abb2bf; font-size: .82rem; font-family: var(--font, system-ui, sans-serif); line-height: 1.5; }
+  .wt-bar { height: 8px; background: #333; border-radius: 4px; overflow: hidden; margin: 1rem 0 .6rem; }
+  #wt-progress { height: 100%; width: 0; background: #61afef; transition: width .2s linear; }
+  #wt-time { font-variant-numeric: tabular-nums; }
+  @media (max-width: 480px) { .ide-container { padding: 1rem; } #wt-display { padding: 1.2rem !important; } }
+  /* The status line changes during a workout: on phones it gets its own line with room for two
+     lines, so the timer below does not jump up and down. */
+  @media (max-width: 600px) { .ide-header { flex-wrap: wrap; gap: .3rem; } .ide-header .ide-status { flex: 1 0 100%; min-height: 2.6em; line-height: 1.3; } }
+  @media (prefers-reduced-motion: reduce) { #wt-progress { transition: none; } }
 </style>
 </head>
 <body>
@@ -1864,7 +1889,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1979,18 +2004,29 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <h1 class="ide-title">Workout Interval Timer</h1>
+        <h1 class="ide-title">Interval Timer</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
+      <p class="ide-lead">Set your work time, rest time and number of rounds, or pick a preset, then press Start. This interval timer counts down each work and rest period with beeps and a 3-2-1 countdown, so it works for HIIT, Tabata, EMOM and circuit training.</p>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Interval Settings</div>
+      <div class="wt-presets" role="group" aria-label="Workout presets">
+        <button type="button" class="ide-btn wt-preset" data-work="20" data-rest="10" data-rounds="8">Tabata 20/10 × 8</button>
+        <button type="button" class="ide-btn wt-preset" data-work="30" data-rest="30" data-rounds="10">30/30 × 10</button>
+        <button type="button" class="ide-btn wt-preset" data-work="40" data-rest="20" data-rounds="8">40/20 × 8</button>
+        <button type="button" class="ide-btn wt-preset" data-work="60" data-rest="0" data-rounds="10">EMOM 60 s × 10</button>
+      </div>
       <label for="wt-work">Work Duration (seconds)</label>
-      <input id="wt-work" type="number" class="ide-input" value="30">
+      <input id="wt-work" type="number" class="ide-input" value="30" min="1" max="3600" step="1" inputmode="numeric">
       <label class="mt-2" for="wt-rest">Rest Duration (seconds)</label>
-      <input id="wt-rest" type="number" class="ide-input" value="15">
+      <input id="wt-rest" type="number" class="ide-input" value="15" min="0" max="3600" step="1" inputmode="numeric">
       <label class="mt-2" for="wt-rounds">Rounds</label>
-      <input id="wt-rounds" type="number" class="ide-input" value="8">
+      <input id="wt-rounds" type="number" class="ide-input" value="8" min="1" max="100" step="1" inputmode="numeric">
+      <label class="mt-2" for="wt-prepare">Get-ready countdown (seconds)</label>
+      <input id="wt-prepare" type="number" class="ide-input" value="5" min="0" max="60" step="1" inputmode="numeric">
+      <label class="wt-check" for="wt-sound"><input type="checkbox" id="wt-sound" checked> Beeps: 3-2-1 countdown and a tone when each period starts</label>
+      <p id="wt-summary" class="wt-help"></p>
       <div class="ide-control-group mt-2">
         <button id="wt-start" class="ide-btn ide-btn-primary">Start</button>
         <button id="wt-pause" class="ide-btn">Pause</button>
@@ -1999,13 +2035,24 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">Timer Display</div>
-      <div id="wt-display" aria-live="polite" style="text-align:center;padding:2rem;background:#111;border-radius:8px;">
+      <div id="wt-display" aria-live="off" style="text-align:center;padding:2rem;background:#111;border-radius:8px;">
         <div id="wt-phase" style="font-size:1.2rem;color:#abb2bf;margin-bottom:0.5rem">Ready</div>
         <div id="wt-time">00:30</div>
         <div id="wt-round-info" style="font-size:1rem;color:#abb2bf;margin-top:0.5rem">Round 1 / 8</div>
+        <div class="wt-bar" aria-hidden="true"><div id="wt-progress"></div></div>
+        <div id="wt-total" class="wt-help"></div>
       </div>
+      <p class="wt-help">Keeps time with your device clock, so it stays correct in a background tab. While it runs, the screen is kept awake where the browser allows it. Press Space to start or pause.</p>
     </div></div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>How do I set up a Tabata timer?</summary><p>Press the Tabata 20/10 × 8 preset, or set Work to 20 seconds, Rest to 10 seconds and Rounds to 8, then press Start. That is the classic Tabata workout of about 4 minutes. The total shown is 3 minutes 50 seconds plus the get-ready countdown, as there is no rest after the last round.</p></details>
+      <details><summary>What interval should I use for HIIT?</summary><p>There is no single best interval. Common choices are 20 seconds on and 10 off (Tabata), 30 on and 30 off, or 40 on and 20 off. For EMOM (every minute on the minute), set Work to 60 seconds and Rest to 0.</p></details>
+      <details><summary>Can I pause and resume the timer?</summary><p>Yes. Pause stops the countdown and Start carries on from where it stopped. Reset ends the workout and takes you back to round 1. You can also press Space to start or pause.</p></details>
+      <details><summary>Why can I not hear the beeps?</summary><p>Browsers only allow sound after you press a button on the page, so the beeps start when you press Start. Check that Beeps is ticked, your volume is up and, on an iPhone, that the silent switch is off.</p></details>
+      <details><summary>Does the timer keep running if I switch apps?</summary><p>Yes. The countdown is worked out from your device clock rather than counted tick by tick, so it is still correct when you come back, and the beeps are scheduled in advance. Some phones pause sound from web pages when the screen is locked, so keep the screen on while you train.</p></details>
+    </section>
   </main>
   <div id="footer-component"><!-- FOOTER_START -->
 <!-- =========================================================================
@@ -2064,58 +2111,242 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       const el = document.getElementById('global-status');
       if (el) { el.textContent = text; el.className = isError ? 'ide-status ide-error' : 'ide-status'; }
     }
-    
-    let wtInterval = null, wtRunning = false, wtPhase = 'work', wtCurrent = 0, wtRound = 1, wtTotalRounds = 8, wtWorkTime = 30, wtRestTime = 15;
-    const wtCtx = new (window.AudioContext || window.webkitAudioContext || function(){})();
-    function beep(freq) {
-      if (!wtCtx.createOscillator) return;
-      try {
-        const osc = wtCtx.createOscillator();
-        osc.connect(wtCtx.destination);
-        osc.frequency.value = freq;
-        osc.start();
-        osc.stop(wtCtx.currentTime + 0.2);
-      } catch(e) {}
-    }
-    function wtUpdate() {
-      const m = String(Math.floor(wtCurrent/60)).padStart(2,'0');
-      const s = String(wtCurrent%60).padStart(2,'0');
-      document.getElementById('wt-time').textContent = m + ':' + s;
-      document.getElementById('wt-phase').textContent = wtPhase === 'work' ? 'WORK' : 'REST';
-      document.getElementById('wt-phase').style.color = wtPhase === 'work' ? '#e06c75' : '#98c379';
-      document.getElementById('wt-round-info').textContent = 'Round ' + wtRound + ' / ' + wtTotalRounds;
-    }
-    document.getElementById('wt-start').addEventListener('click', () => {
-      if (wtRunning) return;
-      wtWorkTime = parseInt(document.getElementById('wt-work').value) || 30;
-      wtRestTime = parseInt(document.getElementById('wt-rest').value) || 15;
-      wtTotalRounds = parseInt(document.getElementById('wt-rounds').value) || 8;
-      if (wtCurrent === 0) { wtPhase = 'work'; wtCurrent = wtWorkTime; wtRound = 1; }
-      wtRunning = true;
-      wtInterval = setInterval(() => {
-        wtCurrent--;
-        if (wtCurrent <= 0) {
-          if (wtPhase === 'work') {
-            wtPhase = 'rest'; wtCurrent = wtRestTime; beep(880);
-          } else {
-            wtRound++;
-            if (wtRound > wtTotalRounds) { clearInterval(wtInterval); wtRunning = false; setStatus('Workout complete!'); return; }
-            wtPhase = 'work'; wtCurrent = wtWorkTime; beep(440);
-          }
+
+    function init() {
+      const E = window.LifestyleEngine;
+      const $ = (id) => document.getElementById(id);
+      const workIn = $('wt-work'), restIn = $('wt-rest'), roundsIn = $('wt-rounds'), prepIn = $('wt-prepare'), soundIn = $('wt-sound');
+      const startBtn = $('wt-start'), pauseBtn = $('wt-pause'), resetBtn = $('wt-reset');
+      const phaseEl = $('wt-phase'), timeEl = $('wt-time'), roundEl = $('wt-round-info');
+      const totalEl = $('wt-total'), progressEl = $('wt-progress'), summaryEl = $('wt-summary');
+      if (!startBtn || !timeEl || !phaseEl || !roundEl) return;
+      if (!E || typeof E.intervalPlan !== 'function') { setStatus('The timer did not load. Please reload the page.', true); return; }
+
+      const LABELS = { prepare: 'GET READY', work: 'WORK', rest: 'REST', done: 'DONE' };
+      const COLORS = { prepare: '#e5c07b', work: '#e06c75', rest: '#98c379', done: '#61afef' };
+      let plan = null;          // the workout being run (null when idle)
+      let elapsedBefore = 0;    // ms of running time before the current start
+      let runStartedAt = 0;     // Date.now() at the current start
+      let running = false;
+      let ticker = null;
+      let lastIndex = -1;
+      let wakeLock = null;
+
+      function readPlan() {
+        return E.intervalPlan({ work: workIn.value, rest: restIn.value, rounds: roundsIn.value, prepare: prepIn ? prepIn.value : 0 });
+      }
+
+      // Show the value that will really be used when a field is left out of range or blank.
+      [[workIn, 1, 3600, 30], [restIn, 0, 3600, 15], [roundsIn, 1, 100, 8], [prepIn, 0, 60, 0]].forEach(([el, lo, hi, def]) => {
+        if (!el) return;
+        el.addEventListener('change', () => {
+          const n = Math.round(Number(el.value));
+          el.value = (el.value.trim() === '' || !isFinite(n)) ? def : Math.min(hi, Math.max(lo, n));
+        });
+      });
+
+      // ── Sound: an AudioContext can only start after a click, so it is created in Start. ──
+      let ctx = null;
+      let scheduled = [];
+      const scheduledKeys = new Set();
+      function audio() {
+        if (!ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          try { ctx = new AC(); } catch (e) { return null; }
         }
-        wtUpdate();
-      }, 1000);
-      setStatus('Timer running...');
-    });
-    document.getElementById('wt-pause').addEventListener('click', () => { clearInterval(wtInterval); wtRunning = false; setStatus('Paused.'); });
-    document.getElementById('wt-reset').addEventListener('click', () => {
-      clearInterval(wtInterval); wtRunning = false; wtCurrent = 0; wtPhase = 'work'; wtRound = 1;
-      const totalRounds = parseInt(document.getElementById('wt-rounds').value) || 8;
-      document.getElementById('wt-time').textContent = '00:' + String(parseInt(document.getElementById('wt-work').value)||30).padStart(2,'0');
-      document.getElementById('wt-phase').textContent = 'Ready';
-      document.getElementById('wt-round-info').textContent = 'Round 1 / ' + totalRounds;
-      setStatus('Timer reset.');
-    });
+        // 'suspended' before a click; iOS uses 'interrupted' after a call or the lock screen.
+        if (ctx.state !== 'running' && ctx.state !== 'closed') { try { ctx.resume().catch(() => {}); } catch (e) { /* ignore */ } }
+        return ctx;
+      }
+      function tone(freq, at, dur, vol) {
+        const c = audio();
+        if (!c) return null;
+        try {
+          const t0 = Math.max(c.currentTime, at);
+          const osc = c.createOscillator(), gain = c.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.0001, t0);
+          gain.gain.exponentialRampToValueAtTime(vol, t0 + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(t0);
+          osc.stop(t0 + dur + 0.05);
+          osc.onended = () => { const i = scheduled.indexOf(osc); if (i >= 0) scheduled.splice(i, 1); };
+          scheduled.push(osc);
+          return osc;
+        } catch (e) { return null; }
+      }
+      function cancelBeeps() {
+        scheduled.slice().forEach((o) => { try { o.stop(); } catch (e) { /* not started */ } try { o.disconnect(); } catch (e) { /* ignore */ } });
+        scheduled = [];
+        scheduledKeys.clear();
+      }
+      // Beeps go on the audio clock up to 5 minutes ahead, so they stay on time even when the
+      // browser slows down timers in a background tab.
+      let audioAnchor = null; // audio-clock time (s) at which the workout's running time was 0
+      function scheduleBeeps(elapsed) {
+        if (!plan || !soundIn || !soundIn.checked) return;
+        const c = audio();
+        if (!c) return;
+        const now = c.currentTime;
+        // The audio clock stops while a computer sleeps or a phone is locked; the device clock
+        // does not. If they have drifted apart, the queued beeps would sound late, so they are
+        // cancelled and scheduled again from the device clock.
+        const anchor = now - elapsed / 1000;
+        if (c.state === 'running' && scheduledKeys.size && audioAnchor !== null && Math.abs(anchor - audioAnchor) > 0.75) cancelBeeps();
+        if (!scheduledKeys.size) audioAnchor = anchor;
+        const horizon = elapsed + 5 * 60 * 1000;
+        plan.phases.forEach((p, i) => {
+          if (p.end <= elapsed || p.end - 3000 > horizon) return;
+          if (p.duration >= 4000) {
+            for (let k = 3; k >= 1; k--) {
+              const at = p.end - k * 1000, key = i + 'pip' + k;
+              if (at >= elapsed && !scheduledKeys.has(key)) { scheduledKeys.add(key); tone(660, now + (at - elapsed) / 1000, 0.12, 0.25); }
+            }
+          }
+          const key = i + 'end';
+          if (!scheduledKeys.has(key)) {
+            scheduledKeys.add(key);
+            const when = now + (p.end - elapsed) / 1000, next = plan.phases[i + 1];
+            if (!next) [0, 0.3, 0.6].forEach((d) => tone(1047, when + d, 0.22, 0.35));
+            else tone(next.type === 'work' ? 988 : 523, when, 0.5, 0.35);
+          }
+        });
+      }
+
+      function vibrate(pattern) {
+        // Chrome refuses (and logs an error) until the page has had a tap or key press.
+        if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+        try { if (navigator.vibrate) navigator.vibrate(pattern); } catch (e) { /* ignore */ }
+      }
+      async function keepAwake() {
+        try { if ('wakeLock' in navigator && !wakeLock && !document.hidden) { wakeLock = await navigator.wakeLock.request('screen'); wakeLock.addEventListener('release', () => { wakeLock = null; }); } }
+        catch (e) { wakeLock = null; }
+      }
+      function letSleep() { if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; } }
+
+      function elapsedNow() { return running ? elapsedBefore + (Date.now() - runStartedAt) : elapsedBefore; }
+      function showIdle() {
+        const p = readPlan();
+        const first = p.phases.find((x) => x.type === 'work');
+        timeEl.textContent = E.formatClock(first.duration / 1000);
+        phaseEl.textContent = 'Ready';
+        phaseEl.style.color = '#abb2bf';
+        roundEl.textContent = 'Round 1 / ' + p.rounds;
+        if (progressEl) progressEl.style.width = '0%';
+        const text = 'Total workout: ' + E.formatClock(p.total / 1000) + (p.prepare ? ' (including ' + p.prepare / 1000 + ' s to get ready)' : '');
+        if (totalEl) totalEl.textContent = text;
+        if (summaryEl) summaryEl.textContent = p.rounds + ' rounds of ' + E.formatClock(p.work / 1000) + ' work' + (p.rest ? ' and ' + E.formatClock(p.rest / 1000) + ' rest' : '') + '. ' + text + '.';
+      }
+      function render() {
+        if (!plan) { showIdle(); return; }
+        const e = elapsedNow();
+        const st = E.intervalState(plan, e);
+        if (st.done) { finish(); return; }
+        timeEl.textContent = E.formatClock(Math.ceil(st.remainingMs / 1000));
+        phaseEl.textContent = LABELS[st.type] + (running ? '' : ' (paused)');
+        phaseEl.style.color = COLORS[st.type];
+        roundEl.textContent = st.type === 'prepare' ? 'Round 1 / ' + plan.rounds + ' starts soon' : 'Round ' + st.round + ' / ' + plan.rounds;
+        if (progressEl) progressEl.style.width = (100 * (1 - st.remainingMs / st.phase.duration)).toFixed(1) + '%';
+        if (totalEl) totalEl.textContent = 'Time left: ' + E.formatClock(Math.ceil(st.totalRemainingMs / 1000));
+        if (st.index !== lastIndex) {
+          if (lastIndex !== -1) {
+            vibrate(st.type === 'work' ? [300] : [120, 80, 120]);
+            setStatus(st.type === 'work' ? 'Round ' + st.round + ' of ' + plan.rounds + ': work.' : 'Rest.');
+          }
+          lastIndex = st.index;
+        }
+        if (running) scheduleBeeps(e);
+      }
+      function stopTicker() { if (ticker) { clearInterval(ticker); ticker = null; } }
+      function start() {
+        if (running) return;
+        audio(); // unlock sound inside the click
+        if (!plan) { plan = readPlan(); elapsedBefore = 0; lastIndex = -1; }
+        running = true;
+        runStartedAt = Date.now();
+        stopTicker();
+        ticker = setInterval(render, 200);
+        keepAwake();
+        setStatus(elapsedBefore ? 'Timer resumed.' : 'Timer running.');
+        render();
+      }
+      function pause() {
+        if (!running) return;
+        elapsedBefore = elapsedNow();
+        running = false;
+        stopTicker();
+        cancelBeeps();
+        letSleep();
+        render();
+        setStatus('Paused. Press Start to carry on.');
+      }
+      function reset() {
+        running = false;
+        stopTicker();
+        cancelBeeps();
+        letSleep();
+        plan = null;
+        elapsedBefore = 0;
+        lastIndex = -1;
+        showIdle();
+        setStatus('Timer reset.');
+      }
+      function finish() {
+        const p = plan;
+        running = false;
+        stopTicker();
+        scheduled = [];       // the finishing beeps are already playing
+        scheduledKeys.clear();
+        letSleep();
+        plan = null;
+        elapsedBefore = 0;
+        lastIndex = -1;
+        timeEl.textContent = '00:00';
+        phaseEl.textContent = LABELS.done;
+        phaseEl.style.color = COLORS.done;
+        roundEl.textContent = 'Workout complete: ' + p.rounds + ' rounds';
+        if (progressEl) progressEl.style.width = '100%';
+        if (totalEl) totalEl.textContent = 'Total time: ' + E.formatClock(p.total / 1000);
+        vibrate([200, 100, 200, 100, 400]);
+        setStatus('Workout complete!');
+      }
+
+      startBtn.addEventListener('click', start);
+      if (pauseBtn) pauseBtn.addEventListener('click', pause);
+      if (resetBtn) resetBtn.addEventListener('click', reset);
+      if (soundIn) soundIn.addEventListener('change', () => { if (!soundIn.checked) cancelBeeps(); else if (running) { audio(); scheduleBeeps(elapsedNow()); } });
+      [workIn, restIn, roundsIn, prepIn].forEach((el) => {
+        if (!el) return;
+        el.addEventListener('input', () => { if (!plan) showIdle(); else setStatus('New settings apply after you press Reset.'); });
+      });
+      document.querySelectorAll('.wt-preset').forEach((b) => {
+        b.addEventListener('click', () => {
+          workIn.value = b.dataset.work;
+          restIn.value = b.dataset.rest;
+          roundsIn.value = b.dataset.rounds;
+          if (plan) reset();
+          showIdle();
+          setStatus('Preset loaded: ' + b.textContent + '. Press Start.');
+        });
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.code !== 'Space' && e.key !== ' ') return;
+        const tag = (e.target && e.target.tagName) || '';
+        if (/^(INPUT|TEXTAREA|SELECT|BUTTON|A|SUMMARY)$/.test(tag) || (e.target && e.target.isContentEditable)) return;
+        e.preventDefault();
+        if (running) pause(); else start();
+      });
+      document.addEventListener('visibilitychange', () => { if (!document.hidden && running) { keepAwake(); render(); } });
+      showIdle();
+      setStatus('Ready');
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
   })();
   </script>
 <script data-inline="js/app.js">
@@ -2821,6 +3052,470 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   } else {
     boot();
   }
+})();
+</script>
+<script data-inline="js/lifestyle-engine.js">
+window.LifestyleEngine = (function () {
+  'use strict';
+
+  function num(v) {
+    const n = typeof v === 'number' ? v : parseFloat(v);
+    return Number.isFinite(n) ? n : NaN;
+  }
+  function pad2(n) { return String(n).padStart(2, '0'); }
+
+  // ── Body measurements ─────────────────────────────────────────────────────
+
+  function mifflinStJeor(weight, height, age, gender) {
+    if (gender === 'male') {
+      return 10 * weight + 6.25 * height - 5 * age + 5;
+    }
+    return 10 * weight + 6.25 * height - 5 * age - 161;
+  }
+
+  function duboisBSA(weight, height) {
+    const w = Number(weight);
+    const h = Number(height);
+    if (isNaN(w) || isNaN(h) || w <= 0 || h <= 0) {
+      return 0;
+    }
+    return 0.007184 * Math.pow(w, 0.425) * Math.pow(h, 0.725);
+  }
+
+  function usNavyBodyFat(waist, neck, hip, height, gender) {
+    if (gender === 'male') {
+      return 86.010 * Math.log10(waist - neck) - 70.041 * Math.log10(height) + 36.76;
+    }
+    return 163.205 * Math.log10(waist + hip - neck) - 97.684 * Math.log10(height) - 78.387;
+  }
+
+  const LB_KG = 0.45359237;
+  const IN_CM = 2.54;
+  function lbToKg(lb) { return num(lb) * LB_KG; }
+  function kgToLb(kg) { return num(kg) / LB_KG; }
+  function feetInchesToCm(feet, inches) { return ((num(feet) || 0) * 12 + (num(inches) || 0)) * IN_CM; }
+
+  // Body mass index: kg / m². NaN when an input is missing or out of a human range.
+  function bmi(weightKg, heightCm) {
+    const w = num(weightKg), h = num(heightCm);
+    if (!(w > 0) || !(h > 0) || w > 700 || h < 40 || h > 280) return NaN;
+    const m = h / 100;
+    return w / (m * m);
+  }
+
+  // Adult BMI categories. 'who' = WHO international classification; 'asian' = the lower cut-offs
+  // WHO's Western Pacific office (2000) and the Indian consensus (2009) use for Asian adults.
+  const BMI_SCHEMES = {
+    who: [
+      { max: 16, key: 'under', label: 'Underweight (severe thinness)' },
+      { max: 17, key: 'under', label: 'Underweight (moderate thinness)' },
+      { max: 18.5, key: 'under', label: 'Underweight (mild thinness)' },
+      { max: 25, key: 'normal', label: 'Normal weight' },
+      { max: 30, key: 'over', label: 'Overweight (pre-obese)' },
+      { max: 35, key: 'obese', label: 'Obesity class I' },
+      { max: 40, key: 'obese', label: 'Obesity class II' },
+      { max: Infinity, key: 'obese', label: 'Obesity class III' }
+    ],
+    asian: [
+      { max: 18.5, key: 'under', label: 'Underweight' },
+      { max: 23, key: 'normal', label: 'Normal weight' },
+      { max: 25, key: 'over', label: 'Overweight (at risk)' },
+      { max: 30, key: 'obese', label: 'Obesity class I' },
+      { max: Infinity, key: 'obese', label: 'Obesity class II' }
+    ]
+  };
+  function bmiCategory(value, scheme) {
+    const v = num(value);
+    if (!Number.isFinite(v) || v <= 0) return null;
+    const table = BMI_SCHEMES[scheme] || BMI_SCHEMES.who;
+    let lo = 0;
+    for (const row of table) {
+      if (v < row.max) return { key: row.key, label: row.label, min: lo, max: row.max };
+      lo = row.max;
+    }
+    return null;
+  }
+  // One decimal place, unless rounding up would cross into the next category (24.98 shows as
+  // 24.98, not 25.0, because it is still below the 25 cut-off).
+  function formatBmi(value, scheme) {
+    const v = num(value);
+    if (!Number.isFinite(v)) return '';
+    const cat = bmiCategory(v, scheme);
+    const same = (text) => { const c = bmiCategory(parseFloat(text), scheme); return !!c && c.label === cat.label; };
+    const one = v.toFixed(1);
+    if (!cat || same(one)) return one;
+    const two = v.toFixed(2);
+    return same(two) ? two : (Math.floor(v * 100) / 100).toFixed(2);
+  }
+  // Weight range (kg) that gives a normal BMI at this height.
+  function healthyWeightRange(heightCm, scheme) {
+    const h = num(heightCm) / 100;
+    if (!(h > 0)) return null;
+    const top = scheme === 'asian' ? 22.9 : 24.9;
+    return { min: 18.5 * h * h, max: top * h * h };
+  }
+
+  const ACTIVITY_FACTORS = { sedentary: 1.2, light: 1.375, moderate: 1.55, active: 1.725, very: 1.9 };
+  // Total daily energy expenditure: Mifflin-St Jeor BMR × activity factor.
+  function tdee(weightKg, heightCm, age, sex, activity) {
+    const w = num(weightKg), h = num(heightCm), a = num(age);
+    if (!(w > 0) || !(h > 0) || !(a > 0)) return NaN;
+    const factor = typeof activity === 'number' ? activity : ACTIVITY_FACTORS[activity] || ACTIVITY_FACTORS.sedentary;
+    return mifflinStJeor(w, h, a, sex) * factor;
+  }
+  // Calorie targets around maintenance. Targets under the usual unsupervised minimum
+  // (1,200 kcal women, 1,500 kcal men) are returned as null so the page never suggests them.
+  function calorieTargets(maintenance, sex) {
+    const t = num(maintenance);
+    if (!(t > 0)) return null;
+    const floor = sex === 'male' ? 1500 : 1200;
+    const safe = (v) => (v >= floor ? Math.round(v) : null);
+    return {
+      floor: floor,
+      maintain: Math.round(t),
+      mildLoss: safe(t - 250),
+      loss: safe(t - 500),
+      mildGain: Math.round(t + 250),
+      gain: Math.round(t + 500)
+    };
+  }
+
+  // ── Blood alcohol (Widmark) ───────────────────────────────────────────────
+
+  const ETHANOL_G_PER_ML = 0.789;
+  const BAC_ELIMINATION = 0.015; // % BAC per hour (average)
+  // Grams of pure alcohol in a drink: volume (ml) × strength (% ABV) × density of ethanol.
+  function alcoholGrams(volumeMl, abvPercent) {
+    const v = num(volumeMl), abv = num(abvPercent);
+    if (!(v >= 0) || !(abv >= 0) || abv > 100) return NaN;
+    return v * (abv / 100) * ETHANOL_G_PER_ML;
+  }
+  // Widmark: BAC% = grams / (body weight in grams × r) × 100 − 0.015 × hours, never below 0.
+  // r is about 0.68 for men and 0.55 for women.
+  function widmarkBAC(grams, weightKg, r, hours) {
+    const g = num(grams), w = num(weightKg), rr = num(r), h = num(hours);
+    if (!(g >= 0) || !(w > 0) || !(rr > 0)) return NaN;
+    const peak = (g / (w * 1000 * rr)) * 100;
+    return Math.max(0, peak - BAC_ELIMINATION * (h > 0 ? h : 0));
+  }
+  function bacDetails(grams, weightKg, r, hours) {
+    const peak = widmarkBAC(grams, weightKg, r, 0);
+    if (!Number.isFinite(peak)) return null;
+    const now = widmarkBAC(grams, weightKg, r, hours);
+    return {
+      peak: peak,
+      now: now,
+      perMille: now * 10,
+      hoursUntilZero: now / BAC_ELIMINATION,
+      hoursFromFirstDrinkToZero: peak / BAC_ELIMINATION
+    };
+  }
+  // Typical effects at a given BAC (%), for information only.
+  function bacEffects(bac) {
+    const b = num(bac);
+    if (!(b >= 0)) return '';
+    if (b === 0) return 'No alcohol left by this estimate. Some people still feel effects or have alcohol in their blood.';
+    if (b < 0.03) return 'Mild relaxation; judgement can already be affected.';
+    if (b < 0.06) return 'Lowered alertness, impaired judgement and slower reactions.';
+    if (b < 0.10) return 'Clear loss of coordination, balance and reaction time. Over the driving limit in most countries.';
+    if (b < 0.20) return 'Major loss of balance and control; nausea is common.';
+    if (b < 0.30) return 'Confusion and memory blackouts are likely. Get help if someone is this drunk.';
+    return 'Risk of loss of consciousness, alcohol poisoning and death. This is a medical emergency.';
+  }
+
+  // ── Calendar dates (time-zone safe) ───────────────────────────────────────
+  // A civil date {y, m, d} (m = 1–12) is never parsed as UTC, so a date picked in an
+  // <input type="date"> is the same day in every time zone.
+
+  function isLeapYear(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+  function daysInMonth(y, m) { return [31, isLeapYear(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+  function parseDate(value) {
+    const mt = /^\s*(\d{4})-(\d{1,2})-(\d{1,2})\s*$/.exec(String(value == null ? '' : value));
+    if (!mt) return null;
+    const y = +mt[1], m = +mt[2], d = +mt[3];
+    if (y < 1 || m < 1 || m > 12 || d < 1 || d > daysInMonth(y, m)) return null;
+    return { y: y, m: m, d: d };
+  }
+  function fromLocalDate(dt) { return { y: dt.getFullYear(), m: dt.getMonth() + 1, d: dt.getDate() }; }
+  function toLocalDate(c) {
+    const dt = new Date(2000, 0, 1);
+    dt.setFullYear(c.y, c.m - 1, c.d);
+    return dt;
+  }
+  function today(now) { return fromLocalDate(now instanceof Date ? now : new Date()); }
+  function dayNumber(c) {
+    const t = new Date(0);
+    t.setUTCFullYear(c.y, c.m - 1, c.d);
+    return Math.round(t.getTime() / 86400000);
+  }
+  function fromDayNumber(n) {
+    const t = new Date(n * 86400000);
+    return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() };
+  }
+  function addDays(c, n) { return fromDayNumber(dayNumber(c) + n); }
+  // Calendar months, clamped to the end of the month: 31 Jan + 1 month = 28 (or 29) Feb.
+  function addMonths(c, n) {
+    const total = c.y * 12 + (c.m - 1) + n;
+    const y = Math.floor(total / 12), m = total - y * 12 + 1;
+    return { y: y, m: m, d: Math.min(c.d, daysInMonth(y, m)) };
+  }
+  function diffDays(a, b) { return dayNumber(b) - dayNumber(a); }
+  function formatISO(c) { return String(c.y).padStart(4, '0') + '-' + pad2(c.m) + '-' + pad2(c.d); }
+  function weekday(c) { return ((dayNumber(c) % 7) + 7 + 4) % 7; } // 0 = Sunday (1 Jan 1970 was a Thursday)
+  const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  // "Saturday, 29 August 2026" (or "Sat 29 Aug 2026" when short).
+  function formatDate(c, short) {
+    if (!c) return '';
+    const wd = WEEKDAYS[weekday(c)], mo = MONTHS[c.m - 1];
+    return short ? wd.slice(0, 3) + ' ' + c.d + ' ' + mo.slice(0, 3) + ' ' + c.y : wd + ', ' + c.d + ' ' + mo + ' ' + c.y;
+  }
+  function localDayKey(date) { return formatISO(today(date)); }
+
+  // Age between two civil dates in whole years, months and days. A month (or year) is complete on
+  // the same day of the month, or on the last day of a shorter month, so someone born on
+  // 29 February completes a year on 28 February in common years and on 29 February in leap years.
+  function ageBetween(birth, on) {
+    if (!birth || !on || dayNumber(on) < dayNumber(birth)) return null;
+    let months = (on.y - birth.y) * 12 + (on.m - birth.m);
+    if (dayNumber(addMonths(birth, months)) > dayNumber(on)) months--;
+    const anchor = addMonths(birth, months);
+    const totalDays = diffDays(birth, on);
+    return {
+      years: Math.floor(months / 12),
+      months: months % 12,
+      days: diffDays(anchor, on),
+      totalMonths: months,
+      totalDays: totalDays,
+      totalWeeks: Math.floor(totalDays / 7),
+      weekRemainderDays: totalDays % 7
+    };
+  }
+  // The next birthday on or after `on` (same rule as ageBetween: 29 Feb → 28 Feb in common years).
+  function nextBirthday(birth, on) {
+    if (!birth || !on) return null;
+    let y = on.y;
+    let date = { y: y, m: birth.m, d: Math.min(birth.d, daysInMonth(y, birth.m)) };
+    if (dayNumber(date) < dayNumber(on)) {
+      y += 1;
+      date = { y: y, m: birth.m, d: Math.min(birth.d, daysInMonth(y, birth.m)) };
+    }
+    return { date: date, daysUntil: diffDays(on, date), turning: y - birth.y };
+  }
+
+  // ── Menstrual cycle, ovulation and due date ───────────────────────────────
+
+  function clampInt(v, lo, hi, dflt) {
+    const n = Math.round(num(v));
+    if (!Number.isFinite(n)) return dflt;
+    return Math.min(hi, Math.max(lo, n));
+  }
+  // The luteal phase (ovulation to the next period) is usually 9 to 18 days, and it cannot fill a
+  // short cycle: ovulation is kept on cycle day 9 or later, so the fertile window never starts
+  // before the period it follows (a 20-day cycle allows at most 12 days).
+  function lutealFor(cycle, luteal) { return Math.min(clampInt(luteal, 9, 18, 14), cycle - 8); }
+  // Estimates from the first day of the last period (LMP). Ovulation is taken as `luteal` days
+  // (default 14) before the next period; the fertile window is the 5 days before ovulation plus
+  // the day of ovulation. Each cycle in `cycles` starts with a period.
+  function cycleForecast(lmp, options) {
+    if (!lmp) return null;
+    const o = options || {};
+    const cycle = clampInt(o.cycleLength, 20, 45, 28);
+    const luteal = lutealFor(cycle, o.lutealLength);
+    const period = clampInt(o.periodLength, 1, 10, 5);
+    const count = clampInt(o.count, 1, 24, 6);
+    const cycles = [];
+    for (let i = 0; i < count; i++) {
+      const start = addDays(lmp, i * cycle);
+      const nextStart = addDays(start, cycle);
+      const ovulation = addDays(nextStart, -luteal);
+      cycles.push({
+        start: start,
+        periodEnd: addDays(start, period - 1),
+        ovulation: ovulation,
+        fertileStart: addDays(ovulation, -5),
+        fertileEnd: ovulation,
+        nextStart: nextStart
+      });
+    }
+    return { cycleLength: cycle, lutealLength: luteal, periodLength: period, cycles: cycles };
+  }
+  // Due date: ovulation in the LMP cycle + 266 days. For a 28-day cycle with a 14-day luteal phase
+  // this is Naegele's rule (LMP + 280 days); longer or shorter cycles move it by the difference.
+  function dueDate(lmp, cycleLength, lutealLength) {
+    if (!lmp) return null;
+    const cycle = clampInt(cycleLength, 20, 45, 28);
+    const luteal = lutealFor(cycle, lutealLength);
+    const conception = addDays(lmp, cycle - luteal);
+    return { dueDate: addDays(conception, 266), conception: conception };
+  }
+  // Gestational age on `on`, counted the usual way (from the LMP, as if the cycle were 28 days):
+  // 280 days before the due date is week 0 day 0.
+  function gestationalAge(due, on) {
+    if (!due || !on) return null;
+    const days = 280 - diffDays(on, due);
+    if (days < 0) return null;
+    const weeks = Math.floor(days / 7);
+    return {
+      days: days,
+      weeks: weeks,
+      extraDays: days % 7,
+      trimester: weeks < 14 ? 1 : weeks < 28 ? 2 : 3,
+      daysToGo: diffDays(on, due)
+    };
+  }
+
+  // ── Military (24-hour) time ───────────────────────────────────────────────
+
+  // Accepts 1430, 14:30, 14.30, 14h30, 930, 14, 14:30:15 and an optional "hours"/"hrs" suffix.
+  // 24:00 (or 2400) is accepted as midnight at the end of the day.
+  function parse24(value) {
+    let s = String(value == null ? '' : value).trim().toLowerCase();
+    s = s.replace(/\s*(hours|hour|hrs|hr)\.?$/, '').trim();
+    const mt = /^(\d{1,2})(?:[:.h]?(\d{2}))?(?:[:.]?(\d{2}))?$/.exec(s);
+    if (!mt) return null;
+    const h = +mt[1], m = mt[2] ? +mt[2] : 0, sec = mt[3] ? +mt[3] : 0;
+    if (m > 59 || sec > 59 || h > 24) return null;
+    if (h === 24 && (m || sec)) return null;
+    return { h: h % 24, m: m, s: sec, hasSeconds: !!mt[3], endOfDay: h === 24 };
+  }
+  // Accepts 2:30 PM, 2:30pm, 2.30 p.m., 230pm, 2 PM, 12 noon, noon and midnight.
+  function parse12(value) {
+    let s = String(value == null ? '' : value).trim().toLowerCase();
+    s = s.replace(/\b([ap])\.\s*m\.?/g, '$1m').replace(/\s+/g, ' ');
+    if (s === 'noon' || s === '12 noon' || s === 'midday') return { h: 12, m: 0, s: 0, hasSeconds: false };
+    if (s === 'midnight' || s === '12 midnight') return { h: 0, m: 0, s: 0, hasSeconds: false };
+    const mt = /^(\d{1,2})(?:[:.]?(\d{2}))?(?:[:.](\d{2}))?\s*(am|pm|a|p)$/.exec(s);
+    if (!mt) return null;
+    let h = +mt[1];
+    const m = mt[2] ? +mt[2] : 0, sec = mt[3] ? +mt[3] : 0;
+    if (h < 1 || h > 12 || m > 59 || sec > 59) return null;
+    const pm = mt[4][0] === 'p';
+    if (h === 12) h = pm ? 12 : 0;
+    else if (pm) h += 12;
+    return { h: h, m: m, s: sec, hasSeconds: !!mt[3] };
+  }
+  // Either format: anything with AM/PM, noon or midnight is 12-hour, the rest is 24-hour.
+  function parseTime(value) {
+    const s = String(value == null ? '' : value).trim().toLowerCase();
+    if (!s) return null;
+    return /[ap]\.?\s*m\b|[0-9]\s*[ap]\.?$|noon|midnight|midday/.test(s) ? parse12(s) : parse24(s);
+  }
+  function format24(t, withColon) {
+    if (!t) return '';
+    const base = pad2(t.h) + (withColon === false ? '' : ':') + pad2(t.m);
+    return t.hasSeconds ? base + (withColon === false ? '' : ':') + pad2(t.s) : base;
+  }
+  function format12(t) {
+    if (!t) return '';
+    const h = t.h % 12 || 12;
+    return h + ':' + pad2(t.m) + (t.hasSeconds ? ':' + pad2(t.s) : '') + ' ' + (t.h < 12 ? 'AM' : 'PM');
+  }
+  const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
+    'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+  const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty'];
+  function words(n) { return n < 20 ? ONES[n] : TENS[Math.floor(n / 10)] + (n % 10 ? '-' + ONES[n % 10] : ''); }
+  // How the time is said aloud: 1430 "fourteen thirty", 0900 "zero nine hundred", 1405 "fourteen zero five".
+  function militarySpoken(t) {
+    if (!t) return '';
+    if (t.endOfDay) return 'twenty-four hundred hours';
+    const hour = t.h === 0 ? (t.m === 0 ? 'zero' : 'zero zero') : t.h < 10 ? 'zero ' + ONES[t.h] : words(t.h);
+    const minute = t.m === 0 ? 'hundred' : t.m < 10 ? 'zero ' + ONES[t.m] : words(t.m);
+    return hour + ' ' + minute + ' hours';
+  }
+
+  // ── Interval timer ────────────────────────────────────────────────────────
+
+  // 90 → "01:30", 3725 → "1:02:05". Negative or missing values show 00:00.
+  function formatClock(seconds) {
+    const s = Math.max(0, Math.floor(num(seconds) || 0));
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    return (h ? h + ':' + pad2(m) : pad2(m)) + ':' + pad2(sec);
+  }
+  // A workout as a list of timed phases (ms). Rest is skipped after the last round.
+  function intervalPlan(options) {
+    const o = options || {};
+    const work = clampInt(o.work, 1, 3600, 30) * 1000;
+    const rest = clampInt(o.rest, 0, 3600, 15) * 1000;
+    const rounds = clampInt(o.rounds, 1, 100, 8);
+    const prepare = clampInt(o.prepare, 0, 60, 0) * 1000;
+    const phases = [];
+    let t = 0;
+    const push = (type, round, ms) => { phases.push({ type: type, round: round, start: t, end: t + ms, duration: ms }); t += ms; };
+    if (prepare) push('prepare', 0, prepare);
+    for (let r = 1; r <= rounds; r++) {
+      push('work', r, work);
+      if (rest && r < rounds) push('rest', r, rest);
+    }
+    return { phases: phases, total: t, rounds: rounds, work: work, rest: rest, prepare: prepare };
+  }
+  // Where the workout is after `elapsedMs` of running time.
+  function intervalState(plan, elapsedMs) {
+    const e = Math.max(0, num(elapsedMs) || 0);
+    if (!plan || !plan.phases.length) return null;
+    if (e >= plan.total) {
+      const last = plan.phases[plan.phases.length - 1];
+      return { done: true, index: plan.phases.length, phase: null, type: 'done', round: last.round, remainingMs: 0, totalRemainingMs: 0 };
+    }
+    let i = 0;
+    while (i < plan.phases.length - 1 && e >= plan.phases[i].end) i++;
+    const p = plan.phases[i];
+    return { done: false, index: i, phase: p, type: p.type, round: p.round, remainingMs: p.end - e, totalRemainingMs: plan.total - e };
+  }
+
+  return {
+    // body
+    mifflinStJeor: mifflinStJeor,
+    duboisBSA: duboisBSA,
+    usNavyBodyFat: usNavyBodyFat,
+    lbToKg: lbToKg,
+    kgToLb: kgToLb,
+    feetInchesToCm: feetInchesToCm,
+    bmi: bmi,
+    bmiCategory: bmiCategory,
+    formatBmi: formatBmi,
+    healthyWeightRange: healthyWeightRange,
+    ACTIVITY_FACTORS: ACTIVITY_FACTORS,
+    tdee: tdee,
+    calorieTargets: calorieTargets,
+    // alcohol
+    alcoholGrams: alcoholGrams,
+    widmarkBAC: widmarkBAC,
+    bacDetails: bacDetails,
+    bacEffects: bacEffects,
+    // dates
+    isLeapYear: isLeapYear,
+    daysInMonth: daysInMonth,
+    parseDate: parseDate,
+    toLocalDate: toLocalDate,
+    fromLocalDate: fromLocalDate,
+    today: today,
+    dayNumber: dayNumber,
+    fromDayNumber: fromDayNumber,
+    addDays: addDays,
+    addMonths: addMonths,
+    diffDays: diffDays,
+    formatISO: formatISO,
+    formatDate: formatDate,
+    weekday: weekday,
+    localDayKey: localDayKey,
+    ageBetween: ageBetween,
+    nextBirthday: nextBirthday,
+    // cycle
+    cycleForecast: cycleForecast,
+    dueDate: dueDate,
+    gestationalAge: gestationalAge,
+    // time
+    parse24: parse24,
+    parse12: parse12,
+    parseTime: parseTime,
+    format24: format24,
+    format12: format12,
+    militarySpoken: militarySpoken,
+    formatClock: formatClock,
+    intervalPlan: intervalPlan,
+    intervalState: intervalState
+  };
 })();
 </script>
 </body>

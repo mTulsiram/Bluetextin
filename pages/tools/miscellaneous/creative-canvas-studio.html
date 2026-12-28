@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Sketch freehand on an HTML canvas in your browser with an adjustable brush weight and color picker, then wipe the canvas to start a new drawing.">
+  <meta name="description" content="Draw your signature online with a mouse, finger or stylus and download it as a transparent PNG or SVG to sign documents. Free and private: nothing is uploaded.">
   <meta name="robots" content="index,follow">
-  <title>Creative Canvas Studio | BlueTEXT.in</title>
+  <title>Signature Maker – Draw Your Signature, Download PNG | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/miscellaneous/creative-canvas-studio">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Creative Canvas Studio">
-  <meta property="og:description" content="Sketch freehand on an HTML canvas in your browser with an adjustable brush weight and color picker, then wipe the canvas to start a new drawing.">
+  <meta property="og:title" content="Signature Maker – Draw Your Signature, Download PNG">
+  <meta property="og:description" content="Draw your signature online with a mouse, finger or stylus and download it as a transparent PNG or SVG to sign documents. Free and private: nothing is uploaded.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/miscellaneous/creative-canvas-studio">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Creative Canvas Studio">
-  <meta name="twitter:description" content="Sketch freehand on an HTML canvas in your browser with an adjustable brush weight and color picker, then wipe the canvas to start a new drawing.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Creative Canvas Studio","description":"Sketch freehand on an HTML canvas in your browser with an adjustable brush weight and color picker, then wipe the canvas to start a new drawing.","url":"https://www.bluetext.in/pages/tools/miscellaneous/creative-canvas-studio","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="Signature Maker – Draw Your Signature, Download PNG">
+  <meta name="twitter:description" content="Draw your signature online with a mouse, finger or stylus and download it as a transparent PNG or SVG to sign documents. Free and private: nothing is uploaded.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Signature Maker","description":"Draw your signature online with a mouse, finger or stylus and download it as a transparent PNG or SVG to sign documents. Free and private: nothing is uploaded.","url":"https://www.bluetext.in/pages/tools/miscellaneous/creative-canvas-studio","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I create my signature online?","acceptedAnswer":{"@type":"Answer","text":"Sign in the box with a mouse, your finger or a stylus. Pick an ink colour and pen thickness, press Undo to remove the last stroke, and press Download PNG when you are happy with it."}},{"@type":"Question","name":"Is the signature PNG transparent?","acceptedAnswer":{"@type":"Answer","text":"Yes. The PNG has a transparent background and is cropped close to your signature, so it sits cleanly on top of a document. Tick White background if you need a white one instead."}},{"@type":"Question","name":"How do I add my signature to a Word file or PDF?","acceptedAnswer":{"@type":"Answer","text":"In Word or Google Docs, choose Insert, then Picture, and pick the downloaded PNG. For a PDF, use our Sign PDF tool or any PDF editor that can add an image."}},{"@type":"Question","name":"Is a drawn signature legally valid?","acceptedAnswer":{"@type":"Answer","text":"A picture of your signature is accepted for many everyday forms, letters and emails, but some contracts and official documents need a certified digital signature or a signature in ink. Check what the person or office receiving it accepts."}},{"@type":"Question","name":"What is the difference between PNG and SVG?","acceptedAnswer":{"@type":"Answer","text":"PNG is an image that works almost everywhere. SVG is a vector file that stays sharp at any size, which suits design tools; it draws each stroke at an even thickness."}},{"@type":"Question","name":"Is my signature uploaded or saved?","acceptedAnswer":{"@type":"Answer","text":"No. Everything happens in your browser. Nothing is uploaded, and the drawing is gone when you close the page, so download it first."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
     
@@ -1838,7 +1846,33 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     color: #e06c75;
   }
 
-  </style>
+  /* Lead paragraph under the tool title: readable on the dark card in both themes. */
+  .ide-lead { margin: -1rem 0 0; color: #abb2bf; font-family: var(--font, system-ui, sans-serif); font-size: .95rem; line-height: 1.6; }
+    /* page-tools-v2 */
+  .ide-btn { min-height: 44px; }
+  .sig-body { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  @media (max-width: 992px) { .sig-body { grid-template-columns: 1fr; } }
+  .sig-label { font-size: .9rem; }
+  .sig-swatches { display: flex; gap: .6rem; flex-wrap: wrap; }
+  .sig-swatch { width: 44px; height: 44px; border-radius: 50%; border: 3px solid #3c3c3c; background: var(--c); cursor: pointer; padding: 0; }
+  .sig-swatch[aria-pressed="true"] { border-color: #61afef; box-shadow: 0 0 0 2px #1e1e1e, 0 0 0 4px #61afef; }
+  .sig-swatch:focus-visible { outline: 2px solid #61afef; outline-offset: 3px; }
+  .sig-check { display: flex; align-items: center; gap: .6rem; min-height: 44px; font-size: .88rem; }
+  .sig-check input { width: 1.2rem; height: 1.2rem; flex: 0 0 auto; }
+  .sig-wrap { position: relative; background: #fff; border-radius: 8px; border: 1px solid #3c3c3c; overflow: hidden; }
+  #design-canvas { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 400; touch-action: none; cursor: crosshair; position: relative; z-index: 1; }
+  .sig-line { position: absolute; left: 6%; right: 6%; bottom: 22%; border-bottom: 2px dashed #b7bcc6; pointer-events: none; }
+  .sig-line::before { content: "×"; position: absolute; left: -1.4rem; bottom: -.15rem; color: #8a909c; font: 700 1.3rem/1 system-ui, sans-serif; }
+  .sig-help { margin: 0; color: #abb2bf; font-size: .82rem; font-family: var(--font, system-ui, sans-serif); line-height: 1.5; }
+  @media (max-width: 480px) { .ide-container { padding: 1rem; } .sig-body > .ide-panel { padding: .75rem; } }
+  /* Show the picked colour as a real swatch, not a thin line. */
+  #brush-color { padding: .3rem; height: 44px; cursor: pointer; }
+  .sig-rotate { display: none; }
+  @media (max-width: 600px) and (orientation: portrait) { .sig-rotate { display: block; } }
+  /* The status line changes after every stroke: on phones it gets its own line with room for two
+     lines, so the drawing area does not move between strokes. */
+  @media (max-width: 600px) { .ide-header { flex-wrap: wrap; gap: .3rem; } .ide-header .ide-status { flex: 1 0 100%; min-height: 2.6em; line-height: 1.3; } }
+</style>
 </head>
 <body>
   <div id="header-component"><!-- HEADER_START -->
@@ -1954,7 +1988,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -2070,31 +2104,58 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <h1 class="ide-title">Creative Canvas Studio</h1>
-        <div class="ide-status" id="global-status" role="status" aria-live="polite">Interactive Sandbox Online</div>
+        <h1 class="ide-title">Signature Maker</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
+      <p class="ide-lead">Draw your signature with a mouse, finger or stylus, then download it as a transparent PNG or an SVG to add to Word files, PDFs, forms and emails. This signature maker works in your browser, so your signature is never uploaded.</p>
       
-      <div class="ide-body">
+      <div class="ide-body sig-body">
         
   <div class="ide-panel">
-    <div class="ide-panel-title">Design Parameters</div>
-    <label for="brush-weight">Brush Weight</label>
-    <input id="brush-weight" type="range" class="ide-input" min="1" max="20" value="5">
-    <label class="mt-2" for="brush-color">Brush Color</label>
-    <input id="brush-color" type="color" class="ide-input" value="#0d6efd">
+    <div class="ide-panel-title">Pen</div>
+    <span class="sig-label" id="sig-swatch-label">Ink colour</span>
+    <div id="sig-swatches" class="sig-swatches" role="group" aria-labelledby="sig-swatch-label">
+      <button type="button" class="sig-swatch" data-color="#111111" aria-pressed="false" aria-label="Black ink" style="--c:#111111"></button>
+      <button type="button" class="sig-swatch" data-color="#1d3c95" aria-pressed="true" aria-label="Blue ink" style="--c:#1d3c95"></button>
+      <button type="button" class="sig-swatch" data-color="#0b2a5c" aria-pressed="false" aria-label="Dark blue ink" style="--c:#0b2a5c"></button>
+      <button type="button" class="sig-swatch" data-color="#a3201b" aria-pressed="false" aria-label="Red ink" style="--c:#a3201b"></button>
+    </div>
+    <label for="brush-color">Custom colour</label>
+    <input id="brush-color" type="color" class="ide-input" value="#1d3c95">
+    <label class="mt-2" for="brush-weight">Pen thickness</label>
+    <input id="brush-weight" type="range" class="ide-input" min="1" max="20" value="3">
+    <label class="sig-check" for="sig-bg"><input type="checkbox" id="sig-bg"> White background in downloads (PNG is transparent otherwise)</label>
     <div class="ide-control-group mt-3">
-      <button id="canvas-clear" class="ide-btn">Wipe Canvas</button>
+      <button id="sig-undo" type="button" class="ide-btn">Undo</button>
+      <button id="canvas-clear" class="ide-btn">Clear</button>
     </div>
   </div>
   <div class="ide-panel">
-    <div class="ide-panel-title">Interactive Viewport</div>
-    <div class="border rounded bg-white text-center p-2" style="height: 320px; position: relative; overflow: auto;">
-      <canvas id="design-canvas" width="400" height="300" style="max-width: 100%; height: auto; display: block; cursor: crosshair; margin: 0 auto;"></canvas>
+    <div class="ide-panel-title">Sign here</div>
+    <div id="sig-wrap" class="sig-wrap">
+      <canvas id="design-canvas" width="1000" height="400" role="img" aria-label="Signature drawing area. Draw with a mouse, finger or stylus."></canvas>
+      <span class="sig-line" aria-hidden="true"></span>
+    </div>
+    <p class="sig-help">Sign above the line. Drawing needs a mouse, touch screen or stylus. Press Ctrl+Z (Cmd+Z on a Mac) to undo a stroke.</p>
+    <p class="sig-help sig-rotate">On a phone, turn it sideways for a bigger signing area.</p>
+    <div class="ide-control-group">
+      <button id="sig-png" type="button" class="ide-btn ide-btn-primary">Download PNG</button>
+      <button id="sig-svg" type="button" class="ide-btn">Download SVG</button>
+      <button id="sig-copy" type="button" class="ide-btn">Copy image</button>
     </div>
   </div>
 
       </div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>How do I create my signature online?</summary><p>Sign in the box with a mouse, your finger or a stylus. Pick an ink colour and pen thickness, press Undo to remove the last stroke, and press Download PNG when you are happy with it.</p></details>
+      <details><summary>Is the signature PNG transparent?</summary><p>Yes. The PNG has a transparent background and is cropped close to your signature, so it sits cleanly on top of a document. Tick White background if you need a white one instead.</p></details>
+      <details><summary>How do I add my signature to a Word file or PDF?</summary><p>In Word or Google Docs, choose Insert, then Picture, and pick the downloaded PNG. For a PDF, use our <a href="/pages/tools/pdf/sign-pdf.html">Sign PDF</a> tool or any PDF editor that can add an image.</p></details>
+      <details><summary>Is a drawn signature legally valid?</summary><p>A picture of your signature is accepted for many everyday forms, letters and emails, but some contracts and official documents need a certified digital signature or a signature in ink. Check what the person or office receiving it accepts.</p></details>
+      <details><summary>What is the difference between PNG and SVG?</summary><p>PNG is an image that works almost everywhere. SVG is a vector file that stays sharp at any size, which suits design tools; it draws each stroke at an even thickness.</p></details>
+      <details><summary>Is my signature uploaded or saved?</summary><p>No. Everything happens in your browser. Nothing is uploaded, and the drawing is gone when you close the page, so download it first.</p></details>
+    </section>
   </main>
 
   <div id="footer-component"><!-- FOOTER_START -->
@@ -2160,92 +2221,281 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         }
       }
 
-      function setupCopy(btnId, outputId) {
-        document.getElementById(btnId)?.addEventListener('click', () => {
-          const out = document.getElementById(outputId);
-          if (out) {
-            navigator.clipboard.writeText(out.value || out.textContent);
-            setStatus('Copied to clipboard! ✓');
-          }
-        });
-      }
-
-      
   const canvas = document.getElementById('design-canvas');
+  if (!canvas || !canvas.getContext) return;
   const ctx = canvas.getContext('2d');
+  if (!ctx) return;
   const weight = document.getElementById('brush-weight');
   const color = document.getElementById('brush-color');
-  let drawing = false;
+  const clearBtn = document.getElementById('canvas-clear');
+  const undoBtn = document.getElementById('sig-undo');
+  const pngBtn = document.getElementById('sig-png');
+  const svgBtn = document.getElementById('sig-svg');
+  const copyBtn = document.getElementById('sig-copy');
+  const bgIn = document.getElementById('sig-bg');
+  const swatches = [].slice.call(document.querySelectorAll('.sig-swatch'));
 
-  function getCanvasCoords(e) {
-    const rect = canvas.getBoundingClientRect();
-    const scaleX = canvas.width / rect.width;
-    const scaleY = canvas.height / rect.height;
-    let clientX, clientY;
-    if (e.touches) {
-      clientX = e.touches[0].clientX;
-      clientY = e.touches[0].clientY;
-    } else {
-      clientX = e.clientX;
-      clientY = e.clientY;
-    }
-    return {
-      x: (clientX - rect.left) * scaleX,
-      y: (clientY - rect.top) * scaleY
-    };
-  }
+  // Strokes are kept as points in a fixed 1000 × 400 space, so the drawing survives resizing
+  // and can be exported at any size or as SVG.
+  const W = 1000, H = 400;
+  let strokes = [];
+  const history = [];
+  let current = null, lastT = 0, smoothW = null, frame = 0;
 
-  function startDrawing(e) {
-    e.preventDefault();
-    drawing = true;
-    const coords = getCanvasCoords(e);
-    ctx.beginPath();
-    ctx.lineWidth = weight.value;
-    ctx.strokeStyle = color.value;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.moveTo(coords.x, coords.y);
-  }
+  const inkColor = () => (/^#[0-9a-f]{6}$/i.test(color && color.value) ? color.value : '#1d3c95');
+  const penSize = () => Math.max(1, Math.min(20, Number(weight && weight.value) || 3)) * 1.6;
 
-  function continueDrawing(e) {
-    if (!drawing) return;
-    e.preventDefault();
-    const coords = getCanvasCoords(e);
-    ctx.lineTo(coords.x, coords.y);
-    ctx.stroke();
-  }
-
-  function stopDrawing(e) {
-    if (drawing) {
-      e.preventDefault();
-      drawing = false;
+  function drawStroke(c, s) {
+    const p = s.pts;
+    c.strokeStyle = s.color;
+    c.fillStyle = s.color;
+    c.lineCap = 'round';
+    c.lineJoin = 'round';
+    if (p.length === 1) { c.beginPath(); c.arc(p[0].x, p[0].y, p[0].w / 2, 0, Math.PI * 2); c.fill(); return; }
+    // Quadratic curves through the midpoints; each piece uses the width at its control point.
+    let from = p[0];
+    for (let i = 1; i < p.length; i++) {
+      const to = i < p.length - 1 ? { x: (p[i].x + p[i + 1].x) / 2, y: (p[i].y + p[i + 1].y) / 2 } : p[i];
+      c.beginPath();
+      c.lineWidth = p[i].w;
+      c.moveTo(from.x, from.y);
+      c.quadraticCurveTo(p[i].x, p[i].y, to.x, to.y);
+      c.stroke();
+      from = to;
     }
   }
-
-  canvas.addEventListener('mousedown', startDrawing);
-  canvas.addEventListener('mousemove', continueDrawing);
-  canvas.addEventListener('mouseup', stopDrawing);
-  canvas.addEventListener('mouseleave', stopDrawing);
-
-  canvas.addEventListener('touchstart', startDrawing, { passive: false });
-  canvas.addEventListener('touchmove', continueDrawing, { passive: false });
-  canvas.addEventListener('touchend', stopDrawing, { passive: false });
-
-  document.getElementById('canvas-clear').addEventListener('click', () => {
+  function redraw() {
+    frame = 0;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    setStatus('Canvas cleared.');
+    ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+    strokes.forEach((s) => drawStroke(ctx, s));
+  }
+  const requestRedraw = () => { if (!frame) frame = requestAnimationFrame(redraw); };
+  function resize() {
+    const r = canvas.getBoundingClientRect();
+    if (!r.width) return;
+    const dpr = Math.min(3, window.devicePixelRatio || 1);
+    const pw = Math.round(r.width * dpr), ph = Math.round((r.width * H / W) * dpr);
+    if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
+    redraw();
+  }
+  function updateButtons() {
+    const has = strokes.length > 0;
+    [pngBtn, svgBtn, copyBtn, clearBtn].forEach((b) => { if (b) b.disabled = !has; });
+    if (undoBtn) undoBtn.disabled = !history.length;
+  }
+
+  function point(e) {
+    const r = canvas.getBoundingClientRect();
+    const x = Math.min(W, Math.max(0, ((e.clientX - r.left) / r.width) * W));
+    const y = Math.min(H, Math.max(0, ((e.clientY - r.top) / r.height) * H));
+    let f;
+    if (e.pointerType === 'pen' && e.pressure > 0) f = 0.35 + e.pressure * 1.1;
+    else {
+      const last = current.pts[current.pts.length - 1];
+      const dt = Math.max(1, e.timeStamp - lastT);
+      const v = last ? Math.hypot(x - last.x, y - last.y) / dt : 0;
+      f = Math.max(0.55, Math.min(1.3, 1.3 - v * 0.3)); // faster strokes draw thinner, like ink
+    }
+    const w = current.size * f;
+    smoothW = smoothW == null ? w : smoothW * 0.65 + w * 0.35;
+    lastT = e.timeStamp;
+    const last = current.pts[current.pts.length - 1];
+    if (last && Math.abs(last.x - x) < 0.4 && Math.abs(last.y - y) < 0.4) return;
+    current.pts.push({ x: x, y: y, w: smoothW });
+  }
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+    try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+    history.push(strokes.slice());
+    if (history.length > 200) history.shift();
+    current = { color: inkColor(), size: penSize(), pts: [] };
+    smoothW = null;
+    lastT = e.timeStamp;
+    point(e);
+    strokes.push(current);
+    requestRedraw();
   });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!current) return;
+    e.preventDefault();
+    const list = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    (list.length ? list : [e]).forEach(point);
+    requestRedraw();
+  });
+  function endStroke() {
+    if (!current) return;
+    current = null;
+    redraw();
+    updateButtons();
+    setStatus(strokes.length + (strokes.length === 1 ? ' stroke' : ' strokes') + '. Download when you are happy with it.');
+  }
+  canvas.addEventListener('pointerup', endStroke);
+  canvas.addEventListener('pointercancel', endStroke);
+  canvas.addEventListener('lostpointercapture', endStroke);
+
+  function undo() {
+    if (!history.length) return;
+    strokes = history.pop();
+    redraw();
+    updateButtons();
+    setStatus(strokes.length ? 'Last change undone.' : 'Canvas is empty.');
+  }
+  if (undoBtn) undoBtn.addEventListener('click', undo);
+  if (clearBtn) clearBtn.addEventListener('click', () => {
+    if (!strokes.length) return;
+    history.push(strokes.slice());
+    strokes = [];
+    redraw();
+    updateButtons();
+    setStatus('Canvas cleared. Press Undo to bring the signature back.');
+  });
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && (e.key === 'z' || e.key === 'Z')) {
+      const tag = (e.target && e.target.tagName) || '';
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag) && e.target.type !== 'range' && e.target.type !== 'color' && e.target.type !== 'checkbox') return;
+      e.preventDefault();
+      undo();
+    }
+  });
+
+  function pickColor(value) {
+    if (color) color.value = value;
+    swatches.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.color.toLowerCase() === value.toLowerCase())));
+  }
+  swatches.forEach((b) => b.addEventListener('click', () => { pickColor(b.dataset.color); setStatus('Ink colour changed.'); }));
+  if (color) color.addEventListener('input', () => pickColor(color.value));
+
+  // ── Export ──
+  function bounds() {
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    strokes.forEach((s) => s.pts.forEach((p) => {
+      const r = p.w / 2 + 1;
+      x0 = Math.min(x0, p.x - r); y0 = Math.min(y0, p.y - r);
+      x1 = Math.max(x1, p.x + r); y1 = Math.max(y1, p.y + r);
+    }));
+    if (!isFinite(x0)) return null;
+    const pad = 12;
+    x0 = Math.max(0, x0 - pad); y0 = Math.max(0, y0 - pad);
+    x1 = Math.min(W, x1 + pad); y1 = Math.min(H, y1 + pad);
+    return { x: x0, y: y0, w: Math.max(1, x1 - x0), h: Math.max(1, y1 - y0) };
+  }
+  function exportCanvas(scale) {
+    const b = bounds();
+    if (!b) return null;
+    const c = document.createElement('canvas');
+    c.width = Math.ceil(b.w * scale);
+    c.height = Math.ceil(b.h * scale);
+    const x = c.getContext('2d');
+    if (bgIn && bgIn.checked) { x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height); }
+    x.setTransform(scale, 0, 0, scale, -b.x * scale, -b.y * scale);
+    strokes.forEach((s) => drawStroke(x, s));
+    return c;
+  }
+  function save(blob, name) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+  if (pngBtn) pngBtn.addEventListener('click', () => {
+    const c = exportCanvas(2);
+    if (!c) { setStatus('Draw your signature first.', true); return; }
+    c.toBlob((blob) => {
+      if (!blob) { setStatus('Could not create the PNG.', true); return; }
+      save(blob, 'signature.png');
+      setStatus('Saved signature.png (' + c.width + ' × ' + c.height + ' px' + (bgIn && bgIn.checked ? ', white background' : ', transparent') + ').');
+    }, 'image/png');
+  });
+  if (svgBtn) svgBtn.addEventListener('click', () => {
+    const b = bounds();
+    if (!b) { setStatus('Draw your signature first.', true); return; }
+    const f = (n) => (Math.round(n * 10) / 10).toString();
+    const parts = strokes.map((s) => {
+      const p = s.pts;
+      if (p.length === 1) return '<circle cx="' + f(p[0].x) + '" cy="' + f(p[0].y) + '" r="' + f(p[0].w / 2) + '" fill="' + s.color + '"/>';
+      let d = 'M' + f(p[0].x) + ' ' + f(p[0].y);
+      for (let i = 1; i < p.length - 1; i++) d += 'Q' + f(p[i].x) + ' ' + f(p[i].y) + ' ' + f((p[i].x + p[i + 1].x) / 2) + ' ' + f((p[i].y + p[i + 1].y) / 2);
+      d += 'L' + f(p[p.length - 1].x) + ' ' + f(p[p.length - 1].y);
+      const avg = p.reduce((a, q) => a + q.w, 0) / p.length;
+      return '<path d="' + d + '" fill="none" stroke="' + s.color + '" stroke-width="' + f(avg) + '" stroke-linecap="round" stroke-linejoin="round"/>';
+    });
+    const bg = bgIn && bgIn.checked ? '<rect x="' + f(b.x) + '" y="' + f(b.y) + '" width="' + f(b.w) + '" height="' + f(b.h) + '" fill="#ffffff"/>' : '';
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + [b.x, b.y, b.w, b.h].map(f).join(' ') + '" width="' + Math.round(b.w) + '" height="' + Math.round(b.h) + '">' + bg + parts.join('') + '</svg>\n';
+    save(new Blob([svg], { type: 'image/svg+xml' }), 'signature.svg');
+    setStatus('Saved signature.svg.');
+  });
+  if (copyBtn) copyBtn.addEventListener('click', () => {
+    const c = exportCanvas(2);
+    if (!c) { setStatus('Draw your signature first.', true); return; }
+    if (!navigator.clipboard || !navigator.clipboard.write || typeof window.ClipboardItem !== 'function') {
+      setStatus('This browser cannot copy images. Use Download PNG instead.', true);
+      return;
+    }
+    const blob = new Promise((resolve, reject) => c.toBlob((b) => (b ? resolve(b) : reject(new Error('no image'))), 'image/png'));
+    navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
+      .then(() => setStatus('Signature image copied. Paste it into your document.'))
+      .catch(() => setStatus('Copying was blocked. Use Download PNG instead.', true));
+  });
+
+  if (typeof ResizeObserver === 'function') new ResizeObserver(resize).observe(canvas);
+  else window.addEventListener('resize', resize);
+  resize();
+  pickColor(inkColor());
+  updateButtons();
 
 
     })();
   </script>
 <script data-inline="js/misc-engine.js">
 window.MiscEngine = {
+  // One shared AudioContext. Browsers start it "suspended" until the page gets a click or key
+  // press, so it is resumed here; call this from a user gesture (a button handler) the first time.
   getAudioContext: function() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
     if (!this.audioCtx) {
-      this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      try { this.audioCtx = new AC(); } catch (e) { return null; }
+    }
+    // 'suspended' before a click; iOS Safari uses 'interrupted' after a call or the lock screen.
+    const st = this.audioCtx.state;
+    if (st !== 'running' && st !== 'closed' && typeof this.audioCtx.resume === 'function') {
+      try { this.audioCtx.resume().catch(function() {}); } catch (e) { /* ignore */ }
     }
     return this.audioCtx;
+  },
+  // Plays a short tone now or at an AudioContext time `when`. Returns the oscillator so a
+  // scheduled tone can be cancelled with stopTone().
+  tone: function(freq, durationSec, when, volume) {
+    const ctx = this.getAudioContext();
+    if (!ctx) return null;
+    try {
+      const start = Math.max(ctx.currentTime, when || 0);
+      const dur = durationSec || 0.2;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq || 880;
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(volume || 0.3, start + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + dur + 0.02);
+      return osc;
+    } catch (e) { return null; }
+  },
+  stopTone: function(osc) {
+    if (!osc) return;
+    try { osc.stop(); } catch (e) { /* not started or already stopped */ }
+    try { osc.disconnect(); } catch (e) { /* ignore */ }
   },
   detectPitch: function(buffer) {
     // Basic Autocorrelation implementation
@@ -2267,6 +2517,80 @@ window.MiscEngine = {
       }
     }
     return maxpos;
+  },
+
+  // ── Timers ──────────────────────────────────────────────────────────────
+  // 90 → "01:30", 3725 → "1:02:05".
+  formatClock: function(seconds) {
+    const n = Number(seconds);
+    const s = Math.max(0, Math.floor(Number.isFinite(n) ? n : 0));
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    const p = function(v) { return String(v).padStart(2, '0'); };
+    return (h ? h + ':' + p(m) : p(m)) + ':' + p(sec);
+  },
+  // Whole minutes for a Pomodoro setting, kept between 1 and 180.
+  clampMinutes: function(value, fallback) {
+    const n = Math.round(Number(value));
+    if (!Number.isFinite(n) || n < 1) return fallback;
+    return Math.min(180, n);
+  },
+  // What comes after `phase` ('focus' | 'short' | 'long') when `completedFocus` focus sessions are
+  // done (counting the one that just ended). A long break follows every `longEvery` focus sessions.
+  pomodoroNext: function(phase, completedFocus, longEvery) {
+    const every = Math.max(1, Math.round(Number(longEvery)) || 4);
+    if (phase !== 'focus') return 'focus';
+    return completedFocus > 0 && completedFocus % every === 0 ? 'long' : 'short';
+  },
+
+  // ── Dice ────────────────────────────────────────────────────────────────
+  MAX_DICE: 100,
+  MAX_SIDES: 1000,
+  // Unbiased whole number from 1 to n. `rng` (optional) returns a 32-bit unsigned integer.
+  randomInt: function(n, rng) {
+    const sides = Math.floor(n);
+    if (!(sides >= 1)) return NaN;
+    if (!rng && !this.defaultRng) {
+      const c = window.crypto;
+      const buf = new Uint32Array(1);
+      this.defaultRng = c && c.getRandomValues
+        ? function() { c.getRandomValues(buf); return buf[0]; }
+        : function() { return Math.floor(Math.random() * 4294967296); };
+    }
+    const next = rng || this.defaultRng;
+    // Reject the top partial range so every face has exactly the same chance.
+    const limit = 4294967296 - (4294967296 % sides);
+    let x;
+    do { x = next(); } while (x >= limit);
+    return (x % sides) + 1;
+  },
+  // "2d6+3", "d20", "4d6-1", "1d100" → { count, sides, modifier } or null.
+  parseDiceNotation: function(text) {
+    const m = /^\s*(\d*)\s*d\s*(\d+)\s*(?:([+-])\s*(\d+))?\s*$/i.exec(String(text == null ? '' : text));
+    if (!m) return null;
+    const count = m[1] === '' ? 1 : parseInt(m[1], 10);
+    const sides = parseInt(m[2], 10);
+    const modifier = m[3] ? (m[3] === '-' ? -1 : 1) * parseInt(m[4], 10) : 0;
+    if (count < 1 || count > this.MAX_DICE || sides < 2 || sides > this.MAX_SIDES || Math.abs(modifier) > 100000) return null;
+    return { count: count, sides: sides, modifier: modifier };
+  },
+  clampDiceCount: function(value) {
+    const n = Math.floor(Number(value));
+    if (!Number.isFinite(n) || n < 1) return 1;
+    return Math.min(this.MAX_DICE, n);
+  },
+  rollDice: function(count, sides, modifier, rng) {
+    const c = this.clampDiceCount(count);
+    const s = Math.max(2, Math.min(this.MAX_SIDES, Math.floor(Number(sides)) || 6));
+    const mod = Math.round(Number(modifier)) || 0;
+    const rolls = [];
+    for (let i = 0; i < c; i++) rolls.push(this.randomInt(s, rng));
+    const sum = rolls.reduce(function(a, b) { return a + b; }, 0);
+    return { count: c, sides: s, modifier: mod, rolls: rolls, sum: sum, total: sum + mod, min: c + mod, max: c * s + mod };
+  },
+  // "3d6+2" style label for a roll.
+  diceLabel: function(count, sides, modifier) {
+    const mod = Math.round(Number(modifier)) || 0;
+    return count + 'd' + sides + (mod > 0 ? '+' + mod : mod < 0 ? String(mod) : '');
   }
 };
 </script>

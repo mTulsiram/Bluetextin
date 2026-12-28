@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Build a SQL SELECT statement from a table name, columns, WHERE condition, ORDER BY and LIMIT fields, then copy it. Free and runs in your browser.">
+  <meta name="description" content="Build a SQL SELECT query from a table name, columns, WHERE, ORDER BY and LIMIT, then copy it. Free SQL query builder that runs in your browser, no sign-up.">
   <meta name="robots" content="index,follow">
-  <title>Sql Query Builder | BlueTEXT.in</title>
+  <title>SQL Query Builder – Create SELECT Statements Online | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/data/sql-query-builder">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Sql Query Builder">
-  <meta property="og:description" content="Build a SQL SELECT statement from a table name, columns, WHERE condition, ORDER BY and LIMIT fields, then copy it. Free and runs in your browser.">
+  <meta property="og:title" content="SQL Query Builder – Create SELECT Statements Online">
+  <meta property="og:description" content="Build a SQL SELECT query from a table name, columns, WHERE, ORDER BY and LIMIT, then copy it. Free SQL query builder that runs in your browser, no sign-up.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/data/sql-query-builder">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Sql Query Builder">
-  <meta name="twitter:description" content="Build a SQL SELECT statement from a table name, columns, WHERE condition, ORDER BY and LIMIT fields, then copy it. Free and runs in your browser.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Sql Query Builder","description":"Build a SQL SELECT statement from a table name, columns, WHERE condition, ORDER BY and LIMIT fields, then copy it. Free and runs in your browser.","url":"https://www.bluetext.in/pages/tools/data/sql-query-builder","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="SQL Query Builder – Create SELECT Statements Online">
+  <meta name="twitter:description" content="Build a SQL SELECT query from a table name, columns, WHERE, ORDER BY and LIMIT, then copy it. Free SQL query builder that runs in your browser, no sign-up.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"SQL Query Builder","description":"Build a SQL SELECT query from a table name, columns, WHERE, ORDER BY and LIMIT, then copy it. Free SQL query builder that runs in your browser, no sign-up.","url":"https://www.bluetext.in/pages/tools/data/sql-query-builder","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I build a SELECT query?","acceptedAnswer":{"@type":"Answer","text":"Enter the table name and columns, add a WHERE condition, sort order or row limit if you need them, and press Build Query. Leave Columns empty to select every column with *."}},{"@type":"Question","name":"Which databases does the query work with?","acceptedAnswer":{"@type":"Answer","text":"SELECT, FROM, WHERE and ORDER BY work the same way in most databases. The LIMIT line works in MySQL, MariaDB, PostgreSQL and SQLite. SQL Server uses SELECT TOP and Oracle uses FETCH FIRST instead, so edit the query for those databases."}},{"@type":"Question","name":"Does it run or check my query?","acceptedAnswer":{"@type":"Answer","text":"No. It puts what you type into a query without connecting to a database or checking table and column names. Test the query on your own database before you rely on it."}},{"@type":"Question","name":"How do I write the WHERE condition?","acceptedAnswer":{"@type":"Answer","text":"Type it as you would in SQL, for example age > 18 AND city = 'Pune'. Put text values in single quotes."}},{"@type":"Question","name":"Is my query sent to a server?","acceptedAnswer":{"@type":"Answer","text":"No. The query is built in your browser and nothing is sent anywhere."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
   .ide-container { display:flex;flex-direction:column;gap:1.5rem;background:#1e1e1e;color:#d4d4d4;border-radius:12px;padding:1.5rem;font-family:'Fira Code',monospace,Consolas,Courier;border:1px solid #333;box-shadow:0 10px 30px rgba(0,0,0,.3); }
@@ -1746,6 +1754,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .ide-status { font-size:.8rem;color:#98c379; }
   .ide-error { color:#e06c75; }
   .drop-zone { border:2px dashed #4b4e52;border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:#1e1e1e;transition:border-color .2s; }
+  .ide-lead { margin:0; font-size:.9rem; line-height:1.6; color:#abb2bf; }
 </style>
 </head>
 <body>
@@ -1862,7 +1871,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1977,9 +1986,10 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <h1 class="ide-title">Sql Query Builder</h1>
+        <h1 class="ide-title">SQL Query Builder</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
+      <p class="ide-lead">Fill in a table name, the columns you want and optional WHERE, ORDER BY and LIMIT parts, and the SQL query builder writes the SELECT statement for you. It is a quick way to draft queries for MySQL, PostgreSQL or SQLite.</p>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Query Builder</div>
@@ -1993,16 +2003,23 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       <input id="sql-order" class="ide-input" placeholder="name ASC">
       <label for="sql-limit" class="mt-2">LIMIT</label>
       <input id="sql-limit" type="number" class="ide-input" placeholder="100">
-      <button id="sql-build" class="ide-btn ide-btn-primary mt-2">Build Query</button>
+      <button id="sql-build" class="ide-btn ide-btn-primary mt-2" style="min-height:44px">Build Query</button>
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">
         <span>Generated SQL</span>
-        <button id="sql-copy" class="ide-btn" aria-label="Copy query to clipboard" style="padding: 2px 8px; font-size: 0.75rem;">Copy</button>
+        <button id="sql-copy" class="ide-btn" aria-label="Copy query to clipboard" style="padding: 2px 12px; font-size: 0.8rem; min-height: 44px;">Copy</button>
       </div>
       <textarea id="sql-output" aria-label="Generated SQL query" class="ide-input" rows="14" readonly placeholder="SQL query appears here..."></textarea>
     </div></div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title"><h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>How do I build a SELECT query?</summary><p>Enter the table name and columns, add a WHERE condition, sort order or row limit if you need them, and press Build Query. Leave Columns empty to select every column with *.</p></details>
+      <details><summary>Which databases does the query work with?</summary><p>SELECT, FROM, WHERE and ORDER BY work the same way in most databases. The LIMIT line works in MySQL, MariaDB, PostgreSQL and SQLite. SQL Server uses SELECT TOP and Oracle uses FETCH FIRST instead, so edit the query for those databases.</p></details>
+      <details><summary>Does it run or check my query?</summary><p>No. It puts what you type into a query without connecting to a database or checking table and column names. Test the query on your own database before you rely on it.</p></details>
+      <details><summary>How do I write the WHERE condition?</summary><p>Type it as you would in SQL, for example age &gt; 18 AND city = 'Pune'. Put text values in single quotes.</p></details>
+      <details><summary>Is my query sent to a server?</summary><p>No. The query is built in your browser and nothing is sent anywhere.</p></details>
+    </section>
   </main>
   <div id="footer-component"><!-- FOOTER_START -->
 <!-- =========================================================================
@@ -2063,22 +2080,30 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     }
     
     document.getElementById('sql-build').addEventListener('click', function() {
-      const table = document.getElementById('sql-table').value.trim() || 'table_name';
+      const tableIn = document.getElementById('sql-table').value.trim();
+      const table = tableIn || 'table_name';
       const cols = document.getElementById('sql-cols').value.trim() || '*';
       const where = document.getElementById('sql-where').value.trim();
       const order = document.getElementById('sql-order').value.trim();
       const limit = document.getElementById('sql-limit').value.trim();
+      if (limit && !/^\d+$/.test(limit)) {
+        document.getElementById('sql-output').value = '';
+        setStatus('LIMIT must be a whole number of 0 or more.', true);
+        return;
+      }
       let q = 'SELECT ' + cols + '\nFROM ' + table;
       if (where) q += '\nWHERE ' + where;
       if (order) q += '\nORDER BY ' + order;
       if (limit) q += '\nLIMIT ' + limit;
       q += ';';
       document.getElementById('sql-output').value = q;
-      setStatus('Query built successfully.');
+      setStatus(tableIn ? 'Query built successfully.' : 'Query built with placeholder table_name. Enter a table name.', !tableIn);
     });
     document.getElementById('sql-copy').addEventListener('click', () => {
-      navigator.clipboard.writeText(document.getElementById('sql-output').value);
-      setStatus('Copied!');
+      const out = document.getElementById('sql-output');
+      if (!out.value) { setStatus('Build a query first, then copy it.', true); return; }
+      const fail = () => { out.select(); setStatus('Copy blocked by the browser. Text selected; press Ctrl+C.', true); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(out.value).then(() => setStatus('Copied!'), fail); else fail();
     });
   })();
   </script>

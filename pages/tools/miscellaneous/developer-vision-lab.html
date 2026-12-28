@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Generate a vector QR code in your browser from any URL or text you type, with a live preview that updates as you edit the input. No sign-up needed.">
-  <meta name="robots" content="index,follow">
-  <title>Developer Vision Lab | BlueTEXT.in</title>
+  <meta name="description" content="Check the exact text or link your QR code will hold and whether it fits, with its length in characters and bytes. To make the image, use the QR Code Generator.">
+  <meta name="robots" content="noindex,follow">
+  <title>QR Code Text Preview – Check Your Link or Text | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/miscellaneous/developer-vision-lab">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Developer Vision Lab">
-  <meta property="og:description" content="Generate a vector QR code in your browser from any URL or text you type, with a live preview that updates as you edit the input. No sign-up needed.">
+  <meta property="og:title" content="QR Code Text Preview – Check Your Link or Text">
+  <meta property="og:description" content="Check the exact text or link your QR code will hold and whether it fits, with its length in characters and bytes. To make the image, use the QR Code Generator.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/miscellaneous/developer-vision-lab">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Developer Vision Lab">
-  <meta name="twitter:description" content="Generate a vector QR code in your browser from any URL or text you type, with a live preview that updates as you edit the input. No sign-up needed.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Developer Vision Lab","description":"Generate a vector QR code in your browser from any URL or text you type, with a live preview that updates as you edit the input. No sign-up needed.","url":"https://www.bluetext.in/pages/tools/miscellaneous/developer-vision-lab","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="QR Code Text Preview – Check Your Link or Text">
+  <meta name="twitter:description" content="Check the exact text or link your QR code will hold and whether it fits, with its length in characters and bytes. To make the image, use the QR Code Generator.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"QR Code Text Preview","description":"Check the exact text or link your QR code will hold and whether it fits, with its length in characters and bytes. To make the image, use the QR Code Generator.","url":"https://www.bluetext.in/pages/tools/miscellaneous/developer-vision-lab","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does this page create a QR code image?","acceptedAnswer":{"@type":"Answer","text":"No. It only shows the text you type and checks its length. To create a QR code image that you can scan, save or print, use the QR Code Generator in our image tools."}},{"@type":"Question","name":"How much text fits in a QR code?","acceptedAnswer":{"@type":"Answer","text":"The largest QR code holds up to 2,953 bytes of text with low error correction, or 1,273 bytes with the highest. Letters A to Z and digits use one byte each, while accented letters, other scripts and emoji use 2 to 4 bytes. Shorter text makes a simpler code that is easier to scan."}},{"@type":"Question","name":"What can a QR code contain?","acceptedAnswer":{"@type":"Answer","text":"Any short text, such as a website link, phone number, email address or plain message. Start links with https:// so phones open them as a web page."}},{"@type":"Question","name":"Is my text sent anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. The text stays in your browser and is not saved."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
     
@@ -1838,7 +1846,18 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     color: #e06c75;
   }
 
-  </style>
+  /* Lead paragraph under the tool title: readable on the dark card in both themes. */
+  .ide-lead { margin: -1rem 0 0; color: #abb2bf; font-family: var(--font, system-ui, sans-serif); font-size: .95rem; line-height: 1.6; }
+  .ide-lead a { color: #61afef; text-decoration: underline; }
+  /* page-tools-v2 */
+  .ide-btn { min-height: 44px; display: inline-flex; align-items: center; }
+  .qr-link { text-decoration: none; color: #fff; }
+  .qr-preview { white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-mono, monospace); min-height: 80px; margin: 0; }
+  .qr-stats { margin: 0; padding-left: 1.2rem; font-size: .88rem; line-height: 1.6; color: #d4d4d4; }
+  .qr-stats .warn { color: #e5c07b; }
+  .qr-stats .bad { color: #e06c75; }
+  @media (max-width: 480px) { .ide-container { padding: 1rem; } }
+</style>
 </head>
 <body>
   <div id="header-component"><!-- HEADER_START -->
@@ -1954,7 +1973,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -2070,23 +2089,36 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <h1 class="ide-title">Developer Vision Lab</h1>
-        <div class="ide-status" id="global-status" role="status" aria-live="polite">Interactive Sandbox Online</div>
+        <h1 class="ide-title">QR Code Text Preview</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
+      <p class="ide-lead">Type a link or text to check exactly what your QR code will contain and whether it fits. This page does not draw the QR image itself. To make a QR code you can scan and download, use our <a href="/pages/tools/images/qr-code-to-png.html">QR Code Generator</a>.</p>
       
       <div class="ide-body">
         
   <div class="ide-panel">
-    <div class="ide-panel-title">QR Code Designer</div>
-    <input id="qr-input" aria-label="QR code text or URL" type="text" class="ide-input" value="https://www.bluetext.in">
+    <div class="ide-panel-title">Your Link or Text</div>
+    <textarea id="qr-input" aria-label="QR code text or URL" class="ide-input" rows="5" spellcheck="false">https://www.bluetext.in</textarea>
+    <div class="ide-control-group">
+      <button id="qr-copy" type="button" class="ide-btn">Copy text</button>
+      <a id="qr-open" class="ide-btn ide-btn-primary qr-link" href="/pages/tools/images/qr-code-to-png.html">Open the QR Code Generator</a>
+    </div>
   </div>
   <div class="ide-panel">
-    <div class="ide-panel-title">Vector QR Code</div>
-    <div id="qr-output" class="alert alert-secondary text-center">QR Code Designer Live</div>
+    <div class="ide-panel-title">Text Preview</div>
+    <div id="qr-output" class="alert alert-secondary qr-preview">Your text will appear here.</div>
+    <ul id="qr-stats" class="qr-stats" aria-live="polite"></ul>
   </div>
 
       </div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>Does this page create a QR code image?</summary><p>No. It only shows the text you type and checks its length. To create a QR code image that you can scan, save or print, use the <a href="/pages/tools/images/qr-code-to-png.html">QR Code Generator</a> in our image tools.</p></details>
+      <details><summary>How much text fits in a QR code?</summary><p>The largest QR code holds up to 2,953 bytes of text with low error correction, or 1,273 bytes with the highest. Letters A to Z and digits use one byte each, while accented letters, other scripts and emoji use 2 to 4 bytes. Shorter text makes a simpler code that is easier to scan.</p></details>
+      <details><summary>What can a QR code contain?</summary><p>Any short text, such as a website link, phone number, email address or plain message. Start links with https:// so phones open them as a web page.</p></details>
+      <details><summary>Is my text sent anywhere?</summary><p>No. The text stays in your browser and is not saved.</p></details>
+    </section>
   </main>
 
   <div id="footer-component"><!-- FOOTER_START -->
@@ -2152,35 +2184,107 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         }
       }
 
-      function setupCopy(btnId, outputId) {
-        document.getElementById(btnId)?.addEventListener('click', () => {
-          const out = document.getElementById(outputId);
-          if (out) {
-            navigator.clipboard.writeText(out.value || out.textContent);
-            setStatus('Copied to clipboard! ✓');
-          }
-        });
-      }
-
-      
   const input = document.getElementById('qr-input');
   const output = document.getElementById('qr-output');
+  const stats = document.getElementById('qr-stats');
+  const copyBtn = document.getElementById('qr-copy');
+  if (!input || !output) return;
+  // Byte capacity of the largest QR code (version 40) at each error-correction level.
+  const CAP = [['L', 2953], ['M', 2331], ['Q', 1663], ['H', 1273]];
+  const num = (n) => n.toLocaleString('en-US');
 
-  input.addEventListener('input', () => {
-    output.textContent = 'QR Vector: ' + input.value;
-    setStatus('QR updated.');
+  function item(text, cls) {
+    const li = document.createElement('li');
+    li.textContent = text;
+    if (cls) li.className = cls;
+    stats.appendChild(li);
+  }
+  function update() {
+    const text = input.value;
+    output.textContent = text || 'Your text will appear here.';
+    if (!stats) return;
+    stats.innerHTML = '';
+    if (!text) { setStatus('Type a link or text.'); return; }
+    // UTF-8 length: 1 byte up to U+007F, 2 up to U+07FF, 3 up to U+FFFF, 4 above.
+    let bytes = 0, chars = 0;
+    for (const ch of text) { const cp = ch.codePointAt(0); bytes += cp < 0x80 ? 1 : cp < 0x800 ? 2 : cp < 0x10000 ? 3 : 4; chars++; }
+    item(num(chars) + (chars === 1 ? ' character, ' : ' characters, ') + num(bytes) + (bytes === 1 ? ' byte' : ' bytes') + ' in UTF-8.');
+    const fits = CAP.filter(([, c]) => bytes <= c).map(([l]) => l);
+    if (!fits.length) item('Too long for any QR code: the maximum is 2,953 bytes. Shorten the text or use a link to a web page instead.', 'bad');
+    else if (fits.length < 4) item('Fits only with error correction ' + fits.join(', ') + '. Choose a lower level in the generator or shorten the text.', 'warn');
+    else if (bytes > 300) item('Fits, but long text makes a dense code that is harder to scan from a distance.', 'warn');
+    else item('Fits easily in a QR code.');
+    if (/^\s|\s$/.test(text)) item('Starts or ends with a space or line break, which will be part of the code.', 'warn');
+    const t = text.trim();
+    if (/^(www\.)[^\s]+\.[a-z]{2,}/i.test(t)) item('Add https:// at the start so phones open it as a link.', 'warn');
+    else if (/^https?:\/\//i.test(t)) {
+      // Browsers quietly accept some broken addresses (a space in the name becomes %20), so check
+      // the obvious mistakes first.
+      let host = '';
+      try { host = new URL(t).hostname; } catch (e) { host = ''; }
+      if (!host) item('This looks like a link but is not a valid web address.', 'bad');
+      else if (/\s/.test(t)) item('The link contains a space or line break, which breaks it. Remove it, or write a space as %20.', 'bad');
+      else if (!/\./.test(host) && host !== 'localhost') item('The address has no domain ending such as .com or .in, so it will not open on a phone.', 'warn');
+      else item(/^http:\/\//i.test(t) ? 'Link found. It uses http://; use https:// if the site supports it.' : 'Link found: phones will offer to open it.', /^http:\/\//i.test(t) ? 'warn' : '');
+    }
+    setStatus('Preview updated.');
+  }
+  input.addEventListener('input', update);
+  if (copyBtn) copyBtn.addEventListener('click', () => {
+    if (!input.value) { setStatus('Nothing to copy yet.'); return; }
+    const done = () => setStatus('Text copied. Paste it into the QR Code Generator.');
+    const fallback = () => { input.focus(); input.select(); try { document.execCommand('copy'); done(); } catch (e) { setStatus('Select the text and copy it.', true); } };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(input.value).then(done, fallback);
+    else fallback();
   });
+  update();
 
 
     })();
   </script>
 <script data-inline="js/misc-engine.js">
 window.MiscEngine = {
+  // One shared AudioContext. Browsers start it "suspended" until the page gets a click or key
+  // press, so it is resumed here; call this from a user gesture (a button handler) the first time.
   getAudioContext: function() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
     if (!this.audioCtx) {
-      this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      try { this.audioCtx = new AC(); } catch (e) { return null; }
+    }
+    // 'suspended' before a click; iOS Safari uses 'interrupted' after a call or the lock screen.
+    const st = this.audioCtx.state;
+    if (st !== 'running' && st !== 'closed' && typeof this.audioCtx.resume === 'function') {
+      try { this.audioCtx.resume().catch(function() {}); } catch (e) { /* ignore */ }
     }
     return this.audioCtx;
+  },
+  // Plays a short tone now or at an AudioContext time `when`. Returns the oscillator so a
+  // scheduled tone can be cancelled with stopTone().
+  tone: function(freq, durationSec, when, volume) {
+    const ctx = this.getAudioContext();
+    if (!ctx) return null;
+    try {
+      const start = Math.max(ctx.currentTime, when || 0);
+      const dur = durationSec || 0.2;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq || 880;
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(volume || 0.3, start + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + dur + 0.02);
+      return osc;
+    } catch (e) { return null; }
+  },
+  stopTone: function(osc) {
+    if (!osc) return;
+    try { osc.stop(); } catch (e) { /* not started or already stopped */ }
+    try { osc.disconnect(); } catch (e) { /* ignore */ }
   },
   detectPitch: function(buffer) {
     // Basic Autocorrelation implementation
@@ -2202,6 +2306,80 @@ window.MiscEngine = {
       }
     }
     return maxpos;
+  },
+
+  // ── Timers ──────────────────────────────────────────────────────────────
+  // 90 → "01:30", 3725 → "1:02:05".
+  formatClock: function(seconds) {
+    const n = Number(seconds);
+    const s = Math.max(0, Math.floor(Number.isFinite(n) ? n : 0));
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    const p = function(v) { return String(v).padStart(2, '0'); };
+    return (h ? h + ':' + p(m) : p(m)) + ':' + p(sec);
+  },
+  // Whole minutes for a Pomodoro setting, kept between 1 and 180.
+  clampMinutes: function(value, fallback) {
+    const n = Math.round(Number(value));
+    if (!Number.isFinite(n) || n < 1) return fallback;
+    return Math.min(180, n);
+  },
+  // What comes after `phase` ('focus' | 'short' | 'long') when `completedFocus` focus sessions are
+  // done (counting the one that just ended). A long break follows every `longEvery` focus sessions.
+  pomodoroNext: function(phase, completedFocus, longEvery) {
+    const every = Math.max(1, Math.round(Number(longEvery)) || 4);
+    if (phase !== 'focus') return 'focus';
+    return completedFocus > 0 && completedFocus % every === 0 ? 'long' : 'short';
+  },
+
+  // ── Dice ────────────────────────────────────────────────────────────────
+  MAX_DICE: 100,
+  MAX_SIDES: 1000,
+  // Unbiased whole number from 1 to n. `rng` (optional) returns a 32-bit unsigned integer.
+  randomInt: function(n, rng) {
+    const sides = Math.floor(n);
+    if (!(sides >= 1)) return NaN;
+    if (!rng && !this.defaultRng) {
+      const c = window.crypto;
+      const buf = new Uint32Array(1);
+      this.defaultRng = c && c.getRandomValues
+        ? function() { c.getRandomValues(buf); return buf[0]; }
+        : function() { return Math.floor(Math.random() * 4294967296); };
+    }
+    const next = rng || this.defaultRng;
+    // Reject the top partial range so every face has exactly the same chance.
+    const limit = 4294967296 - (4294967296 % sides);
+    let x;
+    do { x = next(); } while (x >= limit);
+    return (x % sides) + 1;
+  },
+  // "2d6+3", "d20", "4d6-1", "1d100" → { count, sides, modifier } or null.
+  parseDiceNotation: function(text) {
+    const m = /^\s*(\d*)\s*d\s*(\d+)\s*(?:([+-])\s*(\d+))?\s*$/i.exec(String(text == null ? '' : text));
+    if (!m) return null;
+    const count = m[1] === '' ? 1 : parseInt(m[1], 10);
+    const sides = parseInt(m[2], 10);
+    const modifier = m[3] ? (m[3] === '-' ? -1 : 1) * parseInt(m[4], 10) : 0;
+    if (count < 1 || count > this.MAX_DICE || sides < 2 || sides > this.MAX_SIDES || Math.abs(modifier) > 100000) return null;
+    return { count: count, sides: sides, modifier: modifier };
+  },
+  clampDiceCount: function(value) {
+    const n = Math.floor(Number(value));
+    if (!Number.isFinite(n) || n < 1) return 1;
+    return Math.min(this.MAX_DICE, n);
+  },
+  rollDice: function(count, sides, modifier, rng) {
+    const c = this.clampDiceCount(count);
+    const s = Math.max(2, Math.min(this.MAX_SIDES, Math.floor(Number(sides)) || 6));
+    const mod = Math.round(Number(modifier)) || 0;
+    const rolls = [];
+    for (let i = 0; i < c; i++) rolls.push(this.randomInt(s, rng));
+    const sum = rolls.reduce(function(a, b) { return a + b; }, 0);
+    return { count: c, sides: s, modifier: mod, rolls: rolls, sum: sum, total: sum + mod, min: c + mod, max: c * s + mod };
+  },
+  // "3d6+2" style label for a roll.
+  diceLabel: function(count, sides, modifier) {
+    const mod = Math.round(Number(modifier)) || 0;
+    return count + 'd' + sides + (mod > 0 ? '+' + mod : mod < 0 ? String(mod) : '');
   }
 };
 </script>

@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Apply AND, OR, XOR, NOT, NAND and NOR to two binary numbers at 8, 16 or 32-bit width and see the binary result with its two&#39;s complement form.">
+  <meta name="description" content="Free binary calculator: add, subtract, multiply and divide binary, octal or hex numbers, use AND, OR, XOR, NOT and shifts, and convert between number bases.">
   <meta name="robots" content="index,follow">
-  <title>Binary Calculator Pro | BlueTEXT.in</title>
+  <title>Binary Calculator – Add, Subtract, Multiply, Divide &amp; Convert | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/math/binary-calculator">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Binary Calculator Pro">
-  <meta property="og:description" content="Apply AND, OR, XOR, NOT, NAND and NOR to two binary numbers at 8, 16 or 32-bit width and see the binary result with its two&#39;s complement form.">
+  <meta property="og:title" content="Binary Calculator – Add, Subtract, Multiply, Divide &amp; Convert">
+  <meta property="og:description" content="Free binary calculator: add, subtract, multiply and divide binary, octal or hex numbers, use AND, OR, XOR, NOT and shifts, and convert between number bases.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/math/binary-calculator">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Binary Calculator Pro">
-  <meta name="twitter:description" content="Apply AND, OR, XOR, NOT, NAND and NOR to two binary numbers at 8, 16 or 32-bit width and see the binary result with its two&#39;s complement form.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Binary Calculator Pro","description":"Apply AND, OR, XOR, NOT, NAND and NOR to two binary numbers at 8, 16 or 32-bit width and see the binary result with its two's complement form.","url":"https://www.bluetext.in/pages/tools/math/binary-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="Binary Calculator – Add, Subtract, Multiply, Divide &amp; Convert">
+  <meta name="twitter:description" content="Free binary calculator: add, subtract, multiply and divide binary, octal or hex numbers, use AND, OR, XOR, NOT and shifts, and convert between number bases.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Binary Calculator","description":"Free binary calculator: add, subtract, multiply and divide binary, octal or hex numbers, use AND, OR, XOR, NOT and shifts, and convert between number bases.","url":"https://www.bluetext.in/pages/tools/math/binary-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I add or subtract binary numbers?","acceptedAnswer":{"@type":"Answer","text":"Choose Binary as the number base, type the two numbers, and pick A + B or A − B. For example, 1010 + 0110 = 10000, which is 10 + 6 = 16 in decimal. A negative answer is shown with a minus sign, such as 0110 − 1010 = −100, and its two's complement form is shown below it."}},{"@type":"Question","name":"How does binary multiplication and division work here?","acceptedAnswer":{"@type":"Answer","text":"A × B multiplies exactly, however long the numbers are. A ÷ B is whole-number division that gives a quotient and a remainder, like long division: 1101 ÷ 11 = 100 remainder 1 (13 ÷ 3 = 4 remainder 1). The remainder has the same sign as A. Fractions are not supported."}},{"@type":"Question","name":"Can I use hexadecimal or octal numbers?","acceptedAnswer":{"@type":"Answer","text":"Yes. Pick Octal, Decimal or Hexadecimal as the number base and the same operations work, for example FF + 1 = 100 in hex. Numbers you have already typed are converted when you switch base, and prefixes such as 0b, 0o and 0x are accepted when they match the base."}},{"@type":"Question","name":"What do AND, OR, XOR, NOT and the shifts do?","acceptedAnswer":{"@type":"Answer","text":"They work bit by bit on numbers of the bit size you pick. AND gives 1 where both bits are 1, OR where either is 1, and XOR where they differ; NAND, NOR and XNOR are their opposites, and NOT flips every bit of A. A \u003c\u003c B moves the bits of A left by B places (multiplying by 2 for each place) and A >> B moves them right."}},{"@type":"Question","name":"What does the two's complement value mean?","acceptedAnswer":{"@type":"Answer","text":"Computers usually store negative whole numbers in two's complement form, where the leftmost bit is the sign bit. 11111111 at 8 bits reads as 255 unsigned or −1 signed. The calculator shows both readings for bitwise results, and the two's complement pattern of arithmetic results that fit in the chosen bit size."}},{"@type":"Question","name":"How do I convert binary to decimal or hex?","acceptedAnswer":{"@type":"Answer","text":"Use the Base Converter: type a number and choose the base it is written in, and it is shown in binary, octal, decimal and hex. Each binary digit is a power of 2, so 1011 = 8 + 0 + 2 + 1 = 11 in decimal and B in hex. Negative numbers also get their 8, 16, 32 and 64-bit two's complement forms."}},{"@type":"Question","name":"How big can the numbers be?","acceptedAnswer":{"@type":"Answer","text":"Arithmetic and conversion work on whole numbers of any length, because the page uses exact big-integer maths. Bitwise operations use the 8, 16, 32 or 64-bit size you choose."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
     
@@ -1838,6 +1846,20 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     color: #e06c75;
   }
 
+  .ide-lead { margin:-1rem 0 0;color:#abb2bf;font-size:.95rem;line-height:1.6; }
+  .ide-body > * { min-width:0; }
+  select.ide-input { max-width:100%; }
+  .ide-btn, .ide-input, .ide-output { min-height:44px; }
+  .ide-input[disabled] { opacity:.5; }
+  .bin-row { display:flex;gap:.5rem;align-items:stretch; }
+  .bin-row .ide-output { flex:1;min-width:0; }
+  .bin-table { width:100%;border-collapse:collapse;font-size:.85rem; }
+  .bin-table th, .bin-table td { padding:.35rem .4rem;border-bottom:1px solid #333;text-align:left;vertical-align:top; }
+  .bin-table th { color:#abb2bf;font-weight:normal;white-space:nowrap;width:1%; }
+  .bin-table td { color:#9cdcfe;word-break:break-all; }
+  .bin-conv { display:grid;grid-template-columns:2fr 1fr;gap:.8rem; }
+  @media (max-width:480px) { .bin-conv { grid-template-columns:1fr; } .ide-container { padding:1rem; } .ide-panel { padding:.8rem; } }
+  .bin-muted { color:#abb2bf; }
   </style>
 </head>
 <body>
@@ -1954,7 +1976,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -2070,44 +2092,88 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <h1 class="ide-title">Binary Calculator Pro</h1>
+        <h1 class="ide-title">Binary Calculator</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Mathematical Engine Active</div>
       </div>
+      <p class="ide-lead">Do binary arithmetic (+, −, ×, ÷ with remainder), bitwise logic (AND, OR, XOR, NOT, NAND, NOR, XNOR and shifts) and base conversion in one place. Inputs can be binary, octal, decimal or hexadecimal, and every result is also shown in all four bases with its two's complement form.</p>
       
       <div class="ide-body">
-        
       <div class="ide-panel">
-        <div class="ide-panel-title">Binary Inputs</div>
-        <label for="bin-a">Input A (Binary)</label>
-        <input id="bin-a" type="text" class="ide-input" value="10101010">
-        <label for="bin-b" class="mt-2">Input B (Binary)</label>
-        <input id="bin-b" type="text" class="ide-input" value="01010101">
+        <div class="ide-panel-title">Inputs</div>
+        <label for="bin-base">Number base</label>
+        <select id="bin-base" class="ide-input" data-prev="2">
+          <option value="2" selected>Binary (base 2)</option>
+          <option value="8">Octal (base 8)</option>
+          <option value="10">Decimal (base 10)</option>
+          <option value="16">Hexadecimal (base 16)</option>
+        </select>
+        <label for="bin-a">Input A (<span class="bin-base-name">Binary</span>)</label>
+        <input id="bin-a" type="text" class="ide-input" value="10101010" autocomplete="off" spellcheck="false" autocapitalize="off">
         <label for="bin-op" class="mt-2">Operation</label>
         <select id="bin-op" class="ide-input">
-          <option value="AND">AND</option>
-          <option value="OR">OR</option>
-          <option value="XOR">XOR</option>
-          <option value="NOT">NOT A</option>
-          <option value="NAND">NAND</option>
-          <option value="NOR">NOR</option>
+          <optgroup label="Arithmetic">
+            <option value="ADD">A + B (add)</option>
+            <option value="SUB">A − B (subtract)</option>
+            <option value="MUL">A × B (multiply)</option>
+            <option value="DIV">A ÷ B (divide, with remainder)</option>
+          </optgroup>
+          <optgroup label="Bitwise logic">
+            <option value="AND">AND</option>
+            <option value="OR">OR</option>
+            <option value="XOR">XOR</option>
+            <option value="NOT">NOT A</option>
+            <option value="NAND">NAND</option>
+            <option value="NOR">NOR</option>
+            <option value="XNOR">XNOR</option>
+            <option value="SHL">A &lt;&lt; B (shift left)</option>
+            <option value="SHR">A &gt;&gt; B (shift right)</option>
+          </optgroup>
         </select>
-        <label for="bin-size" class="mt-2">Bit Size</label>
+        <label for="bin-b" id="bin-b-label">Input B (<span class="bin-base-name">Binary</span>)</label>
+        <input id="bin-b" type="text" class="ide-input" value="01010101" autocomplete="off" spellcheck="false" autocapitalize="off">
+        <label for="bin-size" class="mt-2">Bit size (for bitwise logic and two's complement)</label>
         <select id="bin-size" class="ide-input">
           <option value="8">8-bit</option>
           <option value="16">16-bit</option>
           <option value="32">32-bit</option>
+          <option value="64">64-bit</option>
         </select>
       </div>
-      <div class="ide-panel" aria-live="polite">
-        <div class="ide-panel-title">Binary Output & Representation</div>
-        <label for="bin-result">Result (Binary)</label>
-        <input id="bin-result" class="ide-output" readonly>
+      <div class="ide-panel">
+        <div class="ide-panel-title">Result</div>
+        <label for="bin-result">Result (in the chosen base)</label>
+        <div class="bin-row"><input id="bin-result" class="ide-output" readonly><button type="button" id="bin-copy" class="ide-btn">Copy</button></div>
+        <table class="bin-table" aria-label="Result in every base"><tbody id="bin-bases"></tbody></table>
         <label for="bin-comp" class="mt-2">Two's Complement Representation</label>
         <textarea id="bin-comp" class="ide-output" rows="4" readonly></textarea>
       </div>
-    
+      </div>
+      <div class="ide-panel">
+        <div class="ide-panel-title">Base Converter</div>
+        <div class="bin-conv">
+          <div><label for="conv-input">Number to convert</label>
+          <input id="conv-input" type="text" class="ide-input" value="1011" autocomplete="off" spellcheck="false" autocapitalize="off"></div>
+          <div><label for="conv-base">It is written in</label>
+          <select id="conv-base" class="ide-input">
+            <option value="2" selected>Binary</option>
+            <option value="8">Octal</option>
+            <option value="10">Decimal</option>
+            <option value="16">Hexadecimal</option>
+          </select></div>
+        </div>
+        <table class="bin-table" aria-label="Converted number"><tbody id="conv-output" aria-live="polite"></tbody></table>
       </div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>How do I add or subtract binary numbers?</summary><p>Choose Binary as the number base, type the two numbers, and pick A + B or A − B. For example, 1010 + 0110 = 10000, which is 10 + 6 = 16 in decimal. A negative answer is shown with a minus sign, such as 0110 − 1010 = −100, and its two's complement form is shown below it.</p></details>
+      <details><summary>How does binary multiplication and division work here?</summary><p>A × B multiplies exactly, however long the numbers are. A ÷ B is whole-number division that gives a quotient and a remainder, like long division: 1101 ÷ 11 = 100 remainder 1 (13 ÷ 3 = 4 remainder 1). The remainder has the same sign as A. Fractions are not supported.</p></details>
+      <details><summary>Can I use hexadecimal or octal numbers?</summary><p>Yes. Pick Octal, Decimal or Hexadecimal as the number base and the same operations work, for example FF + 1 = 100 in hex. Numbers you have already typed are converted when you switch base, and prefixes such as 0b, 0o and 0x are accepted when they match the base.</p></details>
+      <details><summary>What do AND, OR, XOR, NOT and the shifts do?</summary><p>They work bit by bit on numbers of the bit size you pick. AND gives 1 where both bits are 1, OR where either is 1, and XOR where they differ; NAND, NOR and XNOR are their opposites, and NOT flips every bit of A. A &lt;&lt; B moves the bits of A left by B places (multiplying by 2 for each place) and A &gt;&gt; B moves them right.</p></details>
+      <details><summary>What does the two's complement value mean?</summary><p>Computers usually store negative whole numbers in two's complement form, where the leftmost bit is the sign bit. 11111111 at 8 bits reads as 255 unsigned or −1 signed. The calculator shows both readings for bitwise results, and the two's complement pattern of arithmetic results that fit in the chosen bit size.</p></details>
+      <details><summary>How do I convert binary to decimal or hex?</summary><p>Use the Base Converter: type a number and choose the base it is written in, and it is shown in binary, octal, decimal and hex. Each binary digit is a power of 2, so 1011 = 8 + 0 + 2 + 1 = 11 in decimal and B in hex. Negative numbers also get their 8, 16, 32 and 64-bit two's complement forms.</p></details>
+      <details><summary>How big can the numbers be?</summary><p>Arithmetic and conversion work on whole numbers of any length, because the page uses exact big-integer maths. Bitwise operations use the 8, 16, 32 or 64-bit size you choose.</p></details>
+    </section>
   </main>
 
   <div id="footer-component"><!-- FOOTER_START -->
@@ -2161,69 +2227,181 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
 <!-- FOOTER_END --></div>
   
   
+  <script id="base-logic">
+  /* Whole-number arithmetic, bitwise logic and base conversion with BigInt (no DOM). Tested in tests/math-tools.test.js. */
+  window.BTBase = (function () {
+    "use strict";
+    var NAMES = { 2: "binary", 8: "octal", 10: "decimal", 16: "hexadecimal" };
+    var DIGITS = { 2: /^[01]+$/, 8: /^[0-7]+$/, 10: /^\d+$/, 16: /^[0-9a-f]+$/i };
+    var PREFIX = { 2: /^0b/i, 8: /^0o/i, 16: /^0x/i };
+    // Whole numbers in base 2, 8, 10 or 16 -> BigInt. Spaces, underscores and commas between digits are ignored.
+    function parse(text, base) {
+      base = Number(base) || 2;
+      var s = String(text == null ? "" : text).trim().replace(/[\s_,']/g, "").replace(/^\u2212/, "-");
+      if (!s) return { error: "empty" };
+      var neg = false;
+      if (s[0] === "-" || s[0] === "+") { neg = s[0] === "-"; s = s.slice(1); }
+      var other = /^0[box]/i.exec(s);
+      if (other) {
+        var want = { b: 2, o: 8, x: 16 }[other[0][1].toLowerCase()];
+        if (want !== base) return { error: "The prefix " + other[0] + " is for " + NAMES[want] + " numbers. Choose " + NAMES[want] + " or remove the prefix." };
+        s = s.replace(PREFIX[base], "");
+      }
+      if (/\./.test(s)) return { error: "Use whole numbers only (no fractions)." };
+      if (!DIGITS[base].test(s)) return { error: (base === 8 ? "An " : "A ") + NAMES[base] + " number can only use the digits " + { 2: "0 and 1", 8: "0 to 7", 10: "0 to 9", 16: "0 to 9 and A to F" }[base] + "." };
+      var v = base === 10 ? BigInt(s) : BigInt({ 2: "0b", 8: "0o", 16: "0x" }[base] + s);
+      return { value: neg ? -v : v };
+    }
+    function format(v, base) {
+      var s = (v < 0n ? -v : v).toString(Number(base) || 2);
+      return (v < 0n ? "-" : "") + (Number(base) === 16 ? s.toUpperCase() : s);
+    }
+    // Readable digit groups: 1111 0000, 12,345, DEAD BEEF.
+    function group(str, base) {
+      var neg = str[0] === "-", s = neg ? str.slice(1) : str, size = base === 10 ? 3 : base === 8 ? 3 : 4, sep = base === 10 ? "," : " ";
+      var out = "";
+      while (s.length > size) { out = sep + s.slice(-size) + out; s = s.slice(0, -size); }
+      return (neg ? "-" : "") + s + out;
+    }
+    function arithmetic(a, b, op) {
+      if (op === "ADD") return { value: a + b };
+      if (op === "SUB") return { value: a - b };
+      if (op === "MUL") return { value: a * b };
+      if (op === "DIV") {
+        if (b === 0n) return { error: "Cannot divide by zero." };
+        return { value: a / b, remainder: a % b };
+      }
+      return { error: "Unknown operation" };
+    }
+    var BITWISE = { AND: 1, OR: 1, XOR: 1, NOT: 1, NAND: 1, NOR: 1, XNOR: 1, SHL: 1, SHR: 1 };
+    function fits(v, bits) { var n = BigInt(bits); return v >= -(1n << (n - 1n)) && v < (1n << n); }
+    // Bitwise logic on fixed-width two's complement values. Inputs that do not fit are cut to the lowest bits.
+    function bitwise(a, b, op, bits) {
+      var n = BigInt(bits), mask = (1n << n) - 1n;
+      var ua = BigInt.asUintN(bits, a), ub = BigInt.asUintN(bits, b == null ? 0n : b), r;
+      switch (op) {
+        case "AND": r = ua & ub; break;
+        case "OR": r = ua | ub; break;
+        case "XOR": r = ua ^ ub; break;
+        case "NOT": r = ~ua & mask; break;
+        case "NAND": r = ~(ua & ub) & mask; break;
+        case "NOR": r = ~(ua | ub) & mask; break;
+        case "XNOR": r = ~(ua ^ ub) & mask; break;
+        case "SHL": case "SHR":
+          if (b < 0n || b > n) return { error: "The shift amount (B) must be from 0 to " + bits + "." };
+          r = op === "SHL" ? (ua << b) & mask : ua >> b;
+          break;
+        default: return { error: "Unknown operation" };
+      }
+      return { value: r, signed: BigInt.asIntN(bits, r), truncated: !fits(a, bits) || (op !== "NOT" && op !== "SHL" && op !== "SHR" && b != null && !fits(b, bits)) };
+    }
+    // Two's complement bit pattern of v at the given width, or null when v does not fit.
+    function twosComplement(v, bits) {
+      if (!fits(v, bits)) return null;
+      return BigInt.asUintN(bits, v).toString(2).padStart(bits, "0");
+    }
+    return { NAMES: NAMES, parse: parse, format: format, group: group, arithmetic: arithmetic, bitwise: bitwise, isBitwise: function (op) { return !!BITWISE[op]; }, fits: fits, twosComplement: twosComplement };
+  })();
+  </script>
   <script>
     (function() {
       "use strict";
-      
-      function setStatus(text, isError = false) {
-        const el = document.getElementById('global-status');
-        if (el) {
-          el.textContent = text;
-          el.className = isError ? 'ide-status ide-error' : 'ide-status';
-        }
+      var B = window.BTBase;
+      var $ = function (id) { return document.getElementById(id); };
+      var a = $('bin-a'), b = $('bin-b'), op = $('bin-op'), size = $('bin-size'), base = $('bin-base');
+      var result = $('bin-result'), comp = $('bin-comp'), bases = $('bin-bases');
+      if (!B || !a || !b || !op || !size || !result) return;
+      var SYMBOL = { ADD: '+', SUB: '−', MUL: '×', DIV: '÷', AND: 'AND', OR: 'OR', XOR: 'XOR', NAND: 'NAND', NOR: 'NOR', XNOR: 'XNOR', SHL: '<<', SHR: '>>' };
+      function setStatus(text, isError) {
+        var el = $('global-status');
+        if (el) { el.textContent = text; el.className = isError ? 'ide-status ide-error' : 'ide-status'; }
       }
-
-      function setupCopy(btnId, outputId) {
-        document.getElementById(btnId)?.addEventListener('click', () => {
-          const out = document.getElementById(outputId);
-          if (out) {
-            navigator.clipboard.writeText(out.value || out.textContent);
-            setStatus('Copied to clipboard! ✓');
-          }
-        });
+      function baseNum() { return base ? parseInt(base.value, 10) : 2; }
+      function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+      function allBases(v) {
+        return [[2, 'Binary'], [8, 'Octal'], [10, 'Decimal'], [16, 'Hexadecimal']].map(function (x) {
+          return '<tr><th scope="row">' + x[1] + '</th><td>' + esc(B.group(B.format(v, x[0]), x[0])) + '</td></tr>';
+        }).join('');
       }
-
-      
-      const a = document.getElementById('bin-a');
-      const b = document.getElementById('bin-b');
-      const op = document.getElementById('bin-op');
-      const size = document.getElementById('bin-size');
-      const result = document.getElementById('bin-result');
-      const comp = document.getElementById('bin-comp');
-
+      function labels() {
+        var name = B.NAMES[baseNum()];
+        var cap = name.charAt(0).toUpperCase() + name.slice(1);
+        document.querySelectorAll('.bin-base-name').forEach(function (el) { el.textContent = cap; });
+        var unary = op.value === 'NOT';
+        b.disabled = unary;
+        var bl = $('bin-b-label');
+        if (bl) bl.textContent = op.value === 'SHL' || op.value === 'SHR' ? 'Shift by (B, in ' + name + ')' : 'Input B (' + cap + ')';
+      }
+      function fail(msg) {
+        result.value = '';
+        if (bases) bases.innerHTML = '';
+        comp.value = msg;
+        setStatus(msg, true);
+      }
       function calculate() {
-        const valA = parseInt(a.value, 2) || 0;
-        const valB = parseInt(b.value, 2) || 0;
-        const bits = parseInt(size.value);
-        let res = 0;
-
-        if (op.value === 'AND') res = valA & valB;
-        else if (op.value === 'OR') res = valA | valB;
-        else if (op.value === 'XOR') res = valA ^ valB;
-        else if (op.value === 'NOT') res = ~valA;
-        else if (op.value === 'NAND') res = ~(valA & valB);
-        else if (op.value === 'NOR') res = ~(valA | valB);
-
-        // Clamp to bit size
-        const mask = Math.pow(2, bits) - 1;
-        res = (res & mask) >>> 0;
-
-        // Calculate two's complement signed value
-        let signedValue = res;
-        const signBitSet = res >= Math.pow(2, bits - 1);
-        if (signBitSet) {
-          signedValue = res - Math.pow(2, bits);
+        labels();
+        var bs = baseNum(), bits = parseInt(size.value, 10) || 8, o = op.value;
+        var pa = B.parse(a.value, bs), pb = o === 'NOT' ? { value: 0n } : B.parse(b.value, bs);
+        if (pa.error) return fail(pa.error === 'empty' ? 'Enter a number in Input A.' : 'Input A: ' + pa.error);
+        if (pb.error) return fail(pb.error === 'empty' ? 'Enter a number in Input B.' : 'Input B: ' + pb.error);
+        var r, lines = [];
+        if (B.isBitwise(o)) {
+          r = B.bitwise(pa.value, o === 'NOT' ? null : pb.value, o, bits);
+          if (r.error) return fail(r.error);
+          var pattern = r.value.toString(2).padStart(bits, '0');
+          result.value = bs === 2 ? pattern : B.format(r.value, bs);
+          lines.push(bits + '-bit pattern: ' + B.group(pattern, 2));
+          lines.push('Unsigned value: ' + r.value.toString(10));
+          lines.push('Signed (two\u2019s complement): ' + r.signed.toString(10) + (pattern[0] === '1' ? ' (sign bit 1, negative)' : ' (sign bit 0)'));
+          if (r.truncated) lines.push('Note: an input did not fit in ' + bits + ' bits, so only its lowest ' + bits + ' bits were used.');
+          if (bases) bases.innerHTML = allBases(r.value);
+          setStatus((o === 'NOT' ? 'NOT A' : 'A ' + SYMBOL[o] + ' B') + ' = ' + result.value);
+        } else {
+          r = B.arithmetic(pa.value, pb.value, o);
+          if (r.error) return fail(r.error);
+          result.value = B.format(r.value, bs) + (r.remainder !== undefined ? '  remainder ' + B.format(r.remainder, bs) : '');
+          if (r.remainder !== undefined) lines.push('Whole-number division: ' + B.format(pa.value, 10) + ' \u00f7 ' + B.format(pb.value, 10) + ' = ' + B.format(r.value, 10) + ' remainder ' + B.format(r.remainder, 10) + ' (in decimal).');
+          var tc = B.twosComplement(r.value, bits);
+          lines.push(tc ? bits + '-bit two\u2019s complement: ' + B.group(tc, 2) : 'The result does not fit in ' + bits + ' bits (two\u2019s complement); choose a larger bit size.');
+          lines.push('Digits: ' + B.format(r.value < 0n ? -r.value : r.value, 2).length + ' bits needed for the size of the result.');
+          if (bases) bases.innerHTML = allBases(r.value);
+          setStatus('A ' + SYMBOL[o] + ' B = ' + result.value);
         }
-
-        result.value = res.toString(2).padStart(bits, '0');
-        comp.value = "Sign bit: " + (signBitSet ? '1 (Negative)' : '0 (Positive)') + "\nValue (Decimal): " + signedValue;
-        setStatus('Bitwise math recalculated.');
+        comp.value = lines.join('\n');
       }
-
-      [a, b, op, size].forEach(el => el.addEventListener('input', calculate));
+      function convert() {
+        var inp = $('conv-input'), from = $('conv-base'), outEl = $('conv-output');
+        if (!inp || !from || !outEl) return;
+        if (!inp.value.trim()) { outEl.innerHTML = '<tr><td class="bin-muted">Type a number to convert it.</td></tr>'; return; }
+        var p = B.parse(inp.value, parseInt(from.value, 10));
+        if (p.error) { outEl.innerHTML = '<tr><td class="ide-error">' + esc(p.error) + '</td></tr>'; return; }
+        var html = allBases(p.value);
+        if (p.value < 0n) {
+          [8, 16, 32, 64].forEach(function (n) {
+            var tc = B.twosComplement(p.value, n);
+            if (tc) html += '<tr><th scope="row">' + n + '-bit two\u2019s complement</th><td>' + B.group(tc, 2) + '</td></tr>';
+          });
+        }
+        outEl.innerHTML = html;
+      }
+      [a, b].forEach(function (el) { el.addEventListener('input', calculate); });
+      [op, size].forEach(function (el) { el.addEventListener('change', calculate); });
+      if (base) base.addEventListener('change', function () {
+        // Convert what is already typed into the new base, when it is valid in the old one.
+        var prev = parseInt(base.getAttribute('data-prev') || '2', 10), next = baseNum();
+        [a, b].forEach(function (el) { var p = B.parse(el.value, prev); if (!p.error) el.value = B.format(p.value, next); });
+        base.setAttribute('data-prev', String(next));
+        calculate();
+      });
+      ['conv-input', 'conv-base'].forEach(function (id) { var el = $(id); if (el) el.addEventListener(id === 'conv-input' ? 'input' : 'change', convert); });
+      var copy = $('bin-copy');
+      if (copy) copy.addEventListener('click', function () {
+        if (!result.value) { setStatus('There is no result to copy yet.', true); return; }
+        if (!navigator.clipboard) { setStatus('Copy is not available here; select the result and copy it.', true); return; }
+        navigator.clipboard.writeText(result.value).then(function () { setStatus('Copied!'); }, function () { setStatus('Could not copy.', true); });
+      });
       calculate();
-    
-
+      convert();
     })();
   </script>
 <script data-inline="js/app.js">

@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Convert kitchen volumes between US cups, tablespoons, teaspoons, millilitres, fluid ounces and litres. Type in any field and the rest update instantly.">
+  <meta name="description" content="Convert cups to tablespoons, teaspoons, milliliters, fluid ounces and liters for any recipe. Type in any box and the rest update. Free, runs in your browser.">
   <meta name="robots" content="index,follow">
-  <title>Cooking Measurement Converter | BlueTEXT.in</title>
+  <title>Cooking Measurement Converter – Cups to mL &amp; Tbsp | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/converters/cooking-measurement-converter">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Cooking Measurement Converter">
-  <meta property="og:description" content="Convert kitchen volumes between US cups, tablespoons, teaspoons, millilitres, fluid ounces and litres. Type in any field and the rest update instantly.">
+  <meta property="og:title" content="Cooking Measurement Converter – Cups to mL &amp; Tbsp">
+  <meta property="og:description" content="Convert cups to tablespoons, teaspoons, milliliters, fluid ounces and liters for any recipe. Type in any box and the rest update. Free, runs in your browser.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/converters/cooking-measurement-converter">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Cooking Measurement Converter">
-  <meta name="twitter:description" content="Convert kitchen volumes between US cups, tablespoons, teaspoons, millilitres, fluid ounces and litres. Type in any field and the rest update instantly.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Cooking Measurement Converter","description":"Convert kitchen volumes between US cups, tablespoons, teaspoons, millilitres, fluid ounces and litres. Type in any field and the rest update instantly.","url":"https://www.bluetext.in/pages/tools/converters/cooking-measurement-converter","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="Cooking Measurement Converter – Cups to mL &amp; Tbsp">
+  <meta name="twitter:description" content="Convert cups to tablespoons, teaspoons, milliliters, fluid ounces and liters for any recipe. Type in any box and the rest update. Free, runs in your browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Cooking Measurement Converter","description":"Convert cups to tablespoons, teaspoons, milliliters, fluid ounces and liters for any recipe. Type in any box and the rest update. Free, runs in your browser.","url":"https://www.bluetext.in/pages/tools/converters/cooking-measurement-converter","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How many tablespoons are in a cup?","acceptedAnswer":{"@type":"Answer","text":"One US cup holds 16 tablespoons, or 48 teaspoons. One tablespoon is 3 teaspoons."}},{"@type":"Question","name":"How many mL are in a cup?","acceptedAnswer":{"@type":"Answer","text":"One US cup is about 236.6 mL, and this tool uses 236.588 mL. Some recipes use a 250 mL metric cup instead, so check which cup your recipe means."}},{"@type":"Question","name":"How do I convert cups to liters?","acceptedAnswer":{"@type":"Answer","text":"Multiply the cups by 0.236588. For example, 4 US cups is about 0.95 liters, a little less than one liter."}},{"@type":"Question","name":"Can it convert grams to cups?","acceptedAnswer":{"@type":"Answer","text":"No. Grams measure weight and cups measure volume. A cup of flour weighs less than a cup of sugar, so the answer depends on the ingredient. This tool converts volume units only."}},{"@type":"Question","name":"Which fluid ounce and tablespoon does it use?","acceptedAnswer":{"@type":"Answer","text":"US measures: 8 US fluid ounces per cup, about 14.8 mL per tablespoon and 4.9 mL per teaspoon. A metric tablespoon is 15 mL and a metric teaspoon is 5 mL, so the gap is small for most recipes."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
   .ide-container { display:flex;flex-direction:column;gap:1.5rem;background:#1e1e1e;color:#d4d4d4;border-radius:12px;padding:1.5rem;font-family:'Fira Code',monospace,Consolas,Courier;border:1px solid #333;box-shadow:0 10px 30px rgba(0,0,0,.3); }
@@ -1746,6 +1754,9 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .ide-status { font-size:.8rem;color:#98c379; }
   .ide-error { color:#e06c75; }
   .drop-zone { border:2px dashed #4b4e52;border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:#1e1e1e;transition:border-color .2s; }
+  .ide-lead { margin:0; font-size:.9rem; line-height:1.6; color:#abb2bf; }
+  .ide-input { min-height:44px; }
+  .bt-faq summary { min-height:44px; display:flex; align-items:center; cursor:pointer; }
 </style>
 </head>
 <body>
@@ -1862,7 +1873,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1980,6 +1991,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         <h1 class="ide-title">Cooking Measurement Converter</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
+      <p class="ide-lead">Convert US cups, tablespoons and teaspoons to milliliters, fluid ounces and liters. Type an amount in any box and all the other measurements update at once.</p>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Cooking Units - Volume</div>
@@ -2000,6 +2012,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       <input id="cook-l" type="number" class="ide-input" placeholder="0.2366">
     </div></div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>How many tablespoons are in a cup?</summary><p>One US cup holds 16 tablespoons, or 48 teaspoons. One tablespoon is 3 teaspoons.</p></details>
+      <details><summary>How many mL are in a cup?</summary><p>One US cup is about 236.6 mL, and this tool uses 236.588 mL. Some recipes use a 250 mL metric cup instead, so check which cup your recipe means.</p></details>
+      <details><summary>How do I convert cups to liters?</summary><p>Multiply the cups by 0.236588. For example, 4 US cups is about 0.95 liters, a little less than one liter.</p></details>
+      <details><summary>Can it convert grams to cups?</summary><p>No. Grams measure weight and cups measure volume. A cup of flour weighs less than a cup of sugar, so the answer depends on the ingredient. This tool converts volume units only.</p></details>
+      <details><summary>Which fluid ounce and tablespoon does it use?</summary><p>US measures: 8 US fluid ounces per cup, about 14.8 mL per tablespoon and 4.9 mL per teaspoon. A metric tablespoon is 15 mL and a metric teaspoon is 5 mL, so the gap is small for most recipes.</p></details>
+    </section>
   </main>
   <div id="footer-component"><!-- FOOTER_START -->
 <!-- =========================================================================
@@ -2068,11 +2088,24 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       {id: 'cook-l', factor: 0.236588}
     ];
     cookFields.forEach(f => {
-      document.getElementById(f.id).addEventListener('input', function() {
-        const cups = (parseFloat(this.value) || 0) / f.factor;
+      const el = document.getElementById(f.id);
+      if (!el) return;
+      el.addEventListener('input', function() {
+        const raw = this.value.trim();
+        if (!raw) {
+          if (this.validity && this.validity.badInput) return; // still typing
+          cookFields.forEach(t => { const o = document.getElementById(t.id); if (o && t.id !== f.id) o.value = ''; });
+          setStatus('Ready');
+          return;
+        }
+        const v = Number(raw);
+        if (!isFinite(v) || v < 0) { setStatus('Enter an amount of 0 or more', true); return; }
+        const cups = v / f.factor;
         cookFields.forEach(t => {
-          if (t.id !== f.id) document.getElementById(t.id).value = Number((cups * t.factor).toPrecision(6));
+          const o = document.getElementById(t.id);
+          if (o && t.id !== f.id) o.value = Number((cups * t.factor).toPrecision(6));
         });
+        setStatus('Converted');
       });
     });
   })();

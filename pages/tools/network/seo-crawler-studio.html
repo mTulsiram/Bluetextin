@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Preview how a page title and meta description may appear as a Google search result snippet. Edit both fields and watch the SERP preview update live.">
+  <meta name="description" content="Preview your Google search snippet with your own URL: title and meta description length checker with character and pixel counts and a cut-off preview.">
   <meta name="robots" content="index,follow">
-  <title>SEO Crawler & Markup Studio | BlueTEXT.in</title>
+  <title>SERP Preview Tool – Title &amp; Meta Description Length Checker | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/network/seo-crawler-studio">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="SEO Crawler &amp; Markup Studio">
-  <meta property="og:description" content="Preview how a page title and meta description may appear as a Google search result snippet. Edit both fields and watch the SERP preview update live.">
+  <meta property="og:title" content="SERP Preview Tool – Title &amp; Meta Description Length Checker">
+  <meta property="og:description" content="Preview your Google search snippet with your own URL: title and meta description length checker with character and pixel counts and a cut-off preview.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/network/seo-crawler-studio">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="SEO Crawler &amp; Markup Studio">
-  <meta name="twitter:description" content="Preview how a page title and meta description may appear as a Google search result snippet. Edit both fields and watch the SERP preview update live.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"SEO Crawler & Markup Studio","description":"Preview how a page title and meta description may appear as a Google search result snippet. Edit both fields and watch the SERP preview update live.","url":"https://www.bluetext.in/pages/tools/network/seo-crawler-studio","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="SERP Preview Tool – Title &amp; Meta Description Length Checker">
+  <meta name="twitter:description" content="Preview your Google search snippet with your own URL: title and meta description length checker with character and pixel counts and a cut-off preview.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"SERP Preview Tool","description":"Preview your Google search snippet with your own URL: title and meta description length checker with character and pixel counts and a cut-off preview.","url":"https://www.bluetext.in/pages/tools/network/seo-crawler-studio","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How long should a title tag be?","acceptedAnswer":{"@type":"Answer","text":"Google does not set a fixed limit. It cuts titles by width, about 600 pixels on a desktop screen, which is usually 50 to 60 characters; wide letters such as W and M use more room than i or l. The counter shows both the characters and the pixel width, and the bar turns red when the title would probably be cut off. Put the most important words first."}},{"@type":"Question","name":"How long should a meta description be?","acceptedAnswer":{"@type":"Answer","text":"Google often shows about 150 to 160 characters (around 920 pixels) on desktop and fewer on mobile. Aim for a clear summary of 120 to 160 characters with the key point early, so it still makes sense if the end is cut."}},{"@type":"Question","name":"Does this preview cut off long titles like Google does?","acceptedAnswer":{"@type":"Answer","text":"Yes, approximately. The preview measures your text in the fonts Google uses (20px for the title, 14px for the description) and cuts it at a word boundary with \"...\" when it passes the width limit. Google's real limits change with the device and the results page, so treat it as a guide."}},{"@type":"Question","name":"How is the URL shown?","acceptedAnswer":{"@type":"Answer","text":"Type your page URL and the preview shows the site name, the address and the path as breadcrumbs, such as https://www.example.com › tools › free-calculator, the way Google often displays it."}},{"@type":"Question","name":"Will Google always show my title and description?","acceptedAnswer":{"@type":"Answer","text":"No. Google sometimes rewrites titles and may use other text from your page as the snippet, especially when that text matches the search better."}},{"@type":"Question","name":"Is my text sent anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. The preview updates in your browser and nothing is sent to a server."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
     
@@ -1838,6 +1846,25 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     color: #e06c75;
   }
 
+  .ide-lead { margin:0; font-size:.9rem; line-height:1.6; color:#abb2bf; }
+  .ide-body > * { min-width:0; }
+  select.ide-input { max-width:100%; }
+  .ide-btn, .ide-input { min-height:44px; }
+  .serp-bar { height:6px;background:#3c3c3c;border-radius:3px;overflow:hidden;margin-top:-.6rem; }
+  .serp-bar-fill { height:100%;width:0;background:#98c379;transition:width .15s; }
+  .serp-bg-short { background:#e5c07b; } .serp-bg-long { background:#e06c75; } .serp-bg-empty { background:#3c3c3c; } .serp-bg-good { background:#98c379; }
+  .serp-count { margin:-.5rem 0 0;font-size:.8rem;color:#abb2bf; }
+  .serp-count.serp-good { color:#98c379; } .serp-count.serp-short { color:#e5c07b; } .serp-count.serp-long { color:#e06c75; }
+  .serp-url-error { margin:0;color:#e06c75;font-size:.8rem;min-height:1em; }
+  .serp-card { background:#fff;color:#202124;border-radius:8px;padding:1rem;font-family:Arial,sans-serif;max-width:600px;overflow:hidden; }
+  .serp-source { display:flex;align-items:center;gap:.6rem;margin-bottom:.35rem; }
+  .serp-icon { width:28px;height:28px;border-radius:50%;background:#f1f3f4;border:1px solid #dadce0;display:flex;align-items:center;justify-content:center;font-size:.8rem;color:#4d5156;flex-shrink:0; }
+  .serp-source-text { display:flex;flex-direction:column;min-width:0;line-height:1.3; }
+  .serp-site { font-size:14px;color:#202124; }
+  .serp-url { font-size:12px;color:#4d5156;white-space:nowrap;overflow:hidden;text-overflow:ellipsis; }
+  .serp-title { color:#1a0dab;font-size:20px;line-height:1.3;margin-bottom:.25rem;word-break:break-word; }
+  .serp-snippet { color:#4d5156;font-size:14px;line-height:1.58;word-break:break-word; }
+  .serp-note { margin:0;color:#abb2bf;font-size:.8rem; }
   </style>
 </head>
 <body>
@@ -1954,7 +1981,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -2070,30 +2097,46 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <h1 class="ide-title">SEO Crawler & Markup Studio</h1>
+        <h1 class="ide-title">SERP Preview Tool</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Network Engine Active</div>
       </div>
+      <p class="ide-lead">Type your page title, meta description and URL to see how they could look as a Google search result on desktop. Live counters show the length in characters and in pixels, and the preview cuts long text with "..." at about the width Google uses, so you can check the title and description length before you publish.</p>
       
       <div class="ide-body">
-        
   <div class="ide-panel">
-    <div class="ide-panel-title">SEO Configurations</div>
-    <label for="seo-title">Website Title</label>
-    <input id="seo-title" type="text" class="ide-input" value="My Website">
-    <label class="mt-2" for="seo-desc">Description</label>
-    <textarea id="seo-desc" class="ide-input" rows="4">A clean utility tool portfolio site.</textarea>
+    <div class="ide-panel-title">Title, Description and URL</div>
+    <label for="seo-title">Page title (title tag)</label>
+    <input id="seo-title" type="text" class="ide-input" value="My Website – Free Online Tools That Run in Your Browser" aria-describedby="seo-title-count">
+    <div class="serp-bar" aria-hidden="true"><div id="seo-title-bar" class="serp-bar-fill"></div></div>
+    <p id="seo-title-count" class="serp-count" aria-live="polite"></p>
+    <label class="mt-2" for="seo-desc">Meta description</label>
+    <textarea id="seo-desc" class="ide-input" rows="4" aria-describedby="seo-desc-count">A clean utility tool portfolio site with free calculators, converters and text tools. Everything runs in your browser, so your files never leave your device.</textarea>
+    <div class="serp-bar" aria-hidden="true"><div id="seo-desc-bar" class="serp-bar-fill"></div></div>
+    <p id="seo-desc-count" class="serp-count" aria-live="polite"></p>
+    <label class="mt-2" for="seo-url">Page URL</label>
+    <input id="seo-url" type="url" class="ide-input" value="https://www.example.com/tools/free-calculator" autocomplete="off" spellcheck="false" aria-describedby="seo-url-error">
+    <p id="seo-url-error" class="serp-url-error" role="alert"></p>
+    <div class="ide-control-group"><button type="button" id="seo-copy" class="ide-btn">Copy title and meta tags</button></div>
   </div>
   <div class="ide-panel">
-    <div class="ide-panel-title">Google SERP Snippet Preview</div>
-    <div class="border rounded p-3 bg-white text-dark" style="font-family: sans-serif; font-size: 0.95rem;">
-      <div id="serp-link" style="color: #1a0dab; font-size: 1.2rem; cursor: pointer;">My Website</div>
-      <div id="serp-url" style="color: #006621; font-size: 0.85rem;">https://example.com</div>
-      <div id="serp-snippet" style="color: #545454; font-size: 0.85rem;">A clean utility tool portfolio site.</div>
+    <div class="ide-panel-title">Google SERP Snippet Preview (desktop)</div>
+    <div class="serp-card">
+      <div class="serp-source"><span id="serp-icon" class="serp-icon" aria-hidden="true">E</span><span class="serp-source-text"><span id="serp-site" class="serp-site">Example</span><span id="serp-url" class="serp-url">https://example.com</span></span></div>
+      <div id="serp-link" class="serp-title">My Website</div>
+      <div id="serp-snippet" class="serp-snippet">A clean utility tool portfolio site.</div>
     </div>
+    <p class="serp-note">An approximation: Google cuts titles at about 600 pixels and descriptions at about 920 pixels on desktop (fewer on mobile), and it can rewrite either one.</p>
   </div>
-
       </div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title"><h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>How long should a title tag be?</summary><p>Google does not set a fixed limit. It cuts titles by width, about 600 pixels on a desktop screen, which is usually 50 to 60 characters; wide letters such as W and M use more room than i or l. The counter shows both the characters and the pixel width, and the bar turns red when the title would probably be cut off. Put the most important words first.</p></details>
+      <details><summary>How long should a meta description be?</summary><p>Google often shows about 150 to 160 characters (around 920 pixels) on desktop and fewer on mobile. Aim for a clear summary of 120 to 160 characters with the key point early, so it still makes sense if the end is cut.</p></details>
+      <details><summary>Does this preview cut off long titles like Google does?</summary><p>Yes, approximately. The preview measures your text in the fonts Google uses (20px for the title, 14px for the description) and cuts it at a word boundary with "..." when it passes the width limit. Google's real limits change with the device and the results page, so treat it as a guide.</p></details>
+      <details><summary>How is the URL shown?</summary><p>Type your page URL and the preview shows the site name, the address and the path as breadcrumbs, such as https://www.example.com › tools › free-calculator, the way Google often displays it.</p></details>
+      <details><summary>Will Google always show my title and description?</summary><p>No. Google sometimes rewrites titles and may use other text from your page as the snippet, especially when that text matches the search better.</p></details>
+      <details><summary>Is my text sent anywhere?</summary><p>No. The preview updates in your browser and nothing is sent to a server.</p></details>
+    </section>
   </main>
 
   <div id="footer-component"><!-- FOOTER_START -->
@@ -2150,71 +2193,396 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <script>
     (function() {
       "use strict";
-      
-      function setStatus(text, isError = false) {
-        const el = document.getElementById('global-status');
-        if (el) {
-          el.textContent = text;
-          el.className = isError ? 'ide-status ide-error' : 'ide-status';
+      var $ = function (id) { return document.getElementById(id); };
+      // Approximate Google desktop limits: titles are cut at about 600 px of 20px Arial and
+      // descriptions at about 920 px of 14px Arial (two lines). Google does not publish exact numbers.
+      var TITLE = { font: '20px Arial, sans-serif', max: 600, chars: [30, 60] };
+      var DESC = { font: '14px Arial, sans-serif', max: 920, chars: [70, 160] };
+      var ctx = null;
+      function setStatus(text, isError) {
+        var el = $('global-status');
+        if (el) { el.textContent = text; el.className = isError ? 'ide-status ide-error' : 'ide-status'; }
+      }
+      function measurer(font) {
+        if (!ctx) { try { ctx = document.createElement('canvas').getContext('2d'); } catch (e) { ctx = null; } }
+        if (!ctx) return function (s) { return s.length * (font.indexOf('20px') === 0 ? 10 : 6.5); };
+        return function (s) { ctx.font = font; return ctx.measureText(s).width; };
+      }
+      function counter(el, text, cfg, kind) {
+        if (!el) return;
+        var len = Array.from(text).length, px = Math.round(measurer(cfg.font)(text.replace(/\s+/g, ' ').trim()));
+        var state = !len ? 'empty' : px > cfg.max ? 'long' : len < cfg.chars[0] ? 'short' : 'good';
+        var msg = { empty: 'Empty: Google will pick text from the page.', long: 'Probably cut off in results (over ~' + cfg.max + ' px).', short: 'Short: you have room for more detail.', good: 'Good length.' }[state];
+        el.textContent = len + ' characters · ' + px + ' of ~' + cfg.max + ' px · ' + msg;
+        el.className = 'serp-count serp-' + state;
+        var bar = $(kind + '-bar');
+        if (bar) { bar.style.width = Math.min(100, px / cfg.max * 100) + '%'; bar.className = 'serp-bar-fill serp-bg-' + state; }
+      }
+      function update() {
+        var N = window.NetworkEngine, title = $('seo-title'), desc = $('seo-desc'), url = $('seo-url');
+        var link = $('serp-link'), snippet = $('serp-snippet'), urlEl = $('serp-url'), site = $('serp-site'), icon = $('serp-icon');
+        if (!N || !title || !desc || !link || !snippet) return;
+        var t = N.truncateToWidth(title.value, TITLE.max, measurer(TITLE.font));
+        var d = N.truncateToWidth(desc.value, DESC.max, measurer(DESC.font));
+        link.textContent = t.text || 'Your page title';
+        snippet.textContent = d.text || 'Your meta description appears here.';
+        var u = N.serpUrl(url ? url.value : '');
+        var urlErr = $('seo-url-error');
+        if (u) {
+          if (urlEl) urlEl.textContent = (u.https ? 'https://' : 'http://') + u.fullHost + (u.crumbs.length ? ' › ' + u.crumbs.join(' › ') : '');
+          var name = u.host.split('.')[0];
+          if (site) site.textContent = name.charAt(0).toUpperCase() + name.slice(1);
+          if (icon) icon.textContent = name.charAt(0).toUpperCase();
+          if (urlErr) urlErr.textContent = '';
+        } else {
+          if (urlEl) urlEl.textContent = 'https://www.example.com';
+          if (site) site.textContent = 'Example';
+          if (icon) icon.textContent = 'E';
+          if (urlErr) urlErr.textContent = (url && url.value.trim()) ? 'Enter a web address such as https://www.example.com/blog/post.' : '';
         }
+        counter($('seo-title-count'), title.value, TITLE, 'seo-title');
+        counter($('seo-desc-count'), desc.value, DESC, 'seo-desc');
+        setStatus(t.truncated || d.truncated ? 'Preview updated: ' + (t.truncated && d.truncated ? 'title and description' : t.truncated ? 'title' : 'description') + ' would be cut off' : 'Preview updated.', false);
       }
-
-      function setupCopy(btnId, outputId) {
-        document.getElementById(btnId)?.addEventListener('click', () => {
-          const out = document.getElementById(outputId);
-          if (out) {
-            navigator.clipboard.writeText(out.value || out.textContent);
-            setStatus('Copied to clipboard! ✓');
-          }
+      function escAttr(s) { return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+      function init() {
+        ['seo-title', 'seo-desc', 'seo-url'].forEach(function (id) { var el = $(id); if (el) el.addEventListener('input', update); });
+        var copy = $('seo-copy');
+        if (copy) copy.addEventListener('click', function () {
+          var tag = '<' + 'title>' + escAttr($('seo-title').value.trim()) + '</' + 'title>\n<' + 'meta name="description" content="' + escAttr($('seo-desc').value.trim()) + '">';
+          if (!navigator.clipboard) { setStatus('Copy is not available here.', true); return; }
+          navigator.clipboard.writeText(tag).then(function () { setStatus('Title and meta description tags copied'); }, function () { setStatus('Could not copy.', true); });
         });
+        update();
       }
-
-      
-  const title = document.getElementById('seo-title');
-  const desc = document.getElementById('seo-desc');
-  const serpLink = document.getElementById('serp-link');
-  const serpSnippet = document.getElementById('serp-snippet');
-
-  function update() {
-    serpLink.textContent = title.value;
-    serpSnippet.textContent = desc.value;
-    setStatus('Preview updated.');
-  }
-
-  [title, desc].forEach(el => el.addEventListener('input', update));
-  update();
-
-
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
     })();
   </script>
 <script data-inline="js/network-engine.js">
-window.NetworkEngine = {
-  calculateSubnet: function(ipStr, cidrVal) {
-    const parts = ipStr.split('.').map(Number);
-    const slash = parseInt(cidrVal);
-    if (parts.length !== 4 || parts.some(isNaN) || isNaN(slash) || slash < 0 || slash > 32) {
-      return null;
+/* NetworkEngine: pure IP address, subnet and SERP preview helpers (no DOM, no network access).
+   Tested in tests/test_network_engine.test.js and tests/network-engine.test.js. */
+window.NetworkEngine = (function () {
+  "use strict";
+
+  // ---------------------------------------------------------------------------
+  // IPv4
+  // ---------------------------------------------------------------------------
+  // "192.168.1.10" -> 3232235786 (unsigned 32-bit), or null. Each part must be a decimal number 0-255.
+  function parseIPv4(text) {
+    var s = String(text == null ? "" : text).trim();
+    var parts = s.split(".");
+    if (parts.length !== 4) return null;
+    var n = 0;
+    for (var i = 0; i < 4; i++) {
+      if (!/^\d{1,3}$/.test(parts[i])) return null;
+      var v = parseInt(parts[i], 10);
+      if (v > 255) return null;
+      n = n * 256 + v;
     }
-    const ipNum = (parts[0] << 24) + (parts[1] << 16) + (parts[2] << 8) + parts[3];
-    const mask = slash === 0 ? 0 : (~0 << (32 - slash));
-    const netNum = ipNum & mask;
-    const broadNum = ipNum | ~mask;
-    
-    function numToIp(num) {
-      return [
-        (num >>> 24) & 255,
-        (num >>> 16) & 255,
-        (num >>> 8) & 255,
-        num & 255
-      ].join('.');
+    return n;
+  }
+
+  function ipv4ToString(n) {
+    return [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join(".");
+  }
+
+  function prefixToMask(prefix) { return prefix === 0 ? 0 : (0xffffffff << (32 - prefix)) >>> 0; }
+
+  // "24", "/24" or "255.255.255.0" -> 24; null when it is not a valid prefix or contiguous mask.
+  function parsePrefix(text) {
+    var s = String(text == null ? "" : text).trim().replace(/^\//, "");
+    if (/^\d{1,2}$/.test(s)) { var p = parseInt(s, 10); return p <= 32 ? p : null; }
+    var m = parseIPv4(s);
+    if (m === null) return null;
+    for (var q = 0; q <= 32; q++) if (prefixToMask(q) === m) return q;
+    return null;
+  }
+
+  // Kept for existing callers: { network, broadcast, hosts } (hosts = 2^(32-prefix) - 2, 0 for /31 and /32).
+  function calculateSubnet(ipStr, cidrVal) {
+    var ip = parseIPv4(ipStr);
+    var slash = parseInt(cidrVal, 10);
+    if (ip === null || isNaN(slash) || slash < 0 || slash > 32 || !/^\s*\/?\d+\s*$/.test(String(cidrVal))) return null;
+    var mask = prefixToMask(slash);
+    var net = (ip & mask) >>> 0, broad = (net | (~mask >>> 0)) >>> 0;
+    return { network: ipv4ToString(net), broadcast: ipv4ToString(broad), hosts: slash >= 31 ? 0 : Math.pow(2, 32 - slash) - 2 };
+  }
+
+  // IANA IPv4 special-purpose address registry (RFC 6890 and later), most specific first.
+  var V4_SPECIAL = [
+    ["255.255.255.255", 32, "Limited broadcast", "RFC 919", false],
+    ["0.0.0.0", 8, "\"This network\" (not a real host address)", "RFC 791", false],
+    ["10.0.0.0", 8, "Private network", "RFC 1918", true],
+    ["100.64.0.0", 10, "Shared address space (carrier-grade NAT)", "RFC 6598", true],
+    ["127.0.0.0", 8, "Loopback (this computer)", "RFC 1122", false],
+    ["169.254.0.0", 16, "Link-local (automatic private addressing)", "RFC 3927", false],
+    ["172.16.0.0", 12, "Private network", "RFC 1918", true],
+    ["192.0.0.0", 24, "IETF protocol assignments", "RFC 6890", false],
+    ["192.0.2.0", 24, "Documentation (TEST-NET-1)", "RFC 5737", false],
+    ["192.88.99.0", 24, "6to4 relay anycast (deprecated)", "RFC 7526", false],
+    ["192.168.0.0", 16, "Private network", "RFC 1918", true],
+    ["198.18.0.0", 15, "Benchmark testing", "RFC 2544", false],
+    ["198.51.100.0", 24, "Documentation (TEST-NET-2)", "RFC 5737", false],
+    ["203.0.113.0", 24, "Documentation (TEST-NET-3)", "RFC 5737", false],
+    ["224.0.0.0", 4, "Multicast", "RFC 5771", false],
+    ["240.0.0.0", 4, "Reserved for future use", "RFC 1112", false]
+  ];
+
+  function classifyIPv4(n) {
+    for (var i = 0; i < V4_SPECIAL.length; i++) {
+      var r = V4_SPECIAL[i], mask = prefixToMask(r[1]);
+      if (((n & mask) >>> 0) === parseIPv4(r[0])) {
+        return { scope: r[2], rfc: r[3], range: r[0] + "/" + r[1], private: r[4], public: false };
+      }
     }
+    return { scope: "Public (globally routable)", rfc: "", range: "", private: false, public: true };
+  }
+
+  function ipv4Class(n) {
+    var first = n >>> 24;
+    if (first < 128) return "A";
+    if (first < 192) return "B";
+    if (first < 224) return "C";
+    if (first < 240) return "D (multicast)";
+    return "E (reserved)";
+  }
+
+  function toBinary32(n) {
+    var b = (n >>> 0).toString(2);
+    b = "00000000000000000000000000000000".slice(b.length) + b;
+    return b.slice(0, 8) + "." + b.slice(8, 16) + "." + b.slice(16, 24) + "." + b.slice(24);
+  }
+
+  function reverseV4(n) { return ipv4ToString(n).split(".").reverse().join(".") + ".in-addr.arpa"; }
+
+  // Everything a subnet calculator shows for an IPv4 address and prefix length.
+  // /31 links (RFC 3021) have 2 usable addresses and /32 has 1.
+  function subnetInfo(ipStr, prefixInput) {
+    var ip = parseIPv4(ipStr);
+    var prefix = typeof prefixInput === "number" ? prefixInput : parsePrefix(prefixInput);
+    if (ip === null || prefix === null || prefix < 0 || prefix > 32 || prefix % 1) return null;
+    var mask = prefixToMask(prefix), wildcard = (~mask) >>> 0;
+    var network = (ip & mask) >>> 0, broadcast = (network | wildcard) >>> 0;
+    var total = Math.pow(2, 32 - prefix);
+    var first, last, usable;
+    if (prefix === 32) { first = last = network; usable = 1; }
+    else if (prefix === 31) { first = network; last = broadcast; usable = 2; }
+    else { first = network + 1; last = broadcast - 1; usable = total - 2; }
     return {
-      network: numToIp(netNum),
-      broadcast: numToIp(broadNum),
-      hosts: slash >= 31 ? 0 : Math.pow(2, 32 - slash) - 2
+      ip: ipv4ToString(ip), prefix: prefix, cidr: ipv4ToString(network) + "/" + prefix,
+      mask: ipv4ToString(mask), wildcard: ipv4ToString(wildcard),
+      network: ipv4ToString(network), broadcast: prefix >= 31 ? null : ipv4ToString(broadcast),
+      firstHost: ipv4ToString(first), lastHost: ipv4ToString(last),
+      totalAddresses: total, usableHosts: usable,
+      ipClass: ipv4Class(ip), type: classifyIPv4(ip),
+      binary: { ip: toBinary32(ip), mask: toBinary32(mask), network: toBinary32(network) },
+      hex: "0x" + ("00000000" + ip.toString(16)).slice(-8).toUpperCase(), integer: ip
     };
   }
-};
+
+  // Split a network into equal smaller subnets (at most `limit` rows).
+  function splitSubnet(ipStr, prefix, newPrefix, limit) {
+    var info = subnetInfo(ipStr, prefix);
+    if (!info || !(newPrefix >= prefix && newPrefix <= 32)) return null;
+    var count = Math.pow(2, newPrefix - prefix), size = Math.pow(2, 32 - newPrefix), start = parseIPv4(info.network);
+    var rows = [], max = Math.min(count, limit || 256);
+    for (var i = 0; i < max; i++) {
+      var s = subnetInfo(ipv4ToString(start + i * size), newPrefix);
+      rows.push({ cidr: s.cidr, firstHost: s.firstHost, lastHost: s.lastHost, broadcast: s.broadcast, usableHosts: s.usableHosts });
+    }
+    return { count: count, rows: rows, truncated: count > max };
+  }
+
+  // ---------------------------------------------------------------------------
+  // IPv6
+  // ---------------------------------------------------------------------------
+  // Returns a 128-bit BigInt, or null. Accepts :: compression, an embedded IPv4 tail and brackets.
+  function parseIPv6(text) {
+    var s = String(text == null ? "" : text).trim().replace(/^\[|\]$/g, "");
+    var zone = "", pct = s.indexOf("%");
+    if (pct >= 0) { zone = s.slice(pct + 1); s = s.slice(0, pct); }
+    if (!s || /[^0-9a-fA-F:.]/.test(s)) return null;
+    var tail = [];
+    if (s.indexOf(".") >= 0) {
+      // Embedded IPv4 in the last 32 bits: ::ffff:192.0.2.1 or 64:ff9b::198.51.100.7
+      var lastColon = s.lastIndexOf(":"), n4 = parseIPv4(s.slice(lastColon + 1));
+      if (lastColon < 0 || n4 === null) return null;
+      tail = [(n4 >>> 16).toString(16), (n4 & 0xffff).toString(16)];
+      s = s.slice(0, lastColon + 1);
+      if (s.slice(-2) !== "::") s = s.slice(0, -1);
+    }
+    var halves = s.split("::");
+    if (halves.length > 2) return null;
+    var head = halves[0] ? halves[0].split(":") : [], rest = halves.length > 1 && halves[1] ? halves[1].split(":") : [], groups;
+    if (halves.length === 2) {
+      var given = head.length + rest.length + tail.length;
+      if (given > 7) return null;
+      groups = head.concat(new Array(8 - given).fill("0"), rest, tail);
+    } else {
+      groups = head.concat(tail);
+      if (groups.length !== 8) return null;
+    }
+    var value = 0n;
+    for (var i = 0; i < 8; i++) {
+      if (!/^[0-9a-fA-F]{1,4}$/.test(groups[i])) return null;
+      value = (value << 16n) | BigInt(parseInt(groups[i], 16));
+    }
+    return { value: value, zone: zone };
+  }
+
+  function v6Groups(value) {
+    var g = [];
+    for (var i = 7; i >= 0; i--) g.push(Number((value >> BigInt(i * 16)) & 0xffffn));
+    return g;
+  }
+
+  // RFC 5952 text form: lower case, no leading zeros, the longest run of 2+ zero groups as "::".
+  function compressIPv6(value) {
+    // IPv4-mapped addresses keep the dotted IPv4 tail (RFC 5952 section 5): ::ffff:192.0.2.1
+    if ((value >> 32n) === 0xffffn) return "::ffff:" + ipv4ToString(Number(value & 0xffffffffn));
+    var g = v6Groups(value), best = -1, bestLen = 0, cur = -1, len = 0;
+    for (var i = 0; i < 8; i++) {
+      if (g[i] === 0) { if (cur < 0) { cur = i; len = 1; } else len++; if (len > bestLen) { best = cur; bestLen = len; } }
+      else { cur = -1; len = 0; }
+    }
+    var hex = g.map(function (x) { return x.toString(16); });
+    if (bestLen < 2) return hex.join(":");
+    return hex.slice(0, best).join(":") + "::" + hex.slice(best + bestLen).join(":");
+  }
+
+  function expandIPv6(value) {
+    return v6Groups(value).map(function (x) { return ("0000" + x.toString(16)).slice(-4); }).join(":");
+  }
+
+  function reverseV6(value) {
+    return expandIPv6(value).replace(/:/g, "").split("").reverse().join(".") + ".ip6.arpa";
+  }
+
+  function v6Mask(prefix) { return prefix === 0 ? 0n : ((1n << 128n) - 1n) ^ ((1n << BigInt(128 - prefix)) - 1n); }
+
+  // IANA IPv6 special-purpose registry and RFC 4291 address types, most specific first.
+  var V6_SPECIAL = [
+    ["::", 128, "Unspecified address", "RFC 4291"],
+    ["::1", 128, "Loopback (this computer)", "RFC 4291"],
+    ["::ffff:0:0", 96, "IPv4-mapped IPv6 address", "RFC 4291"],
+    ["64:ff9b::", 96, "IPv4/IPv6 translation (NAT64)", "RFC 6052"],
+    ["64:ff9b:1::", 48, "Local-use IPv4/IPv6 translation", "RFC 8215"],
+    ["100::", 64, "Discard-only prefix", "RFC 6666"],
+    ["2001::", 32, "Teredo tunnelling", "RFC 4380"],
+    ["2001:db8::", 32, "Documentation", "RFC 3849"],
+    ["2001::", 23, "IETF protocol assignments", "RFC 2928"],
+    ["2002::", 16, "6to4", "RFC 3056"],
+    ["3fff::", 20, "Documentation", "RFC 9637"],
+    ["fc00::", 7, "Unique local address (private network)", "RFC 4193"],
+    ["fe80::", 10, "Link-local unicast", "RFC 4291"],
+    ["fec0::", 10, "Site-local (deprecated)", "RFC 3879"],
+    ["ff00::", 8, "Multicast", "RFC 4291"],
+    ["2000::", 3, "Global unicast (public)", "RFC 4291"]
+  ];
+  var MCAST_SCOPE = { 1: "interface-local", 2: "link-local", 4: "admin-local", 5: "site-local", 8: "organization-local", 14: "global" };
+
+  function classifyIPv6(value) {
+    for (var i = 0; i < V6_SPECIAL.length; i++) {
+      var r = V6_SPECIAL[i], base = parseIPv6(r[0]).value, mask = v6Mask(r[1]);
+      if ((value & mask) === base) {
+        var scope = r[2];
+        if (r[2] === "Multicast") scope += " (" + (MCAST_SCOPE[Number((value >> 112n) & 0xfn)] || "reserved") + " scope)";
+        return { scope: scope, rfc: r[3], range: compressIPv6(base) + "/" + r[1], private: r[2].indexOf("Unique local") === 0, public: r[2].indexOf("Global unicast") === 0 };
+      }
+    }
+    return { scope: "Reserved by the IETF", rfc: "RFC 4291", range: "", private: false, public: false };
+  }
+
+  function fmtBig(n) { return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+
+  // ---------------------------------------------------------------------------
+  // One entry point for the IP address analyser
+  // ---------------------------------------------------------------------------
+  function analyzeIP(text) {
+    var s = String(text == null ? "" : text).trim();
+    if (!s) return { error: "empty" };
+    var prefix = null, slash = s.lastIndexOf("/");
+    if (slash > 0) {
+      var p = s.slice(slash + 1);
+      s = s.slice(0, slash);
+      if (!/^\d{1,3}$/.test(p)) return { error: "The prefix after / must be a number, like /24 or /64." };
+      prefix = parseInt(p, 10);
+    }
+    var v4 = parseIPv4(s);
+    if (v4 !== null) {
+      if (prefix !== null && prefix > 32) return { error: "An IPv4 prefix must be from /0 to /32." };
+      var info = subnetInfo(s, prefix === null ? 32 : prefix);
+      return {
+        version: 4, address: info.ip, compressed: info.ip, expanded: ipv4ToString(v4).split(".").map(function (o) { return ("00" + o).slice(-3); }).join("."),
+        prefix: prefix, type: classifyIPv4(v4), ipClass: ipv4Class(v4), reverse: reverseV4(v4),
+        binary: toBinary32(v4), hex: info.hex, integer: String(v4), mapped: "::ffff:" + info.ip,
+        subnet: prefix === null ? null : info
+      };
+    }
+    if (/^\d+(\.\d+){1,4}$/.test(s)) return { error: "That is not a valid IPv4 address: it needs four numbers from 0 to 255, like 192.168.1.1." };
+    var v6 = parseIPv6(s);
+    if (!v6) return { error: "Enter an IPv4 address such as 8.8.8.8 or an IPv6 address such as 2001:db8::1, optionally with a prefix like /24 or /64." };
+    if (prefix !== null && prefix > 128) return { error: "An IPv6 prefix must be from /0 to /128." };
+    var value = v6.value, out = {
+      version: 6, address: compressIPv6(value), compressed: compressIPv6(value), expanded: expandIPv6(value),
+      zone: v6.zone, prefix: prefix, type: classifyIPv6(value), reverse: reverseV6(value),
+      hex: "0x" + value.toString(16).padStart(32, "0"), integer: value.toString()
+    };
+    var top96 = value >> 32n, low32 = Number(value & 0xffffffffn);
+    if (top96 === 0xffffn) out.embeddedIPv4 = { label: "IPv4-mapped address", ip: ipv4ToString(low32) };
+    else if ((value >> 112n) === 0x2002n) out.embeddedIPv4 = { label: "6to4 gateway IPv4", ip: ipv4ToString(Number((value >> 80n) & 0xffffffffn)) };
+    else if ((value >> 96n) === 0x20010000n) {
+      out.embeddedIPv4 = { label: "Teredo server IPv4", ip: ipv4ToString(Number((value >> 64n) & 0xffffffffn)) };
+      out.teredoClient = { ip: ipv4ToString((~low32) >>> 0), port: (~Number((value >> 32n) & 0xffffn)) & 0xffff };
+    } else if ((value >> 32n) === 0x64ff9b0000000000000000n) out.embeddedIPv4 = { label: "NAT64 embedded IPv4", ip: ipv4ToString(low32) };
+    if (prefix !== null) {
+      var mask = v6Mask(prefix), net = value & mask, last = net | (((1n << 128n) - 1n) ^ mask);
+      out.subnet = { prefix: prefix, network: compressIPv6(net) + "/" + prefix, first: compressIPv6(net), last: compressIPv6(last),
+        addresses: fmtBig(1n << BigInt(128 - prefix)), subnets64: prefix <= 64 ? fmtBig(1n << BigInt(64 - prefix)) : null };
+    }
+    return out;
+  }
+
+  // ---------------------------------------------------------------------------
+  // SERP (search result) preview helpers
+  // ---------------------------------------------------------------------------
+  // Cut text so measure(text) fits in maxWidth, ending at a word boundary with " ...".
+  // measure is a function returning the width of a string (canvas measureText in the browser).
+  function truncateToWidth(text, maxWidth, measure) {
+    var s = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
+    if (measure(s) <= maxWidth) return { text: s, truncated: false };
+    var ell = " ...", lo = 0, hi = s.length;
+    while (lo < hi) {
+      var mid = (lo + hi + 1) >> 1;
+      if (measure(s.slice(0, mid).trimEnd() + ell) <= maxWidth) lo = mid; else hi = mid - 1;
+    }
+    var cut = s.slice(0, lo), sp = cut.lastIndexOf(" ");
+    if (sp > lo * 0.6) cut = cut.slice(0, sp);
+    return { text: cut.replace(/[\s,;:.\-–—|]+$/, "") + ell, truncated: true };
+  }
+
+  // "https://www.example.com/blog/my-post?x=1" -> { host: "example.com", crumbs: ["blog", "my-post"], https: true }
+  function serpUrl(url) {
+    var s = String(url == null ? "" : url).trim();
+    if (!s) return null;
+    if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) s = "https://" + s;
+    var m = /^([a-z][a-z0-9+.-]*):\/\/([^\/?#:]+)(?::\d+)?([^?#]*)/i.exec(s);
+    if (!m || !/^[a-z0-9.-]+$/i.test(m[2]) || m[2].indexOf(".") < 0) return null;
+    var host = m[2].toLowerCase(), crumbs = m[3].split("/").filter(Boolean).map(function (c) {
+      try { c = decodeURIComponent(c); } catch (e) { /* keep as is */ }
+      return c.replace(/\.(html?|php|aspx?)$/i, "");
+    });
+    return { host: host.replace(/^www\./, ""), fullHost: host, crumbs: crumbs, https: m[1].toLowerCase() === "https" };
+  }
+
+  return {
+    calculateSubnet: calculateSubnet, parseIPv4: parseIPv4, ipv4ToString: ipv4ToString, parsePrefix: parsePrefix,
+    prefixToMask: function (p) { return ipv4ToString(prefixToMask(p)); }, subnetInfo: subnetInfo, splitSubnet: splitSubnet,
+    classifyIPv4: classifyIPv4, ipv4Class: ipv4Class, parseIPv6: parseIPv6, compressIPv6: compressIPv6, expandIPv6: expandIPv6,
+    classifyIPv6: classifyIPv6, reverseDNS: function (text) { var r = analyzeIP(text); return r.error ? null : r.reverse; },
+    analyzeIP: analyzeIP, truncateToWidth: truncateToWidth, serpUrl: serpUrl
+  };
+})();
 </script>
 <script data-inline="js/app.js">
 /* =========================================================================

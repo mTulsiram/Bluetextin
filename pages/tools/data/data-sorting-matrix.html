@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Sort a list of lines alphabetically A to Z, Z to A or numerically, with an option to remove duplicate lines. Free and processed in your browser.">
+  <meta name="description" content="Sort lines of text alphabetically (A to Z or Z to A) or by number, and remove duplicate lines. Free online list sorter that runs in your browser, no sign-up.">
   <meta name="robots" content="index,follow">
-  <title>Data Sorting Matrix | BlueTEXT.in</title>
+  <title>Sort Lines – Alphabetize a List or Sort by Number | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/data/data-sorting-matrix">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Data Sorting Matrix">
-  <meta property="og:description" content="Sort a list of lines alphabetically A to Z, Z to A or numerically, with an option to remove duplicate lines. Free and processed in your browser.">
+  <meta property="og:title" content="Sort Lines – Alphabetize a List or Sort by Number">
+  <meta property="og:description" content="Sort lines of text alphabetically (A to Z or Z to A) or by number, and remove duplicate lines. Free online list sorter that runs in your browser, no sign-up.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/data/data-sorting-matrix">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Data Sorting Matrix">
-  <meta name="twitter:description" content="Sort a list of lines alphabetically A to Z, Z to A or numerically, with an option to remove duplicate lines. Free and processed in your browser.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Data Sorting Matrix","description":"Sort a list of lines alphabetically A to Z, Z to A or numerically, with an option to remove duplicate lines. Free and processed in your browser.","url":"https://www.bluetext.in/pages/tools/data/data-sorting-matrix","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="Sort Lines – Alphabetize a List or Sort by Number">
+  <meta name="twitter:description" content="Sort lines of text alphabetically (A to Z or Z to A) or by number, and remove duplicate lines. Free online list sorter that runs in your browser, no sign-up.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Sort Lines","description":"Sort lines of text alphabetically (A to Z or Z to A) or by number, and remove duplicate lines. Free online list sorter that runs in your browser, no sign-up.","url":"https://www.bluetext.in/pages/tools/data/data-sorting-matrix","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I sort a list alphabetically?","acceptedAnswer":{"@type":"Answer","text":"Paste your list with one item on each line and keep A→Z selected. The sorted list appears in the Sorted Output box as you type. Press Copy to copy it."}},{"@type":"Question","name":"Why does 10 come before 2?","acceptedAnswer":{"@type":"Answer","text":"A→Z and Z→A compare text one character at a time, so 10 comes before 2. Choose Numeric to sort by the number at the start of each line. Lines that do not start with a number go to the end."}},{"@type":"Question","name":"Does the sort ignore upper and lower case?","acceptedAnswer":{"@type":"Answer","text":"Mostly. Lines are compared the way a dictionary orders words, so apple and Apple end up next to each other instead of all capitals coming first. Remove Duplicates is stricter and keeps both, because they are not exactly the same."}},{"@type":"Question","name":"What happens to blank lines and extra spaces?","acceptedAnswer":{"@type":"Answer","text":"Blank lines are removed, and spaces at the start and end of each line are trimmed before sorting."}},{"@type":"Question","name":"Is my list sent anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. Sorting runs in your browser, so your list stays on your device."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
   .ide-container { display:flex;flex-direction:column;gap:1.5rem;background:#1e1e1e;color:#d4d4d4;border-radius:12px;padding:1.5rem;font-family:'Fira Code',monospace,Consolas,Courier;border:1px solid #333;box-shadow:0 10px 30px rgba(0,0,0,.3); }
@@ -1746,6 +1754,9 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .ide-status { font-size:.8rem;color:#98c379; }
   .ide-error { color:#e06c75; }
   .drop-zone { border:2px dashed #4b4e52;border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:#1e1e1e;transition:border-color .2s; }
+  .ide-body > .ide-panel { min-width:0; }
+  .ide-control-group label { display:inline-flex; align-items:center; gap:.4rem; min-height:44px; cursor:pointer; }
+  .ide-lead { margin:0; font-size:.9rem; line-height:1.6; color:#abb2bf; }
 </style>
 </head>
 <body>
@@ -1862,7 +1873,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1977,9 +1988,10 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <h1 class="ide-title">Data Sorting Matrix</h1>
+        <h1 class="ide-title">Sort Lines</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
+      <p class="ide-lead">Paste a list with one item per line to sort it alphabetically from A to Z or Z to A, or by number. Tick Remove Duplicates to keep each line only once.</p>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Unsorted Input (one item per line)</div>
@@ -1994,11 +2006,18 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     <div class="ide-panel">
       <div class="ide-panel-title">
         <span>Sorted Output</span>
-        <button id="sort-copy" class="ide-btn" style="padding: 2px 8px; font-size: 0.75rem;">Copy</button>
+        <button id="sort-copy" class="ide-btn" style="padding: 2px 8px; font-size: 0.75rem; min-height: 44px; min-width: 44px;">Copy</button>
       </div>
       <textarea id="sort-output" aria-label="Sorted result" class="ide-input" rows="16" readonly placeholder="Sorted result appears here..."></textarea>
     </div></div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title"><h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>How do I sort a list alphabetically?</summary><p>Paste your list with one item on each line and keep A→Z selected. The sorted list appears in the Sorted Output box as you type. Press Copy to copy it.</p></details>
+      <details><summary>Why does 10 come before 2?</summary><p>A→Z and Z→A compare text one character at a time, so 10 comes before 2. Choose Numeric to sort by the number at the start of each line. Lines that do not start with a number go to the end.</p></details>
+      <details><summary>Does the sort ignore upper and lower case?</summary><p>Mostly. Lines are compared the way a dictionary orders words, so apple and Apple end up next to each other instead of all capitals coming first. Remove Duplicates is stricter and keeps both, because they are not exactly the same.</p></details>
+      <details><summary>What happens to blank lines and extra spaces?</summary><p>Blank lines are removed, and spaces at the start and end of each line are trimmed before sorting.</p></details>
+      <details><summary>Is my list sent anywhere?</summary><p>No. Sorting runs in your browser, so your list stays on your device.</p></details>
+    </section>
   </main>
   <div id="footer-component"><!-- FOOTER_START -->
 <!-- =========================================================================
@@ -2073,13 +2092,15 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         return numA - numB;
       });
       document.getElementById('sort-output').value = lines.join('\n');
-      setStatus('Sorted ' + lines.length + ' items.');
+      setStatus(lines.length ? 'Sorted ' + lines.length + (lines.length === 1 ? ' item.' : ' items.') : 'Ready');
     }
     document.getElementById('sort-input').addEventListener('input', doSort);
     document.querySelectorAll('input[name="sort-dir"], #sort-dedup').forEach(el => el.addEventListener('change', doSort));
     document.getElementById('sort-copy').addEventListener('click', () => {
-      navigator.clipboard.writeText(document.getElementById('sort-output').value);
-      setStatus('Copied!');
+      const out = document.getElementById('sort-output');
+      if (!out.value) { setStatus('Nothing to copy yet.', true); return; }
+      const fail = () => { out.focus(); out.select(); setStatus('Press Ctrl+C to copy the selected text.', true); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(out.value).then(() => setStatus('Copied!'), fail); else fail();
     });
   })();
   </script>

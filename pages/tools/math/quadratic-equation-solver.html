@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Solve ax² + bx + c = 0 from coefficients a, b and c: see the discriminant and both roots, including complex roots when the discriminant is negative.">
+  <meta name="description" content="Solve a quadratic equation ax² + bx + c = 0. Enter a, b and c to get the discriminant and both roots, including complex roots. Free, runs in your browser.">
   <meta name="robots" content="index,follow">
-  <title>Quadratic Equation Solver | BlueTEXT.in</title>
+  <title>Quadratic Equation Solver – Real and Complex Roots | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/math/quadratic-equation-solver">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Quadratic Equation Solver">
-  <meta property="og:description" content="Solve ax² + bx + c = 0 from coefficients a, b and c: see the discriminant and both roots, including complex roots when the discriminant is negative.">
+  <meta property="og:title" content="Quadratic Equation Solver – Real and Complex Roots">
+  <meta property="og:description" content="Solve a quadratic equation ax² + bx + c = 0. Enter a, b and c to get the discriminant and both roots, including complex roots. Free, runs in your browser.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/math/quadratic-equation-solver">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Quadratic Equation Solver">
-  <meta name="twitter:description" content="Solve ax² + bx + c = 0 from coefficients a, b and c: see the discriminant and both roots, including complex roots when the discriminant is negative.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Quadratic Equation Solver","description":"Solve ax² + bx + c = 0 from coefficients a, b and c: see the discriminant and both roots, including complex roots when the discriminant is negative.","url":"https://www.bluetext.in/pages/tools/math/quadratic-equation-solver","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="Quadratic Equation Solver – Real and Complex Roots">
+  <meta name="twitter:description" content="Solve a quadratic equation ax² + bx + c = 0. Enter a, b and c to get the discriminant and both roots, including complex roots. Free, runs in your browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Quadratic Equation Solver","description":"Solve a quadratic equation ax² + bx + c = 0. Enter a, b and c to get the discriminant and both roots, including complex roots. Free, runs in your browser.","url":"https://www.bluetext.in/pages/tools/math/quadratic-equation-solver","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the quadratic formula?","acceptedAnswer":{"@type":"Answer","text":"x = (−b ± √(b² − 4ac)) ÷ 2a. The solver uses it to find both roots of ax² + bx + c = 0."}},{"@type":"Question","name":"What does the discriminant tell me?","acceptedAnswer":{"@type":"Answer","text":"The discriminant is b² − 4ac. If it is positive there are two real roots, if it is 0 there is one repeated real root, and if it is negative there are two complex roots."}},{"@type":"Question","name":"What are the roots of x² − 5x + 6 = 0?","acceptedAnswer":{"@type":"Answer","text":"Enter a = 1, b = -5 and c = 6. The discriminant is 1, so there are two real roots: x = 3 and x = 2."}},{"@type":"Question","name":"Why does it say a cannot be zero?","acceptedAnswer":{"@type":"Answer","text":"If a is 0, the x² term disappears and the equation is linear (bx + c = 0), not quadratic. Solve it as x = −c ÷ b instead."}},{"@type":"Question","name":"How precise are the roots?","acceptedAnswer":{"@type":"Answer","text":"Roots are rounded to 4 decimal places. The discriminant is shown in full."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,8 +1727,17 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
+  .ide-btn,.ide-input:not([type=checkbox]){ min-height:44px; }
     
   .ide-container {
     display: flex;
@@ -1838,6 +1847,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     color: #e06c75;
   }
 
+  .ide-lead { margin:-1rem 0 0;color:#abb2bf;font-size:.95rem;line-height:1.6; }
   </style>
 </head>
 <body>
@@ -1954,7 +1964,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -2073,6 +2083,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         <h1 class="ide-title">Quadratic Equation Solver</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Mathematical Engine Active</div>
       </div>
+      <p class="ide-lead">Enter the coefficients a, b and c of ax² + bx + c = 0. The quadratic equation solver uses the quadratic formula to find the discriminant and the roots, including complex roots when there are no real ones.</p>
       
       <div class="ide-body">
         
@@ -2095,6 +2106,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     
       </div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>What is the quadratic formula?</summary><p>x = (−b ± √(b² − 4ac)) ÷ 2a. The solver uses it to find both roots of ax² + bx + c = 0.</p></details>
+      <details><summary>What does the discriminant tell me?</summary><p>The discriminant is b² − 4ac. If it is positive there are two real roots, if it is 0 there is one repeated real root, and if it is negative there are two complex roots.</p></details>
+      <details><summary>What are the roots of x² − 5x + 6 = 0?</summary><p>Enter a = 1, b = -5 and c = 6. The discriminant is 1, so there are two real roots: x = 3 and x = 2.</p></details>
+      <details><summary>Why does it say a cannot be zero?</summary><p>If a is 0, the x² term disappears and the equation is linear (bx + c = 0), not quadratic. Solve it as x = −c ÷ b instead.</p></details>
+      <details><summary>How precise are the roots?</summary><p>Roots are rounded to 4 decimal places. The discriminant is shown in full.</p></details>
+    </section>
   </main>
 
   <div id="footer-component"><!-- FOOTER_START -->
@@ -2167,30 +2186,64 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       const disc = document.getElementById('quad-disc');
       const roots = document.getElementById('quad-roots');
 
-      function solve() {
-        const va = parseFloat(a.value) || 0;
-        const vb = parseFloat(b.value) || 0;
-        const vc = parseFloat(c.value) || 0;
+      function f4(x) {
+        const t = x.toFixed(4);
+        return /^-0\.0+$/.test(t) ? t.slice(1) : t;
+      }
 
+      function solve() {
+        const sa = a.value.trim(), sb = b.value.trim(), sc = c.value.trim();
+        const va = sa === '' ? NaN : parseFloat(sa);
+        const vb = sb === '' ? 0 : parseFloat(sb);
+        const vc = sc === '' ? 0 : parseFloat(sc);
+
+        if (sa === '') {
+          roots.value = "Enter the coefficient a (b and c may be left empty for 0).";
+          disc.value = "";
+          setStatus('Enter a', true);
+          return;
+        }
+        if (!isFinite(va) || !isFinite(vb) || !isFinite(vc)) {
+          roots.value = "Enter valid finite numbers for a, b and c.";
+          disc.value = "";
+          setStatus('Invalid coefficients', true);
+          return;
+        }
         if (va === 0) {
           roots.value = "Parameter 'a' cannot be zero.";
           disc.value = "";
+          setStatus("a cannot be zero", true);
           return;
         }
 
         const d = (vb * vb) - (4 * va * vc);
+        if (!isFinite(d)) {
+          roots.value = "The numbers are too large to solve accurately.";
+          disc.value = "";
+          setStatus('Numbers too large', true);
+          return;
+        }
         disc.value = d;
 
         if (d > 0) {
-          const r1 = (-vb + Math.sqrt(d)) / (2 * va);
-          const r2 = (-vb - Math.sqrt(d)) / (2 * va);
-          roots.value = "Two real roots:\nRoot 1 = " + r1.toFixed(4) + "\nRoot 2 = " + r2.toFixed(4);
+          // Numerically stable form avoids cancellation when b is large.
+          const sq = Math.sqrt(d);
+          const q = -0.5 * (vb + (vb >= 0 ? sq : -sq));
+          let r1 = q / va;
+          let r2 = q !== 0 ? vc / q : -vb / va - r1;
+          if (r1 < r2) { const t = r1; r1 = r2; r2 = t; }
+          if (!isFinite(r1) || !isFinite(r2)) {
+            roots.value = "The roots are too large to display.";
+            setStatus('Numbers too large', true);
+            return;
+          }
+          roots.value = "Two real roots:\nRoot 1 = " + f4(r1) + "\nRoot 2 = " + f4(r2);
         } else if (d === 0) {
           const r = -vb / (2 * va);
-          roots.value = "One double real root:\nRoot = " + r.toFixed(4);
+          roots.value = "One double real root:\nRoot = " + f4(r);
         } else {
-          const real = (-vb / (2 * va)).toFixed(4);
-          const imag = (Math.sqrt(-d) / (2 * va)).toFixed(4);
+          const real = f4(-vb / (2 * va));
+          const imag = f4(Math.sqrt(-d) / (2 * Math.abs(va)));
           roots.value = "Two complex roots:\nRoot 1 = " + real + " + " + imag + "i\nRoot 2 = " + real + " - " + imag + "i";
         }
         setStatus('Equation solved.');

@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Find the greatest common divisor (GCD, also called HCF) and least common multiple (LCM) of two whole numbers instantly, calculated in your browser.">
+  <meta name="description" content="Find the GCD (also called HCF or GCF) and the LCM of two whole numbers, worked out with the Euclidean algorithm as you type. Free, runs in your browser.">
   <meta name="robots" content="index,follow">
-  <title>Gcd Lcm Calculator | BlueTEXT.in</title>
+  <title>GCD and LCM Calculator – HCF and LCM of Two Numbers | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/math/gcd-lcm-calculator">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Gcd Lcm Calculator">
-  <meta property="og:description" content="Find the greatest common divisor (GCD, also called HCF) and least common multiple (LCM) of two whole numbers instantly, calculated in your browser.">
+  <meta property="og:title" content="GCD and LCM Calculator – HCF and LCM of Two Numbers">
+  <meta property="og:description" content="Find the GCD (also called HCF or GCF) and the LCM of two whole numbers, worked out with the Euclidean algorithm as you type. Free, runs in your browser.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/math/gcd-lcm-calculator">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Gcd Lcm Calculator">
-  <meta name="twitter:description" content="Find the greatest common divisor (GCD, also called HCF) and least common multiple (LCM) of two whole numbers instantly, calculated in your browser.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Gcd Lcm Calculator","description":"Find the greatest common divisor (GCD, also called HCF) and least common multiple (LCM) of two whole numbers instantly, calculated in your browser.","url":"https://www.bluetext.in/pages/tools/math/gcd-lcm-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="GCD and LCM Calculator – HCF and LCM of Two Numbers">
+  <meta name="twitter:description" content="Find the GCD (also called HCF or GCF) and the LCM of two whole numbers, worked out with the Euclidean algorithm as you type. Free, runs in your browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"GCD and LCM Calculator","description":"Find the GCD (also called HCF or GCF) and the LCM of two whole numbers, worked out with the Euclidean algorithm as you type. Free, runs in your browser.","url":"https://www.bluetext.in/pages/tools/math/gcd-lcm-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the difference between GCD, HCF and LCM?","acceptedAnswer":{"@type":"Answer","text":"GCD (greatest common divisor) and HCF (highest common factor) are two names for the same thing: the largest number that divides both numbers exactly. The LCM (least common multiple) is the smallest number that both numbers divide into."}},{"@type":"Question","name":"How does the calculator find the GCD?","acceptedAnswer":{"@type":"Answer","text":"It uses the Euclidean algorithm. It divides one number by the other, then repeats with the divisor and the remainder until the remainder is 0. The last divisor is the GCD."}},{"@type":"Question","name":"How is the LCM worked out?","acceptedAnswer":{"@type":"Answer","text":"LCM = (A × B) ÷ GCD. For 48 and 18 the GCD is 6, so the LCM is 48 × 18 ÷ 6 = 144."}},{"@type":"Question","name":"Can I find the GCD or LCM of three or more numbers?","acceptedAnswer":{"@type":"Answer","text":"The tool takes two numbers at a time. For three numbers, find the result for the first two, then enter that result with the third number."}},{"@type":"Question","name":"Does it work with negative numbers or zero?","acceptedAnswer":{"@type":"Answer","text":"Negative numbers are treated as positive. Both numbers must be non-zero, and decimals are cut to whole numbers."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
   .ide-container { display:flex;flex-direction:column;gap:1.5rem;background:#1e1e1e;color:#d4d4d4;border-radius:12px;padding:1.5rem;font-family:'Fira Code',monospace,Consolas,Courier;border:1px solid #333;box-shadow:0 10px 30px rgba(0,0,0,.3); }
@@ -1746,6 +1754,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .ide-status { font-size:.8rem;color:#98c379; }
   .ide-error { color:#e06c75; }
   .drop-zone { border:2px dashed #4b4e52;border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:#1e1e1e;transition:border-color .2s; }
+  .ide-lead { margin:-1rem 0 0;color:#abb2bf;font-size:.95rem;line-height:1.6; }
 </style>
 </head>
 <body>
@@ -1862,7 +1871,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1977,9 +1986,10 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <h1 class="ide-title">Gcd Lcm Calculator</h1>
+        <h1 class="ide-title">GCD and LCM Calculator</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
+      <p class="ide-lead">Enter two whole numbers to find their greatest common divisor (GCD, also called HCF) and their least common multiple (LCM). The GCD and LCM calculator updates the answer as you type.</p>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Number Input</div>
@@ -1996,6 +2006,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       <input id="lcm-result" class="ide-input" readonly style="font-size:1.3rem;font-weight:bold;color:#61afef;">
     </div></div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>What is the difference between GCD, HCF and LCM?</summary><p>GCD (greatest common divisor) and HCF (highest common factor) are two names for the same thing: the largest number that divides both numbers exactly. The LCM (least common multiple) is the smallest number that both numbers divide into.</p></details>
+      <details><summary>How does the calculator find the GCD?</summary><p>It uses the Euclidean algorithm. It divides one number by the other, then repeats with the divisor and the remainder until the remainder is 0. The last divisor is the GCD.</p></details>
+      <details><summary>How is the LCM worked out?</summary><p>LCM = (A × B) ÷ GCD. For 48 and 18 the GCD is 6, so the LCM is 48 × 18 ÷ 6 = 144.</p></details>
+      <details><summary>Can I find the GCD or LCM of three or more numbers?</summary><p>The tool takes two numbers at a time. For three numbers, find the result for the first two, then enter that result with the third number.</p></details>
+      <details><summary>Does it work with negative numbers or zero?</summary><p>Negative numbers are treated as positive. Both numbers must be non-zero, and decimals are cut to whole numbers.</p></details>
+    </section>
   </main>
   <div id="footer-component"><!-- FOOTER_START -->
 <!-- =========================================================================
@@ -2057,13 +2075,23 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     
     function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
     function calcGcdLcm() {
-      const a = parseInt(document.getElementById('gcd-a').value) || 0;
-      const b = parseInt(document.getElementById('gcd-b').value) || 0;
-      if (!a || !b) return;
+      const gr = document.getElementById('gcd-result'), lr = document.getElementById('lcm-result');
+      const a = Math.trunc(parseFloat(document.getElementById('gcd-a').value)) || 0;
+      const b = Math.trunc(parseFloat(document.getElementById('gcd-b').value)) || 0;
+      if (!a || !b) {
+        gr.value = ''; lr.value = '';
+        setStatus('Enter two non-zero numbers', !!(document.getElementById('gcd-a').value || document.getElementById('gcd-b').value));
+        return;
+      }
+      if (!Number.isSafeInteger(a) || !Number.isSafeInteger(b)) {
+        gr.value = ''; lr.value = '';
+        setStatus('Numbers are too large (max 9007199254740991)', true);
+        return;
+      }
       const g = gcd(Math.abs(a), Math.abs(b));
-      const l = (Math.abs(a) * Math.abs(b)) / g;
-      document.getElementById('gcd-result').value = g;
-      document.getElementById('lcm-result').value = l;
+      const l = (BigInt(Math.abs(a)) * BigInt(Math.abs(b)) / BigInt(g)).toString();
+      gr.value = g;
+      lr.value = l;
       setStatus('GCD=' + g + ' LCM=' + l);
     }
     ['gcd-a','gcd-b'].forEach(id => document.getElementById(id).addEventListener('input', calcGcdLcm));

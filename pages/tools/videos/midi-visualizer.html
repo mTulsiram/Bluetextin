@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Open a .mid file to see its tracks and notes on a piano roll, then play it back with seek, zoom and volume controls. Parsed locally in your browser.">
+  <meta name="description" content="Play MIDI files online and watch the notes on a piano roll. See tracks, tempo and note range, mute tracks, seek and zoom. Free, and files stay in your browser.">
   <meta name="robots" content="index,follow">
-  <title>Midi Visualizer | BlueTEXT.in</title>
+  <title>MIDI Player – Free MIDI Visualizer with Piano Roll | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/videos/midi-visualizer">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Midi Visualizer">
-  <meta property="og:description" content="Open a .mid file to see its tracks and notes on a piano roll, then play it back with seek, zoom and volume controls. Parsed locally in your browser.">
+  <meta property="og:title" content="MIDI Player – Free MIDI Visualizer with Piano Roll">
+  <meta property="og:description" content="Play MIDI files online and watch the notes on a piano roll. See tracks, tempo and note range, mute tracks, seek and zoom. Free, and files stay in your browser.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/videos/midi-visualizer">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Midi Visualizer">
-  <meta name="twitter:description" content="Open a .mid file to see its tracks and notes on a piano roll, then play it back with seek, zoom and volume controls. Parsed locally in your browser.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Midi Visualizer","description":"Open a .mid file to see its tracks and notes on a piano roll, then play it back with seek, zoom and volume controls. Parsed locally in your browser.","url":"https://www.bluetext.in/pages/tools/videos/midi-visualizer","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.bluetext.in/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://www.bluetext.in/pages/tools/"},{"@type":"ListItem","position":3,"name":"MIDI Visualizer","item":"https://www.bluetext.in/pages/tools/videos/midi-visualizer"}]}]}</script>
+  <meta name="twitter:title" content="MIDI Player – Free MIDI Visualizer with Piano Roll">
+  <meta name="twitter:description" content="Play MIDI files online and watch the notes on a piano roll. See tracks, tempo and note range, mute tracks, seek and zoom. Free, and files stay in your browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"MIDI Player","description":"Play MIDI files online and watch the notes on a piano roll. See tracks, tempo and note range, mute tracks, seek and zoom. Free, and files stay in your browser.","url":"https://www.bluetext.in/pages/tools/videos/midi-visualizer","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://www.bluetext.in/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://www.bluetext.in/pages/tools/"},{"@type":"ListItem","position":3,"name":"MIDI Player","item":"https://www.bluetext.in/pages/tools/videos/midi-visualizer"}]},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I play a MIDI file online?","acceptedAnswer":{"@type":"Answer","text":"Drop a.mid or.midi file on the box, or click it to choose one, then press Play. The notes scroll past the yellow playhead on the piano roll as they sound."}},{"@type":"Question","name":"What does the MIDI player sound like?","acceptedAnswer":{"@type":"Answer","text":"It plays notes with simple synth tones made by your browser, not real instrument samples, so pianos, strings and guitars all sound like basic electronic tones. Drums on channel 10 play as short blips."}},{"@type":"Question","name":"Can I mute or hide a track?","acceptedAnswer":{"@type":"Answer","text":"Yes. Untick a track in the Tracks list to hide its notes and silence it during playback."}},{"@type":"Question","name":"What details does it show about the file?","acceptedAnswer":{"@type":"Answer","text":"It shows the MIDI format, number of tracks, timing division, note count, length, tempo in BPM, time signature and note range, plus each track's name and note count."}},{"@type":"Question","name":"Is my MIDI file uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. The file is read and played in your browser and never leaves your device."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
   .ide-container { display:flex;flex-direction:column;gap:1.5rem;background:#1e1e1e;color:#d4d4d4;border-radius:12px;padding:1.5rem;font-family:'Fira Code',monospace,Consolas,Courier;border:1px solid #333;box-shadow:0 10px 30px rgba(0,0,0,.3); }
@@ -1754,27 +1762,256 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .track-list { list-style:none;padding:0;margin:.5rem 0 0;font-size:.82rem; }
   .track-list li { display:flex;align-items:center;gap:.5rem;padding:.15rem 0; }
   .track-list label { display:flex;align-items:center;gap:.5rem;cursor:pointer; }
+  .track-list label { min-height:44px; }
+  #midi-seek,#midi-zoom,#midi-volume { min-height:44px; }
   .swatch { width:12px;height:12px;border-radius:3px;display:inline-block;flex:none; }
   .info-row { color:#abb2bf;font-size:.85rem; }
   .info-row b { color:#d4d4d4;font-weight:600; }
+  /* 44px touch targets */
+  .ide-btn { min-height:44px; }
+  select.ide-input, input.ide-input:not([type=range]) { min-height:44px; }
 </style>
 </head>
 <body>
-  <div id="header-component"><!-- HEADER_START --><!-- HEADER_END --></div>
-  <!-- MODALS_START --><!-- MODALS_END -->
+  <div id="header-component"><!-- HEADER_START -->
+<!-- =========================================================================
+     BlueTEXT.in — Wondershare-Grade Mega Menu Semantic Header Component
+     Sections: 1. Brand Logo | 2. Mega Menu Navigation | 3. User Actions
+     ========================================================================= -->
+
+<!-- Global Accessible Skip Link for Screen Readers & Keyboard Users (WCAG 2.2 AA / Section 508) -->
+<a href="#main-content" class="skip-link" style="position:fixed;top:-100px;left:12px;z-index:10000;">Skip to main content</a>
+
+<header class="hdr" role="banner">
+  <div class="hdr-container">
+    
+    <!-- 1. Brand / Logo (B on Blue + BlueTEXT.in) -->
+    <a class="brand" href="/" aria-label="BlueTEXT.in Homepage">
+      <svg class="brand-logo" width="34" height="34" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="border-radius:9px;flex-shrink:0;box-shadow:0 2px 8px rgba(10,63,184,0.35);">
+<defs><linearGradient id="bgH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a3fb8"/><stop offset="1" stop-color="#2f7bff"/></linearGradient><linearGradient id="glH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<rect width="100" height="100" rx="22" fill="url(#bgH)"/>
+<path d="M0 22C0 9.8 9.8 0 22 0H78C90.2 0 100 9.8 100 22V40C70 52 30 52 0 40Z" fill="url(#glH)"/>
+<g transform="translate(-7 0)"><path d="M30 22H54C67 22 75 29 75 39C75 46 70 51 63 53C72 55 78 61 78 70C78 81 69 88 54 88H30V22ZM43 34V47H52C58 47 62 44 62 40C62 36 58 34 52 34H43ZM43 58V76H53C60 76 65 73 65 67C65 61 60 58 53 58H43Z" fill="#000" opacity=".18" transform="translate(1.5 2.5)"/><path d="M30 22H54C67 22 75 29 75 39C75 46 70 51 63 53C72 55 78 61 78 70C78 81 69 88 54 88H30V22ZM43 34V47H52C58 47 62 44 62 40C62 36 58 34 52 34H43ZM43 58V76H53C60 76 65 73 65 67C65 61 60 58 53 58H43Z" fill="#fff"/></g>
+<rect x="76" y="26" width="7" height="46" rx="2.5" fill="#ffe500"/><rect x="76" y="78" width="7" height="7" rx="1.5" fill="#ffe500"/><rect x="86" y="26" width="5" height="5" rx="1" fill="#ffe500" opacity=".85"/>
+</svg>
+      <span class="brand-name"><span class="b-word">Blue</span><span class="t-word">TEXT</span><span class="in-pill">.in</span></span>
+    </a>
+
+    <!-- Mobile Navigation Toggle Button -->
+    <button class="nav-toggle" aria-expanded="false" aria-controls="nav-menu" aria-label="Toggle navigation menu">
+      <span class="nav-toggle-icon" aria-hidden="true"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18M3 12h18M3 18h18"/></svg></span>
+    </button>
+
+    <!-- 2. Primary Navigation Links with Mega Dropdowns -->
+    <nav class="nav-menu" id="nav-menu" aria-label="Primary Navigation">
+      <button class="nav-menu-close" aria-label="Close navigation menu">&times; Close Menu</button>
+      
+      <!-- FEATURED TOOLS MEGA MENU -->
+      <div class="nav-dropdown nav-mega-dropdown">
+        <a href="/pages/tools/" class="nav-link">Tools <span class="dropdown-caret">&#9662;</span></a>
+        <div class="mega-menu-panel">
+          <div class="mega-menu-header">
+            <div class="mega-menu-tag">All-in-One Client-Side Suite</div>
+            <div class="mega-menu-subtitle">Zero data leaves your browser • 100% private &amp; hardware accelerated</div>
+          </div>
+          
+          <div class="mega-menu-grid">
+            
+            <!-- Column 1: Video & Creativity -->
+            <div class="mega-col">
+              <div class="mega-col-title"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M22 8l-6 4 6 4z"/></svg> Video &amp; Creativity</div>
+              <ul class="mega-item-list">
+                <li>
+                  <a href="/pages/tools/videos/video-canvas-engineering-studio.html" class="mega-item">
+                    <span class="mega-item-title">Video Canvas Studio <span class="item-badge hot">Pro</span></span>
+                    <span class="mega-item-desc">Multi-track NLE video editor, filters &amp; WebCodecs</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="/pages/tools/videos/index.html" class="mega-item">
+                    <span class="mega-item-title">Video Converters</span>
+                    <span class="mega-item-desc">MP4, GIF, audio extractor &amp; screen recorder</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="/pages/tools/images/index.html" class="mega-item">
+                    <span class="mega-item-title">Images &amp; Graphics Lab</span>
+                    <span class="mega-item-desc">Compressor, resizer, SVG optimizer &amp; color palettes</span>
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Column 2: Developer & Coding -->
+            <div class="mega-col">
+              <div class="mega-col-title"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg> Developer &amp; Coding</div>
+              <ul class="mega-item-list">
+                <li>
+                  <a href="/pages/tools/coding/index.html" class="mega-item">
+                    <span class="mega-item-title">Coding Workbench</span>
+                    <span class="mega-item-desc">JSON formatter, regex tester, SQL &amp; JWT debugger</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="/pages/tools/data/index.html" class="mega-item">
+                    <span class="mega-item-title">Data &amp; Formats</span>
+                    <span class="mega-item-desc">CSV, XML, Base64, UUID &amp; Hash generators</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="/pages/tools/network/index.html" class="mega-item">
+                    <span class="mega-item-title">Network &amp; Security</span>
+                    <span class="mega-item-desc">DNS analyzer, subnet calculator, SSL &amp; port tools</span>
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Column 3: Converters & Utilities -->
+            <div class="mega-col">
+              <div class="mega-col-title"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M13 2L3 14h9l-1 8 10-12h-9z"/></svg> Converters &amp; Office</div>
+              <ul class="mega-item-list">
+                <li>
+                  <a href="/pages/tools/converters/index.html" class="mega-item">
+                    <span class="mega-item-title">Universal Converters</span>
+                    <span class="mega-item-desc">Unit, timestamp, currency &amp; numerical converters</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="/pages/tools/office/index.html" class="mega-item">
+                    <span class="mega-item-title">Office &amp; Text Suite</span>
+                    <span class="mega-item-desc">Word counter, markdown editor, PDF &amp; diff viewer</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="/pages/tools/pdf/index.html" class="mega-item">
+                    <span class="mega-item-title">PDF Tools</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="/pages/tools/math/index.html" class="mega-item">
+                    <span class="mega-item-title">Math &amp; Financial</span>
+                    <span class="mega-item-desc">Interest, loan calculators, matrix &amp; stats tools</span>
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Column 4: Solutions & Highlights -->
+            <div class="mega-col mega-col-featured">
+              <div class="mega-col-title"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg> Highlights</div>
+              <ul class="mega-item-list">
+                <li>
+                  <a href="/pages/games/" class="mega-item">
+                    <span class="mega-item-title"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg> Retro Games Hub</span>
+                    <span class="mega-item-desc">Arcade, puzzles, chess &amp; word games</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="/pages/tutorials/index.html" class="mega-item">
+                    <span class="mega-item-title"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/><path d="M4 19.5V21h16"/></svg> Tutorial Academy</span>
+                    <span class="mega-item-desc">Web dev, backend, security &amp; design guides</span>
+                  </a>
+                </li>
+                <li>
+                  <a href="/pages/tools/lifestyle/index.html" class="mega-item">
+                    <span class="mega-item-title"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M11 20A7 7 0 0 1 4 13c0-6 7-9 16-9 0 9-3 16-9 16z"/><path d="M4 21c3-6 7-9 11-11"/></svg> Lifestyle Tools</span>
+                    <span class="mega-item-desc">Health, time management &amp; utilities</span>
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+          </div>
+
+          <div class="mega-menu-footer">
+            <a href="/pages/tools/" class="mega-footer-link">View All Tools &amp; Utilities &rarr;</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- GAMES DROPDOWN -->
+      <div class="nav-dropdown">
+        <a href="/pages/games/" class="nav-link">Games <span class="dropdown-caret">&#9662;</span></a>
+        <div class="dropdown-menu">
+          <a href="/pages/games/">Games Hub: all consoles</a>
+          <a href="/pages/games/arcade/">Arcade: classic action &amp; reflex games</a>
+          <a href="/pages/games/board/">Board: chess, checkers &amp; strategy</a>
+          <a href="/pages/games/cards/">Cards: solitaire &amp; card classics</a>
+          <a href="/pages/games/puzzles/">Puzzles: logic &amp; brain teasers</a>
+          <a href="/pages/games/word/">Word: spelling &amp; vocabulary games</a>
+        </div>
+      </div>
+
+      <!-- SOFTWARE DROPDOWN -->
+      <div class="nav-dropdown">
+        <a href="/pages/software/" class="nav-link">Software <span class="dropdown-caret">&#9662;</span></a>
+        <div class="dropdown-menu">
+          <a href="/pages/software/">All Software Catalog</a>
+          <a href="/pages/software/windows/productivity/">Windows Productivity</a>
+          <a href="/pages/software/windows/games/">Windows Games</a>
+          <a href="/pages/software/linux/productivity/">Linux Productivity</a>
+          <a href="/pages/software/linux/utility/">Linux Utilities</a>
+          <a href="/pages/software/android/productivity/">Android Productivity</a>
+          <a href="/pages/software/apple/productivity/">Apple Productivity</a>
+        </div>
+      </div>
+
+      <!-- TUTORIALS DROPDOWN -->
+      <div class="nav-dropdown">
+        <a href="/pages/tutorials/" class="nav-link">Tutorials <span class="dropdown-caret">&#9662;</span></a>
+        <div class="dropdown-menu">
+          <a href="/pages/tutorials/">All Tutorials</a>
+          <a href="/pages/tutorials/web-dev/">Web Development</a>
+          <a href="/pages/tutorials/backend/">Backend Engineering</a>
+          <a href="/pages/tutorials/security/">Security &amp; Encryption</a>
+          <a href="/pages/tutorials/design/">Design &amp; UI/UX</a>
+          <a href="/pages/tutorials/programming/">Programming Languages</a>
+          <a href="/pages/education/">Lessons: math, science, finance, languages, humanities</a>
+        </div>
+      </div>
+
+      
+      <!-- 3. Action Utility Buttons -->
+      <div class="hdr-actions">
+        <!-- Live Search Trigger -->
+        <button class="hdr-btn" id="hdr-search-btn" aria-label="Search site tools" title="Search"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span class="hdr-btn-label" aria-hidden="true">Search</span></button>
+
+        <!-- Donate / Support Trigger -->
+        <a href="/support.html" class="hdr-btn hdr-btn-donate" aria-label="Support the project"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8z"/></svg> Support</a>
+
+        <!-- Clear Cache Utility Button -->
+        <button class="hdr-btn" id="clear-cache-btn" title="Clear local storage, cache, and reload" aria-label="Clear local cache"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg><span class="hdr-btn-label" aria-hidden="true">Clear cache</span></button>
+
+        <!-- Dark / Light Theme Toggle -->
+        <button class="theme-toggle" id="theme-toggle-btn" aria-label="Toggle dark/light mode">
+          <span id="theme-toggle-icon" aria-hidden="true"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></span><span class="hdr-btn-label" aria-hidden="true">Theme</span>
+        </button>
+      </div>
+    </nav>
+
+  </div>
+</header>
+<!-- HEADER_END --></div>
+  <!-- MODALS_START -->
+
+
+<!-- MODALS_END -->
   <main class="container py-4" id="main-content">
     <nav aria-label="breadcrumb" class="mb-3">
       <ol class="breadcrumb">
         <li class="breadcrumb-item"><a href="/">Home</a></li>
         <li class="breadcrumb-item"><a href="/pages/tools/">Tools</a></li>
-        <li class="breadcrumb-item active" aria-current="page">MIDI Visualizer</li>
+        <li class="breadcrumb-item active" aria-current="page">MIDI Player</li>
       </ol>
     </nav>
     <div class="ide-container">
       <div class="ide-header">
-        <h1 class="ide-title"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v10M12 4v10M17 4v10"/></svg> MIDI Visualizer</h1>
+        <h1 class="ide-title"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M7 4v10M12 4v10M17 4v10"/></svg> MIDI Player &amp; Visualizer</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
+      <p style="margin:0;color:#abb2bf;font-size:.95rem;line-height:1.6">Open a .mid file to play it and watch each note scroll past on a piano roll. You can see every track, mute tracks, seek, zoom and change the volume.</p>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">MIDI File</div>
@@ -1805,8 +2042,63 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       </div>
     </div></div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title"><h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>How do I play a MIDI file online?</summary><p>Drop a .mid or .midi file on the box, or click it to choose one, then press Play. The notes scroll past the yellow playhead on the piano roll as they sound.</p></details>
+      <details><summary>What does the MIDI player sound like?</summary><p>It plays notes with simple synth tones made by your browser, not real instrument samples, so pianos, strings and guitars all sound like basic electronic tones. Drums on channel 10 play as short blips.</p></details>
+      <details><summary>Can I mute or hide a track?</summary><p>Yes. Untick a track in the Tracks list to hide its notes and silence it during playback.</p></details>
+      <details><summary>What details does it show about the file?</summary><p>It shows the MIDI format, number of tracks, timing division, note count, length, tempo in BPM, time signature and note range, plus each track's name and note count.</p></details>
+      <details><summary>Is my MIDI file uploaded?</summary><p>No. The file is read and played in your browser and never leaves your device.</p></details>
+    </section>
   </main>
-  <div id="footer-component"><!-- FOOTER_START --><!-- FOOTER_END --></div>
+  <div id="footer-component"><!-- FOOTER_START -->
+<!-- =========================================================================
+     BlueTEXT.in — Clean Semantic Footer Component
+     Sections: 1. Brand & Compliance Notice | 2. Structured Links & Legal
+     ========================================================================= -->
+
+<footer class="ftr" role="contentinfo">
+  <div class="ftr-container">
+
+    <!-- 1. Brand & Privacy Compliance -->
+    <div class="ftr-brand">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <svg class="brand-logo" width="30" height="30" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false" style="border-radius:7px;flex-shrink:0;">
+<defs><linearGradient id="bgF" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a3fb8"/><stop offset="1" stop-color="#2f7bff"/></linearGradient><linearGradient id="glF" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+<rect width="100" height="100" rx="22" fill="url(#bgF)"/>
+<path d="M0 22C0 9.8 9.8 0 22 0H78C90.2 0 100 9.8 100 22V40C70 52 30 52 0 40Z" fill="url(#glF)"/>
+<g transform="translate(-7 0)"><path d="M30 22H54C67 22 75 29 75 39C75 46 70 51 63 53C72 55 78 61 78 70C78 81 69 88 54 88H30V22ZM43 34V47H52C58 47 62 44 62 40C62 36 58 34 52 34H43ZM43 58V76H53C60 76 65 73 65 67C65 61 60 58 53 58H43Z" fill="#000" opacity=".18" transform="translate(1.5 2.5)"/><path d="M30 22H54C67 22 75 29 75 39C75 46 70 51 63 53C72 55 78 61 78 70C78 81 69 88 54 88H30V22ZM43 34V47H52C58 47 62 44 62 40C62 36 58 34 52 34H43ZM43 58V76H53C60 76 65 73 65 67C65 61 60 58 53 58H43Z" fill="#fff"/></g>
+<rect x="76" y="26" width="7" height="46" rx="2.5" fill="#ffe500"/><rect x="76" y="78" width="7" height="7" rx="1.5" fill="#ffe500"/><rect x="86" y="26" width="5" height="5" rx="1" fill="#ffe500" opacity=".85"/>
+</svg>
+        <span class="ftr-logo"><span class="b-word">Blue</span><span class="t-word">TEXT</span><span class="in-pill">.in</span></span>
+      </div>
+      <p style="font-size:0.82rem;color:var(--muted);max-width:320px;line-height:1.45;margin-top:0.4rem;">
+        Empowering creators &amp; engineers with free client-side web tools that run in your browser.
+      </p>
+      <span class="ftr-compliance">© 2026 BlueTEXT.in • Hyderabad, India • All rights reserved.</span>
+    </div>
+
+    <!-- 2. Footer Utility Links -->
+    <nav class="ftr-nav" aria-label="Footer Navigation">
+      <a href="/pages/tools/videos/video-canvas-engineering-studio.html" class="ftr-link"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M22 8l-6 4 6 4z"/></svg> Video Studio</a>
+      <a href="/pages/tools/" class="ftr-link"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg> Tools</a>
+      <a href="/pages/games/" class="ftr-link"><svg width="1em" height="1em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2" y="6" width="20" height="12" rx="4"/><path d="M6 12h4M8 10v4M15 11h.01M18 13h.01"/></svg> Games</a>
+      <a href="/assets/nav/about.html" class="ftr-link">About</a>
+      <a href="/assets/nav/contact.html" class="ftr-link">Contact</a>
+      <a href="/pages/blog/" class="ftr-link">Blog</a>
+      <a href="/pages/education/" class="ftr-link">Education Lessons</a>
+      <a href="/support.html" class="ftr-link">Supporters</a>
+      <a href="https://bluetextwiki.atlassian.net/wiki/company-hub/" class="ftr-link" target="_blank" rel="noopener noreferrer">Company Hub ↗</a>
+      <a href="https://github.com/mTulsiram/Bluetextin/issues" class="ftr-link" target="_blank" rel="noopener noreferrer">Report Bug ↗</a>
+      <a href="https://github.com/mTulsiram/Bluetextin/discussions" class="ftr-link" target="_blank" rel="noopener noreferrer">Discussions ↗</a>
+      <a href="/assets/nav/privacy.html" class="ftr-link">Privacy Policy</a>
+      <a href="/assets/nav/terms.html" class="ftr-link">Terms</a>
+      <a href="/assets/nav/security.html" class="ftr-link">Security</a>
+      <a href="/assets/nav/accessibility.html" class="ftr-link">Accessibility</a>
+    </nav>
+
+  </div>
+</footer>
+<!-- FOOTER_END --></div>
   
   <script>
   (function(){
@@ -1921,7 +2213,8 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       notes = [];
       song.tracks.forEach(function (t) { t.notes.forEach(function (n) { n.track = t.index; notes.push(n); }); });
       notes.sort(function (a, b) { return a.start - b.start; });
-      if (notes.length) { lowP = 127; highP = 0; notes.forEach(function (n) { if (n.pitch < lowP) lowP = n.pitch; if (n.pitch > highP) highP = n.pitch; }); lowP = Math.max(0, lowP - 2); highP = Math.min(127, highP + 2); }
+      var minP = 0, maxP = 0;
+      if (notes.length) { lowP = 127; highP = 0; notes.forEach(function (n) { if (n.pitch < lowP) lowP = n.pitch; if (n.pitch > highP) highP = n.pitch; }); minP = lowP; maxP = highP; lowP = Math.max(0, lowP - 2); highP = Math.min(127, highP + 2); }
       muted = {};
       var o = $('midi-output'); o.textContent = '';
       var t = document.createElement('div'); t.style.cssText = 'color:#61afef;font-weight:bold;margin-bottom:.4rem;word-break:break-all'; t.textContent = file.name; o.appendChild(t);
@@ -1932,7 +2225,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       o.appendChild(row('Duration', fmt(song.duration)));
       o.appendChild(row('Tempo', song.tempos.map(function (x) { return (60e6 / x.uspq).toFixed(1); }).slice(0, 6).join(', ') + (song.tempos.length > 6 ? ' ...' : '') + ' BPM'));
       if (song.timeSigs.length) o.appendChild(row('Time signature', song.timeSigs[0].num + '/' + song.timeSigs[0].den));
-      o.appendChild(row('Range', NAMES[lowP % 12] + (Math.floor(lowP / 12) - 1) + ' to ' + NAMES[highP % 12] + (Math.floor(highP / 12) - 1)));
+      if (notes.length) o.appendChild(row('Range', NAMES[minP % 12] + (Math.floor(minP / 12) - 1) + ' to ' + NAMES[maxP % 12] + (Math.floor(maxP / 12) - 1)));
       var ul = $('midi-tracks'); ul.textContent = '';
       song.tracks.forEach(function (tr) {
         var li = document.createElement('li'), lab = document.createElement('label'), cb = document.createElement('input'), sw = document.createElement('span'), nm = document.createElement('span');
@@ -2047,9 +2340,12 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   ['dragenter', 'dragover'].forEach(function (ev) { $('midi-drop').addEventListener(ev, function (e) { e.preventDefault(); $('midi-drop').classList.add('drag'); }); });
   ['dragleave', 'drop'].forEach(function (ev) { $('midi-drop').addEventListener(ev, function (e) { e.preventDefault(); $('midi-drop').classList.remove('drag'); }); });
   $('midi-drop').addEventListener('drop', function (e) { if (e.dataTransfer.files.length) load(e.dataTransfer.files[0]); });
+  // A file dropped next to the box is loaded as well, instead of the browser opening it and leaving the page.
+  window.addEventListener('dragover', function (e) { e.preventDefault(); });
+  window.addEventListener('drop', function (e) { e.preventDefault(); if ($('midi-drop').contains(e.target)) return; var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) load(f); });
   $('midi-play').addEventListener('click', function () { playing ? pause() : play(); });
   $('midi-stop').addEventListener('click', stop);
-  $('midi-seek').addEventListener('input', function () { if (!song) return; var was = playing; if (was) pause(); playhead = $('midi-seek').value / 1000 * song.duration; draw(); if (was) play(); });
+  $('midi-seek').addEventListener('input', function () { if (!song) return; var was = playing, frac = $('midi-seek').value / 1000; if (was) pause(); playhead = frac * song.duration; draw(); if (was) play(); });
   $('midi-zoom').addEventListener('input', draw);
   $('midi-volume').addEventListener('input', function () { if (master) master.gain.value = +$('midi-volume').value / 100 * 0.5; });
   window.addEventListener('resize', draw);

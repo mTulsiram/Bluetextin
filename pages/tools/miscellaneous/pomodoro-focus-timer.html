@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Pomodoro timer with adjustable focus, short break and long break lengths in minutes. Start focus or break sessions, reset the timer and track your pomodoros.">
+  <meta name="description" content="Free online Pomodoro timer: 25-minute focus sessions, 5-minute breaks and a long break every 4 rounds, with an alarm, pause and resume, and automatic cycles.">
   <meta name="robots" content="index,follow">
-  <title>Pomodoro Focus Timer | BlueTEXT.in</title>
+  <title>Pomodoro Timer – Online Focus Timer with Breaks | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/miscellaneous/pomodoro-focus-timer">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Pomodoro Focus Timer">
-  <meta property="og:description" content="Pomodoro timer with adjustable focus, short break and long break lengths in minutes. Start focus or break sessions, reset the timer and track your pomodoros.">
+  <meta property="og:title" content="Pomodoro Timer – Online Focus Timer with Breaks">
+  <meta property="og:description" content="Free online Pomodoro timer: 25-minute focus sessions, 5-minute breaks and a long break every 4 rounds, with an alarm, pause and resume, and automatic cycles.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/miscellaneous/pomodoro-focus-timer">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Pomodoro Focus Timer">
-  <meta name="twitter:description" content="Pomodoro timer with adjustable focus, short break and long break lengths in minutes. Start focus or break sessions, reset the timer and track your pomodoros.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Pomodoro Focus Timer","description":"Pomodoro timer with adjustable focus, short break and long break lengths in minutes. Start focus or break sessions, reset the timer and track your pomodoros.","url":"https://www.bluetext.in/pages/tools/miscellaneous/pomodoro-focus-timer","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="Pomodoro Timer – Online Focus Timer with Breaks">
+  <meta name="twitter:description" content="Free online Pomodoro timer: 25-minute focus sessions, 5-minute breaks and a long break every 4 rounds, with an alarm, pause and resume, and automatic cycles.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Pomodoro Timer","description":"Free online Pomodoro timer: 25-minute focus sessions, 5-minute breaks and a long break every 4 rounds, with an alarm, pause and resume, and automatic cycles.","url":"https://www.bluetext.in/pages/tools/miscellaneous/pomodoro-focus-timer","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the Pomodoro Technique?","acceptedAnswer":{"@type":"Answer","text":"A time management method where you work for a set time, usually 25 minutes, then take a short break of about 5 minutes. After four work blocks you take a longer break of 15 to 30 minutes."}},{"@type":"Question","name":"How do I use this Pomodoro timer?","acceptedAnswer":{"@type":"Answer","text":"Press Start or Start Focus. When the focus session ends, an alarm rings and the break starts by itself, and after every 4 focus sessions you get a long break. Untick Start the next session automatically if you want to start each session yourself."}},{"@type":"Question","name":"Will it alert me when time is up?","acceptedAnswer":{"@type":"Answer","text":"Yes. An alarm sound plays at the end of each session, and if you tick Desktop notification and allow notifications, your computer shows a message too. The tab title also shows the time left."}},{"@type":"Question","name":"Can I pause the timer?","acceptedAnswer":{"@type":"Answer","text":"Yes. Press Pause to stop the countdown and Resume to carry on. Skip ends the current session early and moves to the next one, and Reset goes back to the first focus session."}},{"@type":"Question","name":"Does it keep time in a background tab?","acceptedAnswer":{"@type":"Answer","text":"Yes. The countdown is worked out from your device clock, so it is correct when you come back, and the alarm is scheduled in advance. Some phones pause web pages when the screen is locked, so keep this tab open."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
   .ide-container { display:flex;flex-direction:column;gap:1.5rem;background:#1e1e1e;color:#d4d4d4;border-radius:12px;padding:1.5rem;font-family:'Fira Code',monospace,Consolas,Courier;border:1px solid #333;box-shadow:0 10px 30px rgba(0,0,0,.3); }
@@ -1746,6 +1754,26 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .ide-status { font-size:.8rem;color:#98c379; }
   .ide-error { color:#e06c75; }
   .drop-zone { border:2px dashed #4b4e52;border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:#1e1e1e;transition:border-color .2s; }
+  /* Lead paragraph under the tool title: readable on the dark card in both themes. */
+  .ide-lead { margin: -1rem 0 0; color: #abb2bf; font-family: var(--font, system-ui, sans-serif); font-size: .95rem; line-height: 1.6; }
+  /* page-tools-v2 */
+  .ide-btn { min-height: 44px; }
+  .ide-input { min-height: 44px; }
+  .pom-check { display: flex; align-items: center; gap: .6rem; min-height: 44px; font-size: .9rem; }
+  .pom-check input { width: 1.2rem; height: 1.2rem; flex: 0 0 auto; }
+  .pom-help { margin: .5rem 0 0; color: #abb2bf; font-size: .82rem; font-family: var(--font, system-ui, sans-serif); line-height: 1.5; }
+  .pom-bar { height: 8px; background: #333; border-radius: 4px; overflow: hidden; margin: 1rem 0 .6rem; }
+  #pom-progress { height: 100%; width: 0; background: #61afef; transition: width .25s linear; }
+  #pom-time { font-variant-numeric: tabular-nums; }
+  .pom-dots { display: flex; justify-content: center; gap: .4rem; min-height: 14px; }
+  .pom-dots span { width: 12px; height: 12px; border-radius: 50%; border: 2px solid #61afef; }
+  .pom-dots span.done { background: #61afef; }
+  .pom-controls { justify-content: center; margin-top: .8rem; }
+  @media (max-width: 480px) { #pom-time { font-size: 3.2rem !important; letter-spacing: 2px !important; } .pom-display { padding: 1.2rem !important; } .ide-container { padding: 1rem; } }
+  @media (prefers-reduced-motion: reduce) { #pom-progress { transition: none; } }
+  /* The status line changes as sessions end: on phones it gets its own line with room for two
+     lines, so the timer below does not jump up and down. */
+  @media (max-width: 600px) { .ide-header { flex-wrap: wrap; gap: .3rem; } .ide-header .ide-status { flex: 1 0 100%; min-height: 2.6em; line-height: 1.3; } }
 </style>
 </head>
 <body>
@@ -1862,7 +1890,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1977,18 +2005,24 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <h1 class="ide-title">Pomodoro Focus Timer</h1>
+        <h1 class="ide-title">Pomodoro Timer</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
+      <p class="ide-lead">Work in focused blocks with breaks in between. This Pomodoro timer runs 25 minutes of focus and a 5-minute short break, with a 15-minute long break after every 4 focus sessions. It moves on by itself, rings an alarm at the end of each session and can pause and resume.</p>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Pomodoro Settings</div>
       <label for="pom-work">Focus Duration (min)</label>
-      <input id="pom-work" type="number" class="ide-input" value="25">
+      <input id="pom-work" type="number" class="ide-input" value="25" min="1" max="180" step="1" inputmode="numeric">
       <label class="mt-2" for="pom-short">Short Break (min)</label>
-      <input id="pom-short" type="number" class="ide-input" value="5">
+      <input id="pom-short" type="number" class="ide-input" value="5" min="1" max="180" step="1" inputmode="numeric">
       <label class="mt-2" for="pom-long">Long Break (min)</label>
-      <input id="pom-long" type="number" class="ide-input" value="15">
+      <input id="pom-long" type="number" class="ide-input" value="15" min="1" max="180" step="1" inputmode="numeric">
+      <label class="mt-2" for="pom-every">Long break after this many focus sessions</label>
+      <input id="pom-every" type="number" class="ide-input" value="4" min="1" max="12" step="1" inputmode="numeric">
+      <label class="pom-check" for="pom-auto"><input type="checkbox" id="pom-auto" checked> Start the next session automatically</label>
+      <label class="pom-check" for="pom-sound"><input type="checkbox" id="pom-sound" checked> Alarm sound at the end of each session</label>
+      <label class="pom-check" for="pom-notify"><input type="checkbox" id="pom-notify"> Desktop notification at the end of each session</label>
       <div class="ide-control-group mt-2">
         <button id="pom-start" class="ide-btn ide-btn-primary">Start Focus</button>
         <button id="pom-break" class="ide-btn">Short Break</button>
@@ -1998,13 +2032,30 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">Timer Display</div>
-      <div style="text-align:center;padding:2rem;background:#111;border-radius:8px;">
+      <div class="pom-display" style="text-align:center;padding:2rem;background:#111;border-radius:8px;">
         <div id="pom-phase" aria-live="polite" style="font-size:1rem;color:#abb2bf;margin-bottom:0.5rem">FOCUS</div>
         <div id="pom-time" style="font-size:4.5rem;font-weight:bold;color:#61afef;letter-spacing:4px">25:00</div>
         <div id="pom-count" style="font-size:0.9rem;color:#abb2bf;margin-top:0.5rem">Pomodoro #1</div>
+        <div class="pom-bar" aria-hidden="true"><div id="pom-progress"></div></div>
+        <div id="pom-dots" class="pom-dots" aria-hidden="true"></div>
+        <div id="pom-next" class="pom-help"></div>
+        <div class="ide-control-group pom-controls">
+          <button id="pom-pause" class="ide-btn ide-btn-primary" type="button">Start</button>
+          <button id="pom-skip" class="ide-btn" type="button">Skip</button>
+        </div>
+        <div id="pom-today" class="pom-help"></div>
       </div>
+      <p class="pom-help">Timing follows your device clock, so it stays right in a background tab. Your settings and today's count are saved in this browser only.</p>
     </div></div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>What is the Pomodoro Technique?</summary><p>A time management method where you work for a set time, usually 25 minutes, then take a short break of about 5 minutes. After four work blocks you take a longer break of 15 to 30 minutes.</p></details>
+      <details><summary>How do I use this Pomodoro timer?</summary><p>Press Start or Start Focus. When the focus session ends, an alarm rings and the break starts by itself, and after every 4 focus sessions you get a long break. Untick Start the next session automatically if you want to start each session yourself.</p></details>
+      <details><summary>Will it alert me when time is up?</summary><p>Yes. An alarm sound plays at the end of each session, and if you tick Desktop notification and allow notifications, your computer shows a message too. The tab title also shows the time left.</p></details>
+      <details><summary>Can I pause the timer?</summary><p>Yes. Press Pause to stop the countdown and Resume to carry on. Skip ends the current session early and moves to the next one, and Reset goes back to the first focus session.</p></details>
+      <details><summary>Does it keep time in a background tab?</summary><p>Yes. The countdown is worked out from your device clock, so it is correct when you come back, and the alarm is scheduled in advance. Some phones pause web pages when the screen is locked, so keep this tab open.</p></details>
+    </section>
   </main>
   <div id="footer-component"><!-- FOOTER_START -->
 <!-- =========================================================================
@@ -2063,49 +2114,246 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       const el = document.getElementById('global-status');
       if (el) { el.textContent = text; el.className = isError ? 'ide-status ide-error' : 'ide-status'; }
     }
-    
-    let pomTimer = null, pomSecs = 0, pomRunning = false, pomPomodoros = 0;
-    const pomDisplay = document.getElementById('pom-time');
-    const pomPhase = document.getElementById('pom-phase');
-    const pomCount = document.getElementById('pom-count');
-    function pomFmt(s) { return String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0'); }
-    function startTimer(seconds, phase, color) {
-      clearInterval(pomTimer); pomSecs = seconds; pomRunning = true;
-      pomPhase.textContent = phase; pomPhase.style.color = color;
-      pomDisplay.style.color = color;
-      pomTimer = setInterval(() => {
-        pomSecs--;
-        pomDisplay.textContent = pomFmt(pomSecs);
-        if (pomSecs <= 0) {
-          clearInterval(pomTimer); pomRunning = false;
-          if (phase === 'FOCUS') { pomPomodoros++; pomCount.textContent = 'Pomodoro #' + (pomPomodoros+1); }
-          setStatus(phase + ' complete!');
+
+    function init() {
+      const M = window.MiscEngine;
+      const $ = (id) => document.getElementById(id);
+      const workIn = $('pom-work'), shortIn = $('pom-short'), longIn = $('pom-long'), everyIn = $('pom-every');
+      const autoIn = $('pom-auto'), soundIn = $('pom-sound'), notifyIn = $('pom-notify');
+      const focusBtn = $('pom-start'), shortBtn = $('pom-break'), longBtn = $('pom-long-break'), resetBtn = $('pom-reset');
+      const toggleBtn = $('pom-pause'), skipBtn = $('pom-skip');
+      const timeEl = $('pom-time'), phaseEl = $('pom-phase'), countEl = $('pom-count');
+      const progressEl = $('pom-progress'), dotsEl = $('pom-dots'), nextEl = $('pom-next'), todayEl = $('pom-today');
+      if (!timeEl || !phaseEl || !focusBtn) return;
+      if (!M || typeof M.pomodoroNext !== 'function') { setStatus('The timer did not load. Please reload the page.', true); return; }
+
+      const PHASES = {
+        focus: { label: 'FOCUS', color: '#61afef', name: 'Focus session', input: workIn, fallback: 25 },
+        short: { label: 'SHORT BREAK', color: '#98c379', name: 'Short break', input: shortIn, fallback: 5 },
+        long: { label: 'LONG BREAK', color: '#e5c07b', name: 'Long break', input: longIn, fallback: 15 }
+      };
+      const STORE = 'bt-pomodoro-v1';
+      const baseTitle = document.title;
+      let phase = 'focus';
+      let completed = 0;      // focus sessions finished since the last reset
+      let state = 'idle';     // idle | running | paused
+      let durationMs = 0;
+      let remainingMs = 0;
+      let endAt = 0;
+      let ticker = null;
+      let alarm = [];
+
+      const setText = (el, text) => { if (el && el.textContent !== text) el.textContent = text; };
+      const dayKey = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+      function load() { try { return JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { return {}; } }
+      const saved = load();
+      let today = saved.today && saved.today.day === dayKey() ? saved.today : { day: dayKey(), count: 0 };
+      function save() {
+        try {
+          localStorage.setItem(STORE, JSON.stringify({
+            work: workIn.value, short: shortIn.value, long: longIn.value, every: everyIn ? everyIn.value : 4,
+            auto: autoIn ? autoIn.checked : true, sound: soundIn ? soundIn.checked : true, notify: notifyIn ? notifyIn.checked : false,
+            today: today
+          }));
+        } catch (e) { /* storage full or blocked: settings just are not remembered */ }
+      }
+      if (saved.work) workIn.value = saved.work;
+      if (saved.short) shortIn.value = saved.short;
+      if (saved.long) longIn.value = saved.long;
+      if (saved.every && everyIn) everyIn.value = saved.every;
+      if (typeof saved.auto === 'boolean' && autoIn) autoIn.checked = saved.auto;
+      if (typeof saved.sound === 'boolean' && soundIn) soundIn.checked = saved.sound;
+      if (notifyIn) notifyIn.checked = !!saved.notify && 'Notification' in window && Notification.permission === 'granted';
+
+      const every = () => Math.max(1, Math.min(12, Math.round(Number(everyIn && everyIn.value)) || 4));
+      const minutesFor = (p) => M.clampMinutes(PHASES[p].input ? PHASES[p].input.value : '', PHASES[p].fallback);
+      const left = () => (state === 'running' ? Math.max(0, endAt - Date.now()) : remainingMs);
+      const upcoming = () => M.pomodoroNext(phase, phase === 'focus' ? completed + 1 : completed, every());
+
+      function cancelAlarm() { alarm.forEach((o) => M.stopTone(o)); alarm = []; }
+      // The alarm is put on the audio clock when a session starts, so it rings on time even if
+      // the browser slows down timers in a background tab.
+      let alarmAnchor = 0; // audio clock minus device clock (s) when the alarm was scheduled
+      function scheduleAlarm() {
+        cancelAlarm();
+        if (!soundIn || !soundIn.checked || state !== 'running') return;
+        const msLeft = endAt - Date.now();
+        if (msLeft <= 0) return; // ended while the computer slept: no pile of late alarms
+        const ctx = M.getAudioContext();
+        if (!ctx) return;
+        alarmAnchor = ctx.currentTime - Date.now() / 1000;
+        const at = ctx.currentTime + msLeft / 1000;
+        const notes = phase === 'focus' ? [880, 1175, 1397] : [1397, 1175, 880];
+        for (let rep = 0; rep < 2; rep++) {
+          notes.forEach((f, i) => { const o = M.tone(f, 0.28, at + rep * 1.2 + i * 0.3, 0.3); if (o) alarm.push(o); });
         }
-      }, 1000);
-      pomDisplay.textContent = pomFmt(seconds);
+      }
+      function notify(title, body) {
+        if (!notifyIn || !notifyIn.checked || !('Notification' in window) || Notification.permission !== 'granted') return;
+        try { const n = new Notification(title, { body: body, tag: 'bt-pomodoro' }); setTimeout(() => n.close(), 15000); } catch (e) { /* some mobile browsers only allow notifications from an installed app */ }
+      }
+
+      function render() {
+        const ms = left();
+        const P = PHASES[phase];
+        setText(timeEl, M.formatClock(Math.ceil(ms / 1000)));
+        timeEl.style.color = P.color;
+        setText(phaseEl, P.label + (state === 'paused' ? ' (PAUSED)' : ''));
+        phaseEl.style.color = P.color;
+        setText(countEl, phase === 'focus' ? 'Pomodoro #' + (completed + 1) : completed ? 'Pomodoro #' + completed + ' done' : 'Break');
+        if (progressEl) progressEl.style.width = (durationMs ? 100 * (1 - ms / durationMs) : 0).toFixed(1) + '%';
+        if (dotsEl) {
+          const n = every();
+          const filled = phase === 'long' && completed > 0 && completed % n === 0 ? n : completed % n;
+          if (dotsEl.childElementCount !== n || dotsEl.dataset.filled !== String(filled)) {
+            dotsEl.innerHTML = '';
+            for (let i = 0; i < n; i++) { const s = document.createElement('span'); if (i < filled) s.className = 'done'; dotsEl.appendChild(s); }
+            dotsEl.dataset.filled = String(filled);
+          }
+        }
+        const nx = upcoming();
+        setText(nextEl, 'Next: ' + PHASES[nx].name.toLowerCase() + ' (' + minutesFor(nx) + ' min)');
+        setText(toggleBtn, state === 'running' ? 'Pause' : state === 'paused' ? 'Resume' : 'Start');
+        if (today.day !== dayKey()) today = { day: dayKey(), count: 0 };
+        setText(todayEl, 'Focus sessions completed today: ' + today.count);
+        document.title = state === 'idle' ? baseTitle : M.formatClock(Math.ceil(ms / 1000)) + ' – ' + P.name + (state === 'paused' ? ' (paused)' : '') + ' | Pomodoro Timer';
+      }
+
+      function stopTicker() { if (ticker) { clearInterval(ticker); ticker = null; } }
+      function setPhase(p) {
+        phase = p;
+        durationMs = minutesFor(p) * 60000;
+        remainingMs = durationMs;
+      }
+      function run() {
+        if (state === 'running') return;
+        M.getAudioContext(); // unlock sound inside the click
+        if (!durationMs) setPhase(phase);
+        state = 'running';
+        endAt = Date.now() + remainingMs;
+        stopTicker();
+        ticker = setInterval(tick, 250);
+        scheduleAlarm();
+        render();
+      }
+      function pause() {
+        if (state !== 'running') return;
+        remainingMs = left();
+        state = 'paused';
+        stopTicker();
+        cancelAlarm();
+        render();
+        setStatus('Paused. Press Resume to carry on.');
+      }
+      function startPhase(p, message) {
+        cancelAlarm();
+        stopTicker();
+        state = 'idle';
+        setPhase(p);
+        run();
+        setStatus(message);
+      }
+      function complete() {
+        const finished = phase, finishedAt = endAt;
+        if (finished === 'focus') {
+          completed++;
+          if (today.day !== dayKey()) today = { day: dayKey(), count: 0 };
+          today.count++;
+          save();
+        }
+        const next = M.pomodoroNext(finished, completed, every());
+        const mins = minutesFor(next);
+        const msg = PHASES[finished].name + ' complete. ' + (next === 'focus' ? 'Time to focus' : 'Time for a ' + mins + '-minute ' + PHASES[next].name.toLowerCase()) + '.';
+        // On time, the alarm for the finished session is ringing now: let it finish. Seconds late
+        // (the computer slept or the tab was frozen) it may still be queued on the stopped audio
+        // clock, so cancel it rather than let it ring in the middle of a later session.
+        if (Date.now() - finishedAt > 3000) cancelAlarm(); else alarm = [];
+        setPhase(next);
+        if (autoIn && autoIn.checked) {
+          state = 'running';
+          endAt = finishedAt + durationMs; // stay on schedule even if this tick came late
+          scheduleAlarm();
+        } else {
+          state = 'idle';
+          stopTicker();
+        }
+        return msg;
+      }
+      function tick() {
+        if (state !== 'running') return;
+        let msg = '', guard = 0;
+        while (state === 'running' && Date.now() >= endAt && guard++ < 100) msg = complete();
+        if (msg) { setStatus(msg); notify('Pomodoro Timer', msg); }
+        else if (alarm.length && M.audioCtx && M.audioCtx.state === 'running' && Math.abs(M.audioCtx.currentTime - Date.now() / 1000 - alarmAnchor) > 1) {
+          scheduleAlarm(); // the audio clock lost time (sleep, lock screen): move the alarm back on time
+        }
+        render();
+      }
+
+      focusBtn.addEventListener('click', () => startPhase('focus', 'Focus session started.'));
+      if (shortBtn) shortBtn.addEventListener('click', () => startPhase('short', 'Short break started.'));
+      if (longBtn) longBtn.addEventListener('click', () => startPhase('long', 'Long break started.'));
+      if (toggleBtn) toggleBtn.addEventListener('click', () => {
+        if (state === 'running') pause();
+        else { const was = state; run(); setStatus(was === 'paused' ? 'Resumed.' : PHASES[phase].name + ' started.'); }
+      });
+      if (skipBtn) skipBtn.addEventListener('click', () => {
+        const wasRunning = state === 'running';
+        cancelAlarm();
+        stopTicker();
+        const next = upcoming();
+        // A skipped focus session still moves the round on, so the long break comes after the
+        // right number of rounds, but it is not added to today's completed count.
+        if (phase === 'focus') completed++;
+        state = 'idle';
+        setPhase(next);
+        if (wasRunning || (autoIn && autoIn.checked)) run();
+        render();
+        setStatus('Skipped to the ' + PHASES[next].name.toLowerCase() + '.');
+      });
+      if (resetBtn) resetBtn.addEventListener('click', () => {
+        cancelAlarm();
+        stopTicker();
+        state = 'idle';
+        completed = 0;
+        setPhase('focus');
+        render();
+        setStatus('Timer reset.');
+      });
+      [workIn, shortIn, longIn, everyIn].forEach((el) => {
+        if (!el) return;
+        el.addEventListener('input', () => {
+          save();
+          if (state === 'idle') { setPhase(phase); render(); }
+          else { render(); setStatus('New times apply from the next session.'); }
+        });
+      });
+      if (autoIn) autoIn.addEventListener('change', save);
+      if (soundIn) soundIn.addEventListener('change', () => { save(); if (soundIn.checked) { M.getAudioContext(); scheduleAlarm(); } else cancelAlarm(); });
+      if (notifyIn) notifyIn.addEventListener('change', () => {
+        if (!notifyIn.checked) { save(); return; }
+        if (!('Notification' in window)) { notifyIn.checked = false; setStatus('This browser does not support notifications.', true); return; }
+        if (Notification.permission === 'granted') { save(); setStatus('Notifications on.'); return; }
+        if (Notification.permission === 'denied') { notifyIn.checked = false; setStatus('Notifications are blocked for this site in your browser settings.', true); return; }
+        // Older Safari takes a callback and returns nothing; newer browsers return a promise.
+        const handle = (p) => {
+          if (p !== 'granted') { notifyIn.checked = false; setStatus('Notifications were not allowed.', true); }
+          else setStatus('Notifications on.');
+          save();
+        };
+        try {
+          const req = Notification.requestPermission(handle);
+          if (req && typeof req.then === 'function') req.then(handle, () => { notifyIn.checked = false; });
+        } catch (e) { notifyIn.checked = false; setStatus('Notifications are not available here.', true); }
+      });
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+      setPhase('focus');
+      render();
+      setStatus('Ready');
     }
-    document.getElementById('pom-start').addEventListener('click', () => {
-      const mins = parseInt(document.getElementById('pom-work').value) || 25;
-      startTimer(mins * 60, 'FOCUS', '#61afef');
-      setStatus('Focus session started...');
-    });
-    document.getElementById('pom-break').addEventListener('click', () => {
-      const mins = parseInt(document.getElementById('pom-short').value) || 5;
-      startTimer(mins * 60, 'BREAK', '#98c379');
-      setStatus('Break started...');
-    });
-    document.getElementById('pom-long-break').addEventListener('click', () => {
-      const mins = parseInt(document.getElementById('pom-long').value) || 15;
-      startTimer(mins * 60, 'LONG BREAK', '#a89f4f');
-      setStatus('Long break started...');
-    });
-    document.getElementById('pom-reset').addEventListener('click', () => {
-      clearInterval(pomTimer); pomRunning = false;
-      pomDisplay.textContent = '25:00'; pomPhase.textContent = 'FOCUS';
-      pomPhase.style.color = '#abb2bf'; pomDisplay.style.color = '#61afef';
-      pomPomodoros = 0; pomCount.textContent = 'Pomodoro #1';
-      setStatus('Timer reset.');
-    });
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
   })();
   </script>
 <script data-inline="js/app.js">
@@ -2812,6 +3060,147 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     boot();
   }
 })();
+</script>
+<script data-inline="js/misc-engine.js">
+window.MiscEngine = {
+  // One shared AudioContext. Browsers start it "suspended" until the page gets a click or key
+  // press, so it is resumed here; call this from a user gesture (a button handler) the first time.
+  getAudioContext: function() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    if (!this.audioCtx) {
+      try { this.audioCtx = new AC(); } catch (e) { return null; }
+    }
+    // 'suspended' before a click; iOS Safari uses 'interrupted' after a call or the lock screen.
+    const st = this.audioCtx.state;
+    if (st !== 'running' && st !== 'closed' && typeof this.audioCtx.resume === 'function') {
+      try { this.audioCtx.resume().catch(function() {}); } catch (e) { /* ignore */ }
+    }
+    return this.audioCtx;
+  },
+  // Plays a short tone now or at an AudioContext time `when`. Returns the oscillator so a
+  // scheduled tone can be cancelled with stopTone().
+  tone: function(freq, durationSec, when, volume) {
+    const ctx = this.getAudioContext();
+    if (!ctx) return null;
+    try {
+      const start = Math.max(ctx.currentTime, when || 0);
+      const dur = durationSec || 0.2;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq || 880;
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(volume || 0.3, start + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + dur + 0.02);
+      return osc;
+    } catch (e) { return null; }
+  },
+  stopTone: function(osc) {
+    if (!osc) return;
+    try { osc.stop(); } catch (e) { /* not started or already stopped */ }
+    try { osc.disconnect(); } catch (e) { /* ignore */ }
+  },
+  detectPitch: function(buffer) {
+    // Basic Autocorrelation implementation
+    let SIZE = buffer.length;
+    let sum = 0;
+    let r = new Float32Array(SIZE);
+    for (let i = 0; i < SIZE; i++) {
+      for (let j = 0; j < SIZE - i; j++) {
+        r[i] += buffer[j] * buffer[j + i];
+      }
+    }
+    let d = 0;
+    while (r[d] > r[d + 1]) d++;
+    let maxval = -1, maxpos = -1;
+    for (let i = d; i < SIZE; i++) {
+      if (r[i] > maxval) {
+        maxval = r[i];
+        maxpos = i;
+      }
+    }
+    return maxpos;
+  },
+
+  // ── Timers ──────────────────────────────────────────────────────────────
+  // 90 → "01:30", 3725 → "1:02:05".
+  formatClock: function(seconds) {
+    const n = Number(seconds);
+    const s = Math.max(0, Math.floor(Number.isFinite(n) ? n : 0));
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    const p = function(v) { return String(v).padStart(2, '0'); };
+    return (h ? h + ':' + p(m) : p(m)) + ':' + p(sec);
+  },
+  // Whole minutes for a Pomodoro setting, kept between 1 and 180.
+  clampMinutes: function(value, fallback) {
+    const n = Math.round(Number(value));
+    if (!Number.isFinite(n) || n < 1) return fallback;
+    return Math.min(180, n);
+  },
+  // What comes after `phase` ('focus' | 'short' | 'long') when `completedFocus` focus sessions are
+  // done (counting the one that just ended). A long break follows every `longEvery` focus sessions.
+  pomodoroNext: function(phase, completedFocus, longEvery) {
+    const every = Math.max(1, Math.round(Number(longEvery)) || 4);
+    if (phase !== 'focus') return 'focus';
+    return completedFocus > 0 && completedFocus % every === 0 ? 'long' : 'short';
+  },
+
+  // ── Dice ────────────────────────────────────────────────────────────────
+  MAX_DICE: 100,
+  MAX_SIDES: 1000,
+  // Unbiased whole number from 1 to n. `rng` (optional) returns a 32-bit unsigned integer.
+  randomInt: function(n, rng) {
+    const sides = Math.floor(n);
+    if (!(sides >= 1)) return NaN;
+    if (!rng && !this.defaultRng) {
+      const c = window.crypto;
+      const buf = new Uint32Array(1);
+      this.defaultRng = c && c.getRandomValues
+        ? function() { c.getRandomValues(buf); return buf[0]; }
+        : function() { return Math.floor(Math.random() * 4294967296); };
+    }
+    const next = rng || this.defaultRng;
+    // Reject the top partial range so every face has exactly the same chance.
+    const limit = 4294967296 - (4294967296 % sides);
+    let x;
+    do { x = next(); } while (x >= limit);
+    return (x % sides) + 1;
+  },
+  // "2d6+3", "d20", "4d6-1", "1d100" → { count, sides, modifier } or null.
+  parseDiceNotation: function(text) {
+    const m = /^\s*(\d*)\s*d\s*(\d+)\s*(?:([+-])\s*(\d+))?\s*$/i.exec(String(text == null ? '' : text));
+    if (!m) return null;
+    const count = m[1] === '' ? 1 : parseInt(m[1], 10);
+    const sides = parseInt(m[2], 10);
+    const modifier = m[3] ? (m[3] === '-' ? -1 : 1) * parseInt(m[4], 10) : 0;
+    if (count < 1 || count > this.MAX_DICE || sides < 2 || sides > this.MAX_SIDES || Math.abs(modifier) > 100000) return null;
+    return { count: count, sides: sides, modifier: modifier };
+  },
+  clampDiceCount: function(value) {
+    const n = Math.floor(Number(value));
+    if (!Number.isFinite(n) || n < 1) return 1;
+    return Math.min(this.MAX_DICE, n);
+  },
+  rollDice: function(count, sides, modifier, rng) {
+    const c = this.clampDiceCount(count);
+    const s = Math.max(2, Math.min(this.MAX_SIDES, Math.floor(Number(sides)) || 6));
+    const mod = Math.round(Number(modifier)) || 0;
+    const rolls = [];
+    for (let i = 0; i < c; i++) rolls.push(this.randomInt(s, rng));
+    const sum = rolls.reduce(function(a, b) { return a + b; }, 0);
+    return { count: c, sides: s, modifier: mod, rolls: rolls, sum: sum, total: sum + mod, min: c + mod, max: c * s + mod };
+  },
+  // "3d6+2" style label for a roll.
+  diceLabel: function(count, sides, modifier) {
+    const mod = Math.round(Number(modifier)) || 0;
+    return count + 'd' + sides + (mod > 0 ? '+' + mod : mod < 0 ? String(mod) : '');
+  }
+};
 </script>
 </body>
 </html>

@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Calculate return on investment from an initial investment and final value. Shows the gain or loss and ROI percentage instantly in your browser.">
+  <meta name="description" content="Calculate return on investment (ROI) from what you invested and its final value. See your net gain or loss and ROI percentage instantly. Free, in your browser.">
   <meta name="robots" content="index,follow">
-  <title>Roi Calculator | BlueTEXT.in</title>
+  <title>ROI Calculator – Return on Investment Percentage | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/math/roi-calculator">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Roi Calculator">
-  <meta property="og:description" content="Calculate return on investment from an initial investment and final value. Shows the gain or loss and ROI percentage instantly in your browser.">
+  <meta property="og:title" content="ROI Calculator – Return on Investment Percentage">
+  <meta property="og:description" content="Calculate return on investment (ROI) from what you invested and its final value. See your net gain or loss and ROI percentage instantly. Free, in your browser.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/math/roi-calculator">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Roi Calculator">
-  <meta name="twitter:description" content="Calculate return on investment from an initial investment and final value. Shows the gain or loss and ROI percentage instantly in your browser.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Roi Calculator","description":"Calculate return on investment from an initial investment and final value. Shows the gain or loss and ROI percentage instantly in your browser.","url":"https://www.bluetext.in/pages/tools/math/roi-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="ROI Calculator – Return on Investment Percentage">
+  <meta name="twitter:description" content="Calculate return on investment (ROI) from what you invested and its final value. See your net gain or loss and ROI percentage instantly. Free, in your browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"ROI Calculator","description":"Calculate return on investment (ROI) from what you invested and its final value. See your net gain or loss and ROI percentage instantly. Free, in your browser.","url":"https://www.bluetext.in/pages/tools/math/roi-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the ROI formula?","acceptedAnswer":{"@type":"Answer","text":"ROI = (final value − initial investment) ÷ initial investment × 100. For example, investing 50,000 and ending with 75,000 gives a gain of 25,000 and an ROI of 50%."}},{"@type":"Question","name":"Can ROI be negative?","acceptedAnswer":{"@type":"Answer","text":"Yes. If the final value is less than what you invested, the gain and the ROI are negative, which means a loss."}},{"@type":"Question","name":"Does it show annual return or CAGR?","acceptedAnswer":{"@type":"Answer","text":"No. This is the total ROI for the whole period. It does not consider how long the money was invested, so a 50% ROI over 1 year and over 10 years look the same."}},{"@type":"Question","name":"What should I include in the final value?","acceptedAnswer":{"@type":"Answer","text":"Include everything you got back, such as the sale price plus any dividends or interest, minus selling fees. Add buying costs to the initial investment."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,8 +1727,17 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
+  .ide-btn,.ide-input:not([type=checkbox]){ min-height:44px; }
   .ide-container { display:flex;flex-direction:column;gap:1.5rem;background:#1e1e1e;color:#d4d4d4;border-radius:12px;padding:1.5rem;font-family:'Fira Code',monospace,Consolas,Courier;border:1px solid #333;box-shadow:0 10px 30px rgba(0,0,0,.3); }
   .ide-header { display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #333;padding-bottom:.8rem;margin-bottom:1rem; }
   .ide-title { font-size:1.25rem;color:#61afef;font-weight:bold;display:flex;align-items:center;gap:.5rem; }
@@ -1746,6 +1755,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .ide-status { font-size:.8rem;color:#98c379; }
   .ide-error { color:#e06c75; }
   .drop-zone { border:2px dashed #4b4e52;border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:#1e1e1e;transition:border-color .2s; }
+  .ide-lead { margin:-1rem 0 0;color:#abb2bf;font-size:.95rem;line-height:1.6; }
 </style>
 </head>
 <body>
@@ -1862,7 +1872,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1977,9 +1987,10 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <h1 class="ide-title">Roi Calculator</h1>
+        <h1 class="ide-title">ROI Calculator</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
+      <p class="ide-lead">Enter how much you invested and what the investment is worth now. The ROI calculator shows your net gain or loss and your return on investment as a percentage.</p>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Investment Details</div>
@@ -1994,6 +2005,13 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       <div id="roi-output" aria-live="polite" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 180px;"></div>
     </div></div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>What is the ROI formula?</summary><p>ROI = (final value − initial investment) ÷ initial investment × 100. For example, investing 50,000 and ending with 75,000 gives a gain of 25,000 and an ROI of 50%.</p></details>
+      <details><summary>Can ROI be negative?</summary><p>Yes. If the final value is less than what you invested, the gain and the ROI are negative, which means a loss.</p></details>
+      <details><summary>Does it show annual return or CAGR?</summary><p>No. This is the total ROI for the whole period. It does not consider how long the money was invested, so a 50% ROI over 1 year and over 10 years look the same.</p></details>
+      <details><summary>What should I include in the final value?</summary><p>Include everything you got back, such as the sale price plus any dividends or interest, minus selling fees. Add buying costs to the initial investment.</p></details>
+    </section>
   </main>
   <div id="footer-component"><!-- FOOTER_START -->
 <!-- =========================================================================
@@ -2054,21 +2072,29 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     }
     
     document.getElementById('roi-calc').addEventListener('click', () => {
-      const invest = parseFloat(document.getElementById('roi-invest').value) || 0;
-      const ret = parseFloat(document.getElementById('roi-return').value) || 0;
-      if (!invest) {
-        document.getElementById('roi-output').innerHTML = '<div style="color:#e06c75;font-size:1rem;">Please enter an initial investment amount (must be greater than 0)</div>';
-        setStatus('Error: Investment amount required', true);
-        return;
-      }
+      const outEl = document.getElementById('roi-output');
+      const err = (msg, status) => {
+        outEl.innerHTML = '<div style="color:#e06c75;font-size:1rem;"></div>';
+        outEl.firstChild.textContent = msg;
+        setStatus(status, true);
+      };
+      const rawInvest = document.getElementById('roi-invest').value.trim();
+      const rawReturn = document.getElementById('roi-return').value.trim();
+      const invest = rawInvest === '' ? NaN : parseFloat(rawInvest);
+      const ret = rawReturn === '' ? NaN : parseFloat(rawReturn);
+      if (!(invest > 0) || !isFinite(invest)) { err('Please enter an initial investment amount (must be greater than 0)', 'Error: Investment amount required'); return; }
+      if (!isFinite(ret)) { err('Please enter the final value (enter 0 if the investment is a total loss)', 'Error: Final value required'); return; }
       const net = ret - invest;
-      const roi = ((net / invest) * 100);
+      const roi = (net / invest) * 100;
+      if (!isFinite(roi) || !isFinite(net)) { err('These numbers are too large to calculate.', 'Error: numbers too large'); return; }
       const col = roi >= 0 ? '#98c379' : '#e06c75';
-      document.getElementById('roi-output').innerHTML =
-        '<div style="font-size:2rem;font-weight:bold;color:' + col + '">' + Number(roi.toPrecision(4)) + '%</div>' +
-        '<div style="color:' + col + ';margin-bottom:0.5rem">Net Gain: ' + Number(net.toPrecision(6)) + '</div>' +
+      const fmtN = (n, d) => n.toLocaleString('en-US', { maximumFractionDigits: d });
+      const roiTxt = fmtN(Number(roi.toPrecision(4)), 10);
+      outEl.innerHTML =
+        '<div style="font-size:2rem;font-weight:bold;color:' + col + '">' + roiTxt + '%</div>' +
+        '<div style="color:' + col + ';margin-bottom:0.5rem">' + (net >= 0 ? 'Net Gain: ' : 'Net Loss: ') + fmtN(Number(net.toPrecision(6)), 10) + '</div>' +
         '<div style="color:#abb2bf">ROI = (Return - Cost) / Cost × 100</div>';
-      setStatus('ROI: ' + Number(roi.toPrecision(4)) + '%');
+      setStatus('ROI: ' + roiTxt + '%');
     });
   })();
   </script>

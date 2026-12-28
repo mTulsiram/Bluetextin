@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Demo of an IP and host provenance inspector that shows sample ASN, provider and location metadata for a target you enter. Output is illustrative only.">
+  <meta name="description" content="Check any IPv4 or IPv6 address offline: public or private, class, special range, CIDR subnet, full and short forms and its reverse DNS (PTR) name. Free.">
   <meta name="robots" content="index,follow">
-  <title>Domain Provenance & IP Diagnostics | BlueTEXT.in</title>
+  <title>IP Address Analyzer – IPv4 &amp; IPv6 Type, Subnet and Reverse DNS | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/network/domain-diagnostic-hub">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Domain Provenance &amp; IP Diagnostics">
-  <meta property="og:description" content="Demo of an IP and host provenance inspector that shows sample ASN, provider and location metadata for a target you enter. Output is illustrative only.">
+  <meta property="og:title" content="IP Address Analyzer – IPv4 &amp; IPv6 Type, Subnet and Reverse DNS">
+  <meta property="og:description" content="Check any IPv4 or IPv6 address offline: public or private, class, special range, CIDR subnet, full and short forms and its reverse DNS (PTR) name. Free.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/network/domain-diagnostic-hub">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Domain Provenance &amp; IP Diagnostics">
-  <meta name="twitter:description" content="Demo of an IP and host provenance inspector that shows sample ASN, provider and location metadata for a target you enter. Output is illustrative only.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Domain Provenance & IP Diagnostics","description":"Demo of an IP and host provenance inspector that shows sample ASN, provider and location metadata for a target you enter. Output is illustrative only.","url":"https://www.bluetext.in/pages/tools/network/domain-diagnostic-hub","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="IP Address Analyzer – IPv4 &amp; IPv6 Type, Subnet and Reverse DNS">
+  <meta name="twitter:description" content="Check any IPv4 or IPv6 address offline: public or private, class, special range, CIDR subnet, full and short forms and its reverse DNS (PTR) name. Free.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"IP Address Analyzer","description":"Check any IPv4 or IPv6 address offline: public or private, class, special range, CIDR subnet, full and short forms and its reverse DNS (PTR) name. Free.","url":"https://www.bluetext.in/pages/tools/network/domain-diagnostic-hub","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Does this look up who owns an IP address or where it is?","acceptedAnswer":{"@type":"Answer","text":"No. Everything is worked out from the address itself, offline, so it cannot tell you the owner, internet provider, ASN or location. For that, use an RDAP or WHOIS lookup at one of the five regional internet registries: ARIN, RIPE NCC, APNIC, LACNIC or AFRINIC."}},{"@type":"Question","name":"How do I know if an IP address is private or public?","acceptedAnswer":{"@type":"Answer","text":"Private IPv4 ranges are 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16, and 100.64.0.0/10 is shared by internet providers for carrier-grade NAT. In IPv6, fc00::/7 (usually fd…) is for private networks. Loopback, link-local, multicast and documentation ranges are special-use too. Addresses outside all of these are public, and the analyzer names the range and the RFC that defines it."}},{"@type":"Question","name":"What are IP address classes?","acceptedAnswer":{"@type":"Answer","text":"The old classful system split IPv4 by its first number: class A is 0–127, class B 128–191, class C 192–223, class D 224–239 (multicast) and class E 240–255 (reserved). Since 1993 networks use CIDR prefixes instead, but the class is still a handy way to describe an address."}},{"@type":"Question","name":"What is the reverse DNS (PTR) name?","acceptedAnswer":{"@type":"Answer","text":"Reverse DNS looks up a name for an IP address under a special domain: IPv4 octets are reversed and end in in-addr.arpa (8.8.8.8 becomes 8.8.8.8.in-addr.arpa), and IPv6 uses every hex digit in reverse order under ip6.arpa. The analyzer builds this name for you; it does not query DNS."}},{"@type":"Question","name":"How are IPv6 addresses shortened?","acceptedAnswer":{"@type":"Answer","text":"By the RFC 5952 rules: leading zeros in each group are dropped, the longest run of all-zero groups becomes::, and letters are lower case. So 2001:0db8:0000:0000:0000:ff00:0042:8329 is written 2001:db8::ff00:42:8329. The analyzer shows both the expanded and the compressed form."}},{"@type":"Question","name":"What does the prefix (/24 or /64) show?","acceptedAnswer":{"@type":"Answer","text":"With a prefix, the analyzer shows the network address, the first and last address and how many addresses the prefix holds, for example 256 for an IPv4 /24 and 18,446,744,073,709,551,616 for an IPv6 /64. For subnet masks, host ranges and splitting a network, use the Subnet Calculator."}},{"@type":"Question","name":"Is what I type sent anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. The analysis runs in your browser and nothing is sent to a server."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
     
@@ -1838,6 +1846,20 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     color: #e06c75;
   }
 
+  .ide-lead { margin:0; font-size:.9rem; line-height:1.6; color:#abb2bf; }
+  .ide-body > * { min-width:0; }
+  select.ide-input { max-width:100%; }
+  .ide-btn, .ide-input { min-height:44px; }
+  .ide-panel-title .ide-btn { text-transform:none;letter-spacing:normal;font-size:.8rem;padding:.3rem .7rem; }
+  .ip-examples { display:flex;flex-wrap:wrap;gap:6px; }
+  .ip-examples .ide-btn { font-size:.8rem;padding:.3rem .6rem; }
+  .ip-muted { color:#abb2bf;font-size:.85rem;margin:0; }
+  .ip-muted a { color:#61afef; }
+  .ip-scroll { overflow-x:auto; }
+  .ip-table { width:100%;border-collapse:collapse;font-size:.85rem; }
+  .ip-table th, .ip-table td { padding:.4rem .4rem;border-bottom:1px solid #333;text-align:left;vertical-align:top; }
+  .ip-table th { color:#abb2bf;font-weight:normal;width:38%; }
+  .ip-table td { color:#9cdcfe;word-break:break-all; }
   </style>
 </head>
 <body>
@@ -1954,7 +1976,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -2070,25 +2092,42 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <h1 class="ide-title">Domain Provenance & IP Diagnostics</h1>
+        <h1 class="ide-title">IP Address Analyzer</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Network Engine Active</div>
       </div>
+      <p class="ide-lead">Type an IPv4 or IPv6 address, optionally with a prefix such as /24 or /64. The IP address analyzer works offline in your browser: it tells you whether the address is public, private, loopback, link-local, multicast or reserved, and shows its class, binary and hex forms, the full and short IPv6 notation, the subnet range for the prefix and its reverse DNS (PTR) name. It does not look up the owner, location or ASN.</p>
       
       <div class="ide-body">
-        
   <div class="ide-panel">
-    <div class="ide-panel-title">Inspection Center</div>
-    <label for="prov-host">Target IP / Host</label>
-    <input id="prov-host" type="text" class="ide-input" value="8.8.8.8">
+    <div class="ide-panel-title">IP Address</div>
+    <label for="prov-host">IPv4 or IPv6 address (with an optional /prefix)</label>
+    <input id="prov-host" type="text" class="ide-input" value="192.168.1.10/24" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url">
+    <div class="ip-examples" role="group" aria-label="Examples">
+      <button type="button" class="ide-btn ip-example" data-ip="8.8.8.8">8.8.8.8</button>
+      <button type="button" class="ide-btn ip-example" data-ip="10.20.30.40/16">10.20.30.40/16</button>
+      <button type="button" class="ide-btn ip-example" data-ip="2001:db8::1/64">2001:db8::1/64</button>
+      <button type="button" class="ide-btn ip-example" data-ip="fe80::1">fe80::1</button>
+      <button type="button" class="ide-btn ip-example" data-ip="::ffff:203.0.113.7">::ffff:203.0.113.7</button>
+    </div>
+    <p class="ip-muted">Need subnets? Use the <a href="/pages/tools/network/http-infrastructure-workbench">Subnet Calculator</a> to split an IPv4 network.</p>
   </div>
   <div class="ide-panel">
-    <div class="ide-panel-title">Infrastructure Geolocation</div>
-    <label for="prov-output">Metadata Output</label>
-    <textarea id="prov-output" aria-live="polite" class="ide-output" rows="6" readonly></textarea>
+    <div class="ide-panel-title"><span>Address Details</span><button type="button" id="prov-copy" class="ide-btn">Copy report</button></div>
+    <div class="ip-scroll"><table class="ip-table"><tbody id="ip-report" aria-live="polite"></tbody></table></div>
+    <label for="prov-output">Plain-text report</label>
+    <textarea id="prov-output" class="ide-output" rows="6" readonly></textarea>
   </div>
-
       </div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title"><h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>Does this look up who owns an IP address or where it is?</summary><p>No. Everything is worked out from the address itself, offline, so it cannot tell you the owner, internet provider, ASN or location. For that, use an RDAP or WHOIS lookup at one of the five regional internet registries: ARIN, RIPE NCC, APNIC, LACNIC or AFRINIC.</p></details>
+      <details><summary>How do I know if an IP address is private or public?</summary><p>Private IPv4 ranges are 10.0.0.0/8, 172.16.0.0/12 and 192.168.0.0/16, and 100.64.0.0/10 is shared by internet providers for carrier-grade NAT. In IPv6, fc00::/7 (usually fd…) is for private networks. Loopback, link-local, multicast and documentation ranges are special-use too. Addresses outside all of these are public, and the analyzer names the range and the RFC that defines it.</p></details>
+      <details><summary>What are IP address classes?</summary><p>The old classful system split IPv4 by its first number: class A is 0–127, class B 128–191, class C 192–223, class D 224–239 (multicast) and class E 240–255 (reserved). Since 1993 networks use CIDR prefixes instead, but the class is still a handy way to describe an address.</p></details>
+      <details><summary>What is the reverse DNS (PTR) name?</summary><p>Reverse DNS looks up a name for an IP address under a special domain: IPv4 octets are reversed and end in in-addr.arpa (8.8.8.8 becomes 8.8.8.8.in-addr.arpa), and IPv6 uses every hex digit in reverse order under ip6.arpa. The analyzer builds this name for you; it does not query DNS.</p></details>
+      <details><summary>How are IPv6 addresses shortened?</summary><p>By the RFC 5952 rules: leading zeros in each group are dropped, the longest run of all-zero groups becomes ::, and letters are lower case. So 2001:0db8:0000:0000:0000:ff00:0042:8329 is written 2001:db8::ff00:42:8329. The analyzer shows both the expanded and the compressed form.</p></details>
+      <details><summary>What does the prefix (/24 or /64) show?</summary><p>With a prefix, the analyzer shows the network address, the first and last address and how many addresses the prefix holds, for example 256 for an IPv4 /24 and 18,446,744,073,709,551,616 for an IPv6 /64. For subnet masks, host ranges and splitting a network, use the Subnet Calculator.</p></details>
+      <details><summary>Is what I type sent anywhere?</summary><p>No. The analysis runs in your browser and nothing is sent to a server.</p></details>
+    </section>
   </main>
 
   <div id="footer-component"><!-- FOOTER_START -->
@@ -2145,70 +2184,406 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <script>
     (function() {
       "use strict";
-      
-      function setStatus(text, isError = false) {
-        const el = document.getElementById('global-status');
-        if (el) {
-          el.textContent = text;
-          el.className = isError ? 'ide-status ide-error' : 'ide-status';
+      var $ = function (id) { return document.getElementById(id); };
+      function setStatus(text, isError) {
+        var el = $('global-status');
+        if (el) { el.textContent = text; el.className = isError ? 'ide-status ide-error' : 'ide-status'; }
+      }
+      function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+      var timer = 0;
+      function inspect() {
+        var N = window.NetworkEngine, host = $('prov-host'), output = $('prov-output'), table = $('ip-report');
+        if (!N || !host || !output) return;
+        var r = N.analyzeIP(host.value);
+        if (r.error) {
+          var msg = r.error === 'empty' ? 'Type an IPv4 or IPv6 address, for example 8.8.8.8 or 2001:db8::1.' : r.error;
+          output.value = msg;
+          if (table) table.innerHTML = '<tr><td class="ip-muted">' + esc(msg) + '</td></tr>';
+          setStatus(r.error === 'empty' ? 'Ready' : 'Not a valid IP address', r.error !== 'empty');
+          return;
         }
-      }
-
-      function setupCopy(btnId, outputId) {
-        document.getElementById(btnId)?.addEventListener('click', () => {
-          const out = document.getElementById(outputId);
-          if (out) {
-            navigator.clipboard.writeText(out.value || out.textContent);
-            setStatus('Copied to clipboard! ✓');
+        var rows = [];
+        rows.push(['IP version', r.version === 4 ? 'IPv4' : 'IPv6']);
+        rows.push(['Address', r.compressed + (r.zone ? '%' + r.zone : '')]);
+        rows.push(['Type', r.type.scope + (r.type.rfc ? ' (' + r.type.rfc + (r.type.range ? ', ' + r.type.range : '') + ')' : '')]);
+        rows.push(['Public or private', r.type.public ? 'Public: reachable on the internet' : r.type.private ? 'Private: only used inside a local network' : 'Special use: not a normal public address']);
+        if (r.version === 4) {
+          rows.push(['Address class', r.ipClass]);
+          rows.push(['Binary', r.binary]);
+          rows.push(['Hexadecimal', r.hex]);
+          rows.push(['Decimal (integer)', r.integer]);
+          rows.push(['As IPv4-mapped IPv6', r.mapped]);
+        } else {
+          rows.push(['Expanded form', r.expanded]);
+          rows.push(['Compressed form', r.compressed]);
+          if (r.embeddedIPv4) rows.push([r.embeddedIPv4.label, r.embeddedIPv4.ip]);
+          if (r.teredoClient) rows.push(['Teredo client', r.teredoClient.ip + ' port ' + r.teredoClient.port]);
+          rows.push(['Hexadecimal', r.hex]);
+        }
+        rows.push(['Reverse DNS (PTR) name', r.reverse]);
+        if (r.subnet) {
+          if (r.version === 4) {
+            rows.push(['Network (CIDR)', r.subnet.cidr]);
+            rows.push(['Subnet mask', r.subnet.mask + ' (wildcard ' + r.subnet.wildcard + ')']);
+            rows.push(['Address range', r.subnet.network + ' – ' + (r.subnet.broadcast || r.subnet.lastHost)]);
+            rows.push(['Usable host range', r.subnet.firstHost + ' – ' + r.subnet.lastHost]);
+            rows.push(['Broadcast address', r.subnet.broadcast || 'none (/' + r.subnet.prefix + ')']);
+            rows.push(['Addresses', r.subnet.totalAddresses.toLocaleString('en-US') + ' total, ' + r.subnet.usableHosts.toLocaleString('en-US') + ' usable']);
+          } else {
+            rows.push(['Network (CIDR)', r.subnet.network]);
+            rows.push(['Address range', r.subnet.first + ' – ' + r.subnet.last]);
+            rows.push(['Addresses in the prefix', r.subnet.addresses]);
+            if (r.subnet.subnets64) rows.push(['/64 subnets in the prefix', r.subnet.subnets64]);
           }
-        });
+        }
+        if (table) table.innerHTML = rows.map(function (x) { return '<tr><th scope="row">' + esc(x[0]) + '</th><td>' + esc(x[1]) + '</td></tr>'; }).join('');
+        output.value = rows.map(function (x) { return x[0] + ': ' + x[1]; }).join('\n');
+        setStatus((r.version === 4 ? 'IPv4' : 'IPv6') + ' · ' + r.type.scope);
       }
-
-      
-  const host = document.getElementById('prov-host');
-  const output = document.getElementById('prov-output');
-
-  function inspect() {
-    output.value = "Domain: " + host.value + "\nASN: AS15169 (Google LLC)\nProvider: Cloud Infrastructure Services\nLocation: Mountain View, CA, US";
-    setStatus('Diagnostics parsed.');
-  }
-
-  if (host && output) {
-    host.addEventListener('input', inspect);
-    inspect();
-  }
-
-
+      function init() {
+        var host = $('prov-host');
+        if (!host || !$('prov-output')) return;
+        host.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(inspect, 80); });
+        document.querySelectorAll('.ip-example').forEach(function (b) {
+          b.addEventListener('click', function () { host.value = b.getAttribute('data-ip'); inspect(); host.focus(); });
+        });
+        var copy = $('prov-copy');
+        if (copy) copy.addEventListener('click', function () {
+          var text = $('prov-output').value;
+          if (!text || !($('ip-report') && $('ip-report').querySelector('th'))) { setStatus('Nothing to copy yet. Enter a valid IP address first.', true); return; }
+          if (!navigator.clipboard) { setStatus('Copy is not available here; select the report and copy it.', true); return; }
+          navigator.clipboard.writeText(text).then(function () { setStatus('Copied to clipboard.'); }, function () { setStatus('Could not copy.', true); });
+        });
+        inspect();
+      }
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
     })();
   </script>
 <script data-inline="js/network-engine.js">
-window.NetworkEngine = {
-  calculateSubnet: function(ipStr, cidrVal) {
-    const parts = ipStr.split('.').map(Number);
-    const slash = parseInt(cidrVal);
-    if (parts.length !== 4 || parts.some(isNaN) || isNaN(slash) || slash < 0 || slash > 32) {
-      return null;
+/* NetworkEngine: pure IP address, subnet and SERP preview helpers (no DOM, no network access).
+   Tested in tests/test_network_engine.test.js and tests/network-engine.test.js. */
+window.NetworkEngine = (function () {
+  "use strict";
+
+  // ---------------------------------------------------------------------------
+  // IPv4
+  // ---------------------------------------------------------------------------
+  // "192.168.1.10" -> 3232235786 (unsigned 32-bit), or null. Each part must be a decimal number 0-255.
+  function parseIPv4(text) {
+    var s = String(text == null ? "" : text).trim();
+    var parts = s.split(".");
+    if (parts.length !== 4) return null;
+    var n = 0;
+    for (var i = 0; i < 4; i++) {
+      if (!/^\d{1,3}$/.test(parts[i])) return null;
+      var v = parseInt(parts[i], 10);
+      if (v > 255) return null;
+      n = n * 256 + v;
     }
-    const ipNum = (parts[0] << 24) + (parts[1] << 16) + (parts[2] << 8) + parts[3];
-    const mask = slash === 0 ? 0 : (~0 << (32 - slash));
-    const netNum = ipNum & mask;
-    const broadNum = ipNum | ~mask;
-    
-    function numToIp(num) {
-      return [
-        (num >>> 24) & 255,
-        (num >>> 16) & 255,
-        (num >>> 8) & 255,
-        num & 255
-      ].join('.');
+    return n;
+  }
+
+  function ipv4ToString(n) {
+    return [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join(".");
+  }
+
+  function prefixToMask(prefix) { return prefix === 0 ? 0 : (0xffffffff << (32 - prefix)) >>> 0; }
+
+  // "24", "/24" or "255.255.255.0" -> 24; null when it is not a valid prefix or contiguous mask.
+  function parsePrefix(text) {
+    var s = String(text == null ? "" : text).trim().replace(/^\//, "");
+    if (/^\d{1,2}$/.test(s)) { var p = parseInt(s, 10); return p <= 32 ? p : null; }
+    var m = parseIPv4(s);
+    if (m === null) return null;
+    for (var q = 0; q <= 32; q++) if (prefixToMask(q) === m) return q;
+    return null;
+  }
+
+  // Kept for existing callers: { network, broadcast, hosts } (hosts = 2^(32-prefix) - 2, 0 for /31 and /32).
+  function calculateSubnet(ipStr, cidrVal) {
+    var ip = parseIPv4(ipStr);
+    var slash = parseInt(cidrVal, 10);
+    if (ip === null || isNaN(slash) || slash < 0 || slash > 32 || !/^\s*\/?\d+\s*$/.test(String(cidrVal))) return null;
+    var mask = prefixToMask(slash);
+    var net = (ip & mask) >>> 0, broad = (net | (~mask >>> 0)) >>> 0;
+    return { network: ipv4ToString(net), broadcast: ipv4ToString(broad), hosts: slash >= 31 ? 0 : Math.pow(2, 32 - slash) - 2 };
+  }
+
+  // IANA IPv4 special-purpose address registry (RFC 6890 and later), most specific first.
+  var V4_SPECIAL = [
+    ["255.255.255.255", 32, "Limited broadcast", "RFC 919", false],
+    ["0.0.0.0", 8, "\"This network\" (not a real host address)", "RFC 791", false],
+    ["10.0.0.0", 8, "Private network", "RFC 1918", true],
+    ["100.64.0.0", 10, "Shared address space (carrier-grade NAT)", "RFC 6598", true],
+    ["127.0.0.0", 8, "Loopback (this computer)", "RFC 1122", false],
+    ["169.254.0.0", 16, "Link-local (automatic private addressing)", "RFC 3927", false],
+    ["172.16.0.0", 12, "Private network", "RFC 1918", true],
+    ["192.0.0.0", 24, "IETF protocol assignments", "RFC 6890", false],
+    ["192.0.2.0", 24, "Documentation (TEST-NET-1)", "RFC 5737", false],
+    ["192.88.99.0", 24, "6to4 relay anycast (deprecated)", "RFC 7526", false],
+    ["192.168.0.0", 16, "Private network", "RFC 1918", true],
+    ["198.18.0.0", 15, "Benchmark testing", "RFC 2544", false],
+    ["198.51.100.0", 24, "Documentation (TEST-NET-2)", "RFC 5737", false],
+    ["203.0.113.0", 24, "Documentation (TEST-NET-3)", "RFC 5737", false],
+    ["224.0.0.0", 4, "Multicast", "RFC 5771", false],
+    ["240.0.0.0", 4, "Reserved for future use", "RFC 1112", false]
+  ];
+
+  function classifyIPv4(n) {
+    for (var i = 0; i < V4_SPECIAL.length; i++) {
+      var r = V4_SPECIAL[i], mask = prefixToMask(r[1]);
+      if (((n & mask) >>> 0) === parseIPv4(r[0])) {
+        return { scope: r[2], rfc: r[3], range: r[0] + "/" + r[1], private: r[4], public: false };
+      }
     }
+    return { scope: "Public (globally routable)", rfc: "", range: "", private: false, public: true };
+  }
+
+  function ipv4Class(n) {
+    var first = n >>> 24;
+    if (first < 128) return "A";
+    if (first < 192) return "B";
+    if (first < 224) return "C";
+    if (first < 240) return "D (multicast)";
+    return "E (reserved)";
+  }
+
+  function toBinary32(n) {
+    var b = (n >>> 0).toString(2);
+    b = "00000000000000000000000000000000".slice(b.length) + b;
+    return b.slice(0, 8) + "." + b.slice(8, 16) + "." + b.slice(16, 24) + "." + b.slice(24);
+  }
+
+  function reverseV4(n) { return ipv4ToString(n).split(".").reverse().join(".") + ".in-addr.arpa"; }
+
+  // Everything a subnet calculator shows for an IPv4 address and prefix length.
+  // /31 links (RFC 3021) have 2 usable addresses and /32 has 1.
+  function subnetInfo(ipStr, prefixInput) {
+    var ip = parseIPv4(ipStr);
+    var prefix = typeof prefixInput === "number" ? prefixInput : parsePrefix(prefixInput);
+    if (ip === null || prefix === null || prefix < 0 || prefix > 32 || prefix % 1) return null;
+    var mask = prefixToMask(prefix), wildcard = (~mask) >>> 0;
+    var network = (ip & mask) >>> 0, broadcast = (network | wildcard) >>> 0;
+    var total = Math.pow(2, 32 - prefix);
+    var first, last, usable;
+    if (prefix === 32) { first = last = network; usable = 1; }
+    else if (prefix === 31) { first = network; last = broadcast; usable = 2; }
+    else { first = network + 1; last = broadcast - 1; usable = total - 2; }
     return {
-      network: numToIp(netNum),
-      broadcast: numToIp(broadNum),
-      hosts: slash >= 31 ? 0 : Math.pow(2, 32 - slash) - 2
+      ip: ipv4ToString(ip), prefix: prefix, cidr: ipv4ToString(network) + "/" + prefix,
+      mask: ipv4ToString(mask), wildcard: ipv4ToString(wildcard),
+      network: ipv4ToString(network), broadcast: prefix >= 31 ? null : ipv4ToString(broadcast),
+      firstHost: ipv4ToString(first), lastHost: ipv4ToString(last),
+      totalAddresses: total, usableHosts: usable,
+      ipClass: ipv4Class(ip), type: classifyIPv4(ip),
+      binary: { ip: toBinary32(ip), mask: toBinary32(mask), network: toBinary32(network) },
+      hex: "0x" + ("00000000" + ip.toString(16)).slice(-8).toUpperCase(), integer: ip
     };
   }
-};
+
+  // Split a network into equal smaller subnets (at most `limit` rows).
+  function splitSubnet(ipStr, prefix, newPrefix, limit) {
+    var info = subnetInfo(ipStr, prefix);
+    if (!info || !(newPrefix >= prefix && newPrefix <= 32)) return null;
+    var count = Math.pow(2, newPrefix - prefix), size = Math.pow(2, 32 - newPrefix), start = parseIPv4(info.network);
+    var rows = [], max = Math.min(count, limit || 256);
+    for (var i = 0; i < max; i++) {
+      var s = subnetInfo(ipv4ToString(start + i * size), newPrefix);
+      rows.push({ cidr: s.cidr, firstHost: s.firstHost, lastHost: s.lastHost, broadcast: s.broadcast, usableHosts: s.usableHosts });
+    }
+    return { count: count, rows: rows, truncated: count > max };
+  }
+
+  // ---------------------------------------------------------------------------
+  // IPv6
+  // ---------------------------------------------------------------------------
+  // Returns a 128-bit BigInt, or null. Accepts :: compression, an embedded IPv4 tail and brackets.
+  function parseIPv6(text) {
+    var s = String(text == null ? "" : text).trim().replace(/^\[|\]$/g, "");
+    var zone = "", pct = s.indexOf("%");
+    if (pct >= 0) { zone = s.slice(pct + 1); s = s.slice(0, pct); }
+    if (!s || /[^0-9a-fA-F:.]/.test(s)) return null;
+    var tail = [];
+    if (s.indexOf(".") >= 0) {
+      // Embedded IPv4 in the last 32 bits: ::ffff:192.0.2.1 or 64:ff9b::198.51.100.7
+      var lastColon = s.lastIndexOf(":"), n4 = parseIPv4(s.slice(lastColon + 1));
+      if (lastColon < 0 || n4 === null) return null;
+      tail = [(n4 >>> 16).toString(16), (n4 & 0xffff).toString(16)];
+      s = s.slice(0, lastColon + 1);
+      if (s.slice(-2) !== "::") s = s.slice(0, -1);
+    }
+    var halves = s.split("::");
+    if (halves.length > 2) return null;
+    var head = halves[0] ? halves[0].split(":") : [], rest = halves.length > 1 && halves[1] ? halves[1].split(":") : [], groups;
+    if (halves.length === 2) {
+      var given = head.length + rest.length + tail.length;
+      if (given > 7) return null;
+      groups = head.concat(new Array(8 - given).fill("0"), rest, tail);
+    } else {
+      groups = head.concat(tail);
+      if (groups.length !== 8) return null;
+    }
+    var value = 0n;
+    for (var i = 0; i < 8; i++) {
+      if (!/^[0-9a-fA-F]{1,4}$/.test(groups[i])) return null;
+      value = (value << 16n) | BigInt(parseInt(groups[i], 16));
+    }
+    return { value: value, zone: zone };
+  }
+
+  function v6Groups(value) {
+    var g = [];
+    for (var i = 7; i >= 0; i--) g.push(Number((value >> BigInt(i * 16)) & 0xffffn));
+    return g;
+  }
+
+  // RFC 5952 text form: lower case, no leading zeros, the longest run of 2+ zero groups as "::".
+  function compressIPv6(value) {
+    // IPv4-mapped addresses keep the dotted IPv4 tail (RFC 5952 section 5): ::ffff:192.0.2.1
+    if ((value >> 32n) === 0xffffn) return "::ffff:" + ipv4ToString(Number(value & 0xffffffffn));
+    var g = v6Groups(value), best = -1, bestLen = 0, cur = -1, len = 0;
+    for (var i = 0; i < 8; i++) {
+      if (g[i] === 0) { if (cur < 0) { cur = i; len = 1; } else len++; if (len > bestLen) { best = cur; bestLen = len; } }
+      else { cur = -1; len = 0; }
+    }
+    var hex = g.map(function (x) { return x.toString(16); });
+    if (bestLen < 2) return hex.join(":");
+    return hex.slice(0, best).join(":") + "::" + hex.slice(best + bestLen).join(":");
+  }
+
+  function expandIPv6(value) {
+    return v6Groups(value).map(function (x) { return ("0000" + x.toString(16)).slice(-4); }).join(":");
+  }
+
+  function reverseV6(value) {
+    return expandIPv6(value).replace(/:/g, "").split("").reverse().join(".") + ".ip6.arpa";
+  }
+
+  function v6Mask(prefix) { return prefix === 0 ? 0n : ((1n << 128n) - 1n) ^ ((1n << BigInt(128 - prefix)) - 1n); }
+
+  // IANA IPv6 special-purpose registry and RFC 4291 address types, most specific first.
+  var V6_SPECIAL = [
+    ["::", 128, "Unspecified address", "RFC 4291"],
+    ["::1", 128, "Loopback (this computer)", "RFC 4291"],
+    ["::ffff:0:0", 96, "IPv4-mapped IPv6 address", "RFC 4291"],
+    ["64:ff9b::", 96, "IPv4/IPv6 translation (NAT64)", "RFC 6052"],
+    ["64:ff9b:1::", 48, "Local-use IPv4/IPv6 translation", "RFC 8215"],
+    ["100::", 64, "Discard-only prefix", "RFC 6666"],
+    ["2001::", 32, "Teredo tunnelling", "RFC 4380"],
+    ["2001:db8::", 32, "Documentation", "RFC 3849"],
+    ["2001::", 23, "IETF protocol assignments", "RFC 2928"],
+    ["2002::", 16, "6to4", "RFC 3056"],
+    ["3fff::", 20, "Documentation", "RFC 9637"],
+    ["fc00::", 7, "Unique local address (private network)", "RFC 4193"],
+    ["fe80::", 10, "Link-local unicast", "RFC 4291"],
+    ["fec0::", 10, "Site-local (deprecated)", "RFC 3879"],
+    ["ff00::", 8, "Multicast", "RFC 4291"],
+    ["2000::", 3, "Global unicast (public)", "RFC 4291"]
+  ];
+  var MCAST_SCOPE = { 1: "interface-local", 2: "link-local", 4: "admin-local", 5: "site-local", 8: "organization-local", 14: "global" };
+
+  function classifyIPv6(value) {
+    for (var i = 0; i < V6_SPECIAL.length; i++) {
+      var r = V6_SPECIAL[i], base = parseIPv6(r[0]).value, mask = v6Mask(r[1]);
+      if ((value & mask) === base) {
+        var scope = r[2];
+        if (r[2] === "Multicast") scope += " (" + (MCAST_SCOPE[Number((value >> 112n) & 0xfn)] || "reserved") + " scope)";
+        return { scope: scope, rfc: r[3], range: compressIPv6(base) + "/" + r[1], private: r[2].indexOf("Unique local") === 0, public: r[2].indexOf("Global unicast") === 0 };
+      }
+    }
+    return { scope: "Reserved by the IETF", rfc: "RFC 4291", range: "", private: false, public: false };
+  }
+
+  function fmtBig(n) { return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+
+  // ---------------------------------------------------------------------------
+  // One entry point for the IP address analyser
+  // ---------------------------------------------------------------------------
+  function analyzeIP(text) {
+    var s = String(text == null ? "" : text).trim();
+    if (!s) return { error: "empty" };
+    var prefix = null, slash = s.lastIndexOf("/");
+    if (slash > 0) {
+      var p = s.slice(slash + 1);
+      s = s.slice(0, slash);
+      if (!/^\d{1,3}$/.test(p)) return { error: "The prefix after / must be a number, like /24 or /64." };
+      prefix = parseInt(p, 10);
+    }
+    var v4 = parseIPv4(s);
+    if (v4 !== null) {
+      if (prefix !== null && prefix > 32) return { error: "An IPv4 prefix must be from /0 to /32." };
+      var info = subnetInfo(s, prefix === null ? 32 : prefix);
+      return {
+        version: 4, address: info.ip, compressed: info.ip, expanded: ipv4ToString(v4).split(".").map(function (o) { return ("00" + o).slice(-3); }).join("."),
+        prefix: prefix, type: classifyIPv4(v4), ipClass: ipv4Class(v4), reverse: reverseV4(v4),
+        binary: toBinary32(v4), hex: info.hex, integer: String(v4), mapped: "::ffff:" + info.ip,
+        subnet: prefix === null ? null : info
+      };
+    }
+    if (/^\d+(\.\d+){1,4}$/.test(s)) return { error: "That is not a valid IPv4 address: it needs four numbers from 0 to 255, like 192.168.1.1." };
+    var v6 = parseIPv6(s);
+    if (!v6) return { error: "Enter an IPv4 address such as 8.8.8.8 or an IPv6 address such as 2001:db8::1, optionally with a prefix like /24 or /64." };
+    if (prefix !== null && prefix > 128) return { error: "An IPv6 prefix must be from /0 to /128." };
+    var value = v6.value, out = {
+      version: 6, address: compressIPv6(value), compressed: compressIPv6(value), expanded: expandIPv6(value),
+      zone: v6.zone, prefix: prefix, type: classifyIPv6(value), reverse: reverseV6(value),
+      hex: "0x" + value.toString(16).padStart(32, "0"), integer: value.toString()
+    };
+    var top96 = value >> 32n, low32 = Number(value & 0xffffffffn);
+    if (top96 === 0xffffn) out.embeddedIPv4 = { label: "IPv4-mapped address", ip: ipv4ToString(low32) };
+    else if ((value >> 112n) === 0x2002n) out.embeddedIPv4 = { label: "6to4 gateway IPv4", ip: ipv4ToString(Number((value >> 80n) & 0xffffffffn)) };
+    else if ((value >> 96n) === 0x20010000n) {
+      out.embeddedIPv4 = { label: "Teredo server IPv4", ip: ipv4ToString(Number((value >> 64n) & 0xffffffffn)) };
+      out.teredoClient = { ip: ipv4ToString((~low32) >>> 0), port: (~Number((value >> 32n) & 0xffffn)) & 0xffff };
+    } else if ((value >> 32n) === 0x64ff9b0000000000000000n) out.embeddedIPv4 = { label: "NAT64 embedded IPv4", ip: ipv4ToString(low32) };
+    if (prefix !== null) {
+      var mask = v6Mask(prefix), net = value & mask, last = net | (((1n << 128n) - 1n) ^ mask);
+      out.subnet = { prefix: prefix, network: compressIPv6(net) + "/" + prefix, first: compressIPv6(net), last: compressIPv6(last),
+        addresses: fmtBig(1n << BigInt(128 - prefix)), subnets64: prefix <= 64 ? fmtBig(1n << BigInt(64 - prefix)) : null };
+    }
+    return out;
+  }
+
+  // ---------------------------------------------------------------------------
+  // SERP (search result) preview helpers
+  // ---------------------------------------------------------------------------
+  // Cut text so measure(text) fits in maxWidth, ending at a word boundary with " ...".
+  // measure is a function returning the width of a string (canvas measureText in the browser).
+  function truncateToWidth(text, maxWidth, measure) {
+    var s = String(text == null ? "" : text).replace(/\s+/g, " ").trim();
+    if (measure(s) <= maxWidth) return { text: s, truncated: false };
+    var ell = " ...", lo = 0, hi = s.length;
+    while (lo < hi) {
+      var mid = (lo + hi + 1) >> 1;
+      if (measure(s.slice(0, mid).trimEnd() + ell) <= maxWidth) lo = mid; else hi = mid - 1;
+    }
+    var cut = s.slice(0, lo), sp = cut.lastIndexOf(" ");
+    if (sp > lo * 0.6) cut = cut.slice(0, sp);
+    return { text: cut.replace(/[\s,;:.\-–—|]+$/, "") + ell, truncated: true };
+  }
+
+  // "https://www.example.com/blog/my-post?x=1" -> { host: "example.com", crumbs: ["blog", "my-post"], https: true }
+  function serpUrl(url) {
+    var s = String(url == null ? "" : url).trim();
+    if (!s) return null;
+    if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(s)) s = "https://" + s;
+    var m = /^([a-z][a-z0-9+.-]*):\/\/([^\/?#:]+)(?::\d+)?([^?#]*)/i.exec(s);
+    if (!m || !/^[a-z0-9.-]+$/i.test(m[2]) || m[2].indexOf(".") < 0) return null;
+    var host = m[2].toLowerCase(), crumbs = m[3].split("/").filter(Boolean).map(function (c) {
+      try { c = decodeURIComponent(c); } catch (e) { /* keep as is */ }
+      return c.replace(/\.(html?|php|aspx?)$/i, "");
+    });
+    return { host: host.replace(/^www\./, ""), fullHost: host, crumbs: crumbs, https: m[1].toLowerCase() === "https" };
+  }
+
+  return {
+    calculateSubnet: calculateSubnet, parseIPv4: parseIPv4, ipv4ToString: ipv4ToString, parsePrefix: parsePrefix,
+    prefixToMask: function (p) { return ipv4ToString(prefixToMask(p)); }, subnetInfo: subnetInfo, splitSubnet: splitSubnet,
+    classifyIPv4: classifyIPv4, ipv4Class: ipv4Class, parseIPv6: parseIPv6, compressIPv6: compressIPv6, expandIPv6: expandIPv6,
+    classifyIPv6: classifyIPv6, reverseDNS: function (text) { var r = analyzeIP(text); return r.error ? null : r.reverse; },
+    analyzeIP: analyzeIP, truncateToWidth: truncateToWidth, serpUrl: serpUrl
+  };
+})();
 </script>
 <script data-inline="js/app.js">
 /* =========================================================================

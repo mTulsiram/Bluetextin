@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Estimate your retirement corpus from current age, retirement age, monthly savings and expected annual return, with total invested and returns in rupees.">
+  <meta name="description" content="Estimate your retirement corpus from your age, retirement age, monthly savings (SIP) and expected return, with total invested and returns earned. Free.">
   <meta name="robots" content="index,follow">
-  <title>Retirement Planner | BlueTEXT.in</title>
+  <title>Retirement Calculator – Plan Your Corpus with SIP | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/math/retirement-planner">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Retirement Planner">
-  <meta property="og:description" content="Estimate your retirement corpus from current age, retirement age, monthly savings and expected annual return, with total invested and returns in rupees.">
+  <meta property="og:title" content="Retirement Calculator – Plan Your Corpus with SIP">
+  <meta property="og:description" content="Estimate your retirement corpus from your age, retirement age, monthly savings (SIP) and expected return, with total invested and returns earned. Free.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/math/retirement-planner">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Retirement Planner">
-  <meta name="twitter:description" content="Estimate your retirement corpus from current age, retirement age, monthly savings and expected annual return, with total invested and returns in rupees.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Retirement Planner","description":"Estimate your retirement corpus from current age, retirement age, monthly savings and expected annual return, with total invested and returns in rupees.","url":"https://www.bluetext.in/pages/tools/math/retirement-planner","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="Retirement Calculator – Plan Your Corpus with SIP">
+  <meta name="twitter:description" content="Estimate your retirement corpus from your age, retirement age, monthly savings (SIP) and expected return, with total invested and returns earned. Free.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Retirement Calculator","description":"Estimate your retirement corpus from your age, retirement age, monthly savings (SIP) and expected return, with total invested and returns earned. Free.","url":"https://www.bluetext.in/pages/tools/math/retirement-planner","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How is the retirement corpus calculated?","acceptedAnswer":{"@type":"Answer","text":"Your monthly savings are treated as a SIP that compounds every month. Corpus = M × ((1 + r)^n − 1) ÷ r × (1 + r), where M is the monthly amount, r is the monthly return (annual return ÷ 12 ÷ 100) and n is the number of months until you retire."}},{"@type":"Question","name":"Can I use it as a SIP calculator?","acceptedAnswer":{"@type":"Answer","text":"Yes. Set the retirement age to your current age plus the SIP period in years, then enter the monthly SIP amount and the expected yearly return."}},{"@type":"Question","name":"Does it account for inflation?","acceptedAnswer":{"@type":"Answer","text":"No. The corpus is in future money, in whichever currency you pick. To see what it is worth in today's money, enter it in the Inflation Calculator."}},{"@type":"Question","name":"Does it include my existing savings or a yearly step-up?","acceptedAnswer":{"@type":"Answer","text":"No. It assumes the same monthly amount and the same return every month, starting from today. Savings you already have, salary step-ups and withdrawals after retirement are not included."}},{"@type":"Question","name":"Is my data saved?","acceptedAnswer":{"@type":"Answer","text":"No. The calculation runs in your browser, and nothing you enter is uploaded or stored."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,8 +1727,17 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
+  .ide-btn,.ide-input:not([type=checkbox]){ min-height:44px; }
   .ide-container { display:flex;flex-direction:column;gap:1.5rem;background:#1e1e1e;color:#d4d4d4;border-radius:12px;padding:1.5rem;font-family:'Fira Code',monospace,Consolas,Courier;border:1px solid #333;box-shadow:0 10px 30px rgba(0,0,0,.3); }
   .ide-header { display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #333;padding-bottom:.8rem;margin-bottom:1rem; }
   .ide-title { font-size:1.25rem;color:#61afef;font-weight:bold;display:flex;align-items:center;gap:.5rem; }
@@ -1746,6 +1755,16 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .ide-status { font-size:.8rem;color:#98c379; }
   .ide-error { color:#e06c75; }
   .drop-zone { border:2px dashed #4b4e52;border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:#1e1e1e;transition:border-color .2s; }
+  .ide-lead { margin:-1rem 0 0;color:#abb2bf;font-size:.95rem;line-height:1.6; }
+  .ide-body > * { min-width:0; }
+  select.ide-input { max-width:100%; }
+  .ide-btn, .ide-input { min-height:44px; }
+  .money-hint { color:#abb2bf;font-size:.78rem;margin-top:-.6rem; }
+  .fin-big { font-size:1.5rem;font-weight:bold;color:#61afef;word-break:break-word; }
+  .fin-row { display:flex;justify-content:space-between;gap:1rem;padding:.3rem 0;border-bottom:1px solid #333; }
+  .fin-row span:first-child { color:#abb2bf; }
+  .fin-row span:last-child { text-align:right;word-break:break-word; }
+  .fin-muted { color:#abb2bf;font-size:.85rem; }
 </style>
 </head>
 <body>
@@ -1862,7 +1881,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1977,17 +1996,31 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <h1 class="ide-title">Retirement Planner</h1>
+        <h1 class="ide-title">Retirement Calculator</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
+      <p class="ide-lead">Plan how much you could save by retirement. Enter your current age, retirement age, monthly investment and expected annual return, and the retirement calculator estimates your final corpus, the total you invest and the returns earned.</p>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Retirement Plan Inputs</div>
+      <label for="money-currency">Currency</label>
+      <select id="money-currency" class="ide-input" aria-describedby="money-hint">
+        <option value="INR" selected>₹ Indian rupee (INR)</option>
+        <option value="USD">$ US dollar (USD)</option>
+        <option value="EUR">€ Euro (EUR)</option>
+        <option value="GBP">£ British pound (GBP)</option>
+        <option value="AED">AED UAE dirham</option>
+        <option value="AUD">A$ Australian dollar (AUD)</option>
+        <option value="CAD">CA$ Canadian dollar (CAD)</option>
+        <option value="SGD">SGD Singapore dollar</option>
+        <option value="JPY">¥ Japanese yen (JPY)</option>
+      </select>
+      <small id="money-hint" class="money-hint">Changes the symbol only. Amounts are not converted.</small>
       <label for="ret-age">Current Age</label>
       <input id="ret-age" type="number" class="ide-input" placeholder="30">
       <label for="ret-retire" class="mt-2">Retirement Age</label>
       <input id="ret-retire" type="number" class="ide-input" placeholder="60">
-      <label for="ret-saving" class="mt-2">Monthly Savings (₹)</label>
+      <label for="ret-saving" class="mt-2">Monthly Savings (<span class="money-sym">₹</span>)</label>
       <input id="ret-saving" type="number" class="ide-input" placeholder="15000">
       <label for="ret-rate" class="mt-2">Annual Return Rate (%)</label>
       <input id="ret-rate" type="number" class="ide-input" placeholder="12">
@@ -1998,6 +2031,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       <div id="ret-output" aria-live="polite" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 180px;"></div>
     </div></div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>How is the retirement corpus calculated?</summary><p>Your monthly savings are treated as a SIP that compounds every month. Corpus = M × ((1 + r)^n − 1) ÷ r × (1 + r), where M is the monthly amount, r is the monthly return (annual return ÷ 12 ÷ 100) and n is the number of months until you retire.</p></details>
+      <details><summary>Can I use it as a SIP calculator?</summary><p>Yes. Set the retirement age to your current age plus the SIP period in years, then enter the monthly SIP amount and the expected yearly return.</p></details>
+      <details><summary>Does it account for inflation?</summary><p>No. The corpus is in future money, in whichever currency you pick. To see what it is worth in today's money, enter it in the <a href="/pages/tools/math/inflation-calculator">Inflation Calculator</a>.</p></details>
+      <details><summary>Does it include my existing savings or a yearly step-up?</summary><p>No. It assumes the same monthly amount and the same return every month, starting from today. Savings you already have, salary step-ups and withdrawals after retirement are not included.</p></details>
+      <details><summary>Is my data saved?</summary><p>No. The calculation runs in your browser, and nothing you enter is uploaded or stored.</p></details>
+    </section>
   </main>
   <div id="footer-component"><!-- FOOTER_START -->
 <!-- =========================================================================
@@ -2053,30 +2094,75 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   (function(){
     "use strict";
     function setStatus(text, isError) {
-      const el = document.getElementById('global-status');
+      var el = document.getElementById('global-status');
       if (el) { el.textContent = text; el.className = isError ? 'ide-status ide-error' : 'ide-status'; }
     }
-    
-    document.getElementById('ret-calc').addEventListener('click', () => {
-      const age = parseInt(document.getElementById('ret-age').value) || 0;
-      const retire = parseInt(document.getElementById('ret-retire').value) || 0;
-      const monthly = parseFloat(document.getElementById('ret-saving').value) || 0;
-      const annualRate = parseFloat(document.getElementById('ret-rate').value) / 100;
-      if (!age || !retire || !monthly || retire <= age) return;
-      const years = retire - age;
-      const n = years * 12;
-      const r = annualRate / 12;
+    // Currency selector: changes only the symbol and digit grouping, never the amounts.
+    var moneySel = document.getElementById('money-currency');
+    var MONEY_CODES = ['INR', 'USD', 'EUR', 'GBP', 'AED', 'AUD', 'CAD', 'SGD', 'JPY'];
+    function moneyCode() { return moneySel && MONEY_CODES.indexOf(moneySel.value) >= 0 ? moneySel.value : 'INR'; }
+    function moneyFormat(code, dec) {
+      return new Intl.NumberFormat(code === 'INR' ? 'en-IN' : 'en-US', { style: 'currency', currency: code, minimumFractionDigits: dec, maximumFractionDigits: dec });
+    }
+    function money(x, dec) {
+      var c = moneyCode(), d = c === 'JPY' ? 0 : (dec || 0);
+      try { return moneyFormat(c, d).format(x); } catch (e) { return c + ' ' + Number(x).toFixed(d); }
+    }
+    function moneySymbol() {
+      try {
+        var part = moneyFormat(moneyCode(), 0).formatToParts(1).filter(function (q) { return q.type === 'currency'; })[0];
+        return part ? part.value : moneyCode();
+      } catch (e) { return moneyCode(); }
+    }
+    function initMoney(onChange) {
+      if (!moneySel) return;
+      try { var saved = localStorage.getItem('bt-money-currency'); if (saved && MONEY_CODES.indexOf(saved) >= 0) moneySel.value = saved; } catch (e) { /* storage blocked */ }
+      var sync = function () {
+        var s = moneySymbol();
+        document.querySelectorAll('.money-sym').forEach(function (el) { el.textContent = s; });
+        document.querySelectorAll('[data-money-placeholder]').forEach(function (el) { el.placeholder = el.getAttribute('data-money-placeholder').replace('{sym}', s); });
+      };
+      moneySel.addEventListener('change', function () {
+        try { localStorage.setItem('bt-money-currency', moneySel.value); } catch (e) { /* storage blocked */ }
+        sync();
+        if (onChange) onChange();
+      });
+      sync();
+    }
+
+    var out = document.getElementById('ret-output');
+    var lastOk = false;
+    function fail(msg) { out.innerHTML = '<div class="ide-error">' + msg + '</div>'; setStatus(msg, true); lastOk = false; }
+    function calc() {
+      var age = parseFloat(document.getElementById('ret-age').value);
+      var retire = parseFloat(document.getElementById('ret-retire').value);
+      var monthly = parseFloat(document.getElementById('ret-saving').value);
+      var annualRate = parseFloat(document.getElementById('ret-rate').value) / 100;
+      if (!(age >= 0) || !(retire > 0)) return fail('Enter your current age and your retirement age.');
+      if (retire <= age) return fail('The retirement age must be more than your current age.');
+      if (!(monthly > 0)) return fail('Enter a monthly saving greater than 0.');
+      if (isNaN(annualRate)) annualRate = 0;
+      if (annualRate < 0 || annualRate > 1) return fail('Enter a yearly return between 0 and 100%.');
+      if (retire > 120) return fail('Enter a retirement age of 120 or less.');
+      var years = retire - age;
+      var n = Math.round(years * 12);
+      var r = annualRate / 12;
       // Handle 0% rate: corpus = principal only (no compound interest)
-      const corpus = r === 0 ? monthly * n : monthly * ((Math.pow(1+r, n) - 1) / r) * (1+r);
-      const totalInvested = monthly * n;
-      const returns = corpus - totalInvested;
-      document.getElementById('ret-output').innerHTML =
-        '<div style="font-size:1.5rem;font-weight:bold;color:#61afef">Corpus: ₹' + Math.round(corpus).toLocaleString('en-IN') + '</div>' +
-        '<div style="padding:2px 0;border-bottom:1px solid #333;display:flex;justify-content:space-between;margin-top:0.5rem"><span>Total Invested</span><span style="color:#abb2bf">₹' + Math.round(totalInvested).toLocaleString('en-IN') + '</span></div>' +
-        '<div style="padding:2px 0;display:flex;justify-content:space-between"><span>Returns Earned</span><span style="color:#98c379">₹' + Math.round(returns).toLocaleString('en-IN') + '</span></div>' +
-        '<div style="color:#abb2bf;margin-top:0.5rem;font-size:0.85rem">SIP for ' + years + ' years at ' + (annualRate*100) + '% p.a.</div>';
-      setStatus('Corpus: ₹' + Math.round(corpus).toLocaleString('en-IN'));
-    });
+      var corpus = r === 0 ? monthly * n : monthly * ((Math.pow(1 + r, n) - 1) / r) * (1 + r);
+      if (!isFinite(corpus)) return fail('These numbers are too large to calculate. Try smaller values.');
+      var totalInvested = monthly * n;
+      var returns = corpus - totalInvested;
+      out.innerHTML =
+        '<div class="fin-big">Corpus: ' + money(corpus) + '</div>' +
+        '<div class="fin-row" style="margin-top:0.5rem"><span>Total Invested</span><span>' + money(totalInvested) + '</span></div>' +
+        '<div class="fin-row"><span>Returns Earned</span><span style="color:#98c379">' + money(returns) + '</span></div>' +
+        '<div class="fin-muted" style="margin-top:0.5rem">SIP for ' + years + ' years at ' + parseFloat((annualRate * 100).toFixed(4)) + '% p.a.</div>';
+      setStatus('Corpus: ' + money(corpus));
+      lastOk = true;
+    }
+    if (!out) return;
+    document.getElementById('ret-calc').addEventListener('click', calc);
+    initMoney(function () { if (lastOk) calc(); });
   })();
   </script>
 <script data-inline="js/app.js">

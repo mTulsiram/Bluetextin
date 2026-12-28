@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Online Video Editor - Free Timeline Video Editing Tool</title>
-  <meta name="description" content="Online Video Editor with timeline editing, trimming, subtitles, effects, audio mixing, and FFmpeg-powered export. Free, browser-based, and privacy-friendly.">
+  <title>Online Video Editor – Free Timeline Video Editing | BlueTEXT.in</title>
+  <meta name="description" content="Edit videos online for free: trim and arrange clips on a timeline, add titles, subtitles, effects and music, and export MP4 or WebM. Files stay on your device.">
   <meta name="keywords" content="online video editor, video editor, timeline editor, trim video, subtitle editor, FFmpeg editor, free video editing tool">
   <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1">
   <meta name="author" content="BlueTEXT">
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/videos/video-canvas-engineering-studio">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Online Video Editor - Free Timeline Video Editing Tool">
+  <meta property="og:title" content="Online Video Editor – Free Timeline Video Editing">
   <meta property="og:description" content="Edit video online with timeline controls, subtitle tools, effects, and smart export options.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/videos/video-canvas-engineering-studio">
   <meta property="og:site_name" content="BlueTEXT">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Online Video Editor - Free Timeline Video Editing Tool">
+  <meta name="twitter:title" content="Online Video Editor – Free Timeline Video Editing">
   <meta name="twitter:description" content="Browser-based video editor with timeline, subtitle embedding, and FFmpeg processing.">
   <script type="application/ld+json">
   {
@@ -119,6 +119,12 @@
 
     /* WORKSPACE (RESPONSIVE 3-COLUMN SPLIT) */
     #workspace { display: grid; grid-template-columns: minmax(260px, var(--left-w)) minmax(320px, 1fr) minmax(280px, var(--right-w)); overflow: hidden; position: relative; min-height: 0; }
+
+    /* The editor needs about 900px: on narrow screens pan sideways instead of clipping the preview and properties. */
+    @media (max-width: 899px) {
+      html, body { overflow-x: auto; }
+      #app { min-width: 900px; }
+    }
 
     @media (max-width: 1150px) {
       :root { --left-w: 240px; --right-w: 260px; }
@@ -617,10 +623,13 @@
       50%       { opacity: 0.7; }
     }
     .skeleton { background: var(--bg3); border-radius: var(--r-sm); animation: skeleton-pulse 1.4s ease-in-out infinite; }
+
+    /* ─── Screen-reader-only text (the page h1) ─── */
+    .visually-hidden { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important; }
   </style>
 </head>
 <body>
-<h1 class="visually-hidden">Online Video Editor: BlueTEXT.in Video Studio</h1>
+<h1 class="visually-hidden">Online Video Editor</h1>
 
 <!-- SVG SPRITE: all icons inline, zero CDN -->
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
@@ -2488,6 +2497,7 @@ function syncAllClipBounds() {
   for (const c of S.clips) syncClipBounds(c);
 }
 
+const MAGNET_SNAP_PX = 10;
 function getMagnetSnapSec() {
   return MAGNET_SNAP_PX / Math.max(1, S.zoomPxPerSec || 1);
 }
@@ -2950,10 +2960,12 @@ function createSecondaryVideoEl(media) {
 }
 
 function createMediaEl(type, url, id) {
-  const el   = document.createElement(type === 'audio' ? 'audio' : 'video');
-  el.src     = url; el.preload = 'auto';
+  const el   = document.createElement(type === 'audio' ? 'audio' : type === 'image' ? 'img' : 'video');
+  el.src     = url; if (type !== 'image') el.preload = 'auto';
   if (type === 'video') { el.muted = false; el.playsInline = true; }
   el.dataset.mediaId = id;
+  if (type === 'image') { el.pause = () => {}; el.play = () => Promise.resolve(); } // images share the media pools, which pause every element
+  if (type === 'image') el.addEventListener('load', () => { try { drawFrame(); } catch (e) { /* preview refresh only */ } });
   document.getElementById('media-pool').appendChild(el);
   if (!mediaEls.has(id)) mediaEls.set(id, el);
   registerMediaInstance(id, el);
@@ -3367,7 +3379,8 @@ function drawFrame() {
       }
 
       const el = clipPlaybackEls.get(clip.id) || getMediaEl(clip.mediaId);
-      if (!el || media.type === 'audio') continue;
+      const media = S.mediaBin.find(m => m.id === clip.mediaId);
+      if (!el || !media || media.type === 'audio' || media.type === 'text') continue;
 
       ctx2.save();
       ctx2.translate(CANVAS_W / 2 + (clip.x || 0), CANVAS_H / 2 + (clip.y || 0));
@@ -3712,20 +3725,38 @@ function renderMediaBin() {
   if (typeof renderSecondaryMediaOptions === 'function') renderSecondaryMediaOptions();
 }
 
+// Browser-recorded WebM files report an infinite duration until the end is reached: seek far ahead to learn the real length.
+function resolveMediaDuration(el) {
+  return new Promise(res => {
+    if (el.duration !== Infinity) { res(el.duration || 0); return; }
+    let done = false;
+    const fin = () => {
+      if (done) return; done = true;
+      el.removeEventListener('timeupdate', fin);
+      const d = el.duration;
+      try { el.currentTime = 0; } catch (e) { /* ignore */ }
+      res(isFinite(d) ? d : 0);
+    };
+    el.addEventListener('timeupdate', fin);
+    setTimeout(fin, 3000);
+    try { el.currentTime = 1e101; } catch (e) { fin(); }
+  });
+}
+
 async function addFiles(files, targetTrack, targetStartTime) {
   let placedAny = false;
   for (const file of files) {
     const type = file.type.startsWith('video/') ? 'video'
                : file.type.startsWith('image/') ? 'image'
                : file.type.startsWith('audio/') ? 'audio' : null;
-    if (!type) continue;
+    if (!type) { toast('Skipped ' + file.name + ': only video, audio and image files can be imported'); continue; }
     const id  = uid();
     const url = URL.createObjectURL(file);
     const el  = createMediaEl(type, url, id);
     let duration = 0, w = 0, h = 0;
     if (type === 'video' || type === 'audio') {
       duration = await new Promise(res => {
-        const ok = () => { res(el.duration || 0); el.removeEventListener('loadedmetadata',ok); el.removeEventListener('error',err); };
+        const ok = () => { el.removeEventListener('loadedmetadata',ok); el.removeEventListener('error',err); resolveMediaDuration(el).then(res); };
         const err= () => { res(0); el.removeEventListener('loadedmetadata',ok); el.removeEventListener('error',err); };
         el.addEventListener('loadedmetadata', ok);
         el.addEventListener('error', err);

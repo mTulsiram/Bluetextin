@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Estimate your one-rep max from the weight lifted and reps performed using the Epley formula, plus a table of training loads from 55% to 100% of your 1RM.">
+  <meta name="description" content="Estimate your one rep max (1RM) from the weight and reps you lifted with the Epley formula, and get training weights from 55% to 100% of your max. Free to use.">
   <meta name="robots" content="index,follow">
-  <title>One Rep Max Calculator | BlueTEXT.in</title>
+  <title>One Rep Max Calculator – 1RM & Percentage Chart | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/lifestyle/one-rep-max-calculator">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="One Rep Max Calculator">
-  <meta property="og:description" content="Estimate your one-rep max from the weight lifted and reps performed using the Epley formula, plus a table of training loads from 55% to 100% of your 1RM.">
+  <meta property="og:title" content="One Rep Max Calculator – 1RM &amp; Percentage Chart">
+  <meta property="og:description" content="Estimate your one rep max (1RM) from the weight and reps you lifted with the Epley formula, and get training weights from 55% to 100% of your max. Free to use.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/lifestyle/one-rep-max-calculator">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="One Rep Max Calculator">
-  <meta name="twitter:description" content="Estimate your one-rep max from the weight lifted and reps performed using the Epley formula, plus a table of training loads from 55% to 100% of your 1RM.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"One Rep Max Calculator","description":"Estimate your one-rep max from the weight lifted and reps performed using the Epley formula, plus a table of training loads from 55% to 100% of your 1RM.","url":"https://www.bluetext.in/pages/tools/lifestyle/one-rep-max-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="One Rep Max Calculator – 1RM &amp; Percentage Chart">
+  <meta name="twitter:description" content="Estimate your one rep max (1RM) from the weight and reps you lifted with the Epley formula, and get training weights from 55% to 100% of your max. Free to use.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"One Rep Max Calculator","description":"Estimate your one rep max (1RM) from the weight and reps you lifted with the Epley formula, and get training weights from 55% to 100% of your max. Free to use.","url":"https://www.bluetext.in/pages/tools/lifestyle/one-rep-max-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How is one rep max calculated?","acceptedAnswer":{"@type":"Answer","text":"This calculator uses the Epley formula: 1RM = weight × (1 + reps ÷ 30). For example, 100 kg for 5 reps gives about 116.7 kg."}},{"@type":"Question","name":"How accurate is an estimated 1RM?","acceptedAnswer":{"@type":"Answer","text":"It is an estimate. Formulas like Epley work best for sets of about 2 to 10 reps taken close to failure. With very high reps the estimate is less reliable."}},{"@type":"Question","name":"Can I use pounds instead of kilograms?","acceptedAnswer":{"@type":"Answer","text":"Yes. The maths is the same in any unit. Enter pounds and read the results as pounds, even though the labels say kg."}},{"@type":"Question","name":"What are the training percentages for?","acceptedAnswer":{"@type":"Answer","text":"Many strength programs set work weights as a percentage of your 1RM. Heavier percentages suit low-rep strength sets, and lighter ones suit sets with more reps."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
   .ide-container { display:flex;flex-direction:column;gap:1.5rem;background:#1e1e1e;color:#d4d4d4;border-radius:12px;padding:1.5rem;font-family:'Fira Code',monospace,Consolas,Courier;border:1px solid #333;box-shadow:0 10px 30px rgba(0,0,0,.3); }
@@ -1746,6 +1754,8 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .ide-status { font-size:.8rem;color:#98c379; }
   .ide-error { color:#e06c75; }
   .drop-zone { border:2px dashed #4b4e52;border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:#1e1e1e;transition:border-color .2s; }
+  /* Lead paragraph under the tool title: readable on the dark card in both themes. */
+  .ide-lead { margin: -1rem 0 0; color: #abb2bf; font-family: var(--font, system-ui, sans-serif); font-size: .95rem; line-height: 1.6; }
 </style>
 </head>
 <body>
@@ -1862,7 +1872,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1980,20 +1990,28 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         <h1 class="ide-title">One Rep Max Calculator</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
+      <p class="ide-lead">Enter the weight you lifted and how many reps you did to estimate your one rep max (1RM). The calculator also lists training weights from 55% to 100% of your 1RM.</p>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">1RM Epley Formula</div>
       <label for="orm-weight">Weight Lifted (kg)</label>
-      <input id="orm-weight" type="number" class="ide-input" placeholder="100">
+      <input id="orm-weight" type="number" class="ide-input" placeholder="100" min="0" step="any" inputmode="decimal">
       <label class="mt-2" for="orm-reps">Reps Performed</label>
-      <input id="orm-reps" type="number" class="ide-input" placeholder="5">
-      <button id="orm-calc" class="ide-btn ide-btn-primary mt-2">Calculate 1RM</button>
+      <input id="orm-reps" type="number" class="ide-input" placeholder="5" min="1" max="30" step="1" inputmode="numeric">
+      <button id="orm-calc" class="ide-btn ide-btn-primary mt-2" style="min-height:44px">Calculate 1RM</button>
     </div>
     <div class="ide-panel">
-      <div class="ide-panel-title">Strength Standards</div>
+      <div class="ide-panel-title">1RM &amp; Training Weights</div>
       <div id="orm-output" aria-live="polite" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 180px;"></div>
     </div></div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>How is one rep max calculated?</summary><p>This calculator uses the Epley formula: 1RM = weight × (1 + reps ÷ 30). For example, 100 kg for 5 reps gives about 116.7 kg.</p></details>
+      <details><summary>How accurate is an estimated 1RM?</summary><p>It is an estimate. Formulas like Epley work best for sets of about 2 to 10 reps taken close to failure. With very high reps the estimate is less reliable.</p></details>
+      <details><summary>Can I use pounds instead of kilograms?</summary><p>Yes. The maths is the same in any unit. Enter pounds and read the results as pounds, even though the labels say kg.</p></details>
+      <details><summary>What are the training percentages for?</summary><p>Many strength programs set work weights as a percentage of your 1RM. Heavier percentages suit low-rep strength sets, and lighter ones suit sets with more reps.</p></details>
+    </section>
   </main>
   <div id="footer-component"><!-- FOOTER_START -->
 <!-- =========================================================================
@@ -2056,8 +2074,12 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     document.getElementById('orm-calc').addEventListener('click', () => {
       const w = parseFloat(document.getElementById('orm-weight').value) || 0;
       const r = parseFloat(document.getElementById('orm-reps').value) || 0;
+      document.getElementById('orm-output').innerHTML = '';
       if (!w || !r) { setStatus('Enter weight and reps.', true); return; }
-      const epley = w * (1 + r / 30);
+      if (w < 0 || r < 0 || !isFinite(w) || !isFinite(r)) { setStatus('Weight and reps must be positive numbers.', true); return; }
+      if (r < 1 || Math.floor(r) !== r) { setStatus('Reps must be a whole number of 1 or more.', true); return; }
+      if (r > 30) { setStatus('Reps above 30 are too high for a reliable estimate. Enter 1 to 30 reps.', true); return; }
+      const epley = r === 1 ? w : w * (1 + r / 30);
       const pcts = [100,95,90,85,80,75,70,65,60,55];
       document.getElementById('orm-output').innerHTML =
         '<div style="font-size:1.5rem;color:#61afef;font-weight:bold">1RM: ' + epley.toFixed(1) + ' kg</div>' +

@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Work out the tip on a bill using a 0-30% slider, then see the total bill and the amount each person pays when splitting between a group.">
+  <meta name="description" content="Work out the tip on a bill with a 0 to 30% slider, then split the total between any number of people to see what each pays. Free tip calculator in your browser.">
   <meta name="robots" content="index,follow">
-  <title>Tip Calculator | BlueTEXT.in</title>
+  <title>Tip Calculator – Split the Bill per Person | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/math/tip-calculator">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Tip Calculator">
-  <meta property="og:description" content="Work out the tip on a bill using a 0-30% slider, then see the total bill and the amount each person pays when splitting between a group.">
+  <meta property="og:title" content="Tip Calculator – Split the Bill per Person">
+  <meta property="og:description" content="Work out the tip on a bill with a 0 to 30% slider, then split the total between any number of people to see what each pays. Free tip calculator in your browser.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/math/tip-calculator">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Tip Calculator">
-  <meta name="twitter:description" content="Work out the tip on a bill using a 0-30% slider, then see the total bill and the amount each person pays when splitting between a group.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Tip Calculator","description":"Work out the tip on a bill using a 0-30% slider, then see the total bill and the amount each person pays when splitting between a group.","url":"https://www.bluetext.in/pages/tools/math/tip-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="Tip Calculator – Split the Bill per Person">
+  <meta name="twitter:description" content="Work out the tip on a bill with a 0 to 30% slider, then split the total between any number of people to see what each pays. Free tip calculator in your browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Tip Calculator","description":"Work out the tip on a bill with a 0 to 30% slider, then split the total between any number of people to see what each pays. Free tip calculator in your browser.","url":"https://www.bluetext.in/pages/tools/math/tip-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I calculate a tip?","acceptedAnswer":{"@type":"Answer","text":"Multiply the bill by the tip percentage and divide by 100. A 15% tip on a bill of 400 is 60, so the total is 460."}},{"@type":"Question","name":"How do I split the bill?","acceptedAnswer":{"@type":"Answer","text":"Set Split Between to the number of people. The total, including the tip, is divided equally, so 460 split between 4 people is 115 each."}},{"@type":"Question","name":"What tip percentage can I choose?","acceptedAnswer":{"@type":"Answer","text":"The slider goes from 0% to 30% in steps of 1%. Tipping customs differ by country and type of service, so pick what fits."}},{"@type":"Question","name":"Are the amounts rounded?","acceptedAnswer":{"@type":"Answer","text":"Only to 6 significant digits, not to the nearest coin. A bill of 100 with a 15% tip split between 3 people shows 38.3333 each, so you may want to round each share up."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
   .ide-container { display:flex;flex-direction:column;gap:1.5rem;background:#1e1e1e;color:#d4d4d4;border-radius:12px;padding:1.5rem;font-family:'Fira Code',monospace,Consolas,Courier;border:1px solid #333;box-shadow:0 10px 30px rgba(0,0,0,.3); }
@@ -1746,6 +1754,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .ide-status { font-size:.8rem;color:#98c379; }
   .ide-error { color:#e06c75; }
   .drop-zone { border:2px dashed #4b4e52;border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:#1e1e1e;transition:border-color .2s; }
+  .ide-lead { margin:-1rem 0 0;color:#abb2bf;font-size:.95rem;line-height:1.6; }
 </style>
 </head>
 <body>
@@ -1862,7 +1871,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1980,6 +1989,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         <h1 class="ide-title">Tip Calculator</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
+      <p class="ide-lead">Enter the bill amount, slide to the tip percentage you want and set how many people are sharing. The tip calculator shows the tip, the total bill and the amount each person pays.</p>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Bill Details</div>
@@ -2001,6 +2011,13 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       <input id="tip-per" class="ide-input" readonly style="font-size:1.3rem;font-weight:bold;color:#61afef;">
     </div></div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>How do I calculate a tip?</summary><p>Multiply the bill by the tip percentage and divide by 100. A 15% tip on a bill of 400 is 60, so the total is 460.</p></details>
+      <details><summary>How do I split the bill?</summary><p>Set Split Between to the number of people. The total, including the tip, is divided equally, so 460 split between 4 people is 115 each.</p></details>
+      <details><summary>What tip percentage can I choose?</summary><p>The slider goes from 0% to 30% in steps of 1%. Tipping customs differ by country and type of service, so pick what fits.</p></details>
+      <details><summary>Are the amounts rounded?</summary><p>Only to 6 significant digits, not to the nearest coin. A bill of 100 with a 15% tip split between 3 people shows 38.3333 each, so you may want to round each share up.</p></details>
+    </section>
   </main>
   <div id="footer-component"><!-- FOOTER_START -->
 <!-- =========================================================================
@@ -2061,9 +2078,10 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     }
     
     function calcTip() {
-      const bill = parseFloat(document.getElementById('tip-bill').value) || 0;
+      const rawBill = parseFloat(document.getElementById('tip-bill').value) || 0;
+      const bill = Math.max(0, rawBill);
       const pct = parseInt(document.getElementById('tip-pct').value);
-      const split = parseInt(document.getElementById('tip-split').value) || 1;
+      const split = Math.max(1, parseInt(document.getElementById('tip-split').value) || 1);
       document.getElementById('tip-pct-val').textContent = pct;
       const tip = Number((bill * pct / 100).toPrecision(6));
       const total = Number((bill + tip).toPrecision(6));
@@ -2071,7 +2089,8 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       document.getElementById('tip-amount').value = tip;
       document.getElementById('tip-total').value = total;
       document.getElementById('tip-per').value = per;
-      setStatus('Tip: ' + tip + ' | Total: ' + total);
+      if (rawBill < 0) setStatus('Bill amount cannot be negative', true);
+      else setStatus('Tip: ' + tip + ' | Total: ' + total);
     }
     ['tip-bill','tip-pct','tip-split'].forEach(id => document.getElementById(id).addEventListener('input', calcTip));
   })();

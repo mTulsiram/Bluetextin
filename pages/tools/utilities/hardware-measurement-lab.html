@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Read your phone or tablet's tilt from its orientation sensor: live gamma and beta angles plus a bubble level that moves as you tilt the device. Runs in browser.">
+  <meta name="description" content="Use your phone as a bubble level: lay it flat to read the left-right and front-back tilt in degrees. Works on Android and on iPhone after you tap Allow.">
   <meta name="robots" content="index,follow">
-  <title>Hardware & Measurement Lab | BlueTEXT.in</title>
+  <title>Bubble Level – Online Spirit Level for iPhone &amp; Android | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/utilities/hardware-measurement-lab">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Hardware &amp; Measurement Lab">
-  <meta property="og:description" content="Read your phone or tablet&#39;s tilt from its orientation sensor: live gamma and beta angles plus a bubble level that moves as you tilt the device. Runs in browser.">
+  <meta property="og:title" content="Bubble Level – Online Spirit Level for iPhone &amp; Android">
+  <meta property="og:description" content="Use your phone as a bubble level: lay it flat to read the left-right and front-back tilt in degrees. Works on Android and on iPhone after you tap Allow.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/utilities/hardware-measurement-lab">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Hardware &amp; Measurement Lab">
-  <meta name="twitter:description" content="Read your phone or tablet&#39;s tilt from its orientation sensor: live gamma and beta angles plus a bubble level that moves as you tilt the device. Runs in browser.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Hardware & Measurement Lab","description":"Read your phone or tablet's tilt from its orientation sensor: live gamma and beta angles plus a bubble level that moves as you tilt the device. Runs in browser.","url":"https://www.bluetext.in/pages/tools/utilities/hardware-measurement-lab","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="Bubble Level – Online Spirit Level for iPhone &amp; Android">
+  <meta name="twitter:description" content="Use your phone as a bubble level: lay it flat to read the left-right and front-back tilt in degrees. Works on Android and on iPhone after you tap Allow.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Bubble Level","description":"Use your phone as a bubble level: lay it flat to read the left-right and front-back tilt in degrees. Works on Android and on iPhone after you tap Allow.","url":"https://www.bluetext.in/pages/tools/utilities/hardware-measurement-lab","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I use my phone as a level?","acceptedAnswer":{"@type":"Answer","text":"Open this page on your phone and lay the phone flat on the surface. If both angles read close to 0.0° and the bubble sits inside the small center ring, the surface is level. Otherwise the reading tells you which side is lower and by how many degrees."}},{"@type":"Question","name":"Does it work on iPhone and iPad?","acceptedAnswer":{"@type":"Answer","text":"Yes. Safari asks for permission before a page can read motion sensors, so tap Allow motion access and then Allow. If you tapped Don't Allow before, close the tab, open the page again and allow it when asked."}},{"@type":"Question","name":"Which way does the bubble move?","acceptedAnswer":{"@type":"Answer","text":"Like the air bubble in a real spirit level, it floats to the higher side. To level the surface, lower that side or raise the opposite side until the bubble is in the center."}},{"@type":"Question","name":"Why do the numbers stay at 0?","acceptedAnswer":{"@type":"Answer","text":"The level needs a tilt sensor and a browser that shares its readings. Most laptops and desktops have no tilt sensor, and motion sensors only work on secure (https) pages. On iPhone, the numbers stay at 0 until you allow motion access."}},{"@type":"Question","name":"What does Set current tilt as zero do?","acceptedAnswer":{"@type":"Answer","text":"It treats the current position as level. Use it if your phone case or camera bump makes the phone rock, or to compare one surface with another. Clear zero goes back to the sensor's own readings."}},{"@type":"Question","name":"How accurate is it?","acceptedAnswer":{"@type":"Answer","text":"It shows what your phone's sensor reports, to one decimal place, smoothed a little so the bubble does not shake. Phone sensors can be slightly off, so use it for jobs like hanging a picture or checking a shelf, not precise building work."}},{"@type":"Question","name":"Is my sensor data saved or sent anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. The readings only update the numbers and the bubble on this page. Nothing is stored or sent."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
     
@@ -1838,6 +1846,24 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     color: #e06c75;
   }
 
+  .ide-lead { margin:0; font-size:.9rem; line-height:1.6; color:#abb2bf; }
+  .ide-btn { min-height:44px; }
+  .ide-btn:disabled { opacity:.5; cursor:not-allowed; }
+  .ide-btn[hidden] { display:none; }
+  .hw-msg { margin:0; font-size:.85rem; line-height:1.5; color:#abb2bf; }
+  .hw-msg.is-error { color:#e06c75; }
+  .hw-vial { position:relative; width:min(100%, 280px); aspect-ratio:1; margin:0 auto; border-radius:50%; background:radial-gradient(circle at 50% 50%, #2f3a2a 0%, #1f2a1c 70%, #172014 100%); border:2px solid #3c3c3c; overflow:hidden; }
+  .hw-ring { position:absolute; left:50%; top:50%; border:2px solid rgba(255,255,255,.35); border-radius:50%; transform:translate(-50%,-50%); pointer-events:none; }
+  .hw-ring-inner { width:18%; height:18%; }
+  .hw-ring-outer { width:56%; height:56%; border-style:dashed; border-color:rgba(255,255,255,.18); }
+  .hw-cross::before, .hw-cross::after { content:""; position:absolute; background:rgba(255,255,255,.18); pointer-events:none; }
+  .hw-cross::before { left:50%; top:4%; bottom:4%; width:1px; }
+  .hw-cross::after { top:50%; left:4%; right:4%; height:1px; }
+  #hw-bubble { position:absolute; left:50%; top:50%; width:14%; height:14%; border-radius:50%; transform:translate(-50%,-50%); background:radial-gradient(circle at 35% 35%, #fff7c2 0%, #e5c07b 55%, #c79a3b 100%); box-shadow:0 0 8px rgba(0,0,0,.45); transition:left .08s linear, top .08s linear, background .2s; }
+  .hw-vial.is-level #hw-bubble { background:radial-gradient(circle at 35% 35%, #eaffd9 0%, #98c379 55%, #5f8f3e 100%); }
+  .hw-side { margin:.6rem 0 0; text-align:center; font-size:.9rem; color:#d4d4d4; min-height:2.8em; }
+  @media (prefers-reduced-motion: reduce) { #hw-bubble { transition:none; } }
+  @media (max-width:480px) { .ide-container { padding:1rem; } }
   </style>
 </head>
 <body>
@@ -1954,7 +1980,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -2070,28 +2096,49 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <h1 class="ide-title">Hardware & Measurement Lab</h1>
-        <div class="ide-status" id="global-status" role="status" aria-live="polite">Hardware Studio Active</div>
+        <h1 class="ide-title">Bubble Level</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
+      <p class="ide-lead">Turn your phone or tablet into a bubble level (spirit level). Lay it flat on the surface: the bubble floats to the higher side, and when both readings show 0.0° the surface is level. Works on Android, and on iPhone and iPad once you tap Allow motion access.</p>
       
       <div class="ide-body">
         
   <div class="ide-panel">
-    <div class="ide-panel-title">Orientation Analytics</div>
-    <label for="hw-gamma">Gamma (Tilt Left/Right)</label>
+    <div class="ide-panel-title">Tilt Angles</div>
+    <label for="hw-gamma">Left-right tilt (gamma)</label>
     <input id="hw-gamma" class="ide-output" readonly value="0.0">
-    <label class="mt-2" for="hw-beta">Beta (Tilt Front/Back)</label>
+    <label class="mt-2" for="hw-beta">Front-back tilt (beta)</label>
     <input id="hw-beta" class="ide-output" readonly value="0.0">
+    <p class="hw-msg" id="hw-msg">Lay your phone flat on the surface you want to check.</p>
+    <div class="ide-control-group">
+      <button type="button" class="ide-btn ide-btn-primary" id="hw-enable" hidden>Allow motion access</button>
+      <button type="button" class="ide-btn" id="hw-zero" disabled>Set current tilt as zero</button>
+      <button type="button" class="ide-btn" id="hw-zero-clear" hidden>Clear zero</button>
+    </div>
   </div>
   <div class="ide-panel">
-    <div class="ide-panel-title">Visual Level Bubble</div>
-    <div class="border rounded bg-dark position-relative" style="height: 200px;">
-      <div id="hw-bubble" style="width: 24px; height: 24px; border-radius: 50%; background: #98c379; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); transition: left 0.1s, top 0.1s;"></div>
+    <div class="ide-panel-title">Level</div>
+    <div class="hw-vial" id="hw-vial" role="img" aria-label="Bubble level: the bubble moves to the higher side">
+      <div class="hw-ring hw-ring-outer"></div>
+      <div class="hw-ring hw-ring-inner"></div>
+      <div class="hw-cross"></div>
+      <div id="hw-bubble"></div>
     </div>
+    <p class="hw-side" id="hw-side">Waiting for the tilt sensor...</p>
   </div>
 
+        </div>
       </div>
-    </div>
+    <section class="bt-faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>How do I use my phone as a level?</summary><p>Open this page on your phone and lay the phone flat on the surface. If both angles read close to 0.0° and the bubble sits inside the small center ring, the surface is level. Otherwise the reading tells you which side is lower and by how many degrees.</p></details>
+      <details><summary>Does it work on iPhone and iPad?</summary><p>Yes. Safari asks for permission before a page can read motion sensors, so tap Allow motion access and then Allow. If you tapped Don't Allow before, close the tab, open the page again and allow it when asked.</p></details>
+      <details><summary>Which way does the bubble move?</summary><p>Like the air bubble in a real spirit level, it floats to the higher side. To level the surface, lower that side or raise the opposite side until the bubble is in the center.</p></details>
+      <details><summary>Why do the numbers stay at 0?</summary><p>The level needs a tilt sensor and a browser that shares its readings. Most laptops and desktops have no tilt sensor, and motion sensors only work on secure (https) pages. On iPhone, the numbers stay at 0 until you allow motion access.</p></details>
+      <details><summary>What does Set current tilt as zero do?</summary><p>It treats the current position as level. Use it if your phone case or camera bump makes the phone rock, or to compare one surface with another. Clear zero goes back to the sensor's own readings.</p></details>
+      <details><summary>How accurate is it?</summary><p>It shows what your phone's sensor reports, to one decimal place, smoothed a little so the bubble does not shake. Phone sensors can be slightly off, so use it for jobs like hanging a picture or checking a shelf, not precise building work.</p></details>
+      <details><summary>Is my sensor data saved or sent anywhere?</summary><p>No. The readings only update the numbers and the bubble on this page. Nothing is stored or sent.</p></details>
+    </section>
   </main>
 
   <div id="footer-component"><!-- FOOTER_START -->
@@ -2148,7 +2195,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <script>
     (function() {
       "use strict";
-      
+
       function setStatus(text, isError = false) {
         const el = document.getElementById('global-status');
         if (el) {
@@ -2156,55 +2203,395 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
           el.className = isError ? 'ide-status ide-error' : 'ide-status';
         }
       }
-
-      function setupCopy(btnId, outputId) {
-        document.getElementById(btnId)?.addEventListener('click', () => {
-          const out = document.getElementById(outputId);
-          if (out) {
-            navigator.clipboard.writeText(out.value || out.textContent);
-            setStatus('Copied to clipboard! ✓');
-          }
-        });
+      function ready(fn) {
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fn, { once: true });
+        else fn();
       }
 
+      // UtilsEngine (level geometry) is inlined after this script.
+      ready(function () {
+        const UE = window.UtilsEngine;
+        const gamma = document.getElementById('hw-gamma');
+        const beta = document.getElementById('hw-beta');
+        const bubble = document.getElementById('hw-bubble');
+        const vial = document.getElementById('hw-vial');
+        const side = document.getElementById('hw-side');
+        const msg = document.getElementById('hw-msg');
+        const enableBtn = document.getElementById('hw-enable');
+        const zeroBtn = document.getElementById('hw-zero');
+        const zeroClear = document.getElementById('hw-zero-clear');
+        if (!UE || !gamma || !beta || !bubble) { setStatus('The level could not start. Please reload the page.', true); return; }
 
-  const gamma = document.getElementById('hw-gamma');
-  const beta = document.getElementById('hw-beta');
-  const bubble = document.getElementById('hw-bubble');
+        function note(text, isError) {
+          if (msg) { msg.textContent = text; msg.classList.toggle('is-error', !!isError); }
+        }
 
-  window.addEventListener('deviceorientation', (e) => {
-    const g = e.gamma || 0;
-    const b = e.beta || 0;
-    gamma.value = g.toFixed(2);
-    beta.value = b.toFixed(2);
+        const SMOOTH = 0.25;     // share of each new reading (steadies the bubble)
+        let raw = null;          // smoothed { b, g } straight from the sensor
+        let zero = { b: 0, g: 0 };
+        let frame = 0, listening = false, gotReading = false, wasLevel = null;
 
-    // Scale and limit bubble movements
-    const l = Math.max(5, Math.min(95, 50 + g));
-    const t = Math.max(5, Math.min(95, 50 + b));
-    bubble.style.left = l + '%';
-    bubble.style.top = t + '%';
-    setStatus('Device orientation level tracking...');
-  });
+        function screenAngle() {
+          const so = window.screen && window.screen.orientation;
+          const a = so && typeof so.angle === 'number' ? so.angle : (typeof window.orientation === 'number' ? window.orientation : 0);
+          return ((a % 360) + 360) % 360;
+        }
+        const fmt = (n) => (Math.abs(n) < 0.05 ? 0 : n).toFixed(1) + '°';
 
+        function render() {
+          frame = 0;
+          if (!raw) return;
+          const r = UE.levelReading(raw.b - zero.b, raw.g - zero.g, screenAngle(), { range: 10, tolerance: 0.5 });
+          if (!r) return;
+          bubble.style.left = (50 + r.dx * 41) + '%';
+          bubble.style.top = (50 + r.dy * 41) + '%';
+          gamma.value = fmt(Math.abs(r.lr)) + (Math.abs(r.lr) < 0.05 ? '' : r.lr > 0 ? ' (right side lower)' : ' (left side lower)');
+          beta.value = fmt(Math.abs(r.fb)) + (Math.abs(r.fb) < 0.05 ? '' : r.fb > 0 ? ' (top edge higher)' : ' (top edge lower)');
+          if (vial) vial.classList.toggle('is-level', r.level);
+          if (!r.flat) {
+            if (side) side.textContent = 'Lay the phone flat: it is tilted too far to read.';
+            wasLevel = null;
+            return;
+          }
+          if (r.level !== wasLevel) {
+            wasLevel = r.level;
+            setStatus(r.level ? 'Level' : 'Not level');
+          }
+          if (side) {
+            if (r.level) side.textContent = 'Level (within 0.5°).';
+            else {
+              const parts = [];
+              if (Math.abs(r.lr) > 0.5) parts.push((r.lr > 0 ? 'Right' : 'Left') + ' side is ' + fmt(Math.abs(r.lr)) + ' lower');
+              if (Math.abs(r.fb) > 0.5) parts.push((r.fb > 0 ? 'Bottom' : 'Top') + ' edge is ' + fmt(Math.abs(r.fb)) + ' lower');
+              side.textContent = parts.join('. ') + '.';
+            }
+          }
+        }
 
+        function onOrientation(e) {
+          if (e.beta == null || e.gamma == null) return; // desktops send empty events
+          const b = Number(e.beta), g = Number(e.gamma);
+          if (!isFinite(b) || !isFinite(g)) return;
+          raw = raw ? { b: raw.b + (b - raw.b) * SMOOTH, g: raw.g + (g - raw.g) * SMOOTH } : { b, g };
+          if (!gotReading) {
+            gotReading = true;
+            if (zeroBtn) zeroBtn.disabled = false;
+            note('Reading the tilt sensor. Lay the phone flat on the surface.');
+          }
+          if (!frame) frame = requestAnimationFrame(render);
+        }
+
+        function start() {
+          if (listening) return;
+          listening = true;
+          window.addEventListener('deviceorientation', onOrientation);
+          if (side) side.textContent = 'Waiting for the tilt sensor...';
+          setTimeout(() => {
+            if (gotReading) return;
+            note('No tilt sensor readings. Open this page on a phone or tablet; most computers have no tilt sensor.', true);
+            if (side) side.textContent = 'No tilt sensor found.';
+            setStatus('No tilt sensor found', true);
+          }, 3000);
+        }
+
+        const DOE = window.DeviceOrientationEvent;
+        if (!DOE) {
+          note('This browser does not let web pages read the tilt sensor.', true);
+          if (side) side.textContent = 'Tilt sensor not available.';
+        } else if (typeof DOE.requestPermission === 'function') {
+          // iPhone and iPad: Safari only shares motion data after a tap on a button.
+          if (enableBtn) enableBtn.hidden = false;
+          note('Tap Allow motion access, then lay the phone flat.');
+          if (side) side.textContent = 'Motion access needed.';
+          enableBtn?.addEventListener('click', () => {
+            DOE.requestPermission().then((state) => {
+              if (state === 'granted') {
+                enableBtn.hidden = true;
+                start();
+              } else {
+                note('Motion access was not allowed. Close this tab, open the page again and tap Allow when asked.', true);
+              }
+            }).catch((err) => {
+              note('Could not ask for motion access (' + ((err && err.message) || err) + '). The page must be opened over https.', true);
+            });
+          });
+        } else {
+          start();
+        }
+
+        zeroBtn?.addEventListener('click', () => {
+          if (!raw) return;
+          zero = { b: raw.b, g: raw.g };
+          if (zeroClear) zeroClear.hidden = false;
+          note('Current tilt set as zero. Clear zero to go back to the sensor readings.');
+          render();
+        });
+        zeroClear?.addEventListener('click', () => {
+          zero = { b: 0, g: 0 };
+          zeroClear.hidden = true;
+          note('Zero cleared.');
+          render();
+        });
+      });
     })();
   </script>
 <script data-inline="js/utils-engine.js">
-window.UtilsEngine = {
-  luhnCheck: function(val) {
-    let sum = 0;
-    let shouldDouble = false;
-    for (let i = val.length - 1; i >= 0; i--) {
-      let digit = parseInt(val.charAt(i));
-      if (shouldDouble) {
-        if ((digit *= 2) > 9) digit -= 9;
-      }
-      sum += digit;
-      shouldDouble = !shouldDouble;
+/*
+ * UtilsEngine: shared logic for the utility pages (pages/tools/utilities/*).
+ * Source file only; `node scripts/build.js --only=<pages>` inlines it into each page.
+ * Pure functions are unit-tested in tests/utils-engine.test.js.
+ */
+(function (window) {
+  "use strict";
+
+  function isNum(n) { return typeof n === "number" && isFinite(n); }
+  function digitsOnly(val) { return String(val == null ? "" : val).replace(/\D/g, ""); }
+
+  /* -------------------------------------------------------------- luhn check */
+
+  // Luhn total: from the right, every second digit is doubled (minus 9 when over 9), then all are added.
+  function luhnSum(val) {
+    var s = digitsOnly(val), sum = 0, dbl = false;
+    for (var i = s.length - 1; i >= 0; i--) {
+      var d = s.charCodeAt(i) - 48;
+      if (dbl) { d *= 2; if (d > 9) d -= 9; }
+      sum += d;
+      dbl = !dbl;
     }
-    return (sum % 10) === 0;
+    return sum;
   }
-};
+
+  // True when the digits pass the Luhn (mod 10) checksum. Spaces, dashes and letters are ignored.
+  function luhnCheck(val) {
+    var s = digitsOnly(val);
+    return s.length >= 2 && luhnSum(s) % 10 === 0;
+  }
+
+  // The digit to append to `partial` so the whole number passes; -1 when there are no digits.
+  function luhnCheckDigit(partial) {
+    var s = digitsOnly(partial);
+    if (!s) return -1;
+    var sum = 0, dbl = true;
+    for (var i = s.length - 1; i >= 0; i--) {
+      var d = s.charCodeAt(i) - 48;
+      if (dbl) { d *= 2; if (d > 9) d -= 9; }
+      sum += d;
+      dbl = !dbl;
+    }
+    return (10 - (sum % 10)) % 10;
+  }
+
+  function between(s, len, lo, hi) { var p = Number(s.slice(0, len)); return s.length >= len && p >= lo && p <= hi; }
+
+  // Card network guessed from the first digits (issuer identification number). First match wins.
+  var NETWORKS = [
+    { name: "American Express", lengths: [15], test: function (s) { return /^3[47]/.test(s); } },
+    { name: "RuPay", lengths: [16], test: function (s) {
+      return between(s, 6, 508500, 508999) || between(s, 6, 606985, 607984) || between(s, 6, 608001, 608500) ||
+        between(s, 6, 652150, 653149) || between(s, 6, 817200, 820199);
+    } },
+    { name: "Visa", lengths: [13, 16, 19], test: function (s) { return /^4/.test(s); } },
+    { name: "Mastercard", lengths: [16], test: function (s) { return between(s, 2, 51, 55) || between(s, 4, 2221, 2720); } },
+    { name: "Mir", lengths: [16, 17, 18, 19], test: function (s) { return between(s, 4, 2200, 2204); } },
+    { name: "Discover", lengths: [16, 17, 18, 19], test: function (s) { return /^(6011|64[4-9]|65)/.test(s); } },
+    { name: "JCB", lengths: [16, 17, 18, 19], test: function (s) { return between(s, 4, 3528, 3589); } },
+    { name: "Diners Club", lengths: [14, 15, 16, 17, 18, 19], test: function (s) { return /^(30[0-5]|309|36|3[89])/.test(s); } },
+    { name: "UnionPay", lengths: [16, 17, 18, 19], test: function (s) { return /^62/.test(s); } },
+    { name: "Maestro", lengths: [12, 13, 14, 15, 16, 17, 18, 19], test: function (s) { return /^(5018|5020|5038|5893|6304|6759|676[1-3])/.test(s); } }
+  ];
+  function cardNetwork(val) {
+    var s = digitsOnly(val);
+    for (var i = 0; i < NETWORKS.length; i++) if (s && NETWORKS[i].test(s)) return NETWORKS[i];
+    return null;
+  }
+  function listLengths(a) { return a.length > 2 ? a.slice(0, -1).join(", ") + " or " + a[a.length - 1] : a.join(" or "); }
+
+  // Plain-English result for the Luhn checker page.
+  function describeNumber(input) {
+    var digits = digitsOnly(input);
+    var out = { digits: digits, length: digits.length, valid: false, network: "", kind: "", checkDigit: -1, summary: "", details: [] };
+    if (!digits) { out.summary = "Type or paste a number to check it."; return out; }
+    if (digits.length < 2) { out.summary = "Too short: enter at least 2 digits."; return out; }
+    out.valid = luhnCheck(digits);
+    out.sum = luhnSum(digits);
+    out.checkDigit = luhnCheckDigit(digits.slice(0, -1));
+    var last = Number(digits.charAt(digits.length - 1));
+    if (/[^\d\s\-]/.test(String(input))) out.details.push("Letters and symbols were ignored; only the digits were checked.");
+    out.summary = out.valid
+      ? "Valid: the number passes the Luhn check."
+      : "Not valid: the number fails the Luhn check.";
+    out.details.push(out.valid
+      ? "The last digit (" + last + ") is the correct check digit for the digits before it."
+      : "If the other digits are right, the last digit should be " + out.checkDigit + ", not " + last + ".");
+    var net = cardNetwork(digits);
+    var lengthNote = net ? net.name + " numbers have " + listLengths(net.lengths) + " digits, and this one has " + digits.length + "." : "";
+    if (net && net.lengths.indexOf(digits.length) !== -1) {
+      out.network = net.name;
+      out.kind = "card";
+      out.details.push("Looks like " + (/^[AEIOU]/.test(net.name) ? "an " : "a ") + net.name + " card number (guessed from the first digits).");
+    } else if (digits.length === 15) {
+      out.kind = "imei";
+      out.details.push("15 digits: this could be an IMEI, the serial number of a mobile phone (dial *#06# to see yours)." +
+        (net ? " It also starts like a " + net.name + " card, but " + lengthNote : ""));
+    } else if (net) {
+      out.network = net.name;
+      out.kind = "card";
+      out.details.push("Starts like " + (/^[AEIOU]/.test(net.name) ? "an " : "a ") + net.name + " card number, but " + lengthNote);
+    } else if (digits.length >= 12 && digits.length <= 19) {
+      out.kind = "card";
+      out.details.push("The length fits a payment card (12 to 19 digits), but the first digits do not match a well-known card network.");
+    }
+    if (out.valid && out.kind === "card") out.details.push("A pass only means the digits have no typing mistake. It does not show that the card exists or can be charged.");
+    return out;
+  }
+
+  /* --------------------------------------------------------- palette extraction */
+
+  function srgbToLinear(c) { c /= 255; return c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); }
+  function labF(t) { return t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116; }
+  // sRGB (0-255) to CIE L*a*b* (D65), where distances match how different colours look.
+  function rgbToLab(r, g, b) {
+    var R = srgbToLinear(r), G = srgbToLinear(g), B = srgbToLinear(b);
+    var x = labF((R * 0.4124564 + G * 0.3575761 + B * 0.1804375) / 0.95047);
+    var y = labF(R * 0.2126729 + G * 0.7151522 + B * 0.0721750);
+    var z = labF((R * 0.0193339 + G * 0.1191920 + B * 0.9503041) / 1.08883);
+    return [116 * y - 16, 500 * (x - y), 200 * (y - z)];
+  }
+  function rgbToHex(r, g, b) {
+    return "#" + [r, g, b].map(function (v) { var h = Math.max(0, Math.min(255, Math.round(v))).toString(16); return h.length < 2 ? "0" + h : h; }).join("");
+  }
+  // Black or white text, whichever reads better on the colour.
+  function textColorFor(r, g, b) {
+    var L = 0.2126 * srgbToLinear(r) + 0.7152 * srgbToLinear(g) + 0.0722 * srgbToLinear(b);
+    return L > 0.179 ? "#000000" : "#ffffff";
+  }
+  function seededRandom(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function dist2(a, b) { var d0 = a[0] - b[0], d1 = a[1] - b[1], d2 = a[2] - b[2]; return d0 * d0 + d1 * d1 + d2 * d2; }
+
+  // Dominant colours of RGBA pixel data (every pixel of a 2D grid, e.g. a scaled-down canvas).
+  // Pixels are binned (5 bits per channel, keeping each bin's true average), then grouped with
+  // weighted k-means++ in Lab space. Returns up to k colours sorted by how much of the image they cover.
+  function extractPalette(data, k, opts) {
+    opts = opts || {};
+    k = Math.max(1, Math.min(32, Math.floor(k) || 6));
+    var minAlpha = isNum(opts.minAlpha) ? opts.minAlpha : 125;
+    var count = new Uint32Array(32768), sr = new Float64Array(32768), sg = new Float64Array(32768), sb = new Float64Array(32768);
+    var total = 0, i, j;
+    for (i = 0; i + 3 < data.length; i += 4) {
+      if (data[i + 3] < minAlpha) continue;
+      var r = data[i], g = data[i + 1], b = data[i + 2], key = ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3);
+      count[key]++; sr[key] += r; sg[key] += g; sb[key] += b; total++;
+    }
+    if (!total) return [];
+    var pts = [];
+    for (i = 0; i < 32768; i++) {
+      if (!count[i]) continue;
+      var c = count[i], pr = sr[i] / c, pg = sg[i] / c, pb = sb[i] / c;
+      pts.push({ w: c, rgb: [pr, pg, pb], lab: rgbToLab(pr, pg, pb), d: Infinity, cl: -1 });
+    }
+    // k-means++ seeding (deterministic): heaviest bin first, then far-away bins weighted by pixel count.
+    var rnd = seededRandom(opts.seed == null ? 12345 : opts.seed);
+    var centers = [], heaviest = pts[0];
+    for (i = 1; i < pts.length; i++) if (pts[i].w > heaviest.w) heaviest = pts[i];
+    centers.push(heaviest.lab.slice());
+    while (centers.length < Math.min(k, pts.length)) {
+      var sum = 0, newest = centers[centers.length - 1];
+      for (i = 0; i < pts.length; i++) {
+        var dd = dist2(pts[i].lab, newest);
+        if (dd < pts[i].d) pts[i].d = dd;
+        sum += pts[i].w * pts[i].d;
+      }
+      if (sum <= 1e-9) break; // fewer distinct colours than requested
+      var target = rnd() * sum, acc = 0, pick = pts[pts.length - 1];
+      for (i = 0; i < pts.length; i++) { acc += pts[i].w * pts[i].d; if (acc >= target && pts[i].d > 0) { pick = pts[i]; break; } }
+      centers.push(pick.lab.slice());
+    }
+    // Lloyd iterations
+    var K = centers.length, maxIter = opts.maxIterations || 30;
+    for (var iter = 0; iter < maxIter; iter++) {
+      var changed = false, acc3 = [];
+      for (j = 0; j < K; j++) acc3.push([0, 0, 0, 0]);
+      for (i = 0; i < pts.length; i++) {
+        var best = 0, bestD = Infinity;
+        for (j = 0; j < K; j++) { var dj = dist2(pts[i].lab, centers[j]); if (dj < bestD) { bestD = dj; best = j; } }
+        if (pts[i].cl !== best) { pts[i].cl = best; changed = true; }
+        pts[i].d = bestD;
+        var a3 = acc3[best], w = pts[i].w;
+        a3[0] += pts[i].lab[0] * w; a3[1] += pts[i].lab[1] * w; a3[2] += pts[i].lab[2] * w; a3[3] += w;
+      }
+      for (j = 0; j < K; j++) {
+        if (acc3[j][3] > 0) { centers[j] = [acc3[j][0] / acc3[j][3], acc3[j][1] / acc3[j][3], acc3[j][2] / acc3[j][3]]; continue; }
+        // empty cluster: restart it on the point that is worst served
+        var worst = null;
+        for (i = 0; i < pts.length; i++) if (!worst || pts[i].w * pts[i].d > worst.w * worst.d) worst = pts[i];
+        if (worst && worst.d > 0) { centers[j] = worst.lab.slice(); worst.d = 0; changed = true; }
+      }
+      if (!changed) break;
+    }
+    // Final colours: the pixel-weighted average RGB of each cluster.
+    var groups = [];
+    for (j = 0; j < K; j++) groups.push({ w: 0, r: 0, g: 0, b: 0 });
+    for (i = 0; i < pts.length; i++) {
+      var gr = groups[pts[i].cl < 0 ? 0 : pts[i].cl];
+      gr.w += pts[i].w; gr.r += pts[i].rgb[0] * pts[i].w; gr.g += pts[i].rgb[1] * pts[i].w; gr.b += pts[i].rgb[2] * pts[i].w;
+    }
+    var out = [];
+    groups.forEach(function (gp) {
+      if (!gp.w) return;
+      var R = Math.round(gp.r / gp.w), G = Math.round(gp.g / gp.w), B = Math.round(gp.b / gp.w);
+      out.push({ r: R, g: G, b: B, hex: rgbToHex(R, G, B), count: gp.w, share: gp.w / total });
+    });
+    out.sort(function (a, b) { return b.count - a.count; });
+    return out;
+  }
+
+  /* ---------------------------------------------------------------- bubble level */
+
+  // Device orientation (beta, gamma in degrees) to a spirit-level reading on screen.
+  // The bubble floats to the HIGHER side, like a real level. screenAngle is screen.orientation.angle
+  // (0, 90, 180, 270): the page rotates with the phone, so the tilt is turned into screen directions.
+  // Returns lr (> 0: right side lower), fb (> 0: top edge higher), and dx, dy: the bubble offset as a
+  // fraction of the vial radius in CSS directions (x right, y down), clamped to the vial.
+  function levelReading(beta, gamma, screenAngle, opts) {
+    if (!isNum(beta) || !isNum(gamma)) return null;
+    opts = opts || {};
+    var range = opts.range > 0 ? opts.range : 10;
+    var tol = isNum(opts.tolerance) ? opts.tolerance : 0.5;
+    var th = (isNum(screenAngle) ? screenAngle : 0) * Math.PI / 180;
+    var ux = -gamma, uy = beta; // uphill direction in device axes (x to the right edge, y to the top edge)
+    var sx = ux * Math.cos(th) - uy * Math.sin(th);
+    var sy = ux * Math.sin(th) + uy * Math.cos(th);
+    var dx = sx / range, dy = -sy / range, len = Math.sqrt(dx * dx + dy * dy);
+    if (len > 1) { dx /= len; dy /= len; }
+    var lr = -sx, fb = sy;
+    return {
+      lr: lr === 0 ? 0 : lr, fb: fb === 0 ? 0 : fb, dx: dx === 0 ? 0 : dx, dy: dy === 0 ? 0 : dy,
+      level: Math.abs(lr) <= tol && Math.abs(fb) <= tol,
+      flat: Math.abs(beta) <= 45 && Math.abs(gamma) <= 45
+    };
+  }
+
+  window.UtilsEngine = {
+    luhnCheck: luhnCheck,
+    luhnSum: luhnSum,
+    luhnCheckDigit: luhnCheckDigit,
+    cardNetwork: cardNetwork,
+    describeNumber: describeNumber,
+    rgbToLab: rgbToLab,
+    rgbToHex: rgbToHex,
+    textColorFor: textColorFor,
+    extractPalette: extractPalette,
+    levelReading: levelReading
+  };
+})(window);
 </script>
 <script data-inline="js/app.js">
 /* =========================================================================

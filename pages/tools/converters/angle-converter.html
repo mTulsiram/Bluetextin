@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Convert angles between degrees, radians and gradians as you type, with turns, arc minutes and arc seconds shown alongside. Runs in your browser.">
+  <meta name="description" content="Convert degrees to radians and gradians, or back, with turns, arc minutes and arc seconds too. Type in any box and the rest update. Free, runs in your browser.">
   <meta name="robots" content="index,follow">
-  <title>Angle Converter | BlueTEXT.in</title>
+  <title>Angle Converter – Degrees to Radians &amp; Gradians | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/converters/angle-converter">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Angle Converter">
-  <meta property="og:description" content="Convert angles between degrees, radians and gradians as you type, with turns, arc minutes and arc seconds shown alongside. Runs in your browser.">
+  <meta property="og:title" content="Angle Converter – Degrees to Radians &amp; Gradians">
+  <meta property="og:description" content="Convert degrees to radians and gradians, or back, with turns, arc minutes and arc seconds too. Type in any box and the rest update. Free, runs in your browser.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/converters/angle-converter">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Angle Converter">
-  <meta name="twitter:description" content="Convert angles between degrees, radians and gradians as you type, with turns, arc minutes and arc seconds shown alongside. Runs in your browser.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Angle Converter","description":"Convert angles between degrees, radians and gradians as you type, with turns, arc minutes and arc seconds shown alongside. Runs in your browser.","url":"https://www.bluetext.in/pages/tools/converters/angle-converter","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="Angle Converter – Degrees to Radians &amp; Gradians">
+  <meta name="twitter:description" content="Convert degrees to radians and gradians, or back, with turns, arc minutes and arc seconds too. Type in any box and the rest update. Free, runs in your browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Angle Converter","description":"Convert degrees to radians and gradians, or back, with turns, arc minutes and arc seconds too. Type in any box and the rest update. Free, runs in your browser.","url":"https://www.bluetext.in/pages/tools/converters/angle-converter","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I convert degrees to radians?","acceptedAnswer":{"@type":"Answer","text":"Multiply the degrees by π and divide by 180. For example, 90° × π ÷ 180 is about 1.5708 radians. Type 90 in the Degrees box and the tool does the math for you."}},{"@type":"Question","name":"How do I convert radians to degrees?","acceptedAnswer":{"@type":"Answer","text":"Multiply the radians by 180 and divide by π. One radian is about 57.2958 degrees, and π radians is exactly 180 degrees."}},{"@type":"Question","name":"What is a gradian?","acceptedAnswer":{"@type":"Answer","text":"A gradian (also called a gon or grad) is 1/400 of a full turn, so a right angle is 100 gradians. To turn degrees into gradians, multiply by 10/9."}},{"@type":"Question","name":"How many arc minutes and arc seconds are in a degree?","acceptedAnswer":{"@type":"Answer","text":"One degree has 60 arc minutes, and one arc minute has 60 arc seconds. So one degree equals 3,600 arc seconds."}},{"@type":"Question","name":"How precise are the results?","acceptedAnswer":{"@type":"Answer","text":"Results are rounded to 7 significant digits, which is plenty for school work, maps and most engineering jobs. All the math runs in your browser."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
   .ide-container { display:flex;flex-direction:column;gap:1.5rem;background:#1e1e1e;color:#d4d4d4;border-radius:12px;padding:1.5rem;font-family:'Fira Code',monospace,Consolas,Courier;border:1px solid #333;box-shadow:0 10px 30px rgba(0,0,0,.3); }
@@ -1746,6 +1754,9 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .ide-status { font-size:.8rem;color:#98c379; }
   .ide-error { color:#e06c75; }
   .drop-zone { border:2px dashed #4b4e52;border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:#1e1e1e;transition:border-color .2s; }
+  .ide-lead { margin:0; font-size:.9rem; line-height:1.6; color:#abb2bf; }
+  .ide-input { min-height:44px; }
+  .bt-faq summary { min-height:44px; display:flex; align-items:center; cursor:pointer; }
 </style>
 </head>
 <body>
@@ -1862,7 +1873,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1980,6 +1991,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         <h1 class="ide-title">Angle Converter</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
+      <p class="ide-lead">Convert angles between degrees, radians and gradians. Type a value in any box and the other units, including turns, arc minutes and arc seconds, update straight away.</p>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Angle Input</div>
@@ -2000,6 +2012,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       <input id="angle-arcsec" type="number" class="ide-input">
     </div></div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>How do I convert degrees to radians?</summary><p>Multiply the degrees by π and divide by 180. For example, 90° × π ÷ 180 is about 1.5708 radians. Type 90 in the Degrees box and the tool does the math for you.</p></details>
+      <details><summary>How do I convert radians to degrees?</summary><p>Multiply the radians by 180 and divide by π. One radian is about 57.2958 degrees, and π radians is exactly 180 degrees.</p></details>
+      <details><summary>What is a gradian?</summary><p>A gradian (also called a gon or grad) is 1/400 of a full turn, so a right angle is 100 gradians. To turn degrees into gradians, multiply by 10/9.</p></details>
+      <details><summary>How many arc minutes and arc seconds are in a degree?</summary><p>One degree has 60 arc minutes, and one arc minute has 60 arc seconds. So one degree equals 3,600 arc seconds.</p></details>
+      <details><summary>How precise are the results?</summary><p>Results are rounded to 7 significant digits, which is plenty for school work, maps and most engineering jobs. All the math runs in your browser.</p></details>
+    </section>
   </main>
   <div id="footer-component"><!-- FOOTER_START -->
 <!-- =========================================================================

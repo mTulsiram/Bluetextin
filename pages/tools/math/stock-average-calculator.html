@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Average down or up your shares: enter each purchase quantity and buy price to get average cost, total shares, investment and profit or loss.">
+  <meta name="description" content="Find your average share price after buying a stock more than once. Enter each quantity and buy price for average cost, investment and profit or loss. Free.">
   <meta name="robots" content="index,follow">
-  <title>Stock Average Calculator | BlueTEXT.in</title>
+  <title>Stock Average Calculator – Average Share Price | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/math/stock-average-calculator">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Stock Average Calculator">
-  <meta property="og:description" content="Average down or up your shares: enter each purchase quantity and buy price to get average cost, total shares, investment and profit or loss.">
+  <meta property="og:title" content="Stock Average Calculator – Average Share Price">
+  <meta property="og:description" content="Find your average share price after buying a stock more than once. Enter each quantity and buy price for average cost, investment and profit or loss. Free.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/math/stock-average-calculator">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Stock Average Calculator">
-  <meta name="twitter:description" content="Average down or up your shares: enter each purchase quantity and buy price to get average cost, total shares, investment and profit or loss.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Stock Average Calculator","description":"Average down or up your shares: enter each purchase quantity and buy price to get average cost, total shares, investment and profit or loss.","url":"https://www.bluetext.in/pages/tools/math/stock-average-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="Stock Average Calculator – Average Share Price">
+  <meta name="twitter:description" content="Find your average share price after buying a stock more than once. Enter each quantity and buy price for average cost, investment and profit or loss. Free.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Stock Average Calculator","description":"Find your average share price after buying a stock more than once. Enter each quantity and buy price for average cost, investment and profit or loss. Free.","url":"https://www.bluetext.in/pages/tools/math/stock-average-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How is the average stock price calculated?","acceptedAnswer":{"@type":"Answer","text":"Average price = total amount invested ÷ total shares. For example, 10 shares at ₹100 and 10 more at ₹80 cost ₹1,800 for 20 shares, so the average is ₹90."}},{"@type":"Question","name":"What does averaging down mean?","acceptedAnswer":{"@type":"Answer","text":"Averaging down is buying more shares after the price falls, which lowers your average cost. Averaging up is buying more after a rise. Add each buy as a new row to see the effect."}},{"@type":"Question","name":"How is profit or loss worked out?","acceptedAnswer":{"@type":"Answer","text":"Enter the current market price. Profit or loss = (current price − average price) × total shares, and the percentage is based on your average price."}},{"@type":"Question","name":"Does it include brokerage, taxes or charges?","acceptedAnswer":{"@type":"Answer","text":"No. Only the quantity and buy price are used. Brokerage, STT, GST and other charges are not added, so your real cost may be higher."}},{"@type":"Question","name":"Is my portfolio data saved?","acceptedAnswer":{"@type":"Answer","text":"No. Everything is calculated in your browser, and nothing is uploaded or stored. The rows clear when you reload the page."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
   .ide-container { display:flex;flex-direction:column;gap:1.5rem;background:#1e1e1e;color:#d4d4d4;border-radius:12px;padding:1.5rem;font-family:'Fira Code',monospace,Consolas,Courier;border:1px solid #333;box-shadow:0 10px 30px rgba(0,0,0,.3); }
@@ -1746,6 +1754,16 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .ide-status { font-size:.8rem;color:#98c379; }
   .ide-error { color:#e06c75; }
   .drop-zone { border:2px dashed #4b4e52;border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:#1e1e1e;transition:border-color .2s; }
+  .ide-lead { margin:-1rem 0 0;color:#abb2bf;font-size:.95rem;line-height:1.6; }
+  .ide-body > * { min-width:0; }
+  select.ide-input { max-width:100%; }
+  .ide-btn, .ide-input { min-height:44px; }
+  .money-hint { color:#abb2bf;font-size:.78rem;margin-top:-.6rem; }
+  .fin-big { font-size:1.5rem;font-weight:bold;color:#61afef;word-break:break-word; }
+  .fin-row { display:flex;justify-content:space-between;gap:1rem;padding:.3rem 0;border-bottom:1px solid #333; }
+  .fin-row span:first-child { color:#abb2bf; }
+  .fin-row span:last-child { text-align:right;word-break:break-word; }
+  .fin-muted { color:#abb2bf;font-size:.85rem; }
 </style>
 </head>
 <body>
@@ -1862,7 +1880,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1980,25 +1998,47 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         <h1 class="ide-title">Stock Average Calculator</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
+      <p class="ide-lead">Add each purchase with its quantity and buy price, and the stock average calculator works out your average cost per share, total shares and total investment. Enter the current market price to see your profit or loss.</p>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Stock Purchase History</div>
+      <label for="money-currency">Currency</label>
+      <select id="money-currency" class="ide-input" aria-describedby="money-hint">
+        <option value="INR" selected>₹ Indian rupee (INR)</option>
+        <option value="USD">$ US dollar (USD)</option>
+        <option value="EUR">€ Euro (EUR)</option>
+        <option value="GBP">£ British pound (GBP)</option>
+        <option value="AED">AED UAE dirham</option>
+        <option value="AUD">A$ Australian dollar (AUD)</option>
+        <option value="CAD">CA$ Canadian dollar (CAD)</option>
+        <option value="SGD">SGD Singapore dollar</option>
+        <option value="JPY">¥ Japanese yen (JPY)</option>
+      </select>
+      <small id="money-hint" class="money-hint">Changes the symbol only. Amounts are not converted.</small>
       <div id="stock-rows">
         <div class="stock-row d-flex gap-2 mb-1">
           <input aria-label="Quantity (shares)" class="ide-input stock-qty" type="number" placeholder="Qty (shares)" min="1" style="flex:1">
-          <input aria-label="Buy price (₹)" class="ide-input stock-price" type="number" placeholder="Buy Price (₹)" step="0.01" style="flex:1">
+          <input aria-label="Buy price per share" class="ide-input stock-price" type="number" placeholder="Buy Price (₹)" data-money-placeholder="Buy Price ({sym})" step="0.01" style="flex:1">
         </div>
       </div>
       <button id="stock-add" class="ide-btn mt-2">+ Add Purchase</button>
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">Average Cost & P&L</div>
-      <div id="stock-output" aria-live="polite" style="padding: 1rem; background: var(--surface-subtle); border-radius: 6px; min-height: 180px;"></div>
-      <label for="stock-current" class="mt-2">Current Market Price (₹)</label>
+      <div id="stock-output" aria-live="polite" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 180px;"></div>
+      <label for="stock-current" class="mt-2">Current Market Price (<span class="money-sym">₹</span>)</label>
       <input id="stock-current" type="number" class="ide-input" placeholder="Current price">
       <button id="stock-calc" class="ide-btn ide-btn-primary mt-2">Calculate</button>
     </div></div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>How is the average stock price calculated?</summary><p>Average price = total amount invested ÷ total shares. For example, 10 shares at ₹100 and 10 more at ₹80 cost ₹1,800 for 20 shares, so the average is ₹90.</p></details>
+      <details><summary>What does averaging down mean?</summary><p>Averaging down is buying more shares after the price falls, which lowers your average cost. Averaging up is buying more after a rise. Add each buy as a new row to see the effect.</p></details>
+      <details><summary>How is profit or loss worked out?</summary><p>Enter the current market price. Profit or loss = (current price − average price) × total shares, and the percentage is based on your average price.</p></details>
+      <details><summary>Does it include brokerage, taxes or charges?</summary><p>No. Only the quantity and buy price are used. Brokerage, STT, GST and other charges are not added, so your real cost may be higher.</p></details>
+      <details><summary>Is my portfolio data saved?</summary><p>No. Everything is calculated in your browser, and nothing is uploaded or stored. The rows clear when you reload the page.</p></details>
+    </section>
   </main>
   <div id="footer-component"><!-- FOOTER_START -->
 <!-- =========================================================================
@@ -2054,43 +2094,95 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   (function(){
     "use strict";
     function setStatus(text, isError) {
-      const el = document.getElementById('global-status');
+      var el = document.getElementById('global-status');
       if (el) { el.textContent = text; el.className = isError ? 'ide-status ide-error' : 'ide-status'; }
     }
-    
-    document.getElementById('stock-add').addEventListener('click', () => {
-      const row = document.createElement('div');
+    // Currency selector: changes only the symbol and digit grouping, never the amounts.
+    var moneySel = document.getElementById('money-currency');
+    var MONEY_CODES = ['INR', 'USD', 'EUR', 'GBP', 'AED', 'AUD', 'CAD', 'SGD', 'JPY'];
+    function moneyCode() { return moneySel && MONEY_CODES.indexOf(moneySel.value) >= 0 ? moneySel.value : 'INR'; }
+    function moneyFormat(code, dec) {
+      return new Intl.NumberFormat(code === 'INR' ? 'en-IN' : 'en-US', { style: 'currency', currency: code, minimumFractionDigits: dec, maximumFractionDigits: dec });
+    }
+    function money(x, dec) {
+      var c = moneyCode(), d = c === 'JPY' ? 0 : (dec || 0);
+      try { return moneyFormat(c, d).format(x); } catch (e) { return c + ' ' + Number(x).toFixed(d); }
+    }
+    function moneySymbol() {
+      try {
+        var part = moneyFormat(moneyCode(), 0).formatToParts(1).filter(function (q) { return q.type === 'currency'; })[0];
+        return part ? part.value : moneyCode();
+      } catch (e) { return moneyCode(); }
+    }
+    function initMoney(onChange) {
+      if (!moneySel) return;
+      try { var saved = localStorage.getItem('bt-money-currency'); if (saved && MONEY_CODES.indexOf(saved) >= 0) moneySel.value = saved; } catch (e) { /* storage blocked */ }
+      var sync = function () {
+        var s = moneySymbol();
+        document.querySelectorAll('.money-sym').forEach(function (el) { el.textContent = s; });
+        document.querySelectorAll('[data-money-placeholder]').forEach(function (el) { el.placeholder = el.getAttribute('data-money-placeholder').replace('{sym}', s); });
+      };
+      moneySel.addEventListener('change', function () {
+        try { localStorage.setItem('bt-money-currency', moneySel.value); } catch (e) { /* storage blocked */ }
+        sync();
+        if (onChange) onChange();
+      });
+      sync();
+    }
+
+    var out = document.getElementById('stock-output');
+    var lastOk = false;
+    if (!out) return;
+    document.getElementById('stock-add').addEventListener('click', function () {
+      var row = document.createElement('div');
       row.className = 'stock-row d-flex gap-2 mb-1';
-      row.innerHTML = '<input aria-label="Quantity (shares)" class="ide-input stock-qty" type="number" placeholder="Qty (shares)" min="1" style="flex:1"><input aria-label="Buy price (₹)" class="ide-input stock-price" type="number" placeholder="Buy Price (₹)" step="0.01" style="flex:1">';
+      row.innerHTML = '<input aria-label="Quantity (shares)" class="ide-input stock-qty" type="number" placeholder="Qty (shares)" min="1" style="flex:1"><input aria-label="Buy price per share" class="ide-input stock-price" type="number" data-money-placeholder="Buy Price ({sym})" step="0.01" style="flex:1">';
+      row.querySelector('.stock-price').placeholder = 'Buy Price (' + moneySymbol() + ')';
       document.getElementById('stock-rows').appendChild(row);
+      row.querySelector('.stock-qty').focus();
     });
-    document.getElementById('stock-calc').addEventListener('click', () => {
-      const qtys = document.querySelectorAll('.stock-qty');
-      const prices = document.querySelectorAll('.stock-price');
-      let totalQty = 0, totalCost = 0;
-      qtys.forEach((q, i) => {
-        const qty = parseFloat(q.value) || 0;
-        const price = parseFloat(prices[i].value) || 0;
+    function calc() {
+      var qtys = document.querySelectorAll('.stock-qty');
+      var prices = document.querySelectorAll('.stock-price');
+      var totalQty = 0, totalCost = 0, bad = '';
+      qtys.forEach(function (q, i) {
+        var qty = parseFloat(q.value) || 0;
+        var price = parseFloat(prices[i] && prices[i].value) || 0;
+        if (qty < 0 || price < 0) bad = 'Quantity and price cannot be negative.';
+        else if (qty > 0 && !(price > 0) && !bad) bad = 'Enter a buy price for every purchase that has a quantity.';
         totalQty += qty;
         totalCost += qty * price;
       });
-      if (!totalQty) {
-        document.getElementById('stock-output').innerHTML = '<div style="color: var(--muted);">Please enter at least one purchase with quantity and price.</div>';
-        setStatus('Enter purchase data first', true);
+      var curIn = parseFloat(document.getElementById('stock-current').value);
+      if (!bad && curIn < 0) bad = 'Current market price cannot be negative.';
+      if (bad) {
+        out.innerHTML = '<div class="fin-muted">' + bad + '</div>';
+        setStatus(bad, true);
+        lastOk = false;
         return;
       }
-      const avg = totalCost / totalQty;
-      const current = parseFloat(document.getElementById('stock-current').value) || 0;
-      const pnl = (current - avg) * totalQty;
-      const pnlPct = avg > 0 ? ((current - avg) / avg * 100) : 0;
-      const col = pnl >= 0 ? '#98c379' : '#e06c75';
-      document.getElementById('stock-output').innerHTML =
-        '<div style="font-size:1.3rem;font-weight:bold;color:#61afef">Avg. Cost: ₹' + avg.toFixed(2) + '</div>' +
-        '<div style="padding:2px 0;border-bottom:1px solid #333;display:flex;justify-content:space-between;margin-top:0.5rem"><span>Total Shares</span><span>' + totalQty + '</span></div>' +
-        '<div style="padding:2px 0;border-bottom:1px solid #333;display:flex;justify-content:space-between"><span>Total Investment</span><span>₹' + totalCost.toFixed(2) + '</span></div>' +
-        (current ? '<div style="font-size:1.2rem;color:' + col + ';margin-top:0.5rem">P&L: ' + (pnl>=0?'+':'') + '₹' + pnl.toFixed(2) + ' (' + pnlPct.toFixed(2) + '%)</div>' : '');
-      setStatus('Avg: ₹' + avg.toFixed(2) + ' | P&L: ₹' + pnl.toFixed(2));
-    });
+      if (!totalQty) {
+        out.innerHTML = '<div class="fin-muted">Please enter at least one purchase with quantity and price.</div>';
+        setStatus('Enter purchase data first', true);
+        lastOk = false;
+        return;
+      }
+      var avg = totalCost / totalQty;
+      var current = parseFloat(document.getElementById('stock-current').value) || 0;
+      var pnl = (current - avg) * totalQty;
+      var pnlPct = avg > 0 ? ((current - avg) / avg * 100) : 0;
+      var col = pnl >= 0 ? '#98c379' : '#e06c75';
+      out.innerHTML =
+        '<div style="font-size:1.3rem;font-weight:bold;color:#61afef">Avg. Cost: ' + money(avg, 2) + '</div>' +
+        '<div class="fin-row" style="margin-top:0.5rem"><span>Total Shares</span><span>' + totalQty + '</span></div>' +
+        '<div class="fin-row"><span>Total Investment</span><span>' + money(totalCost, 2) + '</span></div>' +
+        (current ? '<div style="font-size:1.2rem;color:' + col + ';margin-top:0.5rem">P&amp;L: ' + (pnl >= 0 ? '+' : '') + money(pnl, 2) + ' (' + pnlPct.toFixed(2) + '%)</div>' +
+          '<div class="fin-row"><span>Current value</span><span>' + money(current * totalQty, 2) + '</span></div>' : '');
+      setStatus('Avg: ' + money(avg, 2) + (current ? ' | P&L: ' + money(pnl, 2) : ''));
+      lastOk = true;
+    }
+    document.getElementById('stock-calc').addEventListener('click', calc);
+    initMoney(function () { if (lastOk) calc(); });
   })();
   </script>
 <script data-inline="js/app.js">

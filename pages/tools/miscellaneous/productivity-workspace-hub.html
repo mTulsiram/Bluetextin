@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Write Markdown notes and code snippets in a browser-based developer notebook and see a rendered preview beside the editor as you type each line.">
+  <meta name="description" content="Write notes online in a simple notepad that saves as you type and keeps your line breaks. Copy your notes or download them as a .txt file. Free, no sign-up.">
   <meta name="robots" content="index,follow">
-  <title>Integrated Productivity Workspace | BlueTEXT.in</title>
+  <title>Online Notepad – Notes That Save in Your Browser | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/miscellaneous/productivity-workspace-hub">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Integrated Productivity Workspace">
-  <meta property="og:description" content="Write Markdown notes and code snippets in a browser-based developer notebook and see a rendered preview beside the editor as you type each line.">
+  <meta property="og:title" content="Online Notepad – Notes That Save in Your Browser">
+  <meta property="og:description" content="Write notes online in a simple notepad that saves as you type and keeps your line breaks. Copy your notes or download them as a .txt file. Free, no sign-up.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/miscellaneous/productivity-workspace-hub">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Integrated Productivity Workspace">
-  <meta name="twitter:description" content="Write Markdown notes and code snippets in a browser-based developer notebook and see a rendered preview beside the editor as you type each line.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Integrated Productivity Workspace","description":"Write Markdown notes and code snippets in a browser-based developer notebook and see a rendered preview beside the editor as you type each line.","url":"https://www.bluetext.in/pages/tools/miscellaneous/productivity-workspace-hub","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="Online Notepad – Notes That Save in Your Browser">
+  <meta name="twitter:description" content="Write notes online in a simple notepad that saves as you type and keeps your line breaks. Copy your notes or download them as a .txt file. Free, no sign-up.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Online Notepad","description":"Write notes online in a simple notepad that saves as you type and keeps your line breaks. Copy your notes or download them as a .txt file. Free, no sign-up.","url":"https://www.bluetext.in/pages/tools/miscellaneous/productivity-workspace-hub","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Where are my notes saved?","acceptedAnswer":{"@type":"Answer","text":"In your browser's local storage on this device, a moment after you type. They are not uploaded to a server, so they will not appear on your other devices."}},{"@type":"Question","name":"Can I lose my notes?","acceptedAnswer":{"@type":"Answer","text":"Yes, if you clear your browser or site data. In a private or incognito window, notes are deleted when you close it. Press Download.txt to keep a copy of anything important."}},{"@type":"Question","name":"How do I save my notes as a file?","acceptedAnswer":{"@type":"Answer","text":"Press Download.txt. Your browser saves a plain text file named with today's date, which opens in any text editor, Word or Google Docs."}},{"@type":"Question","name":"Does the preview format Markdown?","acceptedAnswer":{"@type":"Answer","text":"No. The preview shows your text exactly as typed, with line breaks and spaces kept, so symbols like # and * are not turned into headings or bold text."}},{"@type":"Question","name":"Can I keep more than one note?","acceptedAnswer":{"@type":"Answer","text":"No. There is one note per browser. To start a new note, download the current one and press Clear. If you clear by mistake, press Undo clear."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
     
@@ -1838,7 +1846,16 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     color: #e06c75;
   }
 
-  </style>
+  /* Lead paragraph under the tool title: readable on the dark card in both themes. */
+  .ide-lead { margin: -1rem 0 0; color: #abb2bf; font-family: var(--font, system-ui, sans-serif); font-size: .95rem; line-height: 1.6; }
+  /* page-tools-v2 */
+  .ide-btn { min-height: 44px; }
+  #prod-output { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; max-height: 60vh; overflow-y: auto; font-family: inherit; line-height: 1.5; }
+  #prod-output:empty::before { content: "Your notes appear here."; color: #9da5b4; }
+  .notes-stats { text-transform: none; letter-spacing: 0; font-size: .78rem; color: #9da5b4; }
+  @media (max-width: 480px) { .ide-container { padding: 1rem; } }
+  #prod-undo[hidden] { display: none; }
+</style>
 </head>
 <body>
   <div id="header-component"><!-- HEADER_START -->
@@ -1954,7 +1971,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -2070,23 +2087,38 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <h1 class="ide-title">Integrated Productivity Workspace</h1>
-        <div class="ide-status" id="global-status" role="status" aria-live="polite">Interactive Sandbox Online</div>
+        <h1 class="ide-title">Online Notepad</h1>
+        <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
+      <p class="ide-lead">Type notes, lists or code snippets in this online notepad. Everything is saved automatically in your browser as you type, so it is still here when you come back on the same device. Copy your notes or download them as a .txt file at any time.</p>
       
       <div class="ide-body">
         
   <div class="ide-panel">
-    <div class="ide-panel-title">Developer Snippet Notebook</div>
-    <textarea id="prod-input" aria-label="Markdown notebook input" class="ide-input" rows="12" placeholder="Write markdown snippets here..."></textarea>
+    <div class="ide-panel-title">Your notes <span id="prod-stats" class="notes-stats" aria-live="off"></span></div>
+    <textarea id="prod-input" aria-label="Notepad text" class="ide-input" rows="14" placeholder="Type your notes here..." spellcheck="true"></textarea>
+    <div class="ide-control-group">
+      <button id="prod-copy" type="button" class="ide-btn">Copy all</button>
+      <button id="prod-download" type="button" class="ide-btn ide-btn-primary">Download .txt</button>
+      <button id="prod-clear" type="button" class="ide-btn">Clear</button>
+      <button id="prod-undo" type="button" class="ide-btn" hidden>Undo clear</button>
+    </div>
   </div>
   <div class="ide-panel">
-    <div class="ide-panel-title">Notebook Preview</div>
-    <div id="prod-output" aria-live="polite" class="border rounded p-3 bg-dark" style="min-height: 200px; font-size: 0.9rem;"></div>
+    <div class="ide-panel-title">Preview</div>
+    <div id="prod-output" aria-live="off" class="border rounded p-3 bg-dark" style="min-height: 200px; font-size: 0.9rem;"></div>
   </div>
 
       </div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>Where are my notes saved?</summary><p>In your browser's local storage on this device, a moment after you type. They are not uploaded to a server, so they will not appear on your other devices.</p></details>
+      <details><summary>Can I lose my notes?</summary><p>Yes, if you clear your browser or site data. In a private or incognito window, notes are deleted when you close it. Press Download .txt to keep a copy of anything important.</p></details>
+      <details><summary>How do I save my notes as a file?</summary><p>Press Download .txt. Your browser saves a plain text file named with today's date, which opens in any text editor, Word or Google Docs.</p></details>
+      <details><summary>Does the preview format Markdown?</summary><p>No. The preview shows your text exactly as typed, with line breaks and spaces kept, so symbols like # and * are not turned into headings or bold text.</p></details>
+      <details><summary>Can I keep more than one note?</summary><p>No. There is one note per browser. To start a new note, download the current one and press Clear. If you clear by mistake, press Undo clear.</p></details>
+    </section>
   </main>
 
   <div id="footer-component"><!-- FOOTER_START -->
@@ -2152,43 +2184,137 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         }
       }
 
-      function setupCopy(btnId, outputId) {
-        document.getElementById(btnId)?.addEventListener('click', () => {
-          const out = document.getElementById(outputId);
-          if (out) {
-            navigator.clipboard.writeText(out.value || out.textContent);
-            setStatus('Copied to clipboard! ✓');
-          }
-        });
-      }
-
-      
   const input = document.getElementById('prod-input');
   const output = document.getElementById('prod-output');
+  if (!input || !output) return;
+  const stats = document.getElementById('prod-stats');
+  const copyBtn = document.getElementById('prod-copy');
+  const downloadBtn = document.getElementById('prod-download');
+  const clearBtn = document.getElementById('prod-clear');
+  const undoBtn = document.getElementById('prod-undo');
+  const KEY = 'prod-snippet';
+  let saveTimer = null;
+  let cleared = null;
+
+  function store(val) {
+    try { localStorage.setItem(KEY, val); setStatus('Saved in this browser.'); }
+    catch (e) { setStatus('Could not save: your browser storage is full or blocked. Download a copy.', true); }
+  }
+  function render() {
+    const val = input.value;
+    output.textContent = val; // white-space: pre-wrap keeps line breaks and spaces
+    if (stats) {
+      const words = (val.match(/\S+/g) || []).length;
+      const lines = val ? val.split('\n').length : 0;
+      stats.textContent = words.toLocaleString('en-US') + (words === 1 ? ' word · ' : ' words · ') + val.length.toLocaleString('en-US') + ' characters · ' + lines + (lines === 1 ? ' line' : ' lines');
+    }
+  }
 
   input.addEventListener('input', () => {
-    const val = input.value;
-    output.textContent = val;
-    localStorage.setItem('prod-snippet', val);
-    setStatus('Snippet saved.');
+    render();
+    setStatus('Saving...');
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => { saveTimer = null; store(input.value); }, 300);
+    if (undoBtn && input.value) { undoBtn.hidden = true; cleared = null; }
+  });
+  // Save straight away if the tab is hidden or closed before the short delay ends.
+  const flush = () => { if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; store(input.value); } };
+  window.addEventListener('pagehide', flush);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+
+  if (copyBtn) copyBtn.addEventListener('click', () => {
+    if (!input.value) { setStatus('Nothing to copy yet.'); return; }
+    const done = () => setStatus('Notes copied to the clipboard.');
+    const fallback = () => { input.focus(); input.select(); try { document.execCommand('copy'); done(); } catch (e) { setStatus('Select the text and copy it.', true); } };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(input.value).then(done, fallback);
+    else fallback();
+  });
+  if (downloadBtn) downloadBtn.addEventListener('click', () => {
+    if (!input.value) { setStatus('Type something before downloading.'); return; }
+    const d = new Date();
+    const name = 'notes-' + d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') + '.txt';
+    const url = URL.createObjectURL(new Blob([input.value.replace(/\r?\n/g, '\r\n')], { type: 'text/plain;charset=utf-8' }));
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    setStatus('Downloaded ' + name + '.');
+  });
+  if (clearBtn) clearBtn.addEventListener('click', () => {
+    if (!input.value) { setStatus('The notepad is already empty.'); return; }
+    if (!window.confirm('Clear all notes? You can undo straight after.')) return;
+    cleared = input.value;
+    input.value = '';
+    render();
+    store('');
+    if (undoBtn) undoBtn.hidden = false;
+    setStatus('Notes cleared. Press Undo clear to bring them back.');
+  });
+  if (undoBtn) undoBtn.addEventListener('click', () => {
+    if (cleared == null) return;
+    input.value = cleared;
+    cleared = null;
+    undoBtn.hidden = true;
+    render();
+    store(input.value);
+    setStatus('Notes restored.');
   });
 
-  const saved = localStorage.getItem('prod-snippet');
-  if (saved) {
-    input.value = saved;
-    output.textContent = saved;
-  }
+  let saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) { /* storage blocked */ }
+  if (saved) input.value = saved;
+  render();
+  setStatus(saved ? 'Your saved notes are loaded.' : 'Ready');
 
 
     })();
   </script>
 <script data-inline="js/misc-engine.js">
 window.MiscEngine = {
+  // One shared AudioContext. Browsers start it "suspended" until the page gets a click or key
+  // press, so it is resumed here; call this from a user gesture (a button handler) the first time.
   getAudioContext: function() {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
     if (!this.audioCtx) {
-      this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      try { this.audioCtx = new AC(); } catch (e) { return null; }
+    }
+    // 'suspended' before a click; iOS Safari uses 'interrupted' after a call or the lock screen.
+    const st = this.audioCtx.state;
+    if (st !== 'running' && st !== 'closed' && typeof this.audioCtx.resume === 'function') {
+      try { this.audioCtx.resume().catch(function() {}); } catch (e) { /* ignore */ }
     }
     return this.audioCtx;
+  },
+  // Plays a short tone now or at an AudioContext time `when`. Returns the oscillator so a
+  // scheduled tone can be cancelled with stopTone().
+  tone: function(freq, durationSec, when, volume) {
+    const ctx = this.getAudioContext();
+    if (!ctx) return null;
+    try {
+      const start = Math.max(ctx.currentTime, when || 0);
+      const dur = durationSec || 0.2;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq || 880;
+      gain.gain.setValueAtTime(0.0001, start);
+      gain.gain.exponentialRampToValueAtTime(volume || 0.3, start + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(start);
+      osc.stop(start + dur + 0.02);
+      return osc;
+    } catch (e) { return null; }
+  },
+  stopTone: function(osc) {
+    if (!osc) return;
+    try { osc.stop(); } catch (e) { /* not started or already stopped */ }
+    try { osc.disconnect(); } catch (e) { /* ignore */ }
   },
   detectPitch: function(buffer) {
     // Basic Autocorrelation implementation
@@ -2210,6 +2336,80 @@ window.MiscEngine = {
       }
     }
     return maxpos;
+  },
+
+  // ── Timers ──────────────────────────────────────────────────────────────
+  // 90 → "01:30", 3725 → "1:02:05".
+  formatClock: function(seconds) {
+    const n = Number(seconds);
+    const s = Math.max(0, Math.floor(Number.isFinite(n) ? n : 0));
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    const p = function(v) { return String(v).padStart(2, '0'); };
+    return (h ? h + ':' + p(m) : p(m)) + ':' + p(sec);
+  },
+  // Whole minutes for a Pomodoro setting, kept between 1 and 180.
+  clampMinutes: function(value, fallback) {
+    const n = Math.round(Number(value));
+    if (!Number.isFinite(n) || n < 1) return fallback;
+    return Math.min(180, n);
+  },
+  // What comes after `phase` ('focus' | 'short' | 'long') when `completedFocus` focus sessions are
+  // done (counting the one that just ended). A long break follows every `longEvery` focus sessions.
+  pomodoroNext: function(phase, completedFocus, longEvery) {
+    const every = Math.max(1, Math.round(Number(longEvery)) || 4);
+    if (phase !== 'focus') return 'focus';
+    return completedFocus > 0 && completedFocus % every === 0 ? 'long' : 'short';
+  },
+
+  // ── Dice ────────────────────────────────────────────────────────────────
+  MAX_DICE: 100,
+  MAX_SIDES: 1000,
+  // Unbiased whole number from 1 to n. `rng` (optional) returns a 32-bit unsigned integer.
+  randomInt: function(n, rng) {
+    const sides = Math.floor(n);
+    if (!(sides >= 1)) return NaN;
+    if (!rng && !this.defaultRng) {
+      const c = window.crypto;
+      const buf = new Uint32Array(1);
+      this.defaultRng = c && c.getRandomValues
+        ? function() { c.getRandomValues(buf); return buf[0]; }
+        : function() { return Math.floor(Math.random() * 4294967296); };
+    }
+    const next = rng || this.defaultRng;
+    // Reject the top partial range so every face has exactly the same chance.
+    const limit = 4294967296 - (4294967296 % sides);
+    let x;
+    do { x = next(); } while (x >= limit);
+    return (x % sides) + 1;
+  },
+  // "2d6+3", "d20", "4d6-1", "1d100" → { count, sides, modifier } or null.
+  parseDiceNotation: function(text) {
+    const m = /^\s*(\d*)\s*d\s*(\d+)\s*(?:([+-])\s*(\d+))?\s*$/i.exec(String(text == null ? '' : text));
+    if (!m) return null;
+    const count = m[1] === '' ? 1 : parseInt(m[1], 10);
+    const sides = parseInt(m[2], 10);
+    const modifier = m[3] ? (m[3] === '-' ? -1 : 1) * parseInt(m[4], 10) : 0;
+    if (count < 1 || count > this.MAX_DICE || sides < 2 || sides > this.MAX_SIDES || Math.abs(modifier) > 100000) return null;
+    return { count: count, sides: sides, modifier: modifier };
+  },
+  clampDiceCount: function(value) {
+    const n = Math.floor(Number(value));
+    if (!Number.isFinite(n) || n < 1) return 1;
+    return Math.min(this.MAX_DICE, n);
+  },
+  rollDice: function(count, sides, modifier, rng) {
+    const c = this.clampDiceCount(count);
+    const s = Math.max(2, Math.min(this.MAX_SIDES, Math.floor(Number(sides)) || 6));
+    const mod = Math.round(Number(modifier)) || 0;
+    const rolls = [];
+    for (let i = 0; i < c; i++) rolls.push(this.randomInt(s, rng));
+    const sum = rolls.reduce(function(a, b) { return a + b; }, 0);
+    return { count: c, sides: s, modifier: mod, rolls: rolls, sum: sum, total: sum + mod, min: c + mod, max: c * s + mod };
+  },
+  // "3d6+2" style label for a roll.
+  diceLabel: function(count, sides, modifier) {
+    const mod = Math.round(Number(modifier)) || 0;
+    return count + 'd' + sides + (mod > 0 ? '+' + mod : mod < 0 ? String(mod) : '');
   }
 };
 </script>

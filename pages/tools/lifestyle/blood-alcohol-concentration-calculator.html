@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Estimate blood alcohol concentration with the Widmark formula from sex, body weight, grams of alcohol and hours elapsed. A rough estimate, not a legal test.">
+  <meta name="description" content="Estimate your blood alcohol content (BAC) from weight, sex, drinks and hours since drinking, with the Widmark formula. Only an estimate: never drink and drive.">
   <meta name="robots" content="index,follow">
-  <title>Blood Alcohol Concentration Calculator | BlueTEXT.in</title>
+  <title>BAC Calculator – Blood Alcohol Content Estimate | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/lifestyle/blood-alcohol-concentration-calculator">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Blood Alcohol Concentration Calculator">
-  <meta property="og:description" content="Estimate blood alcohol concentration with the Widmark formula from sex, body weight, grams of alcohol and hours elapsed. A rough estimate, not a legal test.">
+  <meta property="og:title" content="BAC Calculator – Blood Alcohol Content Estimate">
+  <meta property="og:description" content="Estimate your blood alcohol content (BAC) from weight, sex, drinks and hours since drinking, with the Widmark formula. Only an estimate: never drink and drive.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/lifestyle/blood-alcohol-concentration-calculator">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Blood Alcohol Concentration Calculator">
-  <meta name="twitter:description" content="Estimate blood alcohol concentration with the Widmark formula from sex, body weight, grams of alcohol and hours elapsed. A rough estimate, not a legal test.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Blood Alcohol Concentration Calculator","description":"Estimate blood alcohol concentration with the Widmark formula from sex, body weight, grams of alcohol and hours elapsed. A rough estimate, not a legal test.","url":"https://www.bluetext.in/pages/tools/lifestyle/blood-alcohol-concentration-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="BAC Calculator – Blood Alcohol Content Estimate">
+  <meta name="twitter:description" content="Estimate your blood alcohol content (BAC) from weight, sex, drinks and hours since drinking, with the Widmark formula. Only an estimate: never drink and drive.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"BAC Calculator","description":"Estimate your blood alcohol content (BAC) from weight, sex, drinks and hours since drinking, with the Widmark formula. Only an estimate: never drink and drive.","url":"https://www.bluetext.in/pages/tools/lifestyle/blood-alcohol-concentration-calculator","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How does this BAC calculator work?","acceptedAnswer":{"@type":"Answer","text":"It uses the Widmark formula: BAC (%) = grams of alcohol ÷ (body weight in grams × r) × 100, minus 0.015 for each hour since your first drink. The body-water factor r is about 0.68 for men and 0.55 for women. The result never goes below zero."}},{"@type":"Question","name":"How many grams of alcohol are in a drink?","acceptedAnswer":{"@type":"Answer","text":"Multiply the volume in ml by the alcohol strength (5% = 0.05), then by 0.789, the density of alcohol. A 330 ml beer at 5% has about 13 g, a 150 ml glass of 12% wine about 14 g and a 30 ml peg of 42.8% whisky about 10 g. A US standard drink is 14 g and a UK unit is 8 g."}},{"@type":"Question","name":"What do %, ‰ and mg/100 ml mean?","acceptedAnswer":{"@type":"Answer","text":"They are the same measurement in different units. A BAC of 0.05% equals 0.5 ‰ (per mille, used in much of Europe) and 50 mg of alcohol per 100 ml of blood (the unit used in Indian and UK law)."}},{"@type":"Question","name":"Is it safe to drive if my result is under the legal limit?","acceptedAnswer":{"@type":"Answer","text":"No. The result is only an estimate and your real level can be higher. Alcohol slows your reactions well below the legal limits, and limits differ by country and driver. If you have been drinking, do not drive."}},{"@type":"Question","name":"How accurate is the result?","acceptedAnswer":{"@type":"Answer","text":"It is a rough average for a typical person. Real BAC depends on food, how fast you drank, body make-up, medicines and your liver, and the body-water factor and the rate alcohol leaves the body vary from person to person. Only a breath or blood test can measure BAC."}},{"@type":"Question","name":"Is my information saved?","acceptedAnswer":{"@type":"Answer","text":"No. The numbers you enter are used only in your browser. Nothing is stored or sent to a server."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
   .ide-container { display:flex;flex-direction:column;gap:1.5rem;background:#1e1e1e;color:#d4d4d4;border-radius:12px;padding:1.5rem;font-family:'Fira Code',monospace,Consolas,Courier;border:1px solid #333;box-shadow:0 10px 30px rgba(0,0,0,.3); }
@@ -1746,6 +1754,36 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .ide-status { font-size:.8rem;color:#98c379; }
   .ide-error { color:#e06c75; }
   .drop-zone { border:2px dashed #4b4e52;border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:#1e1e1e;transition:border-color .2s; }
+  /* Lead paragraph under the tool title: readable on the dark card in both themes. */
+  .ide-lead { margin: -1rem 0 0; color: #abb2bf; font-family: var(--font, system-ui, sans-serif); font-size: .95rem; line-height: 1.6; }
+  .ide-note { margin: 0; padding-left: .75rem; border-left: 3px solid #e5c07b; color: #e5c07b; font-family: var(--font, system-ui, sans-serif); font-size: .9rem; line-height: 1.5; }
+  /* page-tools-v2 */
+  .ide-btn { min-height: 44px; }
+  .ide-input { min-height: 44px; }
+  .bac-row { display: flex; gap: .6rem; align-items: flex-end; flex-wrap: wrap; }
+  .bac-row > .ide-input { flex: 1 1 8rem; }
+  .bac-unit { flex: 0 0 5.5rem !important; }
+  .bac-mini { display: flex; flex-direction: column; gap: .3rem; flex: 1 1 8rem; font-size: .85rem; color: #abb2bf; }
+  .bac-drinks { border: 1px solid #3c3c3c; border-radius: 8px; padding: .8rem 1rem 1rem; margin: .5rem 0 0; display: flex; flex-direction: column; gap: .6rem; min-width: 0; }
+  .bac-drinks legend { padding: 0 .4rem; color: #abb2bf; font-size: .85rem; text-transform: uppercase; letter-spacing: .05em; }
+  .bac-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .4rem; }
+  .bac-list li { display: flex; align-items: center; justify-content: space-between; gap: .5rem; background: #1e1e1e; border: 1px solid #3c3c3c; border-radius: 6px; padding: .2rem .2rem .2rem .7rem; font-size: .85rem; }
+  .bac-list button { min-width: 44px; }
+  .bac-help, .bac-muted { margin: 0; color: #abb2bf; font-size: .8rem; font-family: var(--font, system-ui, sans-serif); line-height: 1.5; }
+  .bac-big { font-size: 2.2rem; font-weight: bold; line-height: 1.2; }
+  .bac-units { color: #d4d4d4; margin: .25rem 0 .75rem; }
+  .bac-effect { margin: 0 0 .75rem; color: #e5c07b; font-family: var(--font, system-ui, sans-serif); line-height: 1.5; }
+  .bac-facts { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35rem 1rem; margin: 0; font-size: .85rem; }
+  .bac-facts dt { color: #abb2bf; }
+  .bac-facts dd { margin: 0; text-align: right; color: #d4d4d4; }
+  .bac-formula { margin: .75rem 0 0; color: #9da5b4; font-size: .78rem; overflow-wrap: anywhere; }
+  .bac-limits { background: #1e1e1e; border: 1px solid #3c3c3c; border-radius: 8px; padding: .8rem 1rem; }
+  .bac-limits-title { color: #abb2bf; font-size: .85rem; text-transform: uppercase; letter-spacing: .05em; margin-bottom: .4rem; }
+  .bac-limits table { width: 100%; border-collapse: collapse; font-size: .82rem; margin-bottom: .5rem; }
+  .bac-limits th, .bac-limits td { text-align: left; padding: .35rem .3rem; border-bottom: 1px solid #333; vertical-align: top; }
+  .bac-limits th { color: #abb2bf; font-weight: 600; }
+  @media (max-width: 480px) { .bac-big { font-size: 1.8rem; } .ide-container { padding: 1rem; } }
+  .bac-row[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -1862,7 +1900,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1977,30 +2015,85 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <h1 class="ide-title">Blood Alcohol Concentration Calculator</h1>
+        <h1 class="ide-title">BAC Calculator</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
+      <p class="ide-lead">Estimate your blood alcohol content (BAC) from your body weight, sex, what you drank and the time since your first drink. This BAC calculator uses the Widmark formula and shows the result in %, per mille (‰) and mg per 100 ml. It is a rough estimate, not a breath or blood test.</p>
       <div class="ide-body">
     <div class="ide-panel">
-      <div class="ide-panel-title">BAC Widmark Formula</div>
-      <label for="bac-gender">Gender</label>
+      <div class="ide-panel-title">Your details</div>
+      <label for="bac-gender">Sex</label>
       <select id="bac-gender" class="ide-input">
         <option value="0.68">Male (r = 0.68)</option>
         <option value="0.55">Female (r = 0.55)</option>
       </select>
-      <label class="mt-2" for="bac-weight">Weight (kg)</label>
-      <input id="bac-weight" type="number" class="ide-input" placeholder="70">
-      <label class="mt-2" for="bac-grams">Alcohol Consumed (grams)</label>
-      <input id="bac-grams" type="number" class="ide-input" placeholder="30">
-      <label class="mt-2" for="bac-hours">Time Since First Drink (hours)</label>
-      <input id="bac-hours" type="number" class="ide-input" placeholder="2">
-      <button id="bac-calc" class="ide-btn ide-btn-primary mt-2">Calculate BAC</button>
+      <label class="mt-2" for="bac-weight">Body weight</label>
+      <div class="bac-row">
+        <input id="bac-weight" type="number" class="ide-input" inputmode="decimal" min="1" step="any" placeholder="70">
+        <select id="bac-weight-unit" class="ide-input bac-unit" aria-label="Weight unit">
+          <option value="kg">kg</option>
+          <option value="lb">lb</option>
+        </select>
+      </div>
+      <fieldset class="bac-drinks">
+        <legend>Add what you drank</legend>
+        <label for="bac-drink-type">Drink</label>
+        <select id="bac-drink-type" class="ide-input">
+          <option value="330|5">Beer, bottle or can: 330 ml at 5%</option>
+          <option value="500|5">Beer: 500 ml at 5%</option>
+          <option value="650|8">Strong beer: 650 ml at 8%</option>
+          <option value="568|4.5">Beer, UK pint: 568 ml at 4.5%</option>
+          <option value="150|12">Wine, glass: 150 ml at 12%</option>
+          <option value="30|42.8">Whisky, rum or vodka, small peg: 30 ml at 42.8%</option>
+          <option value="60|42.8">Whisky, rum or vodka, large peg: 60 ml at 42.8%</option>
+          <option value="44|40">Spirit, US shot: 44 ml (1.5 oz) at 40%</option>
+          <option value="custom">Other drink: enter ml and %</option>
+        </select>
+        <div id="bac-custom" class="bac-row" hidden>
+          <label class="bac-mini">Volume (ml)<input id="bac-custom-ml" type="number" class="ide-input" min="1" step="any" inputmode="decimal" placeholder="250"></label>
+          <label class="bac-mini">Alcohol (% ABV)<input id="bac-custom-abv" type="number" class="ide-input" min="0.1" max="100" step="any" inputmode="decimal" placeholder="5"></label>
+        </div>
+        <div class="bac-row">
+          <label class="bac-mini">How many<input id="bac-drink-count" type="number" class="ide-input" min="1" max="50" step="1" value="1" inputmode="numeric"></label>
+          <button id="bac-drink-add" type="button" class="ide-btn">Add to total</button>
+        </div>
+        <ul id="bac-drink-list" class="bac-list"></ul>
+      </fieldset>
+      <label class="mt-2" for="bac-grams">Total alcohol (grams)</label>
+      <input id="bac-grams" type="number" class="ide-input" inputmode="decimal" min="0" step="any" placeholder="30" aria-describedby="bac-grams-help">
+      <p id="bac-grams-help" class="bac-help">Filled in when you add drinks above, or type the grams yourself.</p>
+      <label class="mt-2" for="bac-hours">Hours since your first drink</label>
+      <input id="bac-hours" type="number" class="ide-input" inputmode="decimal" min="0" max="48" step="0.25" placeholder="2">
+      <button id="bac-calc" type="button" class="ide-btn ide-btn-primary mt-2">Calculate BAC</button>
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">BAC Result</div>
-      <div id="bac-output" aria-live="polite" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 150px; font-size: 1rem;"></div>
+      <div id="bac-output" aria-live="polite" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 150px; font-size: 1rem;"><p class="bac-muted">Enter your weight, the alcohol you drank and the hours since your first drink to see an estimate.</p></div>
+      <p class="ide-note" role="note"><strong>Estimate only. Never use it to decide whether you can drive.</strong> The Widmark formula gives an average figure; your real BAC can be higher. Being under a legal limit does not mean you are safe to drive. If you have been drinking, do not drive.</p>
+      <div class="bac-limits">
+        <div class="bac-limits-title">Drink-driving limits for most drivers</div>
+        <table>
+          <thead><tr><th scope="col">Where</th><th scope="col">BAC limit</th></tr></thead>
+          <tbody>
+            <tr><td>India</td><td>0.03% (30 mg/100 ml)</td></tr>
+            <tr><td>USA (Utah 0.05%), Canada, England and Wales</td><td>0.08% (80 mg/100 ml)</td></tr>
+            <tr><td>Scotland, Australia, most of Europe</td><td>0.05% (50 mg/100 ml)</td></tr>
+            <tr><td>Sweden, Norway, Poland</td><td>0.02% (20 mg/100 ml)</td></tr>
+          </tbody>
+        </table>
+        <p class="bac-help">Many places set lower or zero limits for new, young and professional drivers. Laws change, so check the current local rules.</p>
+      </div>
     </div></div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>How does this BAC calculator work?</summary><p>It uses the Widmark formula: BAC (%) = grams of alcohol ÷ (body weight in grams × r) × 100, minus 0.015 for each hour since your first drink. The body-water factor r is about 0.68 for men and 0.55 for women. The result never goes below zero.</p></details>
+      <details><summary>How many grams of alcohol are in a drink?</summary><p>Multiply the volume in ml by the alcohol strength (5% = 0.05), then by 0.789, the density of alcohol. A 330 ml beer at 5% has about 13 g, a 150 ml glass of 12% wine about 14 g and a 30 ml peg of 42.8% whisky about 10 g. A US standard drink is 14 g and a UK unit is 8 g.</p></details>
+      <details><summary>What do %, ‰ and mg/100 ml mean?</summary><p>They are the same measurement in different units. A BAC of 0.05% equals 0.5 ‰ (per mille, used in much of Europe) and 50 mg of alcohol per 100 ml of blood (the unit used in Indian and UK law).</p></details>
+      <details><summary>Is it safe to drive if my result is under the legal limit?</summary><p>No. The result is only an estimate and your real level can be higher. Alcohol slows your reactions well below the legal limits, and limits differ by country and driver. If you have been drinking, do not drive.</p></details>
+      <details><summary>How accurate is the result?</summary><p>It is a rough average for a typical person. Real BAC depends on food, how fast you drank, body make-up, medicines and your liver, and the body-water factor and the rate alcohol leaves the body vary from person to person. Only a breath or blood test can measure BAC.</p></details>
+      <details><summary>Is my information saved?</summary><p>No. The numbers you enter are used only in your browser. Nothing is stored or sent to a server.</p></details>
+    </section>
   </main>
   <div id="footer-component"><!-- FOOTER_START -->
 <!-- =========================================================================
@@ -2059,22 +2152,159 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       const el = document.getElementById('global-status');
       if (el) { el.textContent = text; el.className = isError ? 'ide-status ide-error' : 'ide-status'; }
     }
-    
-    document.getElementById('bac-calc').addEventListener('click', () => {
-      const r = parseFloat(document.getElementById('bac-gender').value);
-      const w = parseFloat(document.getElementById('bac-weight').value) || 0;
-      const g = parseFloat(document.getElementById('bac-grams').value) || 0;
-      const h = parseFloat(document.getElementById('bac-hours').value) || 0;
-      if (!w || !g) { setStatus('Enter weight and alcohol grams.', true); return; }
-      const bac = Math.max(0, (g / (w * r)) - (0.015 * h));
-      let status = bac < 0.02 ? 'Sober / Sub-clinical' : bac < 0.05 ? 'Mild effects' : bac < 0.08 ? 'Impaired' : bac < 0.15 ? 'Drunk' : 'Severely impaired';
-      let col = bac < 0.02 ? '#98c379' : bac < 0.08 ? '#d19a66' : '#e06c75';
-      document.getElementById('bac-output').innerHTML =
-        '<div style="font-size:2rem;font-weight:bold;color:' + col + '">' + bac.toFixed(4) + '%</div>' +
-        '<div style="margin:0.5rem 0;color:' + col + '">' + status + '</div>' +
-        '<div style="color:#abb2bf;font-size:0.8rem;margin-top:0.5rem">BAC = A / (W × r) - 0.015 × T<br>Legal limit: typically 0.08%</div>';
-      setStatus('BAC: ' + bac.toFixed(4) + '% — ' + status);
-    });
+
+    function init() {
+      const E = window.LifestyleEngine;
+      const $ = (id) => document.getElementById(id);
+      const calcBtn = $('bac-calc'), out = $('bac-output');
+      if (!calcBtn || !out) return;
+      if (!E || typeof E.widmarkBAC !== 'function') { setStatus('The calculator did not load. Please reload the page.', true); return; }
+
+      const sex = $('bac-gender'), weight = $('bac-weight'), unit = $('bac-weight-unit');
+      const grams = $('bac-grams'), hours = $('bac-hours');
+      const drinkType = $('bac-drink-type'), drinkCount = $('bac-drink-count'), drinkAdd = $('bac-drink-add');
+      const customBox = $('bac-custom'), customMl = $('bac-custom-ml'), customAbv = $('bac-custom-abv');
+      const list = $('bac-drink-list');
+      const drinks = [];
+      let shown = false;
+
+      const fmt = (n, d) => Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+      const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+      function duration(h) {
+        const mins = Math.round(h * 60);
+        if (mins <= 0) return 'now';
+        const hh = Math.floor(mins / 60), mm = mins % 60;
+        return (hh ? hh + ' h ' : '') + (mm || !hh ? mm + ' min' : '').trim();
+      }
+      function weightKg() {
+        const v = parseFloat(weight.value);
+        if (!(v > 0)) return NaN;
+        return unit && unit.value === 'lb' ? E.lbToKg(v) : v;
+      }
+
+      function renderDrinks() {
+        if (!list) return;
+        list.innerHTML = '';
+        drinks.forEach((d, i) => {
+          const li = document.createElement('li');
+          const span = document.createElement('span');
+          span.textContent = d.count + ' × ' + d.label + ' = ' + fmt(d.grams, 1) + ' g';
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.className = 'ide-btn';
+          del.textContent = '×';
+          del.setAttribute('aria-label', 'Remove ' + d.count + ' × ' + d.label);
+          del.addEventListener('click', () => {
+            drinks.splice(i, 1);
+            syncGrams();
+            renderDrinks();
+            setStatus('Drink removed.');
+            if (shown) calculate(true);
+          });
+          li.append(span, del);
+          list.appendChild(li);
+        });
+      }
+      function syncGrams() {
+        const total = drinks.reduce((a, d) => a + d.grams, 0);
+        grams.value = drinks.length ? String(Math.round(total * 10) / 10) : '';
+      }
+
+      if (drinkType && customBox) {
+        drinkType.addEventListener('change', () => { customBox.hidden = drinkType.value !== 'custom'; });
+      }
+      if (drinkAdd) {
+        drinkAdd.addEventListener('click', () => {
+          let ml, abv, label;
+          if (drinkType.value === 'custom') {
+            ml = parseFloat(customMl.value);
+            abv = parseFloat(customAbv.value);
+            if (!(ml > 0) || !(abv > 0) || abv > 100) { setStatus('Enter the drink volume in ml and its alcohol % (ABV).', true); (ml > 0 ? customAbv : customMl).focus(); return; }
+            label = fmt(ml, 0) + ' ml at ' + abv + '%';
+          } else {
+            const parts = drinkType.value.split('|');
+            ml = parseFloat(parts[0]);
+            abv = parseFloat(parts[1]);
+            label = drinkType.options[drinkType.selectedIndex].text;
+          }
+          const count = Math.min(50, Math.max(1, Math.round(parseFloat(drinkCount.value) || 1)));
+          drinkCount.value = String(count);
+          const g = E.alcoholGrams(ml, abv) * count;
+          // Earlier grams typed by hand are kept as their own line so nothing is lost.
+          const typed = parseFloat(grams.value);
+          if (!drinks.length && typed > 0) drinks.push({ count: 1, label: 'grams entered by hand', grams: typed });
+          drinks.push({ count: count, label: label, grams: g });
+          syncGrams();
+          renderDrinks();
+          setStatus('Added ' + fmt(g, 1) + ' g of alcohol.');
+          if (shown) calculate(true);
+        });
+      }
+      grams.addEventListener('input', () => {
+        if (drinks.length) { drinks.length = 0; renderDrinks(); }
+      });
+
+      if (unit) {
+        let lastUnit = unit.value;
+        unit.addEventListener('change', () => {
+          const v = parseFloat(weight.value);
+          if (v > 0 && unit.value !== lastUnit) {
+            const converted = unit.value === 'lb' ? E.kgToLb(v) : E.lbToKg(v);
+            weight.value = String(Math.round(converted * 10) / 10);
+          }
+          weight.placeholder = unit.value === 'lb' ? '154' : '70';
+          lastUnit = unit.value;
+          if (shown) calculate(true);
+        });
+      }
+
+      function calculate(quiet) {
+        const r = parseFloat(sex.value);
+        const w = weightKg();
+        const g = parseFloat(grams.value);
+        const hRaw = hours.value.trim() === '' ? 0 : parseFloat(hours.value);
+        // A problem with the inputs replaces any earlier result, so a BAC that no longer matches
+        // what is entered is never left on screen.
+        const fail = (message, field) => {
+          if (shown) out.innerHTML = '<p class="bac-muted">' + esc(message) + '</p>';
+          setStatus(message, true);
+          if (!quiet && field) field.focus();
+        };
+        if (!(w > 0)) return fail('Enter your body weight.', weight);
+        if (w < 25 || w > 350) return fail('Enter a body weight between 25 and 350 kg (55 to 770 lb).', weight);
+        if (!(g >= 0) || grams.value.trim() === '') return fail('Add your drinks or enter the grams of alcohol.', grams);
+        if (g > 1000) return fail('That is more alcohol than this calculator can estimate. If someone is very drunk, get medical help.', grams);
+        if (!(hRaw >= 0) || hRaw > 48) return fail('Enter the hours since your first drink (0 to 48).', hours);
+        const d = E.bacDetails(g, w, r, hRaw);
+        if (!d) return fail('Check the numbers you entered.', null);
+        shown = true;
+        const bac = d.now;
+        const col = bac === 0 ? '#abb2bf' : bac < 0.05 ? '#e5c07b' : '#e06c75';
+        const mg = Math.round(bac * 1000);
+        out.innerHTML =
+          '<div class="bac-big" style="color:' + col + '">' + fmt(bac, 3) + '%</div>' +
+          '<div class="bac-units">' + fmt(d.perMille, 2) + ' ‰ · ' + mg + ' mg per 100 ml of blood</div>' +
+          '<p class="bac-effect">' + esc(E.bacEffects(bac)) + '</p>' +
+          '<dl class="bac-facts">' +
+            '<dt>Highest estimate (all alcohol absorbed)</dt><dd>' + fmt(d.peak, 3) + '%</dd>' +
+            '<dt>Estimated time until 0.000%</dt><dd>' + (bac > 0 ? 'about ' + duration(d.hoursUntilZero) : 'reached') + '</dd>' +
+            '<dt>Alcohol counted</dt><dd>' + fmt(g, 1) + ' g</dd>' +
+          '</dl>' +
+          '<p class="bac-formula">' + fmt(g, 1) + ' g ÷ (' + fmt(w * 1000, 0) + ' g × ' + r + ') × 100 − 0.015 × ' + fmt(hRaw, 2).replace(/\.?0+$/, '') + ' h = ' + fmt(bac, 4) + '%</p>';
+        setStatus('Estimated BAC ' + fmt(bac, 3) + '% (estimate only).');
+      }
+
+      calcBtn.addEventListener('click', () => calculate(false));
+      [sex, weight, grams, hours].forEach((el) => {
+        if (!el) return;
+        el.addEventListener('input', () => { if (shown) calculate(true); });
+        el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); calculate(false); } });
+      });
+      setStatus('Ready');
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
   })();
   </script>
 <script data-inline="js/app.js">
@@ -2780,6 +3010,470 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   } else {
     boot();
   }
+})();
+</script>
+<script data-inline="js/lifestyle-engine.js">
+window.LifestyleEngine = (function () {
+  'use strict';
+
+  function num(v) {
+    const n = typeof v === 'number' ? v : parseFloat(v);
+    return Number.isFinite(n) ? n : NaN;
+  }
+  function pad2(n) { return String(n).padStart(2, '0'); }
+
+  // ── Body measurements ─────────────────────────────────────────────────────
+
+  function mifflinStJeor(weight, height, age, gender) {
+    if (gender === 'male') {
+      return 10 * weight + 6.25 * height - 5 * age + 5;
+    }
+    return 10 * weight + 6.25 * height - 5 * age - 161;
+  }
+
+  function duboisBSA(weight, height) {
+    const w = Number(weight);
+    const h = Number(height);
+    if (isNaN(w) || isNaN(h) || w <= 0 || h <= 0) {
+      return 0;
+    }
+    return 0.007184 * Math.pow(w, 0.425) * Math.pow(h, 0.725);
+  }
+
+  function usNavyBodyFat(waist, neck, hip, height, gender) {
+    if (gender === 'male') {
+      return 86.010 * Math.log10(waist - neck) - 70.041 * Math.log10(height) + 36.76;
+    }
+    return 163.205 * Math.log10(waist + hip - neck) - 97.684 * Math.log10(height) - 78.387;
+  }
+
+  const LB_KG = 0.45359237;
+  const IN_CM = 2.54;
+  function lbToKg(lb) { return num(lb) * LB_KG; }
+  function kgToLb(kg) { return num(kg) / LB_KG; }
+  function feetInchesToCm(feet, inches) { return ((num(feet) || 0) * 12 + (num(inches) || 0)) * IN_CM; }
+
+  // Body mass index: kg / m². NaN when an input is missing or out of a human range.
+  function bmi(weightKg, heightCm) {
+    const w = num(weightKg), h = num(heightCm);
+    if (!(w > 0) || !(h > 0) || w > 700 || h < 40 || h > 280) return NaN;
+    const m = h / 100;
+    return w / (m * m);
+  }
+
+  // Adult BMI categories. 'who' = WHO international classification; 'asian' = the lower cut-offs
+  // WHO's Western Pacific office (2000) and the Indian consensus (2009) use for Asian adults.
+  const BMI_SCHEMES = {
+    who: [
+      { max: 16, key: 'under', label: 'Underweight (severe thinness)' },
+      { max: 17, key: 'under', label: 'Underweight (moderate thinness)' },
+      { max: 18.5, key: 'under', label: 'Underweight (mild thinness)' },
+      { max: 25, key: 'normal', label: 'Normal weight' },
+      { max: 30, key: 'over', label: 'Overweight (pre-obese)' },
+      { max: 35, key: 'obese', label: 'Obesity class I' },
+      { max: 40, key: 'obese', label: 'Obesity class II' },
+      { max: Infinity, key: 'obese', label: 'Obesity class III' }
+    ],
+    asian: [
+      { max: 18.5, key: 'under', label: 'Underweight' },
+      { max: 23, key: 'normal', label: 'Normal weight' },
+      { max: 25, key: 'over', label: 'Overweight (at risk)' },
+      { max: 30, key: 'obese', label: 'Obesity class I' },
+      { max: Infinity, key: 'obese', label: 'Obesity class II' }
+    ]
+  };
+  function bmiCategory(value, scheme) {
+    const v = num(value);
+    if (!Number.isFinite(v) || v <= 0) return null;
+    const table = BMI_SCHEMES[scheme] || BMI_SCHEMES.who;
+    let lo = 0;
+    for (const row of table) {
+      if (v < row.max) return { key: row.key, label: row.label, min: lo, max: row.max };
+      lo = row.max;
+    }
+    return null;
+  }
+  // One decimal place, unless rounding up would cross into the next category (24.98 shows as
+  // 24.98, not 25.0, because it is still below the 25 cut-off).
+  function formatBmi(value, scheme) {
+    const v = num(value);
+    if (!Number.isFinite(v)) return '';
+    const cat = bmiCategory(v, scheme);
+    const same = (text) => { const c = bmiCategory(parseFloat(text), scheme); return !!c && c.label === cat.label; };
+    const one = v.toFixed(1);
+    if (!cat || same(one)) return one;
+    const two = v.toFixed(2);
+    return same(two) ? two : (Math.floor(v * 100) / 100).toFixed(2);
+  }
+  // Weight range (kg) that gives a normal BMI at this height.
+  function healthyWeightRange(heightCm, scheme) {
+    const h = num(heightCm) / 100;
+    if (!(h > 0)) return null;
+    const top = scheme === 'asian' ? 22.9 : 24.9;
+    return { min: 18.5 * h * h, max: top * h * h };
+  }
+
+  const ACTIVITY_FACTORS = { sedentary: 1.2, light: 1.375, moderate: 1.55, active: 1.725, very: 1.9 };
+  // Total daily energy expenditure: Mifflin-St Jeor BMR × activity factor.
+  function tdee(weightKg, heightCm, age, sex, activity) {
+    const w = num(weightKg), h = num(heightCm), a = num(age);
+    if (!(w > 0) || !(h > 0) || !(a > 0)) return NaN;
+    const factor = typeof activity === 'number' ? activity : ACTIVITY_FACTORS[activity] || ACTIVITY_FACTORS.sedentary;
+    return mifflinStJeor(w, h, a, sex) * factor;
+  }
+  // Calorie targets around maintenance. Targets under the usual unsupervised minimum
+  // (1,200 kcal women, 1,500 kcal men) are returned as null so the page never suggests them.
+  function calorieTargets(maintenance, sex) {
+    const t = num(maintenance);
+    if (!(t > 0)) return null;
+    const floor = sex === 'male' ? 1500 : 1200;
+    const safe = (v) => (v >= floor ? Math.round(v) : null);
+    return {
+      floor: floor,
+      maintain: Math.round(t),
+      mildLoss: safe(t - 250),
+      loss: safe(t - 500),
+      mildGain: Math.round(t + 250),
+      gain: Math.round(t + 500)
+    };
+  }
+
+  // ── Blood alcohol (Widmark) ───────────────────────────────────────────────
+
+  const ETHANOL_G_PER_ML = 0.789;
+  const BAC_ELIMINATION = 0.015; // % BAC per hour (average)
+  // Grams of pure alcohol in a drink: volume (ml) × strength (% ABV) × density of ethanol.
+  function alcoholGrams(volumeMl, abvPercent) {
+    const v = num(volumeMl), abv = num(abvPercent);
+    if (!(v >= 0) || !(abv >= 0) || abv > 100) return NaN;
+    return v * (abv / 100) * ETHANOL_G_PER_ML;
+  }
+  // Widmark: BAC% = grams / (body weight in grams × r) × 100 − 0.015 × hours, never below 0.
+  // r is about 0.68 for men and 0.55 for women.
+  function widmarkBAC(grams, weightKg, r, hours) {
+    const g = num(grams), w = num(weightKg), rr = num(r), h = num(hours);
+    if (!(g >= 0) || !(w > 0) || !(rr > 0)) return NaN;
+    const peak = (g / (w * 1000 * rr)) * 100;
+    return Math.max(0, peak - BAC_ELIMINATION * (h > 0 ? h : 0));
+  }
+  function bacDetails(grams, weightKg, r, hours) {
+    const peak = widmarkBAC(grams, weightKg, r, 0);
+    if (!Number.isFinite(peak)) return null;
+    const now = widmarkBAC(grams, weightKg, r, hours);
+    return {
+      peak: peak,
+      now: now,
+      perMille: now * 10,
+      hoursUntilZero: now / BAC_ELIMINATION,
+      hoursFromFirstDrinkToZero: peak / BAC_ELIMINATION
+    };
+  }
+  // Typical effects at a given BAC (%), for information only.
+  function bacEffects(bac) {
+    const b = num(bac);
+    if (!(b >= 0)) return '';
+    if (b === 0) return 'No alcohol left by this estimate. Some people still feel effects or have alcohol in their blood.';
+    if (b < 0.03) return 'Mild relaxation; judgement can already be affected.';
+    if (b < 0.06) return 'Lowered alertness, impaired judgement and slower reactions.';
+    if (b < 0.10) return 'Clear loss of coordination, balance and reaction time. Over the driving limit in most countries.';
+    if (b < 0.20) return 'Major loss of balance and control; nausea is common.';
+    if (b < 0.30) return 'Confusion and memory blackouts are likely. Get help if someone is this drunk.';
+    return 'Risk of loss of consciousness, alcohol poisoning and death. This is a medical emergency.';
+  }
+
+  // ── Calendar dates (time-zone safe) ───────────────────────────────────────
+  // A civil date {y, m, d} (m = 1–12) is never parsed as UTC, so a date picked in an
+  // <input type="date"> is the same day in every time zone.
+
+  function isLeapYear(y) { return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0; }
+  function daysInMonth(y, m) { return [31, isLeapYear(y) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; }
+  function parseDate(value) {
+    const mt = /^\s*(\d{4})-(\d{1,2})-(\d{1,2})\s*$/.exec(String(value == null ? '' : value));
+    if (!mt) return null;
+    const y = +mt[1], m = +mt[2], d = +mt[3];
+    if (y < 1 || m < 1 || m > 12 || d < 1 || d > daysInMonth(y, m)) return null;
+    return { y: y, m: m, d: d };
+  }
+  function fromLocalDate(dt) { return { y: dt.getFullYear(), m: dt.getMonth() + 1, d: dt.getDate() }; }
+  function toLocalDate(c) {
+    const dt = new Date(2000, 0, 1);
+    dt.setFullYear(c.y, c.m - 1, c.d);
+    return dt;
+  }
+  function today(now) { return fromLocalDate(now instanceof Date ? now : new Date()); }
+  function dayNumber(c) {
+    const t = new Date(0);
+    t.setUTCFullYear(c.y, c.m - 1, c.d);
+    return Math.round(t.getTime() / 86400000);
+  }
+  function fromDayNumber(n) {
+    const t = new Date(n * 86400000);
+    return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() };
+  }
+  function addDays(c, n) { return fromDayNumber(dayNumber(c) + n); }
+  // Calendar months, clamped to the end of the month: 31 Jan + 1 month = 28 (or 29) Feb.
+  function addMonths(c, n) {
+    const total = c.y * 12 + (c.m - 1) + n;
+    const y = Math.floor(total / 12), m = total - y * 12 + 1;
+    return { y: y, m: m, d: Math.min(c.d, daysInMonth(y, m)) };
+  }
+  function diffDays(a, b) { return dayNumber(b) - dayNumber(a); }
+  function formatISO(c) { return String(c.y).padStart(4, '0') + '-' + pad2(c.m) + '-' + pad2(c.d); }
+  function weekday(c) { return ((dayNumber(c) % 7) + 7 + 4) % 7; } // 0 = Sunday (1 Jan 1970 was a Thursday)
+  const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  // "Saturday, 29 August 2026" (or "Sat 29 Aug 2026" when short).
+  function formatDate(c, short) {
+    if (!c) return '';
+    const wd = WEEKDAYS[weekday(c)], mo = MONTHS[c.m - 1];
+    return short ? wd.slice(0, 3) + ' ' + c.d + ' ' + mo.slice(0, 3) + ' ' + c.y : wd + ', ' + c.d + ' ' + mo + ' ' + c.y;
+  }
+  function localDayKey(date) { return formatISO(today(date)); }
+
+  // Age between two civil dates in whole years, months and days. A month (or year) is complete on
+  // the same day of the month, or on the last day of a shorter month, so someone born on
+  // 29 February completes a year on 28 February in common years and on 29 February in leap years.
+  function ageBetween(birth, on) {
+    if (!birth || !on || dayNumber(on) < dayNumber(birth)) return null;
+    let months = (on.y - birth.y) * 12 + (on.m - birth.m);
+    if (dayNumber(addMonths(birth, months)) > dayNumber(on)) months--;
+    const anchor = addMonths(birth, months);
+    const totalDays = diffDays(birth, on);
+    return {
+      years: Math.floor(months / 12),
+      months: months % 12,
+      days: diffDays(anchor, on),
+      totalMonths: months,
+      totalDays: totalDays,
+      totalWeeks: Math.floor(totalDays / 7),
+      weekRemainderDays: totalDays % 7
+    };
+  }
+  // The next birthday on or after `on` (same rule as ageBetween: 29 Feb → 28 Feb in common years).
+  function nextBirthday(birth, on) {
+    if (!birth || !on) return null;
+    let y = on.y;
+    let date = { y: y, m: birth.m, d: Math.min(birth.d, daysInMonth(y, birth.m)) };
+    if (dayNumber(date) < dayNumber(on)) {
+      y += 1;
+      date = { y: y, m: birth.m, d: Math.min(birth.d, daysInMonth(y, birth.m)) };
+    }
+    return { date: date, daysUntil: diffDays(on, date), turning: y - birth.y };
+  }
+
+  // ── Menstrual cycle, ovulation and due date ───────────────────────────────
+
+  function clampInt(v, lo, hi, dflt) {
+    const n = Math.round(num(v));
+    if (!Number.isFinite(n)) return dflt;
+    return Math.min(hi, Math.max(lo, n));
+  }
+  // The luteal phase (ovulation to the next period) is usually 9 to 18 days, and it cannot fill a
+  // short cycle: ovulation is kept on cycle day 9 or later, so the fertile window never starts
+  // before the period it follows (a 20-day cycle allows at most 12 days).
+  function lutealFor(cycle, luteal) { return Math.min(clampInt(luteal, 9, 18, 14), cycle - 8); }
+  // Estimates from the first day of the last period (LMP). Ovulation is taken as `luteal` days
+  // (default 14) before the next period; the fertile window is the 5 days before ovulation plus
+  // the day of ovulation. Each cycle in `cycles` starts with a period.
+  function cycleForecast(lmp, options) {
+    if (!lmp) return null;
+    const o = options || {};
+    const cycle = clampInt(o.cycleLength, 20, 45, 28);
+    const luteal = lutealFor(cycle, o.lutealLength);
+    const period = clampInt(o.periodLength, 1, 10, 5);
+    const count = clampInt(o.count, 1, 24, 6);
+    const cycles = [];
+    for (let i = 0; i < count; i++) {
+      const start = addDays(lmp, i * cycle);
+      const nextStart = addDays(start, cycle);
+      const ovulation = addDays(nextStart, -luteal);
+      cycles.push({
+        start: start,
+        periodEnd: addDays(start, period - 1),
+        ovulation: ovulation,
+        fertileStart: addDays(ovulation, -5),
+        fertileEnd: ovulation,
+        nextStart: nextStart
+      });
+    }
+    return { cycleLength: cycle, lutealLength: luteal, periodLength: period, cycles: cycles };
+  }
+  // Due date: ovulation in the LMP cycle + 266 days. For a 28-day cycle with a 14-day luteal phase
+  // this is Naegele's rule (LMP + 280 days); longer or shorter cycles move it by the difference.
+  function dueDate(lmp, cycleLength, lutealLength) {
+    if (!lmp) return null;
+    const cycle = clampInt(cycleLength, 20, 45, 28);
+    const luteal = lutealFor(cycle, lutealLength);
+    const conception = addDays(lmp, cycle - luteal);
+    return { dueDate: addDays(conception, 266), conception: conception };
+  }
+  // Gestational age on `on`, counted the usual way (from the LMP, as if the cycle were 28 days):
+  // 280 days before the due date is week 0 day 0.
+  function gestationalAge(due, on) {
+    if (!due || !on) return null;
+    const days = 280 - diffDays(on, due);
+    if (days < 0) return null;
+    const weeks = Math.floor(days / 7);
+    return {
+      days: days,
+      weeks: weeks,
+      extraDays: days % 7,
+      trimester: weeks < 14 ? 1 : weeks < 28 ? 2 : 3,
+      daysToGo: diffDays(on, due)
+    };
+  }
+
+  // ── Military (24-hour) time ───────────────────────────────────────────────
+
+  // Accepts 1430, 14:30, 14.30, 14h30, 930, 14, 14:30:15 and an optional "hours"/"hrs" suffix.
+  // 24:00 (or 2400) is accepted as midnight at the end of the day.
+  function parse24(value) {
+    let s = String(value == null ? '' : value).trim().toLowerCase();
+    s = s.replace(/\s*(hours|hour|hrs|hr)\.?$/, '').trim();
+    const mt = /^(\d{1,2})(?:[:.h]?(\d{2}))?(?:[:.]?(\d{2}))?$/.exec(s);
+    if (!mt) return null;
+    const h = +mt[1], m = mt[2] ? +mt[2] : 0, sec = mt[3] ? +mt[3] : 0;
+    if (m > 59 || sec > 59 || h > 24) return null;
+    if (h === 24 && (m || sec)) return null;
+    return { h: h % 24, m: m, s: sec, hasSeconds: !!mt[3], endOfDay: h === 24 };
+  }
+  // Accepts 2:30 PM, 2:30pm, 2.30 p.m., 230pm, 2 PM, 12 noon, noon and midnight.
+  function parse12(value) {
+    let s = String(value == null ? '' : value).trim().toLowerCase();
+    s = s.replace(/\b([ap])\.\s*m\.?/g, '$1m').replace(/\s+/g, ' ');
+    if (s === 'noon' || s === '12 noon' || s === 'midday') return { h: 12, m: 0, s: 0, hasSeconds: false };
+    if (s === 'midnight' || s === '12 midnight') return { h: 0, m: 0, s: 0, hasSeconds: false };
+    const mt = /^(\d{1,2})(?:[:.]?(\d{2}))?(?:[:.](\d{2}))?\s*(am|pm|a|p)$/.exec(s);
+    if (!mt) return null;
+    let h = +mt[1];
+    const m = mt[2] ? +mt[2] : 0, sec = mt[3] ? +mt[3] : 0;
+    if (h < 1 || h > 12 || m > 59 || sec > 59) return null;
+    const pm = mt[4][0] === 'p';
+    if (h === 12) h = pm ? 12 : 0;
+    else if (pm) h += 12;
+    return { h: h, m: m, s: sec, hasSeconds: !!mt[3] };
+  }
+  // Either format: anything with AM/PM, noon or midnight is 12-hour, the rest is 24-hour.
+  function parseTime(value) {
+    const s = String(value == null ? '' : value).trim().toLowerCase();
+    if (!s) return null;
+    return /[ap]\.?\s*m\b|[0-9]\s*[ap]\.?$|noon|midnight|midday/.test(s) ? parse12(s) : parse24(s);
+  }
+  function format24(t, withColon) {
+    if (!t) return '';
+    const base = pad2(t.h) + (withColon === false ? '' : ':') + pad2(t.m);
+    return t.hasSeconds ? base + (withColon === false ? '' : ':') + pad2(t.s) : base;
+  }
+  function format12(t) {
+    if (!t) return '';
+    const h = t.h % 12 || 12;
+    return h + ':' + pad2(t.m) + (t.hasSeconds ? ':' + pad2(t.s) : '') + ' ' + (t.h < 12 ? 'AM' : 'PM');
+  }
+  const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
+    'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+  const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty'];
+  function words(n) { return n < 20 ? ONES[n] : TENS[Math.floor(n / 10)] + (n % 10 ? '-' + ONES[n % 10] : ''); }
+  // How the time is said aloud: 1430 "fourteen thirty", 0900 "zero nine hundred", 1405 "fourteen zero five".
+  function militarySpoken(t) {
+    if (!t) return '';
+    if (t.endOfDay) return 'twenty-four hundred hours';
+    const hour = t.h === 0 ? (t.m === 0 ? 'zero' : 'zero zero') : t.h < 10 ? 'zero ' + ONES[t.h] : words(t.h);
+    const minute = t.m === 0 ? 'hundred' : t.m < 10 ? 'zero ' + ONES[t.m] : words(t.m);
+    return hour + ' ' + minute + ' hours';
+  }
+
+  // ── Interval timer ────────────────────────────────────────────────────────
+
+  // 90 → "01:30", 3725 → "1:02:05". Negative or missing values show 00:00.
+  function formatClock(seconds) {
+    const s = Math.max(0, Math.floor(num(seconds) || 0));
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    return (h ? h + ':' + pad2(m) : pad2(m)) + ':' + pad2(sec);
+  }
+  // A workout as a list of timed phases (ms). Rest is skipped after the last round.
+  function intervalPlan(options) {
+    const o = options || {};
+    const work = clampInt(o.work, 1, 3600, 30) * 1000;
+    const rest = clampInt(o.rest, 0, 3600, 15) * 1000;
+    const rounds = clampInt(o.rounds, 1, 100, 8);
+    const prepare = clampInt(o.prepare, 0, 60, 0) * 1000;
+    const phases = [];
+    let t = 0;
+    const push = (type, round, ms) => { phases.push({ type: type, round: round, start: t, end: t + ms, duration: ms }); t += ms; };
+    if (prepare) push('prepare', 0, prepare);
+    for (let r = 1; r <= rounds; r++) {
+      push('work', r, work);
+      if (rest && r < rounds) push('rest', r, rest);
+    }
+    return { phases: phases, total: t, rounds: rounds, work: work, rest: rest, prepare: prepare };
+  }
+  // Where the workout is after `elapsedMs` of running time.
+  function intervalState(plan, elapsedMs) {
+    const e = Math.max(0, num(elapsedMs) || 0);
+    if (!plan || !plan.phases.length) return null;
+    if (e >= plan.total) {
+      const last = plan.phases[plan.phases.length - 1];
+      return { done: true, index: plan.phases.length, phase: null, type: 'done', round: last.round, remainingMs: 0, totalRemainingMs: 0 };
+    }
+    let i = 0;
+    while (i < plan.phases.length - 1 && e >= plan.phases[i].end) i++;
+    const p = plan.phases[i];
+    return { done: false, index: i, phase: p, type: p.type, round: p.round, remainingMs: p.end - e, totalRemainingMs: plan.total - e };
+  }
+
+  return {
+    // body
+    mifflinStJeor: mifflinStJeor,
+    duboisBSA: duboisBSA,
+    usNavyBodyFat: usNavyBodyFat,
+    lbToKg: lbToKg,
+    kgToLb: kgToLb,
+    feetInchesToCm: feetInchesToCm,
+    bmi: bmi,
+    bmiCategory: bmiCategory,
+    formatBmi: formatBmi,
+    healthyWeightRange: healthyWeightRange,
+    ACTIVITY_FACTORS: ACTIVITY_FACTORS,
+    tdee: tdee,
+    calorieTargets: calorieTargets,
+    // alcohol
+    alcoholGrams: alcoholGrams,
+    widmarkBAC: widmarkBAC,
+    bacDetails: bacDetails,
+    bacEffects: bacEffects,
+    // dates
+    isLeapYear: isLeapYear,
+    daysInMonth: daysInMonth,
+    parseDate: parseDate,
+    toLocalDate: toLocalDate,
+    fromLocalDate: fromLocalDate,
+    today: today,
+    dayNumber: dayNumber,
+    fromDayNumber: fromDayNumber,
+    addDays: addDays,
+    addMonths: addMonths,
+    diffDays: diffDays,
+    formatISO: formatISO,
+    formatDate: formatDate,
+    weekday: weekday,
+    localDayKey: localDayKey,
+    ageBetween: ageBetween,
+    nextBirthday: nextBirthday,
+    // cycle
+    cycleForecast: cycleForecast,
+    dueDate: dueDate,
+    gestationalAge: gestationalAge,
+    // time
+    parse24: parse24,
+    parse12: parse12,
+    parseTime: parseTime,
+    format24: format24,
+    format12: format12,
+    militarySpoken: militarySpoken,
+    formatClock: formatClock,
+    intervalPlan: intervalPlan,
+    intervalState: intervalState
+  };
 })();
 </script>
 </body>

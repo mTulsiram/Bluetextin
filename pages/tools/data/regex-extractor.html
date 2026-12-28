@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Extract every match of a regular expression from pasted text, with global, case-insensitive and multiline flags. Runs in your browser, no upload.">
+  <meta name="description" content="Extract every regex match from text, such as email addresses, links or numbers, using g, i and m flags. Free online regex extractor that runs in your browser.">
   <meta name="robots" content="index,follow">
-  <title>Regex Extractor | BlueTEXT.in</title>
+  <title>Regex Extractor – Extract Emails or Any Pattern | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/data/regex-extractor">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Regex Extractor">
-  <meta property="og:description" content="Extract every match of a regular expression from pasted text, with global, case-insensitive and multiline flags. Runs in your browser, no upload.">
+  <meta property="og:title" content="Regex Extractor – Extract Emails or Any Pattern">
+  <meta property="og:description" content="Extract every regex match from text, such as email addresses, links or numbers, using g, i and m flags. Free online regex extractor that runs in your browser.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/data/regex-extractor">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Regex Extractor">
-  <meta name="twitter:description" content="Extract every match of a regular expression from pasted text, with global, case-insensitive and multiline flags. Runs in your browser, no upload.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Regex Extractor","description":"Extract every match of a regular expression from pasted text, with global, case-insensitive and multiline flags. Runs in your browser, no upload.","url":"https://www.bluetext.in/pages/tools/data/regex-extractor","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="Regex Extractor – Extract Emails or Any Pattern">
+  <meta name="twitter:description" content="Extract every regex match from text, such as email addresses, links or numbers, using g, i and m flags. Free online regex extractor that runs in your browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Regex Extractor","description":"Extract every regex match from text, such as email addresses, links or numbers, using g, i and m flags. Free online regex extractor that runs in your browser.","url":"https://www.bluetext.in/pages/tools/data/regex-extractor","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I extract all email addresses from text?","acceptedAnswer":{"@type":"Answer","text":"Paste your text and use the pattern [a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.[a-zA-Z]{2,} with Global (g) ticked. Every email address appears on its own line."}},{"@type":"Question","name":"What other patterns are useful?","acceptedAnswer":{"@type":"Answer","text":"https?://\\S+ finds web links, \\d+ finds whole numbers, and #\\w+ finds hashtags. Tick Case insensitive (i) to ignore upper and lower case."}},{"@type":"Question","name":"Which regex syntax does it use?","acceptedAnswer":{"@type":"Answer","text":"It uses JavaScript regular expressions, the same syntax as web browsers and Node.js. Type the pattern without the surrounding slashes, and set flags with the checkboxes."}},{"@type":"Question","name":"Why do I see only one match?","acceptedAnswer":{"@type":"Answer","text":"Tick Global (g). Without it, the tool returns only the first match, followed by its capture groups, each on its own line."}},{"@type":"Question","name":"Is my text uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. Matching runs in your browser, so your text never leaves your device."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
   .ide-container { display:flex;flex-direction:column;gap:1.5rem;background:#1e1e1e;color:#d4d4d4;border-radius:12px;padding:1.5rem;font-family:'Fira Code',monospace,Consolas,Courier;border:1px solid #333;box-shadow:0 10px 30px rgba(0,0,0,.3); }
@@ -1746,6 +1754,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .ide-status { font-size:.8rem;color:#98c379; }
   .ide-error { color:#e06c75; }
   .drop-zone { border:2px dashed #4b4e52;border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:#1e1e1e;transition:border-color .2s; }
+  .ide-lead { margin:0; font-size:.9rem; line-height:1.6; color:#abb2bf; }
 </style>
 </head>
 <body>
@@ -1862,7 +1871,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1980,6 +1989,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         <h1 class="ide-title">Regex Extractor</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
+      <p class="ide-lead">Paste text and a regular expression to pull out every match, one per line, ready to copy. Use it to extract email addresses, links, numbers or any other pattern from a document.</p>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Regex Pattern & Text</div>
@@ -1996,12 +2006,19 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     <div class="ide-panel">
       <div class="ide-panel-title">
         <span>Extracted Matches</span>
-        <button id="rx-copy" class="ide-btn" style="padding: 2px 8px; font-size: 0.75rem;">Copy</button>
+        <button id="rx-copy" class="ide-btn" style="padding: 2px 12px; font-size: 0.8rem; min-height: 44px;">Copy</button>
       </div>
       <textarea id="rx-output" aria-label="Regex matches" class="ide-input" rows="14" readonly placeholder="Matches appear here..."></textarea>
       <div id="rx-info" class="ide-status mt-1"></div>
     </div></div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title"><h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>How do I extract all email addresses from text?</summary><p>Paste your text and use the pattern <code>[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}</code> with Global (g) ticked. Every email address appears on its own line.</p></details>
+      <details><summary>What other patterns are useful?</summary><p><code>https?://\S+</code> finds web links, <code>\d+</code> finds whole numbers, and <code>#\w+</code> finds hashtags. Tick Case insensitive (i) to ignore upper and lower case.</p></details>
+      <details><summary>Which regex syntax does it use?</summary><p>It uses JavaScript regular expressions, the same syntax as web browsers and Node.js. Type the pattern without the surrounding slashes, and set flags with the checkboxes.</p></details>
+      <details><summary>Why do I see only one match?</summary><p>Tick Global (g). Without it, the tool returns only the first match, followed by its capture groups, each on its own line.</p></details>
+      <details><summary>Is my text uploaded?</summary><p>No. Matching runs in your browser, so your text never leaves your device.</p></details>
+    </section>
   </main>
   <div id="footer-component"><!-- FOOTER_START -->
 <!-- =========================================================================
@@ -2064,14 +2081,19 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     function runRegex() {
       const pat = document.getElementById('rx-pattern').value;
       const text = document.getElementById('rx-text').value;
-      if (!pat || !text) return;
+      if (!pat || !text) {
+        document.getElementById('rx-output').value = '';
+        document.getElementById('rx-info').textContent = '';
+        setStatus(!pat && !text ? 'Ready' : (!pat ? 'Enter a regex pattern.' : 'Paste some text to search.'));
+        return;
+      }
       try {
         let flags = '';
         if (document.getElementById('rx-flag-g').checked) flags += 'g';
         if (document.getElementById('rx-flag-i').checked) flags += 'i';
         if (document.getElementById('rx-flag-m').checked) flags += 'm';
         const rx = new RegExp(pat, flags);
-        const matches = text.match(rx) || [];
+        const matches = (text.match(rx) || []).map(m => m == null ? '' : m);
         document.getElementById('rx-output').value = matches.join('\n');
         document.getElementById('rx-info').textContent = matches.length + ' match(es) found.';
         setStatus('Extracted ' + matches.length + ' matches.');
@@ -2084,8 +2106,11 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
     ['rx-pattern','rx-text'].forEach(id => document.getElementById(id).addEventListener('input', runRegex));
     ['rx-flag-g','rx-flag-i','rx-flag-m'].forEach(id => document.getElementById(id).addEventListener('change', runRegex));
     document.getElementById('rx-copy').addEventListener('click', () => {
-      navigator.clipboard.writeText(document.getElementById('rx-output').value);
-      setStatus('Copied!');
+      const out = document.getElementById('rx-output');
+      if (!out.value) { setStatus('Nothing to copy yet.', true); return; }
+      const ok = () => setStatus('Copied!');
+      const fail = () => { out.select(); setStatus('Copy blocked by the browser. Text selected; press Ctrl+C.', true); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(out.value).then(ok, fail); else fail();
     });
   })();
   </script>

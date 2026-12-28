@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Convert amounts between USD, INR, EUR, GBP, JPY and AUD using fixed built-in estimated exchange rates. Not live market rates; for rough estimates only.">
+  <meta name="description" content="Convert USD, INR, EUR, GBP, AED and 7 more currencies with approximate December 2025 rates that you can edit. Type your bank's rate for an exact figure.">
   <meta name="robots" content="index,follow">
-  <title>Currency Converter | BlueTEXT.in</title>
+  <title>Currency Converter – USD, INR, EUR with Editable Rates | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/math/currency-converter">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Currency Converter">
-  <meta property="og:description" content="Convert amounts between USD, INR, EUR, GBP, JPY and AUD using fixed built-in estimated exchange rates. Not live market rates; for rough estimates only.">
+  <meta property="og:title" content="Currency Converter – USD, INR, EUR with Editable Rates">
+  <meta property="og:description" content="Convert USD, INR, EUR, GBP, AED and 7 more currencies with approximate December 2025 rates that you can edit. Type your bank&#39;s rate for an exact figure.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/math/currency-converter">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Currency Converter">
-  <meta name="twitter:description" content="Convert amounts between USD, INR, EUR, GBP, JPY and AUD using fixed built-in estimated exchange rates. Not live market rates; for rough estimates only.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Currency Converter","description":"Convert amounts between USD, INR, EUR, GBP, JPY and AUD using fixed built-in estimated exchange rates. Not live market rates; for rough estimates only.","url":"https://www.bluetext.in/pages/tools/math/currency-converter","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="Currency Converter – USD, INR, EUR with Editable Rates">
+  <meta name="twitter:description" content="Convert USD, INR, EUR, GBP, AED and 7 more currencies with approximate December 2025 rates that you can edit. Type your bank&#39;s rate for an exact figure.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Currency Converter","description":"Convert USD, INR, EUR, GBP, AED and 7 more currencies with approximate December 2025 rates that you can edit. Type your bank's rate for an exact figure.","url":"https://www.bluetext.in/pages/tools/math/currency-converter","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Are these live exchange rates?","acceptedAnswer":{"@type":"Answer","text":"No. The built-in rates are approximate mid-market estimates from December 2025 and do not change with the market, so they can be out of date. Check today's rate with your bank or a live rate service before you exchange or send money."}},{"@type":"Question","name":"Can I use my own exchange rate?","acceptedAnswer":{"@type":"Answer","text":"Yes. Type the rate in either box, for example 1 USD = 88.50 INR, and the other box and the result update straight away. The result then says it uses your rate. Press Reset to estimate to go back to the built-in rate."}},{"@type":"Question","name":"Which currencies can I convert?","acceptedAnswer":{"@type":"Answer","text":"Twelve: US dollar (USD), Indian rupee (INR), euro (EUR), British pound (GBP), Japanese yen (JPY), Australian dollar (AUD), Canadian dollar (CAD), Singapore dollar (SGD), UAE dirham (AED), Saudi riyal (SAR), Swiss franc (CHF) and Chinese yuan (CNY). The dirham and riyal are pegged to the US dollar at 3.6725 and 3.75."}},{"@type":"Question","name":"How is the conversion worked out?","acceptedAnswer":{"@type":"Answer","text":"Result = amount × rate. The built-in estimate for a pair is worked out from each currency's rate against the US dollar, and both directions are shown, such as 1 INR = 0.0111111 USD and 1 USD = 90 INR."}},{"@type":"Question","name":"Does it need an internet connection?","acceptedAnswer":{"@type":"Answer","text":"No. The rates are built in, so once the page has loaded the conversion happens in your browser and nothing you type is sent anywhere."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
   .ide-container { display:flex;flex-direction:column;gap:1.5rem;background:#1e1e1e;color:#d4d4d4;border-radius:12px;padding:1.5rem;font-family:'Fira Code',monospace,Consolas,Courier;border:1px solid #333;box-shadow:0 10px 30px rgba(0,0,0,.3); }
@@ -1746,6 +1754,21 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .ide-status { font-size:.8rem;color:#98c379; }
   .ide-error { color:#e06c75; }
   .drop-zone { border:2px dashed #4b4e52;border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:#1e1e1e;transition:border-color .2s; }
+  .ide-lead { margin:-1rem 0 0;color:#abb2bf;font-size:.95rem;line-height:1.6; }
+  .ide-body > * { min-width:0; }
+  select.ide-input { max-width:100%; }
+  .ide-btn, .ide-input { min-height:44px; }
+  #cur-swap { align-self:flex-start; }
+  .cur-rates { border:1px solid #3c3c3c;border-radius:6px;padding:.8rem;margin:0;display:flex;flex-direction:column;gap:.5rem; }
+  .cur-rates legend { color:#abb2bf;font-size:.85rem;padding:0 .3rem; }
+  .cur-source { color:#e5c07b;margin-left:.3rem; }
+  .cur-rate-row { display:flex;align-items:center;gap:.5rem; }
+  .cur-rate-row span { color:#abb2bf;min-width:2.6rem; }
+  .cur-result { font-size:1.8rem;font-weight:bold;color:#61afef;word-break:break-word; }
+  .cur-line { color:#abb2bf;margin-top:.3rem;word-break:break-word; }
+  .cur-tag { display:inline-block;margin-top:.6rem;font-size:.78rem;color:#1e1e1e;background:#e5c07b;border-radius:4px;padding:.15rem .5rem; }
+  .cur-tag-own { background:#98c379; }
+  .cur-muted { color:#abb2bf; }
 </style>
 </head>
 <body>
@@ -1862,7 +1885,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1980,11 +2003,12 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         <h1 class="ide-title">Currency Converter</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
+      <p class="ide-lead">Convert an amount between 12 currencies, including US dollars, Indian rupees, euros, British pounds and UAE dirhams. The built-in rates are approximate mid-market estimates from December 2025, not live rates, so type the rate your bank or card provider shows to get an exact result.</p>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Currency Converter</div>
       <label for="cur-amount">Amount</label>
-      <input id="cur-amount" type="number" class="ide-input" placeholder="100">
+      <input id="cur-amount" type="number" min="0" step="any" inputmode="decimal" class="ide-input" placeholder="100" value="100">
       <label for="cur-from" class="mt-2">From Currency</label>
       <select id="cur-from" class="ide-input">
         <option value="USD">USD - US Dollar</option>
@@ -1993,8 +2017,15 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         <option value="GBP">GBP - British Pound</option>
         <option value="JPY">JPY - Japanese Yen</option>
         <option value="AUD">AUD - Australian Dollar</option>
+        <option value="CAD">CAD - Canadian Dollar</option>
+        <option value="SGD">SGD - Singapore Dollar</option>
+        <option value="AED">AED - UAE Dirham</option>
+        <option value="SAR">SAR - Saudi Riyal</option>
+        <option value="CHF">CHF - Swiss Franc</option>
+        <option value="CNY">CNY - Chinese Yuan</option>
       </select>
-      <label for="cur-to" class="mt-2">To Currency</label>
+      <button type="button" id="cur-swap" class="ide-btn" aria-label="Swap the two currencies"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="vertical-align:-0.125em"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg> Swap</button>
+      <label for="cur-to">To Currency</label>
       <select id="cur-to" class="ide-input">
         <option value="USD" selected>USD - US Dollar</option>
         <option value="INR">INR - Indian Rupee</option>
@@ -2002,15 +2033,37 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         <option value="GBP">GBP - British Pound</option>
         <option value="JPY">JPY - Japanese Yen</option>
         <option value="AUD">AUD - Australian Dollar</option>
+        <option value="CAD">CAD - Canadian Dollar</option>
+        <option value="SGD">SGD - Singapore Dollar</option>
+        <option value="AED">AED - UAE Dirham</option>
+        <option value="SAR">SAR - Saudi Riyal</option>
+        <option value="CHF">CHF - Swiss Franc</option>
+        <option value="CNY">CNY - Chinese Yuan</option>
       </select>
-      <button id="cur-calc" class="ide-btn ide-btn-primary mt-2">Convert (Estimated Rates)</button>
+      <fieldset class="cur-rates">
+        <legend>Exchange rate <span id="cur-rate-source" class="cur-source">Built-in estimate</span></legend>
+        <label for="cur-rate">1 <span class="cur-from-code">INR</span> =</label>
+        <div class="cur-rate-row"><input id="cur-rate" type="number" min="0" step="any" inputmode="decimal" class="ide-input"><span class="cur-to-code">USD</span></div>
+        <label for="cur-rate-inv">1 <span class="cur-to-code">USD</span> =</label>
+        <div class="cur-rate-row"><input id="cur-rate-inv" type="number" min="0" step="any" inputmode="decimal" class="ide-input"><span class="cur-from-code">INR</span></div>
+        <button type="button" id="cur-rate-reset" class="ide-btn">Reset to estimate</button>
+      </fieldset>
+      <button id="cur-calc" type="button" class="ide-btn ide-btn-primary mt-2">Convert</button>
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">Conversion Result</div>
       <div id="cur-output" aria-live="polite" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 180px;"></div>
-      <div style="color:#abb2bf;font-size:0.75rem;margin-top:0.5rem"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="vertical-align:-0.125em"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg> Uses approximate static rates. For live rates, connect to a currency API.</div>
+      <div style="color:#abb2bf;font-size:0.75rem;margin-top:0.5rem"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false" style="vertical-align:-0.125em"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg> Built-in rates are approximate mid-market estimates from December 2025 and are not updated. Banks, cards and money transfer services use their own rates and fees, so type their rate above before you exchange or send money.</div>
     </div></div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>Are these live exchange rates?</summary><p>No. The built-in rates are approximate mid-market estimates from December 2025 and do not change with the market, so they can be out of date. Check today's rate with your bank or a live rate service before you exchange or send money.</p></details>
+      <details><summary>Can I use my own exchange rate?</summary><p>Yes. Type the rate in either box, for example 1 USD = 88.50 INR, and the other box and the result update straight away. The result then says it uses your rate. Press Reset to estimate to go back to the built-in rate.</p></details>
+      <details><summary>Which currencies can I convert?</summary><p>Twelve: US dollar (USD), Indian rupee (INR), euro (EUR), British pound (GBP), Japanese yen (JPY), Australian dollar (AUD), Canadian dollar (CAD), Singapore dollar (SGD), UAE dirham (AED), Saudi riyal (SAR), Swiss franc (CHF) and Chinese yuan (CNY). The dirham and riyal are pegged to the US dollar at 3.6725 and 3.75.</p></details>
+      <details><summary>How is the conversion worked out?</summary><p>Result = amount × rate. The built-in estimate for a pair is worked out from each currency's rate against the US dollar, and both directions are shown, such as 1 INR = 0.0111111 USD and 1 USD = 90 INR.</p></details>
+      <details><summary>Does it need an internet connection?</summary><p>No. The rates are built in, so once the page has loaded the conversion happens in your browser and nothing you type is sent anywhere.</p></details>
+    </section>
   </main>
   <div id="footer-component"><!-- FOOTER_START -->
 <!-- =========================================================================
@@ -2065,24 +2118,100 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <script>
   (function(){
     "use strict";
+    var $ = function (id) { return document.getElementById(id); };
+    var amountEl = $('cur-amount'), fromEl = $('cur-from'), toEl = $('cur-to'), out = $('cur-output');
+    var rateEl = $('cur-rate'), invEl = $('cur-rate-inv'), sourceEl = $('cur-rate-source');
+    if (!amountEl || !fromEl || !toEl || !out) return;
+    // Approximate mid-market rates per 1 US dollar, December 2025. AED and SAR are fixed pegs.
+    // These are estimates, not live rates: users can type their own rate in the page.
+    var RATES_DATE = 'December 2025';
+    var RATES = { USD: 1, INR: 90.0, EUR: 0.86, GBP: 0.75, JPY: 156, AUD: 1.51, CAD: 1.38, SGD: 1.30, AED: 3.6725, SAR: 3.75, CHF: 0.80, CNY: 7.06 };
+    var custom = false, rate = 0; // full-precision rate; the boxes show it rounded
     function setStatus(text, isError) {
-      const el = document.getElementById('global-status');
+      var el = $('global-status');
       if (el) { el.textContent = text; el.className = isError ? 'ide-status ide-error' : 'ide-status'; }
     }
-    
-    const rates = { USD:1, INR:83.5, EUR:0.92, GBP:0.79, JPY:149.5, AUD:1.53 };
-    document.getElementById('cur-calc').addEventListener('click', () => {
-      const amt = parseFloat(document.getElementById('cur-amount').value) || 0;
-      const from = document.getElementById('cur-from').value;
-      const to = document.getElementById('cur-to').value;
-      const inUSD = amt / rates[from];
-      const result = inUSD * rates[to];
-      document.getElementById('cur-output').innerHTML =
-        '<div style="font-size:1.8rem;font-weight:bold;color:#61afef">' + result.toFixed(2) + ' ' + to + '</div>' +
-        '<div style="color:#abb2bf;margin-top:0.25rem">' + amt + ' ' + from + ' = ' + result.toFixed(4) + ' ' + to + '</div>' +
-        '<div style="color:#abb2bf;font-size:0.85rem">Rate: 1 ' + from + ' = ' + (rates[to]/rates[from]).toFixed(4) + ' ' + to + '</div>';
-      setStatus(amt + ' ' + from + ' ≈ ' + result.toFixed(2) + ' ' + to);
+    function num(v) { v = parseFloat(String(v).replace(/[,\s]/g, '')); return isFinite(v) ? v : NaN; }
+    function sig(x) { return String(parseFloat(x.toPrecision(6))); }
+    function money(x, code) {
+      try {
+        return new Intl.NumberFormat(code === 'INR' ? 'en-IN' : 'en-US', { style: 'currency', currency: code, maximumFractionDigits: code === 'JPY' ? 0 : 2 }).format(x);
+      } catch (e) { return x.toFixed(2) + ' ' + code; }
+    }
+    function estimate() { return RATES[toEl.value] / RATES[fromEl.value]; }
+    function fillRate() {
+      custom = false;
+      rate = estimate();
+      if (rateEl) rateEl.value = sig(rate);
+      if (invEl) invEl.value = sig(1 / rate);
+      labels();
+    }
+    function labels() {
+      document.querySelectorAll('.cur-from-code').forEach(function (el) { el.textContent = fromEl.value; });
+      document.querySelectorAll('.cur-to-code').forEach(function (el) { el.textContent = toEl.value; });
+      if (sourceEl) sourceEl.textContent = custom ? 'Your rate' : 'Built-in estimate (' + RATES_DATE + ')';
+    }
+    function convert() {
+      var amt = num(amountEl.value);
+      var from = fromEl.value, to = toEl.value;
+      if (!(rate > 0)) {
+        out.innerHTML = '<div class="ide-error">Enter an exchange rate greater than 0.</div>';
+        setStatus('Check the rate', true);
+        return;
+      }
+      if (amountEl.value.trim() === '') {
+        out.innerHTML = '<div class="cur-muted">Enter an amount to convert.</div>';
+        setStatus('Ready');
+        return;
+      }
+      if (!isFinite(amt) || amt < 0) {
+        out.innerHTML = '<div class="ide-error">Enter an amount of 0 or more.</div>';
+        setStatus('Check the amount', true);
+        return;
+      }
+      var result = amt * rate;
+      if (!isFinite(result) || result > 1e15 || amt > 1e15) {
+        out.innerHTML = '<div class="ide-error">That amount is too large to convert. Try a smaller number.</div>';
+        setStatus('Amount too large', true);
+        return;
+      }
+      out.innerHTML =
+        '<div class="cur-result">' + money(result, to) + '</div>' +
+        '<div class="cur-line">' + money(amt, from) + ' = ' + money(result, to) + '</div>' +
+        '<div class="cur-line">Rate used: 1 ' + from + ' = ' + sig(rate) + ' ' + to + ' · 1 ' + to + ' = ' + sig(1 / rate) + ' ' + from + '</div>' +
+        '<div class="cur-tag ' + (custom ? 'cur-tag-own' : '') + '">' + (custom ? 'Using the rate you entered' : 'Estimated rate from ' + RATES_DATE + ', not a live rate') + '</div>';
+      setStatus(money(amt, from) + ' ≈ ' + money(result, to) + (custom ? ' (your rate)' : ' (estimate)'));
+    }
+    fromEl.addEventListener('change', function () { fillRate(); convert(); });
+    toEl.addEventListener('change', function () { fillRate(); convert(); });
+    amountEl.addEventListener('input', convert);
+    amountEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') convert(); });
+    if (rateEl) rateEl.addEventListener('input', function () {
+      custom = true;
+      rate = num(rateEl.value);
+      if (invEl && rate > 0) invEl.value = sig(1 / rate);
+      labels(); convert();
     });
+    if (invEl) invEl.addEventListener('input', function () {
+      custom = true;
+      var r = num(invEl.value);
+      rate = r > 0 ? 1 / r : NaN;
+      if (rateEl && r > 0) rateEl.value = sig(rate);
+      labels(); convert();
+    });
+    var reset = $('cur-rate-reset');
+    if (reset) reset.addEventListener('click', function () { fillRate(); convert(); });
+    var swap = $('cur-swap');
+    if (swap) swap.addEventListener('click', function () {
+      var f = fromEl.value; fromEl.value = toEl.value; toEl.value = f;
+      if (custom && rateEl && invEl) { var a = rateEl.value; rateEl.value = invEl.value; invEl.value = a; rate = 1 / rate; labels(); }
+      else fillRate();
+      convert();
+    });
+    var calc = $('cur-calc');
+    if (calc) calc.addEventListener('click', convert);
+    fillRate();
+    convert();
   })();
   </script>
 <script data-inline="js/app.js">

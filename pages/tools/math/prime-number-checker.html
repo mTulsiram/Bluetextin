@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Check whether a number is prime, or generate every prime number up to a limit N using a sieve. A simple, fast number theory tool that runs in your browser.">
+  <meta name="description" content="Check if a number is prime and see its prime factors if it is not. You can also list every prime up to 1,000,000 with a count. Free, runs in your browser.">
   <meta name="robots" content="index,follow">
-  <title>Prime Number Checker | BlueTEXT.in</title>
+  <title>Prime Number Checker – Factors and List of Primes | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/math/prime-number-checker">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Prime Number Checker">
-  <meta property="og:description" content="Check whether a number is prime, or generate every prime number up to a limit N using a sieve. A simple, fast number theory tool that runs in your browser.">
+  <meta property="og:title" content="Prime Number Checker – Factors and List of Primes">
+  <meta property="og:description" content="Check if a number is prime and see its prime factors if it is not. You can also list every prime up to 1,000,000 with a count. Free, runs in your browser.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/math/prime-number-checker">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Prime Number Checker">
-  <meta name="twitter:description" content="Check whether a number is prime, or generate every prime number up to a limit N using a sieve. A simple, fast number theory tool that runs in your browser.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Prime Number Checker","description":"Check whether a number is prime, or generate every prime number up to a limit N using a sieve. A simple, fast number theory tool that runs in your browser.","url":"https://www.bluetext.in/pages/tools/math/prime-number-checker","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="Prime Number Checker – Factors and List of Primes">
+  <meta name="twitter:description" content="Check if a number is prime and see its prime factors if it is not. You can also list every prime up to 1,000,000 with a count. Free, runs in your browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Prime Number Checker","description":"Check if a number is prime and see its prime factors if it is not. You can also list every prime up to 1,000,000 with a count. Free, runs in your browser.","url":"https://www.bluetext.in/pages/tools/math/prime-number-checker","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is a prime number?","acceptedAnswer":{"@type":"Answer","text":"A prime number is a whole number greater than 1 whose only divisors are 1 and itself, such as 2, 3, 5, 7 and 11. A number with other divisors, like 12, is called composite."}},{"@type":"Question","name":"Is 1 a prime number?","acceptedAnswer":{"@type":"Answer","text":"No. A prime must have exactly two different divisors, and 1 has only one. The checker reports 0 and 1 as not prime."}},{"@type":"Question","name":"How does the checker test a number?","acceptedAnswer":{"@type":"Answer","text":"It first divides by every prime below 1,000. Larger numbers then get a Miller–Rabin test with the first 12 prime bases, which is proven to give the right answer for every number below 3 × 10²³, so the result is exact for all inputs up to 20 digits. Composite numbers are split into prime factors with Pollard's rho method, for example 84 = 2² × 3 × 7."}},{"@type":"Question","name":"How big a number can I check?","acceptedAnswer":{"@type":"Answer","text":"Up to 20 digits, which includes every number up to 9,007,199,254,740,991 (the largest whole number JavaScript stores exactly) and well beyond. For example, 9,007,199,254,740,991 = 6361 × 69431 × 20394401, and the check takes a split second."}},{"@type":"Question","name":"How many primes can it list?","acceptedAnswer":{"@type":"Answer","text":"It lists every prime up to a limit you set, as high as 1,000,000, and shows how many there are. For example, there are 25 primes up to 100 and 78,498 up to 1,000,000. Press Copy list to copy them."}},{"@type":"Question","name":"Can I check negative numbers or decimals?","acceptedAnswer":{"@type":"Answer","text":"No. Prime numbers are whole numbers greater than 1, so the checker asks for a whole number of 0 or more. You can type separators such as 1,000,003 or 1 000 003."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,8 +1727,17 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
+  .ide-btn,.ide-input:not([type=checkbox]){ min-height:44px; }
   .ide-container { display:flex;flex-direction:column;gap:1.5rem;background:#1e1e1e;color:#d4d4d4;border-radius:12px;padding:1.5rem;font-family:'Fira Code',monospace,Consolas,Courier;border:1px solid #333;box-shadow:0 10px 30px rgba(0,0,0,.3); }
   .ide-header { display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #333;padding-bottom:.8rem;margin-bottom:1rem; }
   .ide-title { font-size:1.25rem;color:#61afef;font-weight:bold;display:flex;align-items:center;gap:.5rem; }
@@ -1746,6 +1755,20 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .ide-status { font-size:.8rem;color:#98c379; }
   .ide-error { color:#e06c75; }
   .drop-zone { border:2px dashed #4b4e52;border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:#1e1e1e;transition:border-color .2s; }
+  .ide-lead { margin:-1rem 0 0;color:#abb2bf;font-size:.95rem;line-height:1.6; }
+  .ide-body > * { min-width:0; }
+  select.ide-input { max-width:100%; }
+  .ide-btn { min-height:44px; }
+  .pr-verdict { font-size:1.3rem;font-weight:bold;margin-bottom:.6rem;word-break:break-word; }
+  .pr-yes { color:#98c379; }
+  .pr-no { color:#e06c75; }
+  .pr-row { display:flex;justify-content:space-between;gap:1rem;padding:.35rem 0;border-bottom:1px solid #333; }
+  .pr-row span { color:#abb2bf;flex-shrink:0; }
+  .pr-row b { color:#9cdcfe;font-weight:600;text-align:right;word-break:break-all; }
+  .pr-muted { color:#abb2bf; }
+  .pr-count { color:#61afef;margin-bottom:.4rem; }
+  .pr-list-body { color:#9cdcfe;word-break:break-word;max-height:320px;overflow:auto;font-size:.85rem; }
+  .pr-list-head { display:flex;justify-content:space-between;align-items:center;gap:.5rem;margin-top:1rem;color:#abb2bf;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em; }
 </style>
 </head>
 <body>
@@ -1862,7 +1885,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1980,20 +2003,32 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         <h1 class="ide-title">Prime Number Checker</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
+      <p class="ide-lead">Type a whole number of up to 20 digits to check whether it is prime. If it is not, the prime number checker shows its prime factorization, its smallest prime factor and its number of divisors, plus the nearest primes. You can also list every prime number up to 1,000,000.</p>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Number Input</div>
-      <label for="prime-n">Check if Prime</label>
-      <input id="prime-n" type="number" class="ide-input" placeholder="97">
-      <label for="prime-sieve" class="mt-2">Generate Primes up to N</label>
-      <input id="prime-sieve" type="number" class="ide-input" placeholder="100">
-      <button id="prime-sieve-btn" class="ide-btn mt-2">Generate Primes</button>
+      <label for="prime-n">Check if prime (whole number, up to 20 digits)</label>
+      <input id="prime-n" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" class="ide-input" placeholder="97">
+      <label for="prime-sieve" class="mt-2">List primes up to N (at most 1,000,000)</label>
+      <input id="prime-sieve" type="text" inputmode="numeric" autocomplete="off" class="ide-input" placeholder="100">
+      <button type="button" id="prime-sieve-btn" class="ide-btn mt-2">Generate Primes</button>
     </div>
     <div class="ide-panel">
       <div class="ide-panel-title">Results</div>
       <div id="prime-output" aria-live="polite" style="padding: 1rem; background: #111; border-radius: 6px; min-height: 180px;"></div>
+      <div class="pr-list-head"><span>Prime list</span><button type="button" id="prime-copy" class="ide-btn" hidden>Copy list</button></div>
+      <div id="prime-list" aria-live="polite" style="padding: 1rem; background: #111; border-radius: 6px;"><div class="pr-muted">Enter a limit and press Generate Primes.</div></div>
     </div></div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>What is a prime number?</summary><p>A prime number is a whole number greater than 1 whose only divisors are 1 and itself, such as 2, 3, 5, 7 and 11. A number with other divisors, like 12, is called composite.</p></details>
+      <details><summary>Is 1 a prime number?</summary><p>No. A prime must have exactly two different divisors, and 1 has only one. The checker reports 0 and 1 as not prime.</p></details>
+      <details><summary>How does the checker test a number?</summary><p>It first divides by every prime below 1,000. Larger numbers then get a Miller–Rabin test with the first 12 prime bases, which is proven to give the right answer for every number below 3 × 10²³, so the result is exact for all inputs up to 20 digits. Composite numbers are split into prime factors with Pollard's rho method, for example 84 = 2² × 3 × 7.</p></details>
+      <details><summary>How big a number can I check?</summary><p>Up to 20 digits, which includes every number up to 9,007,199,254,740,991 (the largest whole number JavaScript stores exactly) and well beyond. For example, 9,007,199,254,740,991 = 6361 × 69431 × 20394401, and the check takes a split second.</p></details>
+      <details><summary>How many primes can it list?</summary><p>It lists every prime up to a limit you set, as high as 1,000,000, and shows how many there are. For example, there are 25 primes up to 100 and 78,498 up to 1,000,000. Press Copy list to copy them.</p></details>
+      <details><summary>Can I check negative numbers or decimals?</summary><p>No. Prime numbers are whole numbers greater than 1, so the checker asks for a whole number of 0 or more. You can type separators such as 1,000,003 or 1 000 003.</p></details>
+    </section>
   </main>
   <div id="footer-component"><!-- FOOTER_START -->
 <!-- =========================================================================
@@ -2045,71 +2080,221 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
 </footer>
 <!-- FOOTER_END --></div>
   
+  <script id="prime-logic">
+  /* Pure prime helpers (no DOM), using BigInt so 20-digit numbers stay exact. Tested in tests/math-tools.test.js. */
+  window.BTPrime = (function () {
+    "use strict";
+    var MAX_DIGITS = 20;
+    var SMALL = (function () {
+      var lim = 1000, s = new Uint8Array(lim + 1), out = [];
+      for (var i = 2; i <= lim; i++) { if (!s[i]) { out.push(i); for (var j = i * i; j <= lim; j += i) s[j] = 1; } }
+      return out;
+    })();
+    var SMALL_BIG = SMALL.map(function (p) { return BigInt(p); });
+    var MR_BASES = [2n, 3n, 5n, 7n, 11n, 13n, 17n, 19n, 23n, 29n, 31n, 37n];
+
+    // Whole numbers only. Spaces, commas, underscores and apostrophes are read as digit-group separators.
+    function parse(text) {
+      var t = String(text == null ? "" : text).trim().replace(/[\s,_'\u2019]/g, "").replace(/^\+/, "");
+      if (!t) return { error: "empty" };
+      var negative = /^[-\u2212]/.test(t);
+      if (negative) t = t.slice(1);
+      var m = /^(\d*)\.(\d*)$/.exec(t);
+      if (m && (m[1] || m[2])) {
+        if (/[1-9]/.test(m[2])) return { error: "decimal" };
+        t = m[1] || "0";
+      }
+      if (!/^\d+$/.test(t)) return { error: "invalid" };
+      t = t.replace(/^0+(?=\d)/, "");
+      if (negative && t !== "0") return { error: "negative" };
+      if (t.length > MAX_DIGITS) return { error: "too-big" };
+      return { value: BigInt(t) };
+    }
+    function modPow(b, e, m) {
+      var r = 1n; b %= m;
+      while (e > 0n) { if (e & 1n) r = r * b % m; e >>= 1n; b = b * b % m; }
+      return r;
+    }
+    // Trial division by the primes below 1000, then a Miller-Rabin test with the first 12 prime
+    // bases, which is proven correct for every n below 3.18 x 10^23 (inputs are capped at 20 digits).
+    function isPrime(n) {
+      if (typeof n !== "bigint") n = BigInt(n);
+      if (n < 2n) return false;
+      for (var i = 0; i < SMALL_BIG.length; i++) {
+        var p = SMALL_BIG[i];
+        if (n === p) return true;
+        if (n % p === 0n) return false;
+      }
+      if (n < 1018081n) return true; // 1009^2: no prime factor below 1009 means n is prime
+      var d = n - 1n, s = 0;
+      while ((d & 1n) === 0n) { d >>= 1n; s++; }
+      outer: for (var k = 0; k < MR_BASES.length; k++) {
+        var x = modPow(MR_BASES[k], d, n);
+        if (x === 1n || x === n - 1n) continue;
+        for (var r = 1; r < s; r++) { x = x * x % n; if (x === n - 1n) continue outer; }
+        return false;
+      }
+      return true;
+    }
+    function gcd(a, b) { while (b) { var t = a % b; a = b; b = t; } return a; }
+    // Pollard-Brent rho: finds a non-trivial factor of an odd composite n.
+    function rho(n) {
+      for (var c = 1n; c < 200n; c++) {
+        var y = 2n, x = 2n, ys = 2n, q = 1n, g = 1n, r = 1, m = 64;
+        var f = function (v) { return (v * v + c) % n; };
+        while (g === 1n) {
+          x = y;
+          for (var i = 0; i < r; i++) y = f(y);
+          var k = 0;
+          while (k < r && g === 1n) {
+            ys = y;
+            var lim = Math.min(m, r - k);
+            for (var j = 0; j < lim; j++) { y = f(y); q = q * (x > y ? x - y : y - x) % n; }
+            g = gcd(q, n);
+            k += m;
+          }
+          r *= 2;
+        }
+        if (g === n) {
+          do { ys = f(ys); g = gcd(x > ys ? x - ys : ys - x, n); } while (g === 1n);
+        }
+        if (g !== n) return g;
+      }
+      throw new Error("Could not factor " + n);
+    }
+    // Prime factorisation as [{ p: BigInt, k: exponent }] in ascending order.
+    function factorize(n) {
+      if (typeof n !== "bigint") n = BigInt(n);
+      var found = new Map();
+      function add(p, k) { found.set(p, (found.get(p) || 0) + k); }
+      if (n < 2n) return [];
+      for (var i = 0; i < SMALL_BIG.length; i++) {
+        var p = SMALL_BIG[i];
+        if (p * p > n) break;
+        while (n % p === 0n) { add(p, 1); n /= p; }
+      }
+      var stack = n > 1n ? [n] : [];
+      while (stack.length) {
+        var m = stack.pop();
+        if (m === 1n) continue;
+        if (isPrime(m)) { add(m, 1); continue; }
+        var f = rho(m);
+        stack.push(f, m / f);
+      }
+      return Array.from(found.entries()).sort(function (a, b) { return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0; })
+        .map(function (e) { return { p: e[0], k: e[1] }; });
+    }
+    function divisorCount(factors) { return factors.reduce(function (acc, f) { return acc * (f.k + 1); }, 1); }
+    function nextPrime(n) { var m = n < 2n ? 2n : n + 1n; while (!isPrime(m)) m++; return m; }
+    function prevPrime(n) { var m = n - 1n; while (m >= 2n && !isPrime(m)) m--; return m >= 2n ? m : null; }
+    // Sieve of Eratosthenes for the "list primes up to N" feature.
+    function primesUpTo(limit) {
+      limit = Math.floor(limit);
+      var out = [];
+      if (!(limit >= 2)) return out;
+      var s = new Uint8Array(limit + 1);
+      for (var i = 2; i <= limit; i++) {
+        if (s[i]) continue;
+        out.push(i);
+        for (var j = i * i; j <= limit; j += i) s[j] = 1;
+      }
+      return out;
+    }
+    return { MAX_DIGITS: MAX_DIGITS, parse: parse, isPrime: isPrime, factorize: factorize, divisorCount: divisorCount,
+      nextPrime: nextPrime, prevPrime: prevPrime, primesUpTo: primesUpTo };
+  })();
+  </script>
   <script>
   (function(){
     "use strict";
+    var P = window.BTPrime;
+    var input = document.getElementById('prime-n');
+    var out = document.getElementById('prime-output');
+    var sieveIn = document.getElementById('prime-sieve');
+    var sieveBtn = document.getElementById('prime-sieve-btn');
+    var list = document.getElementById('prime-list');
+    var copyBtn = document.getElementById('prime-copy');
+    if (!P || !input || !out) return;
+    var lastList = '';
     function setStatus(text, isError) {
-      const el = document.getElementById('global-status');
+      var el = document.getElementById('global-status');
       if (el) { el.textContent = text; el.className = isError ? 'ide-status ide-error' : 'ide-status'; }
     }
-
-    function isPrime(n) {
-      if (n < 2) return false;
-      for (let i = 2; i <= Math.sqrt(n); i++) if (n % i === 0) return false;
-      return true;
-    }
-    document.getElementById('prime-n').addEventListener('input', function() {
-      const input = this.value.trim();
-      if (!input) {
-        document.getElementById('prime-output').innerHTML = '<div style="color:#abb2bf">Enter a number to check</div>';
+    function group(n) { try { return n.toLocaleString('en-US'); } catch (e) { return String(n); } }
+    var SUP = { '0': '\u2070', '1': '\u00b9', '2': '\u00b2', '3': '\u00b3', '4': '\u2074', '5': '\u2075', '6': '\u2076', '7': '\u2077', '8': '\u2078', '9': '\u2079' };
+    function sup(k) { return String(k).replace(/\d/g, function (d) { return SUP[d]; }); }
+    var MESSAGES = {
+      negative: 'Prime numbers are whole numbers greater than 1, so negative numbers are never prime. Enter 0 or a positive whole number.',
+      decimal: 'Enter a whole number. Only whole numbers can be prime.',
+      invalid: 'Use digits only, for example 97 or 1,000,003.',
+      'too-big': 'Enter a number with at most ' + P.MAX_DIGITS + ' digits.'
+    };
+    function check() {
+      var parsed = P.parse(input.value);
+      if (parsed.error === 'empty') {
+        out.innerHTML = '<div class="pr-muted">Enter a whole number to check whether it is prime.</div>';
         setStatus('Ready');
         return;
       }
-      const n = parseInt(input);
-      if (isNaN(n)) {
-        document.getElementById('prime-output').innerHTML = '<div style="color:#e06c75">Please enter a valid number</div>';
-        setStatus('Invalid input', true);
+      if (parsed.error) {
+        out.innerHTML = '<div class="ide-error">' + MESSAGES[parsed.error] + '</div>';
+        setStatus('Check the number', true);
         return;
       }
-      if (n < 0) {
-        document.getElementById('prime-output').innerHTML = '<div style="color:#e06c75">Please enter a non-negative number</div>';
-        setStatus('Negative number not supported', true);
-        return;
+      var n = parsed.value;
+      var html = '';
+      if (n < 2n) {
+        html = '<div class="pr-verdict pr-no">' + n + ' is not a prime number</div>' +
+          '<p class="pr-muted">' + (n === 0n ? '0 can be divided by every whole number, so it is not prime.' : 'A prime needs exactly two different divisors, 1 and itself. 1 has only one divisor, so it is not prime.') + '</p>';
+        setStatus(n + ' is not prime');
+      } else {
+        var prime = P.isPrime(n);
+        var factors = prime ? [{ p: n, k: 1 }] : P.factorize(n);
+        html = '<div class="pr-verdict ' + (prime ? 'pr-yes' : 'pr-no') + '">' + group(n) + (prime ? ' is a prime number' : ' is not a prime number') + '</div>';
+        if (!prime) {
+          var total = factors.reduce(function (a, f) { return a + f.k; }, 0);
+          html += '<div class="pr-row"><span>Prime factorization</span><b>' + n + ' = ' + factors.map(function (f) { return f.p + (f.k > 1 ? sup(f.k) : ''); }).join(' \u00d7 ') + '</b></div>';
+          if (total > 1 && total <= 40 && factors.some(function (f) { return f.k > 1; })) {
+            var flat = [];
+            factors.forEach(function (f) { for (var i = 0; i < f.k; i++) flat.push(String(f.p)); });
+            html += '<div class="pr-row"><span>Written out</span><b>' + flat.join(' \u00d7 ') + '</b></div>';
+          }
+          html += '<div class="pr-row"><span>Smallest prime factor</span><b>' + group(factors[0].p) + '</b></div>';
+          html += '<div class="pr-row"><span>Number of divisors</span><b>' + group(P.divisorCount(factors)) + '</b></div>';
+        } else {
+          html += '<div class="pr-row"><span>Divisors</span><b>1 and ' + group(n) + '</b></div>';
+        }
+        var prev = P.prevPrime(n), next = P.nextPrime(n);
+        html += '<div class="pr-row"><span>Previous prime</span><b>' + (prev === null ? 'none' : group(prev)) + '</b></div>';
+        html += '<div class="pr-row"><span>Next prime</span><b>' + group(next) + '</b></div>';
+        setStatus(group(n) + (prime ? ' is prime' : ' is not prime'));
       }
-      const result = isPrime(n);
-      const factors = [];
-      let temp = n;
-      for (let i = 2; i <= temp; i++) { while (temp % i === 0) { factors.push(i); temp /= i; } }
-      document.getElementById('prime-output').innerHTML =
-        '<div style="font-size:1.5rem;color:' + (result ? '#98c379' : '#e06c75') + ';font-weight:bold">' + n + ' is ' + (result ? '✓ PRIME' : '✗ NOT PRIME') + '</div>' +
-        (!result && n > 1 ? '<div style="margin-top:0.5rem;color:#abb2bf">Prime factors: ' + factors.join(' × ') + '</div>' : '');
-      setStatus(n + ' is ' + (result ? 'prime.' : 'not prime.'));
+      out.innerHTML = html;
+    }
+    function generate() {
+      if (!sieveIn || !list) return;
+      var raw = sieveIn.value.trim().replace(/[\s,_]/g, '');
+      var limit = /^\d+$/.test(raw) ? Number(raw) : NaN;
+      if (!raw) { list.innerHTML = '<div class="ide-error">Enter a limit, for example 100.</div>'; setStatus('Enter a limit', true); return; }
+      if (!(limit >= 2)) { list.innerHTML = '<div class="ide-error">Enter a whole number of 2 or more.</div>'; setStatus('Invalid limit', true); return; }
+      if (limit > 1000000) { list.innerHTML = '<div class="ide-error">The limit can be at most 1,000,000.</div>'; setStatus('Limit too large', true); return; }
+      var primes = P.primesUpTo(limit);
+      lastList = primes.join(', ');
+      list.innerHTML = '<div class="pr-count">' + group(primes.length) + ' prime' + (primes.length === 1 ? '' : 's') + ' up to ' + group(limit) + '</div>' +
+        '<div class="pr-list-body">' + lastList + '</div>';
+      if (copyBtn) copyBtn.hidden = false;
+      setStatus('Found ' + group(primes.length) + (primes.length === 1 ? ' prime' : ' primes') + ' up to ' + group(limit));
+    }
+    input.addEventListener('input', check);
+    if (sieveBtn) sieveBtn.addEventListener('click', generate);
+    if (sieveIn) sieveIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); generate(); } });
+    if (copyBtn) copyBtn.addEventListener('click', function () {
+      if (!lastList) return;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(lastList).then(function () { setStatus('Prime list copied'); }, function () { setStatus('Could not copy. Select the list and copy it by hand.', true); });
+      } else setStatus('Copy is not available in this browser.', true);
     });
-    document.getElementById('prime-sieve-btn').addEventListener('click', () => {
-      const input = document.getElementById('prime-sieve').value.trim();
-      if (!input) {
-        document.getElementById('prime-output').innerHTML = '<div style="color:#e06c75">Enter a limit value</div>';
-        setStatus('Enter a limit', true);
-        return;
-      }
-      let limit = parseInt(input);
-      if (isNaN(limit) || limit < 2) {
-        document.getElementById('prime-output').innerHTML = '<div style="color:#e06c75">Please enter a number 2 or greater</div>';
-        setStatus('Invalid limit', true);
-        return;
-      }
-      if (limit > 1000000) {
-        document.getElementById('prime-output').innerHTML = '<div style="color:#e06c75">Limit is too large. Maximum is 1,000,000</div>';
-        setStatus('Limit too large', true);
-        return;
-      }
-      const primes = [];
-      for (let i = 2; i <= limit; i++) if (isPrime(i)) primes.push(i);
-      document.getElementById('prime-output').innerHTML =
-        '<div style="color:#61afef">' + primes.length + ' primes up to ' + limit + ':</div>' +
-        '<div style="margin-top:0.5rem;color:#9cdcfe;font-family:monospace;word-break:break-all">' + primes.join(', ') + '</div>';
-      setStatus('Found ' + primes.length + ' primes.');
-    });
+    check();
   })();
   </script>
 <script data-inline="js/app.js">

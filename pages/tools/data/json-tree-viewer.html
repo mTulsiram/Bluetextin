@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Paste JSON to view it as a nested, colour-coded tree of objects, arrays and values, with parse errors shown. Runs entirely in your browser.">
+  <meta name="description" content="View JSON as an indented, color-coded tree of objects, arrays and values, with clear errors for invalid JSON. Free online JSON viewer that runs in your browser.">
   <meta name="robots" content="index,follow">
-  <title>Json Tree Viewer | BlueTEXT.in</title>
+  <title>JSON Viewer – View JSON as a Color-Coded Tree | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/data/json-tree-viewer">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Json Tree Viewer">
-  <meta property="og:description" content="Paste JSON to view it as a nested, colour-coded tree of objects, arrays and values, with parse errors shown. Runs entirely in your browser.">
+  <meta property="og:title" content="JSON Viewer – View JSON as a Color-Coded Tree">
+  <meta property="og:description" content="View JSON as an indented, color-coded tree of objects, arrays and values, with clear errors for invalid JSON. Free online JSON viewer that runs in your browser.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/data/json-tree-viewer">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Json Tree Viewer">
-  <meta name="twitter:description" content="Paste JSON to view it as a nested, colour-coded tree of objects, arrays and values, with parse errors shown. Runs entirely in your browser.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Json Tree Viewer","description":"Paste JSON to view it as a nested, colour-coded tree of objects, arrays and values, with parse errors shown. Runs entirely in your browser.","url":"https://www.bluetext.in/pages/tools/data/json-tree-viewer","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="JSON Viewer – View JSON as a Color-Coded Tree">
+  <meta name="twitter:description" content="View JSON as an indented, color-coded tree of objects, arrays and values, with clear errors for invalid JSON. Free online JSON viewer that runs in your browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"JSON Viewer","description":"View JSON as an indented, color-coded tree of objects, arrays and values, with clear errors for invalid JSON. Free online JSON viewer that runs in your browser.","url":"https://www.bluetext.in/pages/tools/data/json-tree-viewer","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I view a JSON file?","acceptedAnswer":{"@type":"Answer","text":"Open the file in any text editor, copy everything and paste it into the input box. The tree appears as soon as the JSON is valid."}},{"@type":"Question","name":"What do the colors mean?","acceptedAnswer":{"@type":"Answer","text":"Keys are red, text values are green, numbers are orange, true and false are teal, null is gray, and brackets are purple."}},{"@type":"Question","name":"Why does it say my JSON is invalid?","acceptedAnswer":{"@type":"Answer","text":"JSON needs double quotes around keys and text, and it does not allow comments or a comma after the last item. The error message explains what is wrong and, in most browsers, where."}},{"@type":"Question","name":"Can I collapse parts of the tree?","acceptedAnswer":{"@type":"Answer","text":"No. The tree is always fully open, with each level indented, so you can scroll through the whole structure."}},{"@type":"Question","name":"Is my JSON uploaded?","acceptedAnswer":{"@type":"Answer","text":"No. The JSON is read in your browser and never leaves your device."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
   .ide-container { display:flex;flex-direction:column;gap:1.5rem;background:#1e1e1e;color:#d4d4d4;border-radius:12px;padding:1.5rem;font-family:'Fira Code',monospace,Consolas,Courier;border:1px solid #333;box-shadow:0 10px 30px rgba(0,0,0,.3); }
@@ -1746,6 +1754,9 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .ide-status { font-size:.8rem;color:#98c379; }
   .ide-error { color:#e06c75; }
   .drop-zone { border:2px dashed #4b4e52;border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:#1e1e1e;transition:border-color .2s; }
+  .ide-body > .ide-panel { min-width:0; }
+  #jtree-output { overflow-wrap:anywhere; word-break:break-word; max-width:100%; box-sizing:border-box; }
+  .ide-lead { margin:0; font-size:.9rem; line-height:1.6; color:#abb2bf; }
 </style>
 </head>
 <body>
@@ -1862,7 +1873,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1977,19 +1988,27 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <h1 class="ide-title">Json Tree Viewer</h1>
+        <h1 class="ide-title">JSON Viewer</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
+      <p class="ide-lead">Paste JSON to view it as an easy-to-read tree. Each level is indented, keys and values are color-coded, and invalid JSON shows an error message so you can fix it.</p>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">JSON Input</div>
       <textarea id="jtree-input" aria-label="JSON input" class="ide-input" rows="14" placeholder='{"name":"BlueTEXT","features":["fast","free","private"]}'></textarea>
     </div>
     <div class="ide-panel">
-      <div class="ide-panel-title">Interactive Tree View</div>
+      <div class="ide-panel-title">Tree View</div>
       <div id="jtree-output" aria-live="polite" style="background: #111; border-radius: 6px; padding: 1rem; min-height: 200px; overflow: auto; font-size: 0.85rem; color: #9cdcfe; font-family: monospace;"></div>
     </div></div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title"><h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>How do I view a JSON file?</summary><p>Open the file in any text editor, copy everything and paste it into the input box. The tree appears as soon as the JSON is valid.</p></details>
+      <details><summary>What do the colors mean?</summary><p>Keys are red, text values are green, numbers are orange, true and false are teal, null is gray, and brackets are purple.</p></details>
+      <details><summary>Why does it say my JSON is invalid?</summary><p>JSON needs double quotes around keys and text, and it does not allow comments or a comma after the last item. The error message explains what is wrong and, in most browsers, where.</p></details>
+      <details><summary>Can I collapse parts of the tree?</summary><p>No. The tree is always fully open, with each level indented, so you can scroll through the whole structure.</p></details>
+      <details><summary>Is my JSON uploaded?</summary><p>No. The JSON is read in your browser and never leaves your device.</p></details>
+    </section>
   </main>
   <div id="footer-component"><!-- FOOTER_START -->
 <!-- =========================================================================
@@ -2072,6 +2091,11 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       return '<span style="color:#abb2bf">null</span>';
     }
     document.getElementById('jtree-input').addEventListener('input', function() {
+      if (!this.value.trim()) {
+        document.getElementById('jtree-output').innerHTML = '';
+        setStatus('Ready');
+        return;
+      }
       try {
         const parsed = JSON.parse(this.value);
         document.getElementById('jtree-output').innerHTML = buildTree(parsed, 0);

@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Track poker chip wins and losses per player: add plus or minus entries to a running ledger and see each player's total in a summary. Works in your browser.">
+  <meta name="description" content="Track poker chips for each player in a home game. Add wins and losses, remove wrong entries, see ranked totals and a balance check. Free, saved in your browser.">
   <meta name="robots" content="index,follow">
-  <title>Digital Poker Chips Counter | BlueTEXT.in</title>
+  <title>Poker Chip Counter – Track Player Wins &amp; Losses | BlueTEXT.in</title>
   <link rel="canonical" href="https://www.bluetext.in/pages/tools/lifestyle/digital-poker-chips-counter">
   <!-- META_START -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="BlueTEXT.in">
-  <meta property="og:title" content="Digital Poker Chips Counter">
-  <meta property="og:description" content="Track poker chip wins and losses per player: add plus or minus entries to a running ledger and see each player&#39;s total in a summary. Works in your browser.">
+  <meta property="og:title" content="Poker Chip Counter – Track Player Wins &amp; Losses">
+  <meta property="og:description" content="Track poker chips for each player in a home game. Add wins and losses, remove wrong entries, see ranked totals and a balance check. Free, saved in your browser.">
   <meta property="og:url" content="https://www.bluetext.in/pages/tools/lifestyle/digital-poker-chips-counter">
   <meta name="twitter:card" content="summary">
-  <meta name="twitter:title" content="Digital Poker Chips Counter">
-  <meta name="twitter:description" content="Track poker chip wins and losses per player: add plus or minus entries to a running ledger and see each player&#39;s total in a summary. Works in your browser.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Digital Poker Chips Counter","description":"Track poker chip wins and losses per player: add plus or minus entries to a running ledger and see each player's total in a summary. Works in your browser.","url":"https://www.bluetext.in/pages/tools/lifestyle/digital-poker-chips-counter","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+  <meta name="twitter:title" content="Poker Chip Counter – Track Player Wins &amp; Losses">
+  <meta name="twitter:description" content="Track poker chips for each player in a home game. Add wins and losses, remove wrong entries, see ranked totals and a balance check. Free, saved in your browser.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","name":"Poker Chip Counter","description":"Track poker chips for each player in a home game. Add wins and losses, remove wrong entries, see ranked totals and a balance check. Free, saved in your browser.","url":"https://www.bluetext.in/pages/tools/lifestyle/digital-poker-chips-counter","applicationCategory":"UtilitiesApplication","operatingSystem":"Any (web browser)","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I add chips for a player?","acceptedAnswer":{"@type":"Answer","text":"Type the player's name and a number, then press Add Entry or Enter. Use a positive number for chips won and a negative number, like -50, for chips lost. Entries for the same player are added together in the standings."}},{"@type":"Question","name":"How do I fix a wrong entry?","acceptedAnswer":{"@type":"Answer","text":"Press the × next to the entry in the Entries list to remove just that entry. To remove a player and all of their entries, press the × next to their name in the standings."}},{"@type":"Question","name":"Do player names need to match exactly?","acceptedAnswer":{"@type":"Answer","text":"Spaces at the start and end and capital letters are ignored, so Sam and sam are the same player. Pick a name from the suggestions as you type to avoid spelling mistakes."}},{"@type":"Question","name":"What does the balance check mean?","acceptedAnswer":{"@type":"Answer","text":"In a cash game, every chip one player wins is lost by someone else, so all totals should add up to 0. If the balance is not 0, an entry is probably missing or was typed wrong."}},{"@type":"Question","name":"Is my game saved?","acceptedAnswer":{"@type":"Answer","text":"Yes. Entries are saved in your browser's local storage on this device, so they stay after a reload. They are not uploaded. Reset Ledger clears all players and entries after you confirm."}},{"@type":"Question","name":"Can I enter decimal amounts?","acceptedAnswer":{"@type":"Answer","text":"Yes, up to 2 decimal places, so you can track money as well as chips, for example 12.50."}}]}]}</script>
   <!-- META_END -->
   <link rel="manifest" href="/manifest.json">
   <style data-inline="css/main.css">
@@ -1727,6 +1727,14 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .hdr-btn-label { display: inline; margin-left: .45rem; }
   #hdr-search-btn, #clear-cache-btn, #theme-toggle-btn { justify-content: center; gap: .1rem; }
 }
+
+/* FAQ blocks on tool pages. `node scripts/build.js --meta` turns the questions and answers
+   inside .bt-faq (and .pdf-faq) into FAQPage structured data. */
+.bt-faq { margin: 2rem 0 1rem; }
+.bt-faq h2 { font-size: 1.25rem; margin: 0 0 .6rem; }
+.bt-faq details { border: 1px solid var(--border); border-radius: var(--r); padding: .2rem .9rem; margin-bottom: .5rem; background: var(--surface); }
+.bt-faq summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.bt-faq details p { margin: 0 0 .7rem; color: var(--muted); }
 </style>
   <style>
   .ide-container { display:flex;flex-direction:column;gap:1.5rem;background:#1e1e1e;color:#d4d4d4;border-radius:12px;padding:1.5rem;font-family:'Fira Code',monospace,Consolas,Courier;border:1px solid #333;box-shadow:0 10px 30px rgba(0,0,0,.3); }
@@ -1746,6 +1754,28 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   .ide-status { font-size:.8rem;color:#98c379; }
   .ide-error { color:#e06c75; }
   .drop-zone { border:2px dashed #4b4e52;border-radius:6px;padding:1.5rem;text-align:center;cursor:pointer;background:#1e1e1e;transition:border-color .2s; }
+  /* Lead paragraph under the tool title: readable on the dark card in both themes. */
+  .ide-lead { margin: -1rem 0 0; color: #abb2bf; font-family: var(--font, system-ui, sans-serif); font-size: .95rem; line-height: 1.6; }
+  /* page-tools-v2 */
+  .ide-btn { min-height: 44px; }
+  .ide-input { min-height: 44px; }
+  .poker-form .ide-input { flex: 1 1 10rem; width: auto; min-width: 0; }
+  .poker-help { margin: 0; color: #abb2bf; font-size: .82rem; font-family: var(--font, system-ui, sans-serif); line-height: 1.5; }
+  .poker-sub { color: #abb2bf; font-size: .85rem; text-transform: uppercase; letter-spacing: .05em; }
+  #poker-ledger { max-height: 420px; }
+  .poker-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .35rem; }
+  .poker-list li { display: flex; align-items: center; gap: .6rem; border-bottom: 1px solid #333; padding: .1rem 0; }
+  .poker-list .who { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+  .poker-list .when { color: #9da5b4; font-size: .78rem; }
+  .poker-list .amt { font-weight: bold; white-space: nowrap; }
+  /* Very long names or amounts wrap inside the panel instead of widening the page on phones. */
+  .ide-body > .ide-panel { min-width: 0; }
+  @media (max-width: 480px) { .poker-list .amt { white-space: normal; overflow-wrap: anywhere; text-align: right; } }
+  .poker-list button { min-width: 44px; padding: .3rem .6rem; }
+  .poker-rank { color: #9da5b4; min-width: 1.6rem; }
+  .poker-balance { margin: .8rem 0 0; font-size: .85rem; }
+  .poker-muted { color: #9da5b4; margin: 0; }
+  @media (max-width: 480px) { .ide-container { padding: 1rem; } }
 </style>
 </head>
 <body>
@@ -1862,7 +1892,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
                 <li>
                   <a href="/pages/tools/pdf/index.html" class="mega-item">
                     <span class="mega-item-title">PDF Tools</span>
-                    <span class="mega-item-desc">Merge, split, compress, sign &amp; watermark PDFs</span>
+                    <span class="mega-item-desc">PDF converter: Word, JPG, Excel · merge, compress, edit</span>
                   </a>
                 </li>
                 <li>
@@ -1977,18 +2007,22 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <h1 class="ide-title">Digital Poker Chips Counter</h1>
+        <h1 class="ide-title">Poker Chip Counter</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready</div>
       </div>
+      <p class="ide-lead">Keep score in a home poker game without pen and paper. Add chip wins and losses for each player, remove any entry you got wrong, and this poker chip counter keeps running totals, ranks the players and checks that the wins and losses balance.</p>
       <div class="ide-body">
     <div class="ide-panel">
       <div class="ide-panel-title">Chip Counter</div>
-      <div id="poker-ledger" style="background:#111;border-radius:6px;padding:1rem;min-height:200px;overflow-y:auto;"></div>
-      <div class="ide-control-group mt-2">
-        <input id="poker-name" aria-label="Player name" class="ide-input" placeholder="Player name">
-        <input id="poker-chips" aria-label="Chip change (positive or negative)" type="number" class="ide-input" placeholder="Chips (e.g. +100 or -50)">
+      <div class="ide-control-group mt-2 poker-form">
+        <input id="poker-name" aria-label="Player name" class="ide-input" placeholder="Player name" list="poker-players" autocomplete="off">
+        <datalist id="poker-players"></datalist>
+        <input id="poker-chips" aria-label="Chip change (positive or negative)" type="number" class="ide-input" placeholder="Chips (e.g. 100 or -50)" step="any" inputmode="decimal">
         <button id="poker-add" class="ide-btn ide-btn-primary">Add Entry</button>
       </div>
+      <p class="poker-help">Use a minus sign for chips lost. Press Enter to add. Names are matched without caring about capital letters.</p>
+      <div class="poker-sub">Entries (newest first)</div>
+      <div id="poker-ledger" style="background:#111;border-radius:6px;padding:1rem;min-height:200px;overflow-y:auto;"></div>
       <button id="poker-reset" class="ide-btn mt-2">Reset Ledger</button>
     </div>
     <div class="ide-panel">
@@ -1996,6 +2030,15 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       <div id="poker-summary" aria-live="polite" style="background:#111;border-radius:6px;padding:1rem;min-height:200px;"></div>
     </div></div>
     </div>
+    <section class="bt-faq" aria-labelledby="faq-title">
+      <h2 id="faq-title">Frequently asked questions</h2>
+      <details><summary>How do I add chips for a player?</summary><p>Type the player's name and a number, then press Add Entry or Enter. Use a positive number for chips won and a negative number, like -50, for chips lost. Entries for the same player are added together in the standings.</p></details>
+      <details><summary>How do I fix a wrong entry?</summary><p>Press the × next to the entry in the Entries list to remove just that entry. To remove a player and all of their entries, press the × next to their name in the standings.</p></details>
+      <details><summary>Do player names need to match exactly?</summary><p>Spaces at the start and end and capital letters are ignored, so Sam and sam are the same player. Pick a name from the suggestions as you type to avoid spelling mistakes.</p></details>
+      <details><summary>What does the balance check mean?</summary><p>In a cash game, every chip one player wins is lost by someone else, so all totals should add up to 0. If the balance is not 0, an entry is probably missing or was typed wrong.</p></details>
+      <details><summary>Is my game saved?</summary><p>Yes. Entries are saved in your browser's local storage on this device, so they stay after a reload. They are not uploaded. Reset Ledger clears all players and entries after you confirm.</p></details>
+      <details><summary>Can I enter decimal amounts?</summary><p>Yes, up to 2 decimal places, so you can track money as well as chips, for example 12.50.</p></details>
+    </section>
   </main>
   <div id="footer-component"><!-- FOOTER_START -->
 <!-- =========================================================================
@@ -2055,39 +2098,161 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
       if (el) { el.textContent = text; el.className = isError ? 'ide-status ide-error' : 'ide-status'; }
     }
 
-    function escapeHtml(str) {
-      const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-      return String(str || '').replace(/[&<>"']/g, m => map[m]);
-    }
+    const nameInput = document.getElementById('poker-name');
+    const chipsInput = document.getElementById('poker-chips');
+    const addBtn = document.getElementById('poker-add');
+    const ledger = document.getElementById('poker-ledger');
+    const summary = document.getElementById('poker-summary');
+    const resetBtn = document.getElementById('poker-reset');
+    const datalist = document.getElementById('poker-players');
+    if (!nameInput || !chipsInput || !addBtn || !ledger || !summary) return;
 
-    let pokerData = JSON.parse(localStorage.getItem('poker-ledger') || '{}');
-    function savePoker() { localStorage.setItem('poker-ledger', JSON.stringify(pokerData)); }
-    function renderPoker() {
-      const ledger = document.getElementById('poker-ledger');
-      const summary = document.getElementById('poker-summary');
-      const entries = Object.entries(pokerData);
+    const KEY = 'poker-ledger-v2', OLD_KEY = 'poker-ledger';
+    const keyOf = (name) => String(name).trim().toLowerCase();
+    const money = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toLocaleString('en-US', { maximumFractionDigits: 2 });
+    const round2 = (v) => Math.round(v * 100) / 100;
+    let seq = 0;
+    const newId = () => Date.now().toString(36) + '-' + (seq++).toString(36);
+
+    // v2 keeps every entry so single entries can be removed. Totals saved by the old version
+    // ({ name: total }) are carried over as one entry per player.
+    function load() {
+      try {
+        const v2 = JSON.parse(localStorage.getItem(KEY) || 'null');
+        if (v2 && Array.isArray(v2.entries)) return v2.entries.filter((e) => e && typeof e.name === 'string' && Number.isFinite(Number(e.chips)));
+        const old = JSON.parse(localStorage.getItem(OLD_KEY) || 'null');
+        if (old && typeof old === 'object') {
+          const entries = Object.entries(old).filter(([n, v]) => n && Number.isFinite(Number(v)))
+            .map(([n, v]) => ({ id: newId(), name: n, chips: Number(v), t: Date.now(), carried: true }));
+          localStorage.setItem(KEY, JSON.stringify({ entries: entries }));
+          localStorage.removeItem(OLD_KEY);
+          return entries;
+        }
+      } catch (e) { /* damaged data: start a new ledger */ }
+      return [];
+    }
+    let entries = load();
+    function save() {
+      try { localStorage.setItem(KEY, JSON.stringify({ entries: entries })); }
+      catch (e) { setStatus('Could not save: your browser storage is full or blocked.', true); }
+    }
+    function players() {
+      const map = new Map();
+      entries.forEach((e) => {
+        const k = keyOf(e.name);
+        if (!map.has(k)) map.set(k, { key: k, name: e.name.trim(), total: 0, count: 0 });
+        const p = map.get(k);
+        p.total = round2(p.total + Number(e.chips));
+        p.count++;
+      });
+      return [...map.values()];
+    }
+    function button(label, aria, onClick) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'ide-btn';
+      b.textContent = label;
+      b.setAttribute('aria-label', aria);
+      b.addEventListener('click', onClick);
+      return b;
+    }
+    function colorFor(v) { return v > 0 ? '#98c379' : v < 0 ? '#e06c75' : '#abb2bf'; }
+
+    function render() {
+      const list = players();
+      if (datalist) {
+        datalist.innerHTML = '';
+        list.forEach((p) => { const o = document.createElement('option'); o.value = p.name; datalist.appendChild(o); });
+      }
+      ledger.innerHTML = '';
+      summary.innerHTML = '';
       if (!entries.length) {
-        ledger.innerHTML = '<p class="text-muted">No entries yet.</p>';
-        summary.innerHTML = '<p class="text-muted">Add players to see standings.</p>';
+        const p1 = document.createElement('p'); p1.className = 'poker-muted'; p1.textContent = 'No entries yet.'; ledger.appendChild(p1);
+        const p2 = document.createElement('p'); p2.className = 'poker-muted'; p2.textContent = 'Add players to see standings.'; summary.appendChild(p2);
         return;
       }
-      ledger.innerHTML = entries.map(([p,v]) => '<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid #333"><span>' + escapeHtml(p) + '</span><span style="color:' + (v>=0?'#98c379':'#e06c75') + '">' + (v>=0?'+':'') + v + '</span></div>').join('');
-      const sorted = entries.sort((a,b) => b[1]-a[1]);
-      summary.innerHTML = '<ol>' + sorted.map(([p,v]) => '<li style="margin:4px 0;color:' + (v>=0?'#98c379':'#e06c75') + '">' + escapeHtml(p) + ': ' + (v>=0?'+':'') + v + ' chips</li>').join('') + '</ol>';
+      const ul = document.createElement('ul');
+      ul.className = 'poker-list';
+      entries.slice().reverse().forEach((e) => {
+        const li = document.createElement('li');
+        const who = document.createElement('span');
+        who.className = 'who';
+        who.textContent = e.name.trim();
+        const when = document.createElement('span');
+        when.className = 'when';
+        const d = new Date(e.t);
+        when.textContent = e.carried ? 'carried over' : String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+        const amt = document.createElement('span');
+        amt.className = 'amt';
+        amt.style.color = colorFor(Number(e.chips));
+        amt.textContent = money(Number(e.chips));
+        li.append(who, when, amt, button('×', 'Remove entry: ' + e.name.trim() + ' ' + money(Number(e.chips)), () => {
+          entries = entries.filter((x) => x.id !== e.id);
+          save(); render();
+          setStatus('Removed ' + money(Number(e.chips)) + ' for ' + e.name.trim() + '.');
+        }));
+        ul.appendChild(li);
+      });
+      ledger.appendChild(ul);
+
+      const ol = document.createElement('ol');
+      ol.className = 'poker-list';
+      list.sort((a, b) => b.total - a.total || a.name.localeCompare(b.name)).forEach((p, i) => {
+        const li = document.createElement('li');
+        const rank = document.createElement('span');
+        rank.className = 'poker-rank';
+        rank.textContent = (i + 1) + '.';
+        const who = document.createElement('span');
+        who.className = 'who';
+        who.textContent = p.name + ' (' + p.count + (p.count === 1 ? ' entry)' : ' entries)');
+        const amt = document.createElement('span');
+        amt.className = 'amt';
+        amt.style.color = colorFor(p.total);
+        amt.textContent = money(p.total);
+        li.append(rank, who, amt, button('×', 'Remove player ' + p.name + ' and all their entries', () => {
+          if (!window.confirm('Remove ' + p.name + ' and all ' + p.count + ' of their entries?')) return;
+          entries = entries.filter((x) => keyOf(x.name) !== p.key);
+          save(); render();
+          setStatus('Removed ' + p.name + '.');
+        }));
+        ol.appendChild(li);
+      });
+      summary.appendChild(ol);
+      const balance = round2(list.reduce((a, p) => a + p.total, 0));
+      const bal = document.createElement('p');
+      bal.className = 'poker-balance';
+      bal.style.color = balance === 0 ? '#98c379' : '#e5c07b';
+      bal.textContent = balance === 0 ? 'Balance check: wins and losses add up to 0.' : 'Balance check: totals add up to ' + money(balance) + ', not 0. An entry may be missing or wrong.';
+      summary.appendChild(bal);
     }
-    document.getElementById('poker-add').addEventListener('click', () => {
-      const nameInput = document.getElementById('poker-name');
-      const chipsInput = document.getElementById('poker-chips');
-      const name = nameInput.value.trim();
-      const chips = parseInt(chipsInput.value) || 0;
-      if (!name) { setStatus('Enter a player name', true); return; }
-      pokerData[name] = (pokerData[name] || 0) + chips;
-      savePoker(); renderPoker();
-      setStatus('Added ' + chips + ' chips for ' + name + '.');
-      nameInput.value = ''; chipsInput.value = '';
+
+    function addEntry() {
+      const name = nameInput.value.trim().replace(/\s+/g, ' ');
+      const raw = chipsInput.value.trim();
+      const chips = round2(Number(raw));
+      if (!name) { setStatus('Enter a player name.', true); nameInput.focus(); return; }
+      if (name.length > 40) { setStatus('Use a name of 40 characters or fewer.', true); return; }
+      if (!raw || !Number.isFinite(chips) || chips === 0) { setStatus('Enter the chips won (for example 100) or lost (for example -50).', true); chipsInput.focus(); return; }
+      if (Math.abs(chips) > 1e12) { setStatus('That number is too large.', true); return; }
+      const existing = players().find((p) => p.key === keyOf(name));
+      entries.push({ id: newId(), name: existing ? existing.name : name, chips: chips, t: Date.now() });
+      save(); render();
+      setStatus('Added ' + money(chips) + ' for ' + (existing ? existing.name : name) + '.');
+      nameInput.value = '';
+      chipsInput.value = '';
+      nameInput.focus();
+    }
+    addBtn.addEventListener('click', addEntry);
+    [nameInput, chipsInput].forEach((el) => el.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); addEntry(); } }));
+    if (resetBtn) resetBtn.addEventListener('click', () => {
+      if (!entries.length) { setStatus('The ledger is already empty.'); return; }
+      if (!window.confirm('Clear all ' + entries.length + ' entries and every player?')) return;
+      entries = [];
+      save(); render();
+      setStatus('Ledger reset.');
     });
-    document.getElementById('poker-reset').addEventListener('click', () => { pokerData = {}; savePoker(); renderPoker(); setStatus('Ledger reset.'); });
-    renderPoker();
+    window.addEventListener('storage', (e) => { if (e.key === KEY) { entries = load(); render(); } });
+    render();
   })();
   </script>
 <script data-inline="js/app.js">
