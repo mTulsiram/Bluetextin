@@ -2344,6 +2344,19 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
     @keyframes wgfall{to{transform:translateY(105vh) rotate(540deg);opacity:.8}}
     .wg-pop{animation:wgpop .5s ease}
     @keyframes wgpop{50%{transform:scale(1.15)}}
+    .wg-tier{background:#3a86ff;color:#fff}
+    .wg-streak{background:#ff6b35;color:#fff}
+    #wordle-board > div > div{transition:background-color .25s,border-color .2s}
+    #wordle-board .wg-type{animation:wgtype .12s ease}
+    @keyframes wgtype{50%{transform:scale(1.12)}}
+    #wordle-board .wg-flip{animation:wgflip .45s ease both}
+    @keyframes wgflip{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+    #wordle-board .wg-shake{animation:wgshake .35s ease}
+    @keyframes wgshake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+    #virtual-keyboard .key-btn.wg-k-hit{background:#198754;border-color:#198754;color:#fff}
+    #virtual-keyboard .key-btn.wg-k-near{background:#ffc107;border-color:#ffc107;color:#000}
+    #virtual-keyboard .key-btn.wg-k-miss{background:#6c757d;border-color:#6c757d;color:#fff;opacity:.75}
+    @media (prefers-reduced-motion:reduce){#wordle-board .wg-flip,#wordle-board .wg-shake,#wordle-board .wg-type{animation:none}}
     @media (prefers-reduced-motion:reduce){.wg-conf{display:none}.wg-pop{animation:none}}
   </style>
 
@@ -2367,6 +2380,8 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           <div class="card-body p-4 text-center">
             <div class="wg-bar">
               <span class="wg-level" id="wg-level" aria-live="polite">Level 1</span>
+              <span class="wg-level wg-tier" id="wg-tier">Easy</span>
+              <span class="wg-level wg-streak" id="wg-streak">Streak 0</span>
               <button type="button" class="wg-boost" id="wg-hint-btn" aria-label="Hint: reveal one correct letter"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg><span class="wg-badge" id="wg-hint-count">3</span></button>
             </div>
             <div class="wg-hint" id="wg-hint-msg" aria-live="polite"></div>
@@ -2456,7 +2471,22 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
 
   <script>
     (function() {
-      const WORDS = ["PLANT", "SMART", "BRAIN", "LIGHT", "CLEAN", "DRIVE", "HOUSE", "WORLD", "APPLE", "SOLAR", "MUSIC", "WATER", "HEART", "HAPPY", "GREEN"];
+      // Tiered word bank: easy everyday words first, rarer words as levels climb.
+      const TIER_EASY = ["PLANT","SMART","BRAIN","LIGHT","CLEAN","DRIVE","HOUSE","WORLD","APPLE","SOLAR","MUSIC","WATER","HEART","HAPPY","GREEN","TABLE","CHAIR","BREAD","SMILE","RIVER","OCEAN","BEACH","CLOUD","STORM","MONEY","PAPER","PHONE","SHIRT","SHOES","TRAIN","TRUCK","HORSE","MOUSE","TIGER","SNAKE","EAGLE","SHEEP","GRAPE","LEMON","PEACH","MANGO","SUGAR","SALAD","PIZZA","CANDY","SPOON","KNIFE","PLATE","GLASS","CLOCK","RADIO","DANCE","PARTY","HOTEL","FIELD","GRASS","STONE","BRICK","NIGHT","SLEEP","DREAM","SOUND","VOICE","LAUGH","WATCH","THINK","WRITE","READY","EARLY","SWEET","FRESH","QUIET","LUCKY","FUNNY","BRAVE","PRIZE","QUEEN","ROBOT","PLANE","BOARD","SPACE","EARTH","SHAPE","COLOR","BLACK","WHITE","BROWN"];
+      const TIER_MED = ["CRANE","GHOST","FLAME","SPICE","TOAST","CRISP","BLEND","FROST","GLOVE","PIANO","BADGE","CABIN","CLIFF","CORAL","DELTA","EMBER","FABLE","GIANT","HONEY","IVORY","JEWEL","KNEEL","LATCH","MAPLE","NOBLE","OLIVE","PEARL","QUILT","RAVEN","SCARF","TORCH","UNCLE","VAPOR","WHEAT","YACHT","ZEBRA","ACORN","BLAZE","CHALK","DWARF","ELBOW","FLUTE","GRAIN","HATCH","INDEX","JOLLY","KAYAK","LILAC","MARSH","NERVE","ORBIT","PRISM","QUOTA","RIDGE","SPARK","TREND","UNITY","VIVID","WALTZ","YOUTH","BISON","CEDAR","DRIFT","FEAST","GLEAM","HUMOR","LASSO","MOTEL","NOVEL","OPERA","PLAZA","RELAY","SHORE","TULIP","VAULT","WHALE"];
+      const TIER_HARD = ["QUIRK","NYMPH","JAZZY","FJORD","GLYPH","CRYPT","PIXIE","KNACK","VOUCH","SQUAD","PROXY","BOXER","FUZZY","DIZZY","JUMBO","QUAFF","WRYLY","EPOCH","ABYSS","BIJOU","CHUTE","DOGMA","ENVOY","FICUS","GAUZE","HAVOC","IGLOO","JOUST","KIOSK","LYMPH","MOTIF","NADIR","OXIDE","PSALM","REBUS","SYLPH","TRYST","UMBRA","VIXEN","WRATH","XYLEM","YODEL","ZESTY","AZURE","CYNIC","ETHIC","GUILD","HYENA","INLET","KNELT","MYRRH","OCCUR","PLUMB","QUASH","RHYME","SWAMP","THYME","USURP","VERVE","WIDTH"];
+      const WORDS = TIER_EASY.concat(TIER_MED, TIER_HARD);
+      const recent = [];
+      let streak = 0;
+      function pickWord() {
+        // Difficulty curve: L1-4 easy, L5-9 easy+medium, L10-14 medium, L15+ medium+hard.
+        const pool = level < 5 ? TIER_EASY : level < 10 ? TIER_EASY.concat(TIER_MED) : level < 15 ? TIER_MED : TIER_MED.concat(TIER_HARD, TIER_HARD);
+        let w, tries = 0;
+        do { w = pool[Math.floor(Math.random() * pool.length)]; } while (recent.indexOf(w) >= 0 && ++tries < 40);
+        recent.push(w); if (recent.length > 30) recent.shift();
+        return w;
+      }
+      function tierName() { return level < 5 ? "Easy" : level < 10 ? "Medium" : level < 15 ? "Tricky" : "Expert"; }
       let targetWord = "";
       let currentRow = 0;
       let guesses = ["", "", "", "", "", ""];
@@ -2564,22 +2594,38 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
 
             if (r < currentRow) {
               if (!marks[r]) marks[r] = scoreGuess(guess);
-              if (marks[r][c] === 2) {
-                box.style.backgroundColor = "#198754";
-                box.style.color = "#fff";
-              } else if (marks[r][c] === 1) {
-                box.style.backgroundColor = "#ffc107";
-                box.style.color = "#000";
-              } else {
-                box.style.backgroundColor = "#6c757d";
-                box.style.color = "#fff";
-              }
+              const st = marks[r][c] === 2 ? "#198754" : marks[r][c] === 1 ? "#ffc107" : "#6c757d";
+              box.style.backgroundColor = st;
+              box.style.borderColor = st;
+              box.style.color = marks[r][c] === 1 ? "#000" : "#fff";
+              const kv = keyState[guess[c]] || 0, nv = marks[r][c] + 1;
+              if (nv > kv) keyState[guess[c]] = nv;
+            } else {
+              box.style.backgroundColor = ""; box.style.borderColor = char ? "#3a86ff" : ""; box.style.color = "";
             }
+            box.setAttribute("aria-label", "Row " + (r + 1) + " letter " + (c + 1) + (char ? " " + char : " empty") + (r < currentRow ? (marks[r][c] === 2 ? " correct" : marks[r][c] === 1 ? " wrong spot" : " not in word") : ""));
           }
         }
+        document.querySelectorAll(".key-btn").forEach(btn => {
+          const v = keyState[btn.dataset.key] || 0;
+          btn.classList.toggle("wg-k-miss", v === 1);
+          btn.classList.toggle("wg-k-near", v === 2);
+          btn.classList.toggle("wg-k-hit", v === 3);
+        });
         playedVal.textContent = stats.played;
         wonVal.textContent = stats.won;
+        const sk = document.getElementById("wg-streak"); if (sk) sk.textContent = "Streak " + streak;
+        const tr = document.getElementById("wg-tier"); if (tr) tr.textContent = tierName();
         updateBoost();
+      }
+      let keyState = {};
+      function shakeRow(row) {
+        const rowEl = boardContainer.children[row]; if (!rowEl) return;
+        rowEl.classList.remove("wg-shake"); void rowEl.offsetWidth; rowEl.classList.add("wg-shake");
+      }
+      function flipRow(row) {
+        const rowEl = boardContainer.children[row]; if (!rowEl) return;
+        Array.prototype.forEach.call(rowEl.children, (b, i) => { b.style.animationDelay = (i * 90) + "ms"; b.classList.remove("wg-flip"); void b.offsetWidth; b.classList.add("wg-flip"); });
       }
 
       function handleKey(key) {
@@ -2593,11 +2639,18 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         } else if (key === "ENTER") {
           if (guesses[currentRow].length === 5) {
             evaluateGuess();
+          } else {
+            shakeRow(currentRow); bt("sfx", "error");
+            hintMsg.textContent = "Need 5 letters";
+            setTimeout(() => { if (hintMsg.textContent === "Need 5 letters") hintMsg.textContent = ""; }, 1200);
           }
         } else if (/^[A-Z]$/.test(key)) {
           if (guesses[currentRow].length < 5) {
             guesses[currentRow] += key;
             render();
+            const tb = boardContainer.querySelector('[data-row="' + currentRow + '"][data-col="' + (guesses[currentRow].length - 1) + '"]');
+            if (tb) { tb.classList.remove("wg-type"); void tb.offsetWidth; tb.classList.add("wg-type"); }
+            sfx("click");
           }
         }
       }
@@ -2607,6 +2660,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         const fxRow = currentRow;
         currentRow++;
         render();
+        flipRow(fxRow);
         const fxMarks = scoreGuess(currentGuess);
         tileFx(fxRow, fxMarks);
         if (currentGuess !== targetWord) {
@@ -2618,10 +2672,12 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           gameActive = false;
           stats.played++;
           stats.won++;
+          streak++;
           const doneLevel = level, rowsUsed = currentRow;
           level++; lsSet(LVKEY, level); celebrate(); sfx("level");
           const wStars = rowsUsed <= 3 ? 3 : rowsUsed <= 5 ? 2 : 1;
-          const wScore = (7 - rowsUsed) * 100 + doneLevel * 10;
+          const wScore = (7 - rowsUsed) * 100 + doneLevel * 10 + Math.min(streak, 10) * 25;
+          bt("floatText", boardContainer, "+" + wScore, "#198754");
           bt("burstAt", boardContainer, { color: ["#198754", "#ffd23f", "#3a86ff"], count: 40 });
           bt("sfx", "combo", rowsUsed <= 3 ? 4 : 2);
           bt("levelComplete", doneLevel, wStars, wScore);
@@ -2632,6 +2688,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         } else if (currentRow === 6) {
           gameActive = false;
           stats.played++;
+          streak = 0;
           statusBadge.textContent = `Word was: ${targetWord}`;
           statusBadge.className = "badge bg-danger fs-6";
           render();
@@ -2655,12 +2712,13 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
       });
 
       function startNewGame() {
-        targetWord = WORDS[Math.floor(Math.random() * WORDS.length)];
+        targetWord = pickWord();
         currentRow = 0;
+        keyState = {};
         guesses = ["", "", "", "", "", ""];
         gameActive = true;
         hintMsg.textContent = "";
-        statusBadge.textContent = "Guess the 5-letter word!";
+        statusBadge.textContent = "Guess the 5-letter word! (" + tierName() + ")";
         statusBadge.className = "badge bg-primary fs-6";
         initBoard();
         render();

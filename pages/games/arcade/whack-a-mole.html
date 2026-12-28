@@ -2466,9 +2466,9 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
       window.BTGamesConfig = window.BTGamesConfig || {};
       if (window.BTGamesConfig.music === undefined) window.BTGamesConfig.music = "tense";
       function BT(fn) { var a = Array.prototype.slice.call(arguments, 1); try { if (window.BTGames && typeof window.BTGames[fn] === "function") return window.BTGames[fn].apply(window.BTGames, a); } catch (e) {} }
-      function starsFor(score) { return score >= 200 ? 3 : score >= 120 ? 2 : score >= 60 ? 1 : 0; }
+      function starsFor(score) { return score >= 420 ? 3 : score >= 230 ? 2 : score >= 90 ? 1 : 0; }
       // ---------- Pure game rules (no DOM) ----------
-      var W = 600, H = 450, GAME_SECONDS = 30, MAX_LEVEL = 8;
+      var W = 600, H = 450, GAME_SECONDS = 30, MAX_LEVEL = 10;
       var HOLE_R = 35, MOLE_R = 26, HIT_R = MOLE_R + 10;
       var HI_KEY = "bt_arcade_hi_whack-a-mole", SOUND_KEY = "bt_arcade_sound";
 
@@ -2477,7 +2477,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         for (var r = 0; r < 3; r++) for (var c = 0; c < 3; c++) out.push({ x: 150 + c * 150, y: 110 + r * 110, active: false, age: 0, life: 0 });
         return out;
       }
-      function levelFor(score) { return Math.max(1, Math.min(MAX_LEVEL, 1 + Math.floor(Math.max(0, score) / 50))); }
+      function levelFor(score) { return Math.max(1, Math.min(MAX_LEVEL, 1 + Math.floor(Math.max(0, score) / 70))); }
       // seconds between pops: 0.85s at level 1 down to 0.43s at level 8
       function spawnInterval(level) { return Math.max(0.43, 0.85 - (level - 1) * 0.06); }
       // seconds a mole stays up: 1.1s down to 0.62s
@@ -2491,13 +2491,43 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         return -1;
       }
       // returns points delta for whacking hole i
-      function whackScore(holes, i) {
+      // Critter kinds: plain digger, gold digger (fast, big points), hard-hat (two taps),
+      // clock (adds time) and spiky bomb-burr (do NOT tap). Unlocked by level.
+      var KINDS = {
+        dig:  { pts: 10, hp: 1, life: 1.0 },
+        gold: { pts: 30, hp: 1, life: 0.6 },
+        hat:  { pts: 20, hp: 2, life: 1.35 },
+        clock:{ pts: 5,  hp: 1, life: 0.9, time: 3 },
+        burr: { pts: -20, hp: 1, life: 1.2 }
+      };
+      function pickKind(level, rnd) {
+        var r = rnd();
+        if (level >= 2 && r < 0.14 + Math.min(0.12, level * 0.012)) return "burr";
+        r = rnd();
+        if (level >= 3 && r < 0.12) return "hat";
+        if (level >= 2 && r < 0.2) return "gold";
+        if (level >= 4 && r < 0.26) return "clock";
+        return "dig";
+      }
+      function comboMult(c) { return c >= 15 ? 4 : c >= 9 ? 3 : c >= 4 ? 2 : 1; }
+      // returns points delta for whacking hole i (also updates combo on the state if given)
+      function whackScore(holes, i, s) {
         if (i < 0 || i >= holes.length) return 0;
-        if (holes[i].active) { holes[i].active = false; return 10; }
+        var h = holes[i];
+        if (h.active) {
+          var k = KINDS[h.kind || "dig"] || KINDS.dig;
+          if (h.kind === "burr") { h.active = false; if (s) s.combo = 0; return k.pts; }
+          h.hp = (h.hp || 1) - 1;
+          if (h.hp > 0) { h.dent = 0.15; return 0; }
+          h.active = false;
+          if (s) { s.combo = (s.combo || 0) + 1; s.bestCombo = Math.max(s.bestCombo || 0, s.combo); if (k.time) s.timeLeft = Math.min(GAME_SECONDS + 15, s.timeLeft + k.time); }
+          return k.pts * (s ? comboMult(s.combo) : 1);
+        }
+        if (s) s.combo = 0;
         return -2;
       }
       function newState() {
-        return { holes: makeHoles(), score: 0, timeLeft: GAME_SECONDS, spawnAcc: 0, level: 1, over: false };
+        return { holes: makeHoles(), score: 0, timeLeft: GAME_SECONDS, spawnAcc: 0, level: 1, over: false, combo: 0, bestCombo: 0, hits: 0 };
       }
       // advance the simulation by dt seconds; rnd() in [0,1); returns events array
       function step(s, dt, rnd) {
@@ -2507,17 +2537,23 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         s.timeLeft = Math.max(0, s.timeLeft - dt);
         for (var i = 0; i < s.holes.length; i++) {
           var h = s.holes[i];
-          if (h.active) { h.age += dt; if (h.age >= h.life) { h.active = false; ev.push("escape"); } }
+          if (h.dent) h.dent = Math.max(0, h.dent - dt);
+          if (h.active) { h.age += dt; if (h.age >= h.life) { h.active = false; if (h.kind !== "burr") { s.combo = 0; ev.push("escape"); } } }
         }
         s.level = levelFor(s.score);
         s.spawnAcc += dt;
         var iv = spawnInterval(s.level);
         while (s.spawnAcc >= iv) {
           s.spawnAcc -= iv;
-          var free = s.holes.filter(function (x) { return !x.active; });
-          if (free.length) {
+          // From level 4 two critters can pop together; level 7+ sometimes three.
+          var count = 1 + (s.level >= 4 && rnd() < 0.35 ? 1 : 0) + (s.level >= 7 && rnd() < 0.25 ? 1 : 0);
+          for (var n = 0; n < count; n++) {
+            var free = s.holes.filter(function (x) { return !x.active; });
+            if (!free.length) break;
             var p = free[Math.min(free.length - 1, Math.floor(rnd() * free.length))];
-            p.active = true; p.age = 0; p.life = moleLife(s.level);
+            var kind = pickKind(s.level, rnd), kk = KINDS[kind];
+            p.active = true; p.age = 0; p.kind = kind; p.hp = kk.hp; p.dent = 0;
+            p.life = moleLife(s.level) * kk.life;
             ev.push("pop");
           }
         }
@@ -2618,7 +2654,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           if (ev[i] === "pop") beep(330, 0.05);
           if (ev[i] === "over") endGame();
         }
-        if (S.level > prevLevel && !S.over) { BT("sfx", "combo", S.level); BT("flash", "#ffd23f"); BT("floatText", elLevel || canvas, "Level " + S.level, "#ffd23f"); beep(880, 0.15); setStatus("Level " + S.level + "! Moles are faster."); }
+        if (S.level > prevLevel && !S.over) { BT("levelComplete", prevLevel, 3, S.score); BT("sfx", "combo", S.level); BT("flash", "#ffd23f"); BT("floatText", elLevel || canvas, "Level " + S.level, "#ffd23f"); beep(880, 0.15); setStatus("Level " + S.level + "! " + (S.level === 2 ? "Gold diggers and spiky burrs appear." : S.level === 3 ? "Hard hats need two taps." : S.level === 4 ? "Double pops and bonus clocks!" : S.level === 7 ? "Triple pops!" : "Faster critters.")); }
         flash = flash.filter(function (f) { f.t -= clampDt(dt); return f.t > 0; });
         updateHud();
         draw();
@@ -2707,15 +2743,29 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
       function whack(i) {
         if (!isPlaying || isPaused || i < 0) return;
         cursor = i;
-        var pts = whackScore(S.holes, i);
+        var h0 = S.holes[i], kind = h0.active ? (h0.kind || "dig") : null, tBefore = S.timeLeft;
+        var pts = whackScore(S.holes, i, S);
         S.score = Math.max(0, S.score + pts);
-        flash.push({ x: S.holes[i].x, y: S.holes[i].y, t: 0.35, hit: pts > 0 });
+        if (pts === 0 && kind === "hat") { BT("sfx", "bounce"); beep(300, 0.05); flash.push({ x: h0.x, y: h0.y, t: 0.35, hit: true, label: "CLANK" }); if (!rafId) draw(); return; }
+        var lbl = pts > 0 ? "+" + pts : String(pts);
+        if (kind === "clock" && S.timeLeft > tBefore) lbl += "  +" + Math.round(S.timeLeft - tBefore) + "s";
+        flash.push({ x: h0.x, y: h0.y, t: 0.45, hit: pts > 0, label: lbl });
+        var ox = h0.x / W, oy = h0.y / H, rc = canvas.getBoundingClientRect(), pt = { x: rc.left + ox * rc.width, y: rc.top + oy * rc.height };
         if (pts > 0) {
-          BT("burstAt", canvas, { x: S.holes[i].x, y: S.holes[i].y, color: ["#ffb86c", "#ffd23f"], count: 14 });
-          BT("floatText", elScore || canvas, "+10", "#50fa7b");
-          BT("pop", elScore, 1.2); BT("sfx", "coin");
+          S.hits++;
+          var cols = kind === "gold" ? ["#ffd23f", "#fff3a0", "#ffb000"] : kind === "clock" ? ["#8be9fd", "#ffffff"] : ["#c98b5a", "#ffd23f", "#7ae582"];
+          BT("burstAt", pt, { color: cols, count: kind === "gold" ? 26 : 14 });
+          BT("floatText", pt, lbl, kind === "gold" ? "#ffd23f" : "#50fa7b");
+          BT("pop", elScore, 1.2); BT("sfx", kind === "gold" ? "star" : "coin");
+          var m = comboMult(S.combo);
+          if (S.combo === 4 || S.combo === 9 || S.combo === 15) { BT("sfx", "combo", m); BT("floatText", elStatus || canvas, "Combo x" + m + "!", "#ff5d8f"); setStatus("Combo x" + m + "! Keep the streak going."); }
+          if (kind === "gold") BT("hitstop", 60);
+        } else if (kind === "burr") {
+          BT("shake", 0.5); BT("sfx", "explode"); BT("flash", "#ff5555");
+          BT("burstAt", pt, { color: ["#ff5555", "#44475a"], count: 18 });
+          setStatus("Ouch! That was a spiky burr. Combo lost.");
         } else { BT("shake", 0.25); BT("sfx", "error"); }
-        beep(pts > 0 ? 660 : 140, pts > 0 ? 0.08 : 0.06);
+        beep(pts > 0 ? (kind === "gold" ? 990 : 660 + Math.min(4, comboMult(S.combo)) * 60) : 140, pts > 0 ? 0.08 : 0.06);
         updateHud();
         if (!rafId) draw();
       }
@@ -2830,65 +2880,114 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
       });
 
       // ---------- Drawing ----------
-      function drawAds() {
+      // Garden backdrop: sky, rolling hills and a lawn with mown stripes (drawn once per frame, cheap shapes).
+      function drawGarden() {
+        var g = ctx.createLinearGradient(0, 0, 0, H);
+        g.addColorStop(0, "#7fd3ff"); g.addColorStop(0.22, "#bfeaff"); g.addColorStop(0.23, "#6cc24a"); g.addColorStop(1, "#3f8f2f");
+        ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = "#58b03c";
+        ctx.beginPath(); ctx.moveTo(0, 104); ctx.quadraticCurveTo(150, 60, 300, 100); ctx.quadraticCurveTo(450, 62, 600, 98); ctx.lineTo(600, 120); ctx.lineTo(0, 120); ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.06)";
+        for (var s = 0; s < 6; s++) ctx.fillRect(s * 100, 104, 50, H - 104);
+        ctx.fillStyle = "rgba(255,255,255,0.85)";
+        [[90, 40], [420, 28], [520, 56]].forEach(function (c) { ctx.beginPath(); ctx.arc(c[0], c[1], 12, 0, 7); ctx.arc(c[0] + 14, c[1] - 6, 14, 0, 7); ctx.arc(c[0] + 30, c[1], 11, 0, 7); ctx.fill(); });
+      }
+      function drawCritter(h) {
+        var rise = Math.min(1, h.age / 0.1), sink = Math.max(0, (h.age - h.life + 0.12) / 0.12);
+        var up = Math.max(0, Math.min(rise, 1 - sink));
+        var my = h.y + 4 + (1 - up) * 30 + (h.dent ? 3 : 0), x = h.x, R = MOLE_R, k = h.kind || "dig";
         ctx.save();
-        ctx.fillStyle = "#1e1e2e"; ctx.fillRect(10, H - 40, W - 20, 30);
-        ctx.strokeStyle = "#44475a"; ctx.lineWidth = 1; ctx.strokeRect(10, H - 40, W - 20, 30);
-        ctx.textAlign = "left";
-        ctx.fillStyle = "#ffb86c"; ctx.font = "bold 9px monospace"; ctx.fillText("ADVERTISEMENT", 20, H - 22);
-        ctx.fillStyle = "#f8f8f2"; ctx.font = "9px sans-serif";
-        ctx.fillText("Support BlueTEXT \u2014 help keep our tools free and fast!", 110, H - 22);
+        ctx.beginPath(); ctx.rect(x - HOLE_R - 4, 0, (HOLE_R + 4) * 2, h.y + 15); ctx.clip();
+        if (k === "burr") {
+          ctx.fillStyle = "#3b2d4a";
+          ctx.beginPath();
+          for (var a = 0; a < 16; a++) { var rr = a % 2 ? R - 4 : R + 6, an = a / 16 * Math.PI * 2; ctx.lineTo(x + Math.cos(an) * rr, my + Math.sin(an) * rr); }
+          ctx.closePath(); ctx.fill();
+          ctx.fillStyle = "#ff5555"; ctx.beginPath(); ctx.arc(x - 7, my - 3, 3.5, 0, 7); ctx.arc(x + 7, my - 3, 3.5, 0, 7); ctx.fill();
+          ctx.strokeStyle = "#ff5555"; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x - 7, my + 8); ctx.lineTo(x + 7, my + 8); ctx.stroke();
+        } else if (k === "clock") {
+          ctx.fillStyle = "#4cc9f0"; ctx.beginPath(); ctx.arc(x, my, R - 2, 0, 7); ctx.fill();
+          ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x, my, R - 8, 0, 7); ctx.fill();
+          ctx.strokeStyle = "#1e1e2e"; ctx.lineWidth = 3; ctx.lineCap = "round";
+          var t = h.age * 6; ctx.beginPath(); ctx.moveTo(x, my); ctx.lineTo(x + Math.cos(t) * 12, my + Math.sin(t) * 12); ctx.moveTo(x, my); ctx.lineTo(x, my - 9); ctx.stroke();
+        } else {
+          var body = k === "gold" ? "#f5c518" : "#9a6a45", belly = k === "gold" ? "#fff3a0" : "#d9a77c";
+          ctx.fillStyle = body;
+          ctx.beginPath(); ctx.arc(x, my, R, Math.PI, 0); ctx.lineTo(x + R, my + 40); ctx.lineTo(x - R, my + 40); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = belly; ctx.beginPath(); ctx.ellipse(x, my + 14, R * 0.6, R * 0.55, 0, 0, 7); ctx.fill();
+          ctx.fillStyle = "#1e1e2e"; ctx.beginPath(); ctx.arc(x - 8, my - 8, 3.2, 0, 7); ctx.arc(x + 8, my - 8, 3.2, 0, 7); ctx.fill();
+          ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(x - 7, my - 9, 1.1, 0, 7); ctx.arc(x + 9, my - 9, 1.1, 0, 7); ctx.fill();
+          ctx.fillStyle = "#ff7aa2"; ctx.beginPath(); ctx.ellipse(x, my, 6, 4.5, 0, 0, 7); ctx.fill();
+          ctx.fillStyle = "#fff"; ctx.fillRect(x - 3, my + 5, 6, 5);
+          if (k === "gold") { ctx.fillStyle = "rgba(255,255,255," + (0.5 + 0.5 * Math.sin(h.age * 20)) + ")"; ctx.beginPath(); ctx.arc(x + 15, my - 18, 3, 0, 7); ctx.fill(); }
+          if (k === "hat" && h.hp > 1) {
+            ctx.fillStyle = "#ffd23f"; ctx.beginPath(); ctx.arc(x, my - 6, R + 2, Math.PI, 0); ctx.fill();
+            ctx.fillRect(x - R - 6, my - 8, (R + 6) * 2, 5);
+            ctx.fillStyle = "#e0a800"; ctx.fillRect(x - 3, my - 6 - R, 6, R - 2);
+          } else if (k === "hat") {
+            ctx.fillStyle = "#ffd23f"; ctx.save(); ctx.translate(x + 22, my - 22); ctx.rotate(0.6); ctx.fillRect(-10, -3, 20, 5); ctx.restore();
+          }
+        }
         ctx.restore();
       }
       function center(text, y, font, color) {
         ctx.fillStyle = color; ctx.font = font; ctx.textAlign = "center"; ctx.fillText(text, W / 2, y);
       }
+      function pill(x, y, w, label, val, col) {
+        ctx.fillStyle = "rgba(20,24,40,0.72)";
+        ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, 30, 15); else ctx.rect(x, y, w, 30); ctx.fill();
+        ctx.textAlign = "left"; ctx.font = "bold 10px sans-serif"; ctx.fillStyle = "#c6d0f5"; ctx.fillText(label, x + 12, y + 19);
+        ctx.textAlign = "right"; ctx.font = "bold 15px sans-serif"; ctx.fillStyle = col; ctx.fillText(val, x + w - 12, y + 21);
+      }
       function draw() {
         var sc = canvas.width / W;
         ctx.setTransform(sc, 0, 0, sc, 0, 0);
         ctx.clearRect(0, 0, W, H);
-        ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+        drawGarden();
 
         var showBoard = isPlaying || S.over;
         if (!showBoard) {
-          center("WHACK A MOLE", H / 2 - 20, "bold 24px sans-serif", "#ffb86c");
-          center("Click 'Start Game' to Begin", H / 2 + 20, "14px sans-serif", "#f8f8f2");
-          center("Best: " + hi, H / 2 + 46, "13px sans-serif", "#8be9fd");
-          drawAds();
+          ctx.fillStyle = "rgba(20,24,40,0.55)"; ctx.fillRect(60, 130, W - 120, 220);
+          center("GARDEN WHACK", 180, "bold 30px sans-serif", "#ffd23f");
+          center("Tap diggers before they duck. Gold = +30, hard hats need 2 taps,", 214, "13px sans-serif", "#f8f8f2");
+          center("clocks add time, and never tap the red-eyed spiky burr!", 234, "13px sans-serif", "#f8f8f2");
+          center("Streaks build a combo up to x4.", 258, "13px sans-serif", "#7ae582");
+          center("Best: " + hi, 300, "bold 16px sans-serif", "#8be9fd");
           return;
         }
         for (var i = 0; i < S.holes.length; i++) {
           var h = S.holes[i];
-          ctx.fillStyle = "#44475a";
+          ctx.fillStyle = "#5a3b22";
+          ctx.beginPath(); ctx.ellipse(h.x, h.y + 15, HOLE_R + 6, HOLE_R / 2 + 4, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#24140a";
           ctx.beginPath(); ctx.ellipse(h.x, h.y + 15, HOLE_R, HOLE_R / 2, 0, 0, Math.PI * 2); ctx.fill();
+          if (h.active) drawCritter(h);
+          ctx.fillStyle = "#5a3b22";
+          ctx.beginPath(); ctx.ellipse(h.x, h.y + 17, HOLE_R + 6, HOLE_R / 4, 0, 0, Math.PI); ctx.fill();
           if (isPlaying && i === cursor) {
-            ctx.strokeStyle = "rgba(139,233,253,0.6)"; ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.ellipse(h.x, h.y + 15, HOLE_R + 5, HOLE_R / 2 + 4, 0, 0, Math.PI * 2); ctx.stroke();
+            ctx.strokeStyle = "rgba(255,255,255,0.85)"; ctx.lineWidth = 3; ctx.setLineDash([6, 5]);
+            ctx.beginPath(); ctx.ellipse(h.x, h.y + 15, HOLE_R + 10, HOLE_R / 2 + 8, 0, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
           }
-          ctx.fillStyle = "#6272a4"; ctx.font = "10px sans-serif"; ctx.textAlign = "center";
-          ctx.fillText(String(i + 1), h.x, h.y + 42);
-          if (h.active) {
-            var rise = Math.min(1, h.age / 0.08);
-            var my = h.y + (1 - rise) * 12;
-            ctx.fillStyle = "#ffb86c";
-            ctx.beginPath(); ctx.arc(h.x, my, MOLE_R, Math.PI, 0);
-            ctx.lineTo(h.x + MOLE_R, h.y + 15); ctx.lineTo(h.x - MOLE_R, h.y + 15); ctx.closePath(); ctx.fill();
-            ctx.fillStyle = "#000";
-            ctx.beginPath(); ctx.arc(h.x - 7, my - 10, 2, 0, Math.PI * 2); ctx.arc(h.x + 7, my - 10, 2, 0, Math.PI * 2); ctx.fill();
-            ctx.fillStyle = "#ff5555";
-            ctx.beginPath(); ctx.arc(h.x, my - 4, 3, 0, Math.PI * 2); ctx.fill();
-          }
+          ctx.fillStyle = "rgba(255,255,255,0.7)"; ctx.font = "bold 11px sans-serif"; ctx.textAlign = "center";
+          ctx.fillText(String(i + 1), h.x, h.y + 46);
         }
         for (var j = 0; j < flash.length; j++) {
           var f = flash[j];
-          ctx.fillStyle = f.hit ? "#50fa7b" : "#ff5555"; ctx.font = "bold 16px sans-serif"; ctx.textAlign = "center";
-          ctx.fillText(f.hit ? "+10" : "-2", f.x, f.y - 34 - (0.35 - f.t) * 40);
+          ctx.fillStyle = f.hit ? "#ffffff" : "#ff5555"; ctx.font = "bold 18px sans-serif"; ctx.textAlign = "center";
+          ctx.strokeStyle = "rgba(0,0,0,0.5)"; ctx.lineWidth = 3;
+          var fy = f.y - 40 - (0.45 - f.t) * 50, txt = f.label || (f.hit ? "+10" : "-2");
+          ctx.strokeText(txt, f.x, fy); ctx.fillText(txt, f.x, fy);
         }
-        ctx.fillStyle = "#8be9fd"; ctx.font = "bold 14px sans-serif"; ctx.textAlign = "left";
-        ctx.fillText("Score: " + S.score, 20, 30);
-        ctx.fillText("Best: " + hi, 130, 30);
-        ctx.fillText("Time: " + Math.ceil(S.timeLeft) + "s", 240, 30);
-        ctx.fillText("Level: " + S.level, 340, 30);
+        var low = S.timeLeft <= 5 && isPlaying;
+        pill(10, 8, 130, "SCORE", String(S.score), "#ffd23f");
+        pill(148, 8, 104, "TIME", Math.ceil(S.timeLeft) + "s", low ? "#ff5555" : "#ffffff");
+        pill(260, 8, 96, "LEVEL", String(S.level), "#8be9fd");
+        var m = comboMult(S.combo);
+        pill(364, 8, 110, "COMBO", m > 1 ? "x" + m : String(S.combo), m > 1 ? "#ff5d8f" : "#ffffff");
+        pill(482, 8, 108, "BEST", String(hi), "#7ae582");
+        // time bar
+        ctx.fillStyle = "rgba(0,0,0,0.25)"; ctx.fillRect(10, H - 14, W - 20, 6);
+        ctx.fillStyle = low ? "#ff5555" : "#ffd23f"; ctx.fillRect(10, H - 14, (W - 20) * Math.min(1, S.timeLeft / GAME_SECONDS), 6);
 
         if (isPaused || S.over) {
           ctx.fillStyle = "rgba(0,0,0,0.65)"; ctx.fillRect(0, 0, W, H);
@@ -2896,13 +2995,12 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
             center("PAUSED", H / 2 - 6, "bold 30px sans-serif", "#ffb86c");
             center("Press P / Esc or Resume", H / 2 + 22, "14px sans-serif", "#f8f8f2");
           } else {
-            center("GAME OVER", H / 2 - 24, "bold 30px sans-serif", "#ff5555");
-            center("Score: " + S.score, H / 2 + 6, "bold 18px sans-serif", "#f8f8f2");
-            if (newHigh) center("New high score!", H / 2 + 32, "bold 16px sans-serif", "#50fa7b");
-            center("Press Start Game to play again", H / 2 + 56, "13px sans-serif", "#f8f8f2");
+            center("TIME UP", H / 2 - 34, "bold 30px sans-serif", "#ffd23f");
+            center("Score: " + S.score + "   Best streak: " + (S.bestCombo || 0), H / 2 - 4, "bold 18px sans-serif", "#f8f8f2");
+            if (newHigh) center("New high score!", H / 2 + 24, "bold 16px sans-serif", "#50fa7b");
+            center("Press Start Game to play again", H / 2 + 50, "13px sans-serif", "#f8f8f2");
           }
         }
-        drawAds();
       }
 
       updateSoundBtn(); updateHud();

@@ -2473,6 +2473,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         freeCells: function(snake) {
           var used = {}, out = [];
           snake.forEach(function(s) { used[s.x + "," + s.y] = 1; });
+          for (var bk in Core.blocks) used[bk] = 1;
           for (var y = 0; y < Core.ROWS; y++) for (var x = 0; x < Core.COLS; x++) if (!used[x + "," + y]) out.push({ x: x, y: y });
           return out;
         },
@@ -2481,11 +2482,29 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           if (!free.length) return null;
           return free[Math.floor((rnd || Math.random)() * free.length) % free.length];
         },
+        // Stone blocks for the current stage, keyed "x,y". Empty on stage 1.
+        blocks: {},
+        hitsBlock: function(p) { return !!Core.blocks[p.x + "," + p.y]; },
+        STAGES: ["Open Meadow", "Four Corners", "Twin Bars", "Split Field", "Crossroads", "Pillar Garden", "Spiral Rocks", "Gatehouse"],
+        // Original procedural stage layouts on the 30x20 board. Stage 9+ cycles with extra pillars.
+        layoutFor: function(level) {
+          var C = Core.COLS, Rw = Core.ROWS, out = [], i, x, y, k = (Math.max(1, level) - 1) % 8;
+          function add(a, b) { if (a >= 0 && b >= 0 && a < C && b < Rw) out.push({ x: a, y: b }); }
+          if (k === 1) { for (i = 0; i < 5; i++) { add(2 + i, 2); add(2, 2 + i); add(C - 3 - i, 2); add(C - 3, 2 + i); add(2 + i, Rw - 3); add(2, Rw - 3 - i); add(C - 3 - i, Rw - 3); add(C - 3, Rw - 3 - i); } }
+          else if (k === 2) { for (x = 7; x < C - 7; x++) { add(x, 6); add(x, Rw - 7); } }
+          else if (k === 3) { for (y = 0; y < Rw; y++) if (y < 7 || y > 12) { add(10, y); add(C - 11, y); } }
+          else if (k === 4) { for (x = 4; x < C - 4; x++) if (x < 12 || x > 17) add(x, 10); for (y = 2; y < Rw - 2; y++) if (y < 7 || y > 12) add(15, y); }
+          else if (k === 5) { for (x = 4; x < C; x += 5) for (y = 3; y < Rw; y += 5) { add(x, y); add(x + 1, y); add(x, y + 1); add(x + 1, y + 1); } }
+          else if (k === 6) { for (x = 5; x < 25; x++) { add(x, 3); add(x, 16); } for (y = 3; y < 13; y++) add(24, y); for (y = 7; y < 17; y++) add(5, y); for (x = 10; x < 20; x++) add(x, 10); }
+          else if (k === 7) { for (x = 0; x < C; x++) if (x < 12 || x > 17) { add(x, 5); add(x, 14); } for (y = 5; y < 15; y++) if (y < 8 || y > 11) { add(12, y); add(17, y); } }
+          if (level > 8) for (i = 0; i < Math.min(14, level - 8) * 2; i++) add((i * 7 + level * 3) % C, (i * 5 + level) % Rw);
+          return out;
+        },
         // One step. Returns {snake, apple, score, dead, ate}
         step: function(state, dir, rnd) {
           var head = { x: state.snake[0].x + dir.x, y: state.snake[0].y + dir.y };
           var eats = !!state.apple && head.x === state.apple.x && head.y === state.apple.y;
-          if (Core.hitsWall(head) || Core.hitsSelf(head, state.snake, eats)) {
+          if (Core.hitsWall(head) || Core.hitsBlock(head) || Core.hitsSelf(head, state.snake, eats)) {
             return { snake: state.snake, apple: state.apple, score: state.score, dead: true, ate: false };
           }
           var snake = [head].concat(state.snake);
@@ -2496,6 +2515,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         },
         validateSave: function(d) {
           function okCell(c) { return c && Number.isInteger(c.x) && Number.isInteger(c.y) && !Core.hitsWall(c); }
+          Core.blocks = {};
           if (!d || typeof d !== "object" || !Array.isArray(d.snake) || d.snake.length < 1) return null;
           var cell = Core.CELL, snake = [], i;
           // legacy saves used pixel coordinates (multiples of 20)
@@ -2584,10 +2604,23 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         }
       }
 
-      var boardWon = false;
+      var boardWon = false, bonus = null, eaten = 0, stage = 1, tickCount = 0;
+      // Lay out the stone blocks for a stage, never on the snake, the fruit, or the 4 cells ahead of the head.
+      function applyStage(level) {
+        stage = level; Core.blocks = {};
+        var safe = {}, h = snake[0], i;
+        snake.forEach(function(c) { safe[c.x + "," + c.y] = 1; });
+        for (i = 1; i <= 4; i++) safe[(h.x + dir.x * i) + "," + (h.y + dir.y * i)] = 1;
+        for (i = 6; i <= 12; i++) safe[i + ",8"] = 1; // respawn lane for a continue
+        Core.layoutFor(level).forEach(function(c) { var k = c.x + "," + c.y; if (!safe[k]) Core.blocks[k] = 1; });
+        if (apple && Core.hitsBlock(apple)) apple = Core.spawnApple(snake);
+        if (bonus && Core.hitsBlock(bonus)) bonus = null;
+      }
+      function stageName(level) { return Core.STAGES[(level - 1) % Core.STAGES.length] + (level > 8 ? " +" : ""); }
       function initGame() {
         boardWon = false; score = 0; dir = Core.DIRS.right; dirQueue = []; snake = Core.initialSnake();
-        apple = Core.spawnApple(snake); acc = 0; gameOver = false; newHigh = false; updateHud();
+        bonus = null; eaten = 0; tickCount = 0; Core.blocks = {};
+        apple = Core.spawnApple(snake); applyStage(1); acc = 0; gameOver = false; newHigh = false; updateHud();
       }
 
       function startLoop() { if (!rafId) { lastTs = 0; rafId = requestAnimationFrame(loop); } }
@@ -2633,6 +2666,8 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         continued = true;
         // Respawn safely: fresh short snake at the start position, keep score/level.
         snake = Core.initialSnake(); dir = Core.DIRS.right; dirQueue = [];
+        snake.forEach(function(c) { delete Core.blocks[c.x + "," + c.y]; });
+        for (var ci = 9; ci <= 12; ci++) delete Core.blocks[ci + ",8"];
         if (!apple || Core.hitsSelf(apple, snake, true)) apple = Core.spawnApple(snake);
         gameOver = false; newHigh = false; isPlaying = true; isPaused = false;
         acc = -GRACE_MS; // short grace period before the first step
@@ -2663,13 +2698,24 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         var r = Core.step({ snake: snake, apple: apple, score: score }, dir);
         if (r.dead) { endGame(); return; }
         var oldLevel = Core.levelFor(score), oldScore = score;
-        snake = r.snake; apple = r.apple; score = r.score;
+        snake = r.snake; apple = r.apple; score = r.score; tickCount++;
+        if (bonus) {
+          var hd = snake[0];
+          if (hd.x === bonus.x && hd.y === bonus.y) {
+            var gain = 20 + Math.ceil(bonus.ttl / 2);
+            score += gain; bonus = null; beep(1320, 80); kit("sfx", "star"); kit("hitstop", 50);
+            kitEat({ snake: snake }, gain); setStatus("Star fruit! +" + gain + "."); updateHud();
+            if (Core.levelFor(score) > stage) { applyStage(Core.levelFor(score)); celebrate("Level " + stage + "!"); setStatus("Level " + stage + ": " + stageName(stage) + "."); }
+          } else if (--bonus.ttl <= 0) { bonus = null; }
+        }
         if (r.ate) {
+          eaten++;
+          if (eaten % 5 === 0 && !bonus) { var bc = Core.spawnApple(snake.concat(apple ? [apple] : [])); if (bc) bonus = { x: bc.x, y: bc.y, ttl: 45, max: 45 }; }
           beep(880, 50);
           var lv = Core.levelFor(score);
           setStatus(lv > oldLevel ? "Level " + lv + "! Score " + score + "." : "Score " + score + ".");
           updateHud();
-          if (lv > oldLevel) { celebrate("Level " + lv + "!"); if (window.BTGames && BTGames.sfx) { try { BTGames.sfx("level"); } catch (e) {} } kit("levelComplete", lv - 1, 3, score); kit("flash", "#50fa7b"); }
+          if (lv > oldLevel) { applyStage(lv); setStatus("Level " + lv + ": " + stageName(lv) + ". Score " + score + "."); celebrate("Level " + lv + "!"); if (window.BTGames && BTGames.sfx) { try { BTGames.sfx("level"); } catch (e) {} } kit("levelComplete", lv - 1, 3, score); kit("flash", "#50fa7b"); }
           kitEat(r, r.score - oldScore);
           if (!apple) { // board full = win
             if (K("finish")) { try { BTGames.finish({ score: score, won: true, stars: 3, level: 1 }); } catch (e) {} }
@@ -2707,33 +2753,82 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
 
       function centerText(t, y, font, color) { ctx.fillStyle = color; ctx.font = font; ctx.textAlign = "center"; ctx.fillText(t, W / 2, y); }
       function drawHud() {
-        ctx.fillStyle = "#1e1e2e"; ctx.fillRect(0, PLAY_H, W, H - PLAY_H);
-        ctx.strokeStyle = "#44475a"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, PLAY_H + 0.5); ctx.lineTo(W, PLAY_H + 0.5); ctx.stroke();
-        ctx.fillStyle = "#f1fa8c"; ctx.font = "bold 14px sans-serif"; ctx.textAlign = "left";
-        ctx.fillText("Score: " + score, 16, PLAY_H + 30);
-        ctx.fillText("High: " + highScore, 150, PLAY_H + 30);
-        ctx.fillText("Level: " + Core.levelFor(score), 280, PLAY_H + 30);
-        ctx.fillStyle = "#6272a4"; ctx.font = "11px sans-serif"; ctx.textAlign = "right";
-        ctx.fillText("P / Esc: pause", W - 16, PLAY_H + 30);
+        var g = ctx.createLinearGradient(0, PLAY_H, 0, H);
+        g.addColorStop(0, "#1b2a1f"); g.addColorStop(1, "#111a14");
+        ctx.fillStyle = g; ctx.fillRect(0, PLAY_H, W, H - PLAY_H);
+        ctx.fillStyle = "#3fae5a"; ctx.fillRect(0, PLAY_H, W, 2);
+        var lv = Core.levelFor(score);
+        ctx.textAlign = "left"; ctx.font = "bold 10px sans-serif"; ctx.fillStyle = "#9fd8ad";
+        ctx.fillText("SCORE", 16, PLAY_H + 18); ctx.fillText("BEST", 120, PLAY_H + 18); ctx.fillText("LEVEL " + lv, 210, PLAY_H + 18); ctx.fillText("LENGTH", 470, PLAY_H + 18);
+        ctx.font = "bold 18px sans-serif"; ctx.fillStyle = "#f1fa8c";
+        ctx.fillText(String(score), 16, PLAY_H + 40); ctx.fillStyle = "#ffffff"; ctx.fillText(String(highScore), 120, PLAY_H + 40);
+        ctx.fillStyle = "#8be9fd"; ctx.font = "bold 14px sans-serif"; ctx.fillText(stageName(lv), 210, PLAY_H + 40);
+        ctx.fillStyle = "#ffffff"; ctx.font = "bold 18px sans-serif"; ctx.fillText(String(snake.length), 470, PLAY_H + 40);
+        // progress to next level (every 50 points)
+        ctx.fillStyle = "rgba(255,255,255,0.12)"; ctx.fillRect(210, PLAY_H + 46, 220, 4);
+        ctx.fillStyle = "#50fa7b"; ctx.fillRect(210, PLAY_H + 46, 220 * ((score % 50) / 50), 4);
+        if (bonus) { ctx.fillStyle = "#ffd23f"; ctx.font = "bold 11px sans-serif"; ctx.fillText("STAR " + Math.ceil(bonus.ttl / 5), 540, PLAY_H + 18); }
+      }
+      function drawBoard() {
+        for (var y = 0; y < Core.ROWS; y++) for (var x = 0; x < Core.COLS; x++) {
+          ctx.fillStyle = (x + y) % 2 ? "#1f3a27" : "#23412c"; ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
+        }
+        for (var k in Core.blocks) {
+          var p = k.split(","), bx = +p[0] * CELL, by = +p[1] * CELL;
+          ctx.fillStyle = "#6b6f80"; ctx.fillRect(bx + 1, by + 1, CELL - 2, CELL - 2);
+          ctx.fillStyle = "#8a8fa3"; ctx.fillRect(bx + 1, by + 1, CELL - 2, 5);
+          ctx.fillStyle = "#4a4d5a"; ctx.fillRect(bx + 1, by + CELL - 5, CELL - 2, 4);
+        }
+      }
+      function drawFruit(c, col, leaf, pulse) {
+        var cx = c.x * CELL + CELL / 2, cy = c.y * CELL + CELL / 2 + 1, r = CELL / 2 - 2 + pulse;
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.45)"; ctx.beginPath(); ctx.arc(cx - 3, cy - 3, 2.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = leaf; ctx.beginPath(); ctx.ellipse(cx + 3, cy - r, 4, 2, -0.5, 0, Math.PI * 2); ctx.fill();
+      }
+      function drawStar(c, t) {
+        var cx = c.x * CELL + CELL / 2, cy = c.y * CELL + CELL / 2, R = 9 + (reduceMotion ? 0 : Math.sin(t / 120) * 1.5);
+        ctx.fillStyle = "#ffd23f"; ctx.beginPath();
+        for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? R * 0.45 : R; ctx.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); }
+        ctx.closePath(); ctx.fill();
+        if (bonus.ttl < 12 && Math.floor(t / 100) % 2) { ctx.fillStyle = "rgba(35,65,44,0.6)"; ctx.fill(); }
+      }
+      function drawSnake() {
+        var n = snake.length;
+        ctx.lineCap = "round"; ctx.lineJoin = "round";
+        for (var i = n - 1; i >= 1; i--) {
+          var a = snake[i], b = snake[i - 1], f = i / Math.max(1, n - 1);
+          ctx.strokeStyle = "hsl(" + (140 - f * 40) + ",70%," + (58 - f * 14) + "%)"; ctx.lineWidth = CELL - 4 - f * 4;
+          ctx.beginPath(); ctx.moveTo(a.x * CELL + CELL / 2, a.y * CELL + CELL / 2); ctx.lineTo(b.x * CELL + CELL / 2, b.y * CELL + CELL / 2); ctx.stroke();
+        }
+        var h = snake[0], hx = h.x * CELL + CELL / 2, hy = h.y * CELL + CELL / 2;
+        ctx.fillStyle = "#6af08f"; ctx.beginPath(); ctx.arc(hx, hy, CELL / 2, 0, Math.PI * 2); ctx.fill();
+        var px = -dir.y, py = dir.x, ex = hx + dir.x * 3, ey = hy + dir.y * 3;
+        ctx.fillStyle = "#fff";
+        ctx.beginPath(); ctx.arc(ex + px * 4.5, ey + py * 4.5, 3.2, 0, Math.PI * 2); ctx.arc(ex - px * 4.5, ey - py * 4.5, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#111";
+        ctx.beginPath(); ctx.arc(ex + px * 4.5 + dir.x, ey + py * 4.5 + dir.y, 1.6, 0, Math.PI * 2); ctx.arc(ex - px * 4.5 + dir.x, ey - py * 4.5 + dir.y, 1.6, 0, Math.PI * 2); ctx.fill();
       }
       function draw() {
         ctx.clearRect(0, 0, W, H);
-        ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, PLAY_H);
+        drawBoard();
+        var now = (window.performance && performance.now) ? performance.now() : Date.now();
         if (isPlaying || gameOver) {
-          if (apple) { ctx.fillStyle = "#ff5555"; ctx.fillRect(apple.x * CELL + 1, apple.y * CELL + 1, CELL - 2, CELL - 2); }
-          for (var i = snake.length - 1; i >= 0; i--) {
-            ctx.fillStyle = i === 0 ? "#50fa7b" : "#8be9fd";
-            ctx.fillRect(snake[i].x * CELL, snake[i].y * CELL, CELL - 1, CELL - 1);
-          }
+          if (apple) drawFruit(apple, "#ff4d6d", "#50fa7b", reduceMotion ? 0 : Math.sin(now / 160) * 0.8);
+          if (bonus) drawStar(bonus, now);
+          if (snake.length) drawSnake();
         }
         drawHud();
         if (!isPlaying && !gameOver) {
-          centerText("SNAKE CANVAS", PLAY_H / 2 - 20, "bold 24px sans-serif", "#50fa7b");
-          centerText("Press Start Game (or tap here) to begin", PLAY_H / 2 + 20, "14px sans-serif", "#f8f8f2");
+          ctx.fillStyle = "rgba(0,0,0,0.45)"; ctx.fillRect(0, 0, W, PLAY_H);
+          centerText("SNAKE CANVAS", PLAY_H / 2 - 40, "bold 28px sans-serif", "#50fa7b");
+          centerText("Eat fruit to grow. Every 5th fruit drops a timed star.", PLAY_H / 2 - 6, "14px sans-serif", "#f8f8f2");
+          centerText("Each level is a new stage with stone walls.", PLAY_H / 2 + 16, "14px sans-serif", "#f8f8f2");
+          centerText("Press Start Game, tap, or swipe to begin", PLAY_H / 2 + 48, "bold 14px sans-serif", "#f1fa8c");
         } else if (gameOver) {
           ctx.fillStyle = "rgba(0,0,0,0.6)"; ctx.fillRect(0, 0, W, PLAY_H);
           centerText("GAME OVER", PLAY_H / 2 - 30, "bold 28px sans-serif", "#ff5555");
-          centerText("Score: " + score, PLAY_H / 2 + 5, "16px sans-serif", "#f8f8f2");
+          centerText("Score: " + score + "   Length: " + snake.length + "   Stage: " + stageName(stage), PLAY_H / 2 + 5, "16px sans-serif", "#f8f8f2");
           if (newHigh) centerText("New high score!", PLAY_H / 2 + 32, "bold 16px sans-serif", "#f1fa8c");
           centerText("Press Play Again or tap to restart", PLAY_H / 2 + 60, "13px sans-serif", "#bbb");
         } else if (isPaused) {
@@ -2821,7 +2916,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           input.value = "";
           if (!data) { setStatus("Invalid save file."); alert("Invalid save file."); return; }
           stopLoop(); newRun();
-          snake = data.snake; apple = data.apple; dir = data.dir; dirQueue = []; score = data.score;
+          snake = data.snake; apple = data.apple; dir = data.dir; dirQueue = []; score = data.score; bonus = null; applyStage(Core.levelFor(score));
           if (data.highScore > highScore) { highScore = data.highScore; store(HI_KEY, String(highScore)); }
           acc = 0; gameOver = false; newHigh = false; isPlaying = true; isPaused = false;
           startBtn.textContent = "Restart Game"; pauseBtn.disabled = false; updateHud();

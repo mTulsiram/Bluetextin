@@ -2343,6 +2343,29 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
             <div class="badge bg-light text-dark fs-6 border" id="status-badge" aria-live="polite">Turn: White to move</div>
           </div>
           <div class="card-body p-4 text-center">
+            <style>
+              .ce-modes{display:flex;flex-direction:column;gap:6px;align-items:center;margin-bottom:12px}
+              .ce-seg{display:inline-flex;border:1px solid var(--g-line,#555);border-radius:12px;overflow:hidden}
+              .ce-seg button{min-height:44px;min-width:44px;padding:0 14px;border:0;background:transparent;color:inherit;font-weight:700;cursor:pointer}
+              .ce-seg button[aria-pressed="true"]{background:var(--g-cyan,#3fb8ff);color:#0a0720}
+              .ce-seg button:focus-visible{outline:3px solid var(--g-gold,#ffd23f);outline-offset:-3px}
+              .ce-seg[hidden]{display:none}
+              #ce-think{min-height:1.3em;font-size:.9rem;opacity:.85}
+              @media (prefers-reduced-motion: no-preference){#ce-think.on{animation:ceP 1s ease-in-out infinite}}
+              @keyframes ceP{50%{opacity:.4}}
+            </style>
+            <div class="ce-modes" id="ce-modes">
+              <div class="ce-seg" role="group" aria-label="Opponent">
+                <button type="button" data-mode="ai" aria-label="Play versus computer" aria-pressed="true">vs Computer</button>
+                <button type="button" data-mode="2p" aria-label="Two players on this device" aria-pressed="false">2 Players</button>
+              </div>
+              <div class="ce-seg" id="ce-diff" role="group" aria-label="Computer difficulty">
+                <button type="button" data-diff="easy" aria-label="Easy computer" aria-pressed="false">Easy</button>
+                <button type="button" data-diff="normal" aria-label="Normal computer" aria-pressed="true">Normal</button>
+                <button type="button" data-diff="hard" aria-label="Hard computer" aria-pressed="false">Hard</button>
+              </div>
+              <div id="ce-think" aria-live="polite"></div>
+            </div>
             <div class="d-flex justify-content-center mb-3">
               <div id="chess-board" class="border border-2 border-secondary rounded shadow d-inline-block" style="background-color: #769656;">
                 <div class="d-grid" style="grid-template-columns: repeat(8, 52px); grid-template-rows: repeat(8, 52px);">
@@ -2462,6 +2485,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         updateBoosts();
         const nm = turn === "white" ? "White" : "Black";
         if (!any) statusBadge.textContent = chk ? "Checkmate: " + (turn === "white" ? "Black" : "White") + " wins" : "Stalemate: draw";
+        else if (mode === "ai") statusBadge.textContent = (turn === "white" ? "Your move (White)" : "Computer (Black) to move") + (chk ? " (check)" : "");
         else statusBadge.textContent = "Turn: " + nm + " to move" + (chk ? " (check)" : "");
       }
 
@@ -2527,6 +2551,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
 
       function handleSquareClick(r, c) {
         if (gameOver) return;
+        if (mode === "ai" && (turn === "black" || thinking)) return;
         const piece = board[r][c];
         if (selected) {
           if (selected.r === r && selected.c === c) {
@@ -2558,6 +2583,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           turn = turn === "white" ? "black" : "white";
           render();
           feelMove(r, c, capturedPiece);
+          maybeAI();
         } else {
           if (piece && sideOf(piece) === turn) {
             selected = { r, c };
@@ -2565,6 +2591,115 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           }
         }
       }
+
+      // ---- Opponent chooser + computer player ----
+      let mode = "ai", diff = "normal", thinking = false, aiToken = 0;
+      try { const m = JSON.parse(localStorage.getItem("bt_mode_chess-engine")); if (m) { if (m.mode === "2p" || m.mode === "ai") mode = m.mode; if (["easy","normal","hard"].indexOf(m.diff) >= 0) diff = m.diff; } } catch (e) {}
+      const thinkEl = document.getElementById("ce-think"), diffEl = document.getElementById("ce-diff");
+      function syncModeUI() {
+        document.querySelectorAll("#ce-modes [data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === mode)));
+        document.querySelectorAll("#ce-modes [data-diff]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.diff === diff)));
+        diffEl.hidden = mode !== "ai";
+      }
+      function saveMode() { try { localStorage.setItem("bt_mode_chess-engine", JSON.stringify({ mode, diff })); } catch (e) {} }
+      document.getElementById("ce-modes").addEventListener("click", e => {
+        const b = e.target.closest("button"); if (!b) return;
+        if (b.dataset.mode && b.dataset.mode !== mode) { mode = b.dataset.mode; saveMode(); syncModeUI(); sfxClick(); initGame(); }
+        else if (b.dataset.diff && b.dataset.diff !== diff) { diff = b.dataset.diff; saveMode(); syncModeUI(); sfxClick(); if (!moveLog.length) initGame(); }
+      });
+      const VAL = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
+      function pst(t, r, c, white) {
+        const rr = white ? r : 7 - r, cen = 3.5 - Math.max(Math.abs(3.5 - r), Math.abs(3.5 - c));
+        if (t === "p") return (6 - rr) * 8 + (c >= 2 && c <= 5 ? cen * 4 : 0);
+        if (t === "n" || t === "b") return cen * 10;
+        if (t === "q") return cen * 3;
+        if (t === "k") return rr >= 6 ? 10 : -20;
+        return 0;
+      }
+      function evalBoard(bd) { // from black's view
+        let s = 0;
+        for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+          const p = bd[r][c]; if (!p) continue;
+          const w = isWhite(p), t = p.toLowerCase(), v = VAL[t] + pst(t, r, c, w);
+          s += w ? -v : v;
+        }
+        return s;
+      }
+      function genMoves(bd, side) {
+        const out = [];
+        for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (bd[r][c] && sideOf(bd[r][c]) === side) rawMoves(bd, r, c).forEach(m => out.push([r, c, m[0], m[1], bd[m[0]][m[1]] ? VAL[bd[m[0]][m[1]].toLowerCase()] : 0]));
+        out.sort((a, b) => b[4] - a[4]);
+        return out;
+      }
+      function applyM(bd, m) {
+        const nb = bd.map(row => row.slice()); let p = nb[m[0]][m[1]];
+        if (p === "P" && m[2] === 0) p = "Q"; if (p === "p" && m[2] === 7) p = "q";
+        nb[m[2]][m[3]] = p; nb[m[0]][m[1]] = ""; return nb;
+      }
+      function search(bd, depth, alpha, beta, side) { // negamax, score for side to move
+        const sign = side === "black" ? 1 : -1;
+        if (depth === 0) return sign * evalBoard(bd);
+        const ms = genMoves(bd, side), opp = side === "white" ? "black" : "white";
+        let best = -Infinity, any = false;
+        for (const m of ms) {
+          if (m[4] === VAL.k) return 100000; // capturing king: previous move was illegal
+          const nb = applyM(bd, m);
+          if (inCheck(nb, side)) continue;
+          any = true;
+          const v = -search(nb, depth - 1, -beta, -alpha, opp);
+          if (v > best) best = v;
+          if (v > alpha) alpha = v;
+          if (alpha >= beta) break;
+        }
+        if (!any) return inCheck(bd, side) ? -90000 - depth : 0;
+        return best;
+      }
+      function maybeAI() {
+        if (mode !== "ai" || gameOver || turn !== "black") return;
+        const token = ++aiToken; thinking = true;
+        thinkEl.textContent = "Computer is thinking…"; thinkEl.classList.add("on");
+        const root = genMoves(board, "black").filter(m => !inCheck(applyM(board, m), "black"));
+        const depth = diff === "hard" ? 3 : diff === "normal" ? 2 : 1;
+        const scored = []; let i = 0;
+        const step = () => {
+          if (token !== aiToken) return;
+          const t0 = performance.now();
+          while (i < root.length && performance.now() - t0 < 40) {
+            const m = root[i++];
+            scored.push([m, -search(applyM(board, m), depth - 1, -Infinity, Infinity, "white")]);
+          }
+          if (i < root.length) { setTimeout(step, 0); return; }
+          setTimeout(() => { if (token === aiToken) finishAI(scored); }, 250);
+        };
+        setTimeout(step, 30);
+      }
+      function finishAI(scored) {
+        thinking = false; thinkEl.textContent = ""; thinkEl.classList.remove("on");
+        if (!scored.length || gameOver) { render(); return; }
+        scored.sort((a, b) => b[1] - a[1]);
+        let pick = scored[0][0];
+        if (diff === "easy") {
+          const pool = Math.random() < 0.35 ? scored : scored.slice(0, Math.min(4, scored.length));
+          pick = pool[Math.floor(Math.random() * pool.length)][0];
+        } else if (diff === "normal") {
+          const ok = scored.filter(x => x[1] >= scored[0][1] - 15);
+          pick = ok[Math.floor(Math.random() * ok.length)][0];
+        } else {
+          const ok = scored.filter(x => x[1] === scored[0][1]);
+          pick = ok[Math.floor(Math.random() * ok.length)][0];
+        }
+        history.push({ board: JSON.parse(JSON.stringify(board)), turn, moveLog: moveLog.slice() });
+        hint = null;
+        const cap = board[pick[2]][pick[3]], src = board[pick[0]][pick[1]];
+        board = applyM(board, pick);
+        const files = "abcdefgh";
+        moveLog.push(board[pick[2]][pick[3]] + " " + files[pick[1]] + (8 - pick[0]) + "-" + files[pick[3]] + (8 - pick[2]) + (src !== board[pick[2]][pick[3]] ? "=Q" : ""));
+        updateLog();
+        turn = "white";
+        render();
+        feelMove(pick[2], pick[3], cap);
+      }
+      function cancelAI() { aiToken++; thinking = false; if (thinkEl) { thinkEl.textContent = ""; thinkEl.classList.remove("on"); } }
 
       // ---- BTGames wiring (guarded) ----
       function G(fn) { return window.BTGames && typeof window.BTGames[fn] === "function"; }
@@ -2590,7 +2725,8 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         let opts;
         if (mate) {
           const stars = full <= 25 ? 3 : full <= 40 ? 2 : 1;
-          opts = { score: Math.max(10, 200 - full * 2), won: true, stars: stars, label: "Checkmate: " + winner + " wins in " + full + " moves" };
+          const won = mode === "ai" ? winner === "White" : true;
+          opts = { score: won ? Math.max(10, 200 - full * 2) : 0, won: won, stars: won ? stars : 0, label: mode === "ai" ? (won ? "Checkmate! You beat the " + diff + " computer in " + full + " moves" : "Checkmate: the computer wins") : "Checkmate: " + winner + " wins in " + full + " moves" };
           if (G("shake")) BTGames.shake(0.6);
           if (G("burst")) BTGames.burst(innerWidth / 2, innerHeight / 3, { count: 50, color: ["#ffd23f", "#76c893", "#fff"] });
           if (G("sfx")) BTGames.sfx("star");
@@ -2608,6 +2744,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
       }
 
       function initGame() {
+        cancelAI();
         board = JSON.parse(JSON.stringify(initialBoard));
         turn = "white";
         selected = null;
@@ -2624,7 +2761,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         document.getElementById("hint-count").textContent = boost.hint;
         const noReward = !(window.BTRewards && BTRewards.offer);
         undoBtn.disabled = !history.length || (boost.undo <= 0 && noReward);
-        hintBtn.disabled = gameOver || (boost.hint <= 0 && noReward);
+        hintBtn.disabled = gameOver || (mode === "ai" && turn === "black") || (boost.hint <= 0 && noReward);
       }
       function useBoost(kind, fn) {
         if (boost[kind] <= 0) {
@@ -2635,7 +2772,9 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         render();
       }
       undoBtn.addEventListener("click", () => useBoost("undo", () => {
-        const h = history.pop(); if (!h) return false;
+        cancelAI();
+        let h = history.pop(); if (!h) return false;
+        if (mode === "ai") while (h.turn !== "white" && history.length) h = history.pop();
         board = h.board; turn = h.turn; moveLog = h.moveLog; selected = null; hint = null; updateLog(); return true;
       }));
       hintBtn.addEventListener("click", () => useBoost("hint", () => {
@@ -2674,8 +2813,8 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
               turn = data.turn === "black" ? "black" : "white";
               moveLog = Array.isArray(data.moveLog) ? data.moveLog.map(String) : [];
               selected = null; history = []; hint = null;
-              updateLog();
-              render();
+              cancelAI(); updateLog();
+              render(); maybeAI();
             }
           } catch (err) {
             alert("Invalid save file.");
@@ -2685,6 +2824,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         importFile.value = "";
       });
 
+      syncModeUI();
       render();
     })();
   </script>

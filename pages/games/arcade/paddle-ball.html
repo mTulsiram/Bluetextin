@@ -2339,6 +2339,27 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
 
     <div class="row g-4">
       <div class="col-lg-8">
+        <style>
+          .pb-mode{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;align-items:center;margin-bottom:.75rem}
+          .pb-seg{display:inline-flex;border:2px solid #44475a;border-radius:999px;overflow:hidden;background:#15122e}
+          .pb-seg button{min-height:44px;min-width:44px;padding:.4rem .9rem;border:0;background:transparent;color:#f8f8f2;font-weight:700;cursor:pointer}
+          .pb-seg button[aria-pressed="true"]{background:#8be9fd;color:#0a0720}
+          .pb-seg button:focus-visible{outline:3px solid #f1fa8c;outline-offset:-3px}
+          .pb-seg[hidden]{display:none}
+          .pb-turn{font-size:.85rem;color:#bd93f9;text-align:center;margin:.25rem 0 0}
+        </style>
+        <div class="pb-mode" id="pb-mode" role="group" aria-label="Choose opponent">
+          <div class="pb-seg" role="group" aria-label="Opponent">
+            <button type="button" data-pb-mode="cpu" aria-pressed="true" aria-label="Play versus computer">vs Computer</button>
+            <button type="button" data-pb-mode="2p" aria-pressed="false" aria-label="Two players on this device">2 Players</button>
+          </div>
+          <div class="pb-seg" id="pb-diff" role="group" aria-label="Computer difficulty">
+            <button type="button" data-pb-diff="easy" aria-pressed="false" aria-label="Easy computer">Easy</button>
+            <button type="button" data-pb-diff="normal" aria-pressed="true" aria-label="Normal computer">Normal</button>
+            <button type="button" data-pb-diff="hard" aria-pressed="false" aria-label="Hard computer">Hard</button>
+          </div>
+        </div>
+        <p class="pb-turn" id="pb-controls-hint">You: W/S, arrow keys, drag or touch buttons.</p>
         <div class="card shadow-sm border mb-4">
           <div class="card-body p-2 bg-dark rounded text-center">
             <canvas id="game-canvas" width="600" height="450" class="border rounded bg-black w-100" style="max-width: 600px; touch-action: none;" aria-label="Paddle Ball game area" role="img"></canvas>
@@ -2509,6 +2530,25 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
       const keys = {};
       const touch = { up: false, down: false };
       let dragY = null; // canvas drag target, logical coords
+      let dragY2 = null; // right-half drag target (2 player mode)
+
+      // ---- Opponent mode: "cpu" (with difficulty) or "2p" (same device) ----
+      const MODE_KEY = "bt_mode_paddle-ball", DIFF_KEY = "bt_diff_paddle-ball";
+      let mode = load(MODE_KEY) === "2p" ? "2p" : "cpu";
+      let diff = ({ easy: 1, normal: 1, hard: 1 })[load(DIFF_KEY)] ? load(DIFF_KEY) : "normal";
+      const DIFF = { easy: { spd: 0.6, err: 46, react: 0.45, predict: false },
+                     normal: { spd: 1.0, err: 18, react: 0.2, predict: false },
+                     hard: { spd: 1.35, err: 6, react: 0.05, predict: true } };
+      let aiTarget = FLOOR / 2, aiTimer = 0;
+      function is2p() { return mode === "2p"; }
+      // Where will the ball cross x (with wall reflections)? Pure-ish helper.
+      function predictY(bx, by, vx, vy, x, top, bottom) {
+        if (!vx) return by;
+        const t = (x - bx) / vx; if (t < 0) return by;
+        let y = by + vy * t; const span = bottom - top;
+        y = (y - top) % (2 * span); if (y < 0) y += 2 * span;
+        return top + (y > span ? 2 * span - y : y);
+      }
 
       function fx(kind, x, y, v) { try { if (window.__pbFx) window.__pbFx(kind, x, y, v, canvas); } catch (e) {} }
       function resetBall(dir) {
@@ -2566,7 +2606,9 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         if (hiEl) hiEl.textContent = String(hiScore);
       }
       function announce() {
-        if (gameOver) setStatus((winner === "player" ? "You win! " : "Game over. Computer wins. ") +
+        if (gameOver && is2p()) setStatus((winner === "player" ? "Player 1 (left) wins! " : "Player 2 (right) wins! ") + "Final " + playerScore + " to " + compScore + ".");
+        else if (is2p() && isPlaying && !isPaused) setStatus("Player 1 " + playerScore + ", Player 2 " + compScore + ".");
+        else if (gameOver) setStatus((winner === "player" ? "You win! " : "Game over. Computer wins. ") +
           "Final " + playerScore + " to " + compScore + ", score " + score + "." + (newHigh ? " New high score!" : ""));
         else if (isPaused) setStatus("Paused. Score " + score + ", level " + level + ".");
         else if (isPlaying) setStatus("You " + playerScore + ", computer " + compScore + ". Score " + score + ", level " + level + ".");
@@ -2601,7 +2643,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         if (isPlaying && !isPaused) rafId = requestAnimationFrame(frame);
       }
 
-      function releaseInputs() { for (const k in keys) keys[k] = false; touch.up = touch.down = false; dragY = null; }
+      function releaseInputs() { for (const k in keys) keys[k] = false; touch.up = touch.down = false; dragY = null; dragY2 = null; }
       function setPaused(p) {
         if (!isPlaying || gameOver || isPaused === p) return;
         isPaused = p;
@@ -2623,6 +2665,13 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
 
       function endGame(who) {
         gameOver = true; isPlaying = false; isPaused = false; winner = who;
+        if (is2p()) {
+          pauseBtn.disabled = true; pauseBtn.textContent = "Pause";
+          startBtn.textContent = "Play Again";
+          stopLoop(); updateHud(); announce(); draw();
+          beep(880, 0.4); celebrate();
+          return;
+        }
         if (score > hiScore) { hiScore = score; newHigh = true; store(HI_KEY, hiScore); }
         pauseBtn.disabled = true; pauseBtn.textContent = "Pause";
         startBtn.textContent = "Play Again";
@@ -2666,8 +2715,8 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         if (window.BTGames && typeof window.BTGames.frozen === "function" && window.BTGames.frozen()) return;
         const pSpeed = 360;
         let move = 0;
-        if (keys.ArrowUp || keys.KeyW || touch.up) move -= 1;
-        if (keys.ArrowDown || keys.KeyS || touch.down) move += 1;
+        if ((!is2p() && keys.ArrowUp) || keys.KeyW || touch.up) move -= 1;
+        if ((!is2p() && keys.ArrowDown) || keys.KeyS || touch.down) move += 1;
         if (move) { player.y += move * pSpeed * dt; dragY = null; }
         else if (dragY !== null) {
           const d = (dragY - player.h / 2) - player.y;
@@ -2675,11 +2724,32 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         }
         player.y = clamp(player.y, 10, FLOOR - player.h - 10);
 
-        // Computer follows ball with level-scaled speed
-        const cs = compSpeedFor(level) * dt;
-        const cc = comp.y + comp.h / 2;
-        if (cc < ball.y - 10) comp.y += Math.min(cs, ball.y - 10 - cc);
-        else if (cc > ball.y + 10) comp.y -= Math.min(cs, cc - ball.y - 10);
+        if (is2p()) {
+          // Player 2: arrow keys, right-half drag
+          let m2 = 0;
+          if (keys.ArrowUp) m2 -= 1;
+          if (keys.ArrowDown) m2 += 1;
+          if (m2) { comp.y += m2 * pSpeed * dt; dragY2 = null; }
+          else if (dragY2 !== null) {
+            const d2 = (dragY2 - comp.h / 2) - comp.y;
+            comp.y += clamp(d2, -pSpeed * 1.5 * dt, pSpeed * 1.5 * dt);
+          }
+        } else {
+          // Computer: reacts every few hundred ms with a difficulty-scaled aim error
+          const D = DIFF[diff];
+          aiTimer -= dt;
+          if (aiTimer <= 0) {
+            aiTimer = D.react;
+            let ty;
+            if (ball.vx > 0) ty = D.predict ? predictY(ball.x, ball.y, ball.vx, ball.vy, comp.x - ball.r, ball.r, FLOOR - ball.r) : ball.y;
+            else ty = D.predict ? FLOOR / 2 : (ball.y + FLOOR / 2) / 2; // drift back to centre
+            aiTarget = ty + (Math.random() - 0.5) * 2 * D.err;
+          }
+          const cs = compSpeedFor(level) * D.spd * dt;
+          const cc = comp.y + comp.h / 2;
+          if (cc < aiTarget - 6) comp.y += Math.min(cs, aiTarget - 6 - cc);
+          else if (cc > aiTarget + 6) comp.y -= Math.min(cs, cc - aiTarget - 6);
+        }
         comp.y = clamp(comp.y, 10, FLOOR - comp.h - 10);
 
         ball.x += ball.vx * dt;
@@ -2749,6 +2819,9 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           ctx.fillStyle = "#f8f8f2"; ctx.font = "14px sans-serif";
           ctx.fillText("Press Start Game, Enter, or tap here to begin", W / 2, FLOOR / 2 + 14);
           ctx.fillText("High score: " + hiScore, W / 2, FLOOR / 2 + 38);
+          ctx.fillStyle = "#8be9fd";
+          ctx.fillText(is2p() ? "Mode: 2 Players - left W/S or drag left half, right \u2191/\u2193 or drag right half"
+            : "Mode: vs Computer (" + diff + ")", W / 2, FLOOR / 2 + 62);
           drawAds(); return;
         }
         ctx.strokeStyle = "#44475a"; ctx.lineWidth = 2; ctx.setLineDash([5, 15]);
@@ -2760,8 +2833,18 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         ctx.fillText(String(playerScore), W / 4, 50);
         ctx.fillText(String(compScore), (W * 3) / 4, 50);
         ctx.font = "12px monospace"; ctx.fillStyle = "#bd93f9";
-        ctx.fillText("SCORE " + score + "   HI " + hiScore + "   LV " + level, W / 2, 20);
+        if (is2p()) {
+          ctx.fillText("P1 (W/S)   2 PLAYERS   P2 (\u2191/\u2193)   LV " + level, W / 2, 20);
+          ctx.fillStyle = "#50fa7b"; ctx.fillText("PLAYER 1", W / 4, 70);
+          ctx.fillStyle = "#ffb86c"; ctx.fillText("PLAYER 2", (W * 3) / 4, 70);
+        } else {
+          ctx.fillText("SCORE " + score + "   HI " + hiScore + "   LV " + level + "   CPU " + diff.toUpperCase(), W / 2, 20);
+          ctx.fillStyle = "#50fa7b"; ctx.fillText("YOU", W / 4, 70);
+          ctx.fillStyle = "#ffb86c"; ctx.fillText("COMPUTER", (W * 3) / 4, 70);
+        }
         if (isPaused) overlay("PAUSED", "#ffb86c", ["Press P, Esc, tap or Resume to continue"]);
+        else if (gameOver && is2p()) overlay(winner === "player" ? "PLAYER 1 WINS!" : "PLAYER 2 WINS!", winner === "player" ? "#50fa7b" : "#ffb86c",
+          ["Final " + playerScore + " - " + compScore, "Press Play Again, Enter, or tap"]);
         else if (gameOver) overlay(winner === "player" ? "YOU WIN!" : "GAME OVER", winner === "player" ? "#50fa7b" : "#ff5555",
           ["Final " + playerScore + " - " + compScore + "   Score " + score].concat(newHigh ? ["New high score!"] : []).concat(["Press Play Again, Enter, or tap"]));
         drawAds();
@@ -2810,11 +2893,19 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
       canvas.addEventListener("pointerdown", e => {
         if (!isPlaying) { startGame(); return; }
         if (isPaused) { setPaused(false); return; }
-        dragY = canvasY(e);
+        const r = canvas.getBoundingClientRect();
+        const right = is2p() && (e.clientX - r.left) > r.width / 2;
+        dragPtr[e.pointerId] = right ? 2 : 1;
+        if (right) dragY2 = canvasY(e); else dragY = canvasY(e);
         try { canvas.setPointerCapture(e.pointerId); } catch (x) {}
       });
-      canvas.addEventListener("pointermove", e => { if (dragY !== null) dragY = canvasY(e); });
-      const endDrag = () => { dragY = null; };
+      const dragPtr = {};
+      canvas.addEventListener("pointermove", e => {
+        const s = dragPtr[e.pointerId];
+        if (s === 2 && dragY2 !== null) dragY2 = canvasY(e);
+        else if (s === 1 && dragY !== null) dragY = canvasY(e);
+      });
+      const endDrag = e => { const s = dragPtr[e.pointerId]; delete dragPtr[e.pointerId]; if (s === 2) dragY2 = null; else if (s === 1) dragY = null; };
       canvas.addEventListener("pointerup", endDrag);
       canvas.addEventListener("pointercancel", endDrag);
 
@@ -2887,6 +2978,35 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         updateHud(); announce(); draw();
       });
 
+      // ---- Opponent chooser ----
+      const hintEl = document.getElementById("pb-controls-hint");
+      function renderMode() {
+        document.querySelectorAll("[data-pb-mode]").forEach(b => b.setAttribute("aria-pressed", b.getAttribute("data-pb-mode") === mode ? "true" : "false"));
+        document.querySelectorAll("[data-pb-diff]").forEach(b => b.setAttribute("aria-pressed", b.getAttribute("data-pb-diff") === diff ? "true" : "false"));
+        const dEl = document.getElementById("pb-diff"); if (dEl) dEl.hidden = is2p();
+        if (hintEl) hintEl.textContent = is2p()
+          ? "Player 1 (left, green): W/S, touch buttons or drag left half. Player 2 (right, orange): arrow keys or drag right half."
+          : "You (left, green): W/S, arrow keys, drag or touch buttons. Computer: " + diff + ".";
+      }
+      function toIdle() {
+        stopLoop(); releaseInputs(); initGame();
+        isPlaying = false; isPaused = false;
+        startBtn.textContent = "Start Game";
+        pauseBtn.disabled = true; pauseBtn.textContent = "Pause";
+        updateHud(); announce(); draw();
+      }
+      document.querySelectorAll("[data-pb-mode]").forEach(b => b.addEventListener("click", () => {
+        const m = b.getAttribute("data-pb-mode"); if (m === mode) return;
+        mode = m; store(MODE_KEY, mode); renderMode(); toIdle();
+        setStatus(is2p() ? "2 Players mode selected." : "Versus computer mode selected.");
+      }));
+      document.querySelectorAll("[data-pb-diff]").forEach(b => b.addEventListener("click", () => {
+        const d = b.getAttribute("data-pb-diff"); if (d === diff) return;
+        diff = d; store(DIFF_KEY, diff); renderMode(); toIdle();
+        setStatus("Computer difficulty: " + diff + ".");
+      }));
+      renderMode();
+
       window.addEventListener("resize", resize);
       renderSoundBtn(); updateHud(); announce(); resize();
 
@@ -2894,6 +3014,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
       window.__paddleBall = { clamp, levelFor, ballSpeedFor, compSpeedFor, maxBallSpeed, scoreForHit, scoreForPoint,
         hitsPaddle, bounceOffPaddle, bounceWalls,
         _state: () => ({ playerScore, compScore, score, level, isPlaying, isPaused, gameOver, ball, rafId }),
+        predictY, _mode: () => ({ mode, diff }),
         _start: startGame, _setPaused: setPaused, _endGame: endGame, _continue: continueRun };
     })();
   </script>

@@ -2328,6 +2328,14 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
       .td-pads { display: none; justify-content: center; align-items: center; gap: 12px; margin: .5rem 0; touch-action: none; }
       .td-pads.p2 { flex-direction: row-reverse; }
       .td-cpu .td-pads.p2 { display: none !important; }
+      .td-chooser { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem 1rem; margin: 0 0 .6rem; }
+      .td-seg { display: inline-flex; border: 2px solid #26324a; border-radius: 12px; overflow: hidden; }
+      .td-seg button { min-height: 44px; min-width: 44px; padding: 0 .9rem; border: 0; background: transparent; color: inherit; font-weight: 700; cursor: pointer; }
+      .td-seg button + button { border-left: 1px solid #26324a; }
+      .td-seg button[aria-pressed="true"] { background: #2f6fed; color: #fff; }
+      .td-seg button:focus-visible { outline: 3px solid #ffe98a; outline-offset: -3px; }
+      .td-2p .td-diff { display: none; }
+      .td-hidden-select { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
       @media (pointer: coarse), (max-width: 720px) { .td-pads { display: flex; } }
       .td-dpad { display: grid; grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(2, 52px); gap: 4px; }
       .td-dpad .u { grid-column: 2; grid-row: 1; }
@@ -2371,13 +2379,24 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
             <span class="mid">First to 5 &middot; Best CPU wins: <span id="td-best">0</span></span>
             <span class="p2"><span id="td-n2">CPU</span> <span class="score" id="td-s2">0</span></span>
           </div>
+          <div class="td-chooser" id="td-chooser">
+            <div class="td-seg" role="group" aria-label="Opponent">
+              <button type="button" data-mode="cpu" aria-label="Play against the computer" aria-pressed="true">vs Computer</button>
+              <button type="button" data-mode="2p" aria-label="Two players on this device" aria-pressed="false">2 Players</button>
+            </div>
+            <div class="td-seg td-diff" role="group" aria-label="Computer difficulty">
+              <button type="button" data-diff="easy" aria-label="Easy computer" aria-pressed="false">Easy</button>
+              <button type="button" data-diff="normal" aria-label="Normal computer" aria-pressed="true">Normal</button>
+              <button type="button" data-diff="hard" aria-label="Hard computer" aria-pressed="false">Hard</button>
+            </div>
+          </div>
           <div class="td-pads p2" id="td-pad2" aria-label="Player 2 touch controls"></div>
           <canvas id="game-canvas" width="380" height="460" aria-label="Tank Duel arena. Player 1 is the blue tank, the other tank is orange."></canvas>
           <div class="td-pads p1" id="td-pad1" aria-label="Player 1 touch controls"></div>
           <p id="td-status" class="td-status" role="status" aria-live="polite">Press Start to begin.</p>
           <div class="td-controls">
-            <label for="td-mode" class="mb-0">Mode</label>
-            <select id="td-mode" class="form-select form-select-sm" style="width:auto" aria-label="Game mode">
+            <label for="td-mode" class="mb-0 td-hidden-select">Mode</label>
+            <select id="td-mode" class="form-select form-select-sm td-hidden-select" style="width:auto" aria-label="Game mode" tabindex="-1">
               <option value="cpu">vs Computer</option>
               <option value="2p">2 Players</option>
             </select>
@@ -2536,7 +2555,21 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
 
         var best = parseInt(lsGet(KEY_BEST), 10) || 0;
         elBest.textContent = best;
-        var mode = lsGet(KEY_MODE) === "2p" ? "2p" : "cpu";
+        var KEY_MODE2 = "bt_mode_tank-duel", KEY_DIFF = "bt_diff_tank-duel";
+        var savedMode = lsGet(KEY_MODE2) || lsGet(KEY_MODE);
+        var mode = savedMode === "2p" ? "2p" : "cpu";
+        var diff = ({ easy: 1, normal: 1, hard: 1 })[lsGet(KEY_DIFF)] ? lsGet(KEY_DIFF) : "normal";
+        // Difficulty tuning: reaction to shells, aim delay, aim error (radians), path refresh.
+        var DIFF = { easy: { dodge: 0.25, aimMul: 2.2, err: 0.22, path: 0.6 }, normal: { dodge: 0.75, aimMul: 1, err: 0.06, path: 0.25 }, hard: { dodge: 1, aimMul: 0.6, err: 0, path: 0.12 } };
+        function syncChooser() {
+          elMode.value = mode;
+          var bs = document.querySelectorAll("#td-chooser button");
+          for (var i = 0; i < bs.length; i++) {
+            var b = bs[i], on = b.dataset.mode ? b.dataset.mode === mode : b.dataset.diff === diff;
+            b.setAttribute("aria-pressed", on ? "true" : "false");
+          }
+          $("td-chooser").classList.toggle("td-2p", mode === "2p");
+        }
         elMode.value = mode;
 
         var state = "idle"; // idle | play | between | over
@@ -2557,7 +2590,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         var matchLevel = 1;
         function startMatch() {
           matchLevel = level; score = [0, 0]; updateHud(); newRound();
-          setStatus(mode === "cpu" ? "Fight! Hit the orange tank." : "Fight! First to 5 wins.");
+          setStatus(mode === "cpu" ? "Fight! Hit the orange tank (" + diff + " computer)." : "Fight! Blue (Player 1) vs Orange (Player 2). First to 5 wins.");
           sfx("start");
         }
         function fire(i) {
@@ -2594,6 +2627,8 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           // Dodge incoming shells.
           for (var i = 0; i < bullets.length; i++) {
             var b = bullets[i]; if (b.owner === 1 && b.age < 0.4) continue;
+            if (b.seen === undefined) b.seen = Math.random() < DIFF[diff].dodge;
+            if (!b.seen) continue;
             var rx = me.x - b.x, ry = me.y - b.y, dist = Math.sqrt(rx * rx + ry * ry);
             if (dist > 90 || dist < 1) continue;
             var sp = Math.sqrt(b.vx * b.vx + b.vy * b.vy), dot = (rx * b.vx + ry * b.vy) / (dist * sp);
@@ -2607,14 +2642,16 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
             return { ix: ix, iy: iy, f: false, aim: null };
           }
           if (los) {
-            var ang = Math.atan2(foe.y - me.y, foe.x - me.x);
+            var D = DIFF[diff], ang = Math.atan2(foe.y - me.y, foe.x - me.x);
+            if (ai.aim === 0) ai.err = (Math.random() * 2 - 1) * D.err;
+            ang += ai.err || 0;
             ai.aim += dt;
-            if (ai.aim > Math.max(0.18, 0.5 - level * 0.05)) { f = true; if (Math.random() < 0.35) ai.aim = 0.2; else ai.aim = 0; }
+            if (ai.aim > Math.max(0.18, 0.5 - level * 0.05) * D.aimMul) { f = true; if (Math.random() < 0.35) ai.aim = 0.2; else ai.aim = 0; }
             return { ix: 0, iy: 0, f: f, aim: ang };
           }
           ai.aim = 0; ai.t -= dt;
           if (ai.t <= 0 || !ai.path) {
-            ai.t = 0.25;
+            ai.t = DIFF[diff].path;
             ai.path = nextStep(map, Math.floor(me.x / TS), Math.floor(me.y / TS), Math.floor(foe.x / TS), Math.floor(foe.y / TS));
           }
           if (ai.path) {
@@ -2762,9 +2799,15 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         buildPad($("td-pad1"), 0); buildPad($("td-pad2"), 1);
 
         elMode.addEventListener("change", function () {
-          mode = elMode.value === "2p" ? "2p" : "cpu"; lsSet(KEY_MODE, mode); updateHud();
+          mode = elMode.value === "2p" ? "2p" : "cpu"; lsSet(KEY_MODE, mode); lsSet(KEY_MODE2, mode); syncChooser(); updateHud();
           if (state !== "idle") startMatch();
         });
+        $("td-chooser").addEventListener("click", function (e) {
+          var b = e.target.closest && e.target.closest("button"); if (!b) return;
+          if (b.dataset.mode) { elMode.value = b.dataset.mode; elMode.dispatchEvent(new Event("change")); }
+          else if (b.dataset.diff) { diff = b.dataset.diff; lsSet(KEY_DIFF, diff); syncChooser(); if (state !== "idle" && mode === "cpu") startMatch(); }
+        });
+        syncChooser();
         $("game-start").addEventListener("click", startMatch);
         $("game-reset").addEventListener("click", startMatch);
         window.addEventListener("bt:next", function () { startMatch(); });

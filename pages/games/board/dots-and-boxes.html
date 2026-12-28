@@ -2346,6 +2346,13 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
       .dab-status.win { color: #2ea043; }
       .dab-controls { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem; align-items: center; }
       .dab-controls .btn, .dab-controls select { min-height: 44px; }
+      .dab-chooser { display: flex; flex-direction: column; align-items: center; gap: .4rem; margin-bottom: .6rem; }
+      .dab-seg { display: inline-flex; flex-wrap: wrap; justify-content: center; border: 1px solid var(--bs-border-color, #8884); border-radius: 999px; padding: 3px; gap: 3px; }
+      .dab-seg button { min-height: 44px; min-width: 44px; padding: 0 1rem; border: 0; border-radius: 999px; background: transparent; color: inherit; font-weight: 600; cursor: pointer; }
+      .dab-seg button[aria-pressed="true"] { background: #4cc2ff; color: #002233; }
+      .dab-seg button:focus-visible { outline: 3px solid #ffb454; outline-offset: 2px; }
+      .dab-seg[hidden] { display: none; }
+      .dab-sel-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
       .dab-howto { text-align: left; }
       .dab-level { display: inline-block; margin-bottom: .5rem; padding: .2rem .8rem; border-radius: 999px; background: #1f6feb; color: #fff; font-weight: 800; font-size: .95rem; }
       .dab-boost { display: flex; justify-content: center; gap: .9rem; margin: .4rem 0; }
@@ -2369,6 +2376,17 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
 
         <div class="card p-3 border rounded-4 mb-3 dab-wrap">
           <canvas id="game-canvas" width="600" height="400" hidden aria-hidden="true"></canvas>
+          <div class="dab-chooser" role="group" aria-label="Opponent">
+            <div class="dab-seg" id="dab-mode-seg" role="group" aria-label="Choose opponent">
+              <button type="button" data-mode="cpu" aria-pressed="true" aria-label="Play against the computer">vs Computer</button>
+              <button type="button" data-mode="two" aria-pressed="false" aria-label="Two players on this device">2 Players</button>
+            </div>
+            <div class="dab-seg" id="dab-diff-seg" role="group" aria-label="Computer difficulty">
+              <button type="button" data-diff="easy" aria-pressed="false" aria-label="Easy computer">Easy</button>
+              <button type="button" data-diff="normal" aria-pressed="true" aria-label="Normal computer">Normal</button>
+              <button type="button" data-diff="hard" aria-pressed="false" aria-label="Hard computer">Hard</button>
+            </div>
+          </div>
           <div class="dab-level" id="dab-level" aria-live="polite">Level 1</div>
           <div class="dab-scores">
             <div class="dab-score p1" id="dab-s1"><span class="dab-sn" id="dab-n1">Player 1</span><span class="dab-sv" id="dab-v1">0</span></div>
@@ -2388,8 +2406,8 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           <select id="dab-size" class="form-select form-select-sm" style="width:auto" aria-label="Grid size in boxes">
             <option value="3">3 x 3</option><option value="4">4 x 4</option><option value="5" selected>5 x 5</option><option value="6">6 x 6</option>
           </select>
-          <label for="dab-mode" class="mb-0">Mode</label>
-          <select id="dab-mode" class="form-select form-select-sm" style="width:auto" aria-label="Game mode">
+          <label for="dab-mode" class="mb-0 dab-sel-hidden">Mode</label>
+          <select id="dab-mode" class="form-select form-select-sm dab-sel-hidden" style="width:auto" aria-label="Game mode" tabindex="-1">
             <option value="cpu" selected>vs Computer</option><option value="two">2 Players</option>
           </select>
           <button id="game-start" class="btn btn-success" type="button">Start</button>
@@ -2471,9 +2489,18 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           return gain;
         }
         // Computer move: take a box if possible; else a line that gives nothing; else the cheapest sacrifice.
-        function chooseMove(st, rnd) {
+        function chooseMove(st, rnd, diff) {
           rnd = rnd || Math.random;
           var n = st.n, ln = st.ln, take = completing(ln, n);
+          if (diff === "easy" || diff === "normal") {
+            var slip = diff === "easy" ? 0.45 : 0.12;
+            if (rnd() < slip) {
+              var free = [];
+              for (var f = 0; f < ln.length; f++) if (!ln[f]) free.push(f);
+              if (take.length && rnd() < 0.5) return take[Math.floor(rnd() * take.length)];
+              if (free.length) return free[Math.floor(rnd() * free.length)];
+            }
+          }
           if (take.length) return take[Math.floor(rnd() * take.length)];
           var best = [], bestCost = 1e9;
           for (var e = 0; e < ln.length; e++) {
@@ -2493,6 +2520,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
             SAVE_KEY = "bt_arcade_dab_save", WINS_KEY = "bt_arcade_dab_wins";
         var st = null, mode = "cpu", svg = null, hits = [], vis = [], boxEls = [], labEls = [], focusE = 0,
             lastE = -1, busy = false, timer = 0, token = 0, started = false, hist = [], hintE = -1, hintT = 0;
+        var MODE2_KEY = "bt_mode_dots-and-boxes", DIFF_KEY = "bt_diff_dots-and-boxes", diff = "normal";
         var LV_KEY = "bt_level_dots-and-boxes", BO_KEY = "bt_boost_dots-and-boxes";
         var level = Math.max(1, Math.min(99, +(function () { try { return localStorage.getItem(LV_KEY); } catch (e) { return 1; } })() || 1));
         var boost = { undo: 3, hint: 3 };
@@ -2737,18 +2765,18 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           timer = setTimeout(function () {
             if (my !== token || !st || isOver(st) || st.turn !== 2) return;
             if (G_ok("frozen") && BTGames.frozen()) { scheduleCpu(); return; }
-            var e = chooseMove(st);
+            var e = chooseMove(st, null, diff);
             if (e < 0) { busy = false; return; }
             var done = applyMove(e);
             afterMove(done);
-          }, 520);
+          }, 420 + Math.floor(Math.random() * 260));
         }
 
         function startGame(fresh) {
           clearTimeout(timer); token++; busy = false;
           var n = +sizeSel.value || 5;
           mode = modeSel.value === "two" ? "two" : "cpu";
-          store(SIZE_KEY, String(n)); store(MODE_KEY, mode);
+          store(SIZE_KEY, String(n)); store(MODE_KEY, mode); store(MODE2_KEY, mode); syncSeg();
           st = newState(n); lastE = -1; focusE = 0; started = true; hist = []; hintE = -1;
           build(); render(); save();
           say(turnMsg());
@@ -2767,7 +2795,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         $("dab-hint").addEventListener("click", function () {
           if ($("dab-hint").disabled) return;
           useBoost("hint", function () {
-            hintE = chooseMove(st); render();
+            hintE = chooseMove(st, null, "hard"); render();
             if (hintE >= 0) { focusE = hintE; setFocusable(); say("Hint: try the glowing line."); }
             clearTimeout(hintT); hintT = setTimeout(function () { hintE = -1; if (st) render(); }, 3000);
           });
@@ -2777,7 +2805,24 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         sizeSel.addEventListener("change", function () { sfx("click"); startGame(true); });
         modeSel.addEventListener("change", function () { sfx("click"); startGame(true); });
 
-        var sv = +store(SIZE_KEY), md = store(MODE_KEY);
+        var modeSeg = $("dab-mode-seg"), diffSeg = $("dab-diff-seg");
+        function syncSeg() {
+          var m = modeSel.value === "two" ? "two" : "cpu";
+          Array.prototype.forEach.call(modeSeg.querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-mode") === m)); });
+          Array.prototype.forEach.call(diffSeg.querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-diff") === diff)); });
+          diffSeg.hidden = m !== "cpu";
+        }
+        modeSeg.addEventListener("click", function (ev) {
+          var b = ev.target.closest && ev.target.closest("button[data-mode]"); if (!b) return;
+          var m = b.getAttribute("data-mode"); if (modeSel.value === m && started) return;
+          modeSel.value = m; store(MODE2_KEY, m); sfx("click"); startGame(true);
+        });
+        diffSeg.addEventListener("click", function (ev) {
+          var b = ev.target.closest && ev.target.closest("button[data-diff]"); if (!b) return;
+          diff = b.getAttribute("data-diff"); store(DIFF_KEY, diff); syncSeg(); sfx("click"); startGame(true);
+        });
+        var dv = store(DIFF_KEY); if (dv === "easy" || dv === "normal" || dv === "hard") diff = dv;
+        var sv = +store(SIZE_KEY), md = store(MODE2_KEY) || store(MODE_KEY);
         if (sv >= 3 && sv <= 6) sizeSel.value = String(sv);
         if (md === "two" || md === "cpu") modeSel.value = md;
         else sizeSel.value = String(sizeForLevel(level));
@@ -2789,6 +2834,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           mode = modeSel.value; st = newState(+sizeSel.value || 5); started = false;
           build(); render();
         }
+        syncSeg();
       })();
     </script>
   </main>

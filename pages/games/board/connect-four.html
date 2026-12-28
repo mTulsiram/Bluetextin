@@ -2340,6 +2340,27 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
             <div class="badge bg-danger fs-6" id="status-badge" aria-live="polite">Turn: Red Player</div>
           </div>
           <div class="card-body p-4 text-center">
+            <style>
+              .c4-choose{display:flex;flex-direction:column;gap:.5rem;align-items:center;margin-bottom:1rem}
+              .c4-seg{display:inline-flex;flex-wrap:wrap;justify-content:center;border:2px solid var(--border,#888);border-radius:999px;padding:3px;gap:3px;background:var(--surface,transparent)}
+              .c4-seg button{min-height:44px;min-width:44px;padding:.4rem 1rem;border:0;border-radius:999px;background:transparent;color:inherit;font-weight:700;cursor:pointer}
+              .c4-seg button[aria-pressed="true"]{background:#0d6efd;color:#fff}
+              .c4-seg button:focus-visible{outline:3px solid #ffcc00;outline-offset:2px}
+              .c4-seg[hidden]{display:none}
+              .c4-think{font-size:.9rem;min-height:1.3em;opacity:.85}
+            </style>
+            <div class="c4-choose" id="c4-choose">
+              <div class="c4-seg" role="group" aria-label="Opponent">
+                <button type="button" id="c4-mode-ai" data-mode="ai" aria-pressed="false" aria-label="Play versus the computer">vs Computer</button>
+                <button type="button" id="c4-mode-2p" data-mode="2p" aria-pressed="true" aria-label="Two players on this device">2 Players</button>
+              </div>
+              <div class="c4-seg" id="c4-diff" role="group" aria-label="Computer difficulty" hidden>
+                <button type="button" data-diff="easy" aria-pressed="false" aria-label="Easy difficulty">Easy</button>
+                <button type="button" data-diff="normal" aria-pressed="true" aria-label="Normal difficulty">Normal</button>
+                <button type="button" data-diff="hard" aria-pressed="false" aria-label="Hard difficulty">Hard</button>
+              </div>
+              <div class="c4-think" id="c4-think" aria-live="polite"></div>
+            </div>
             <div class="d-flex justify-content-center mb-3">
               <div id="c4-board" class="p-3 bg-primary rounded-3 shadow d-inline-block">
                 <div class="d-grid gap-2" style="grid-template-columns: repeat(7, auto);">
@@ -2411,6 +2432,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
       let history = [];
       let hintCol = -1;
       let aiTimer = null;
+      let difficulty = "normal";
       const BKEY = "bt_boost_connect-four";
       let boost = { undo: 3, hint: 3 };
       try { const b = JSON.parse(localStorage.getItem(BKEY)); if (b && typeof b.undo === "number" && typeof b.hint === "number") boost = b; } catch (e) {}
@@ -2429,6 +2451,8 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
       const scoreYellow = document.getElementById("score-yellow");
       const scoreTies = document.getElementById("score-ties");
       const labelYellow = document.getElementById("label-yellow");
+      const thinkEl = document.getElementById("c4-think");
+      const diffEl = document.getElementById("c4-diff");
 
       var renderBoard = function renderBoard() {
         boardEl.innerHTML = "";
@@ -2454,8 +2478,10 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         }
       };
 
-      function handleColClick(c) {
+      function handleColClick(c, fromAI) {
         if (!gameActive) return;
+        if (vsAI && currentPlayer === 2 && !fromAI) return; // computer's turn
+        if (fromAI) thinkEl.textContent = "";
         hintCol = -1;
 
         // Drop disc to bottom available row
@@ -2509,20 +2535,82 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         statusBadge.textContent = currentPlayer === 1 ? "Turn: Red Player" : "Turn: Yellow Player";
         statusBadge.className = currentPlayer === 1 ? "badge bg-danger fs-6" : "badge bg-warning text-dark fs-6";
 
+        if (vsAI) statusBadge.textContent = currentPlayer === 1 ? "Your turn (Red)" : "Computer (Yellow)";
         if (gameActive && vsAI && currentPlayer === 2) {
+          thinkEl.textContent = "Computer is thinking…";
           aiTimer = setTimeout(makeAIMove, 350);
         }
       }
 
-      function makeAIMove() {
-        const validCols = [];
-        for (let c = 0; c < COLS; c++) {
-          if (board[0][c] === 0) validCols.push(c);
+      // ---- Computer opponent: alpha-beta minimax, one root column per tick ----
+      const DEPTH = { easy: 2, normal: 4, hard: 7 };
+      const ORDER = [3, 2, 4, 1, 5, 0, 6];
+      function scoreWindow(a, b, c, d, me) {
+        const opp = me === 1 ? 2 : 1; let m = 0, o = 0, e = 0;
+        for (const v of [a, b, c, d]) { if (v === me) m++; else if (v === opp) o++; else e++; }
+        if (m === 4) return 1000;
+        if (m === 3 && e === 1) return 6;
+        if (m === 2 && e === 2) return 2;
+        if (o === 3 && e === 1) return -8;
+        if (o === 2 && e === 2) return -1;
+        return 0;
+      }
+      function evaluate(me) {
+        let s = 0;
+        for (let r = 0; r < ROWS; r++) if (board[r][3] === me) s += 3;
+        for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+          if (c + 3 < COLS) s += scoreWindow(board[r][c], board[r][c+1], board[r][c+2], board[r][c+3], me);
+          if (r + 3 < ROWS) s += scoreWindow(board[r][c], board[r+1][c], board[r+2][c], board[r+3][c], me);
+          if (r + 3 < ROWS && c + 3 < COLS) s += scoreWindow(board[r][c], board[r+1][c+1], board[r+2][c+2], board[r+3][c+3], me);
+          if (r - 3 >= 0 && c + 3 < COLS) s += scoreWindow(board[r][c], board[r-1][c+1], board[r-2][c+2], board[r-3][c+3], me);
         }
-        if (validCols.length === 0 || !gameActive) return;
+        return s;
+      }
+      // Returns score from AI (player 2) perspective.
+      function minimax(depth, alpha, beta, turn, filled) {
+        if (filled === ROWS * COLS) return 0;
+        if (depth === 0) return evaluate(2);
+        const other = turn === 1 ? 2 : 1;
+        let best = turn === 2 ? -Infinity : Infinity;
+        for (const c of ORDER) {
+          const r = dropRow(c); if (r < 0) continue;
+          board[r][c] = turn;
+          let v;
+          if (checkWin(r, c)) v = (turn === 2 ? 1 : -1) * (100000 + depth);
+          else v = minimax(depth - 1, alpha, beta, other, filled + 1);
+          board[r][c] = 0;
+          if (turn === 2) { if (v > best) best = v; if (best > alpha) alpha = best; }
+          else { if (v < best) best = v; if (best < beta) beta = best; }
+          if (alpha >= beta) break;
+        }
+        return best;
+      }
+      function makeAIMove() {
+        if (!gameActive || !vsAI || currentPlayer !== 2) return;
         if (paused()) { aiTimer = setTimeout(makeAIMove, 300); return; }
-        const randomCol = validCols[Math.floor(Math.random() * validCols.length)];
-        handleColClick(randomCol);
+        const valid = ORDER.filter(c => board[0][c] === 0);
+        if (!valid.length) return;
+        // Always take an immediate win; block an immediate loss (except sometimes on Easy).
+        let quick = valid.find(c => wins(c, 2));
+        if (quick === undefined && (difficulty !== "easy" || Math.random() < 0.6)) quick = valid.find(c => wins(c, 1));
+        if (quick === undefined && difficulty === "easy" && Math.random() < 0.35) quick = valid[Math.floor(Math.random() * valid.length)];
+        if (quick !== undefined) { aiTimer = setTimeout(() => handleColClick(quick, true), 150); return; }
+        const depth = DEPTH[difficulty] || 4;
+        const filled = history.length;
+        const results = []; let i = 0;
+        const snap = history.length;
+        (function step() {
+          if (!gameActive || history.length !== snap || currentPlayer !== 2) return;
+          if (paused()) { aiTimer = setTimeout(step, 300); return; }
+          const c = valid[i]; const r = dropRow(c);
+          board[r][c] = 2;
+          const v = minimax(depth - 1, -Infinity, Infinity, 1, filled + 1);
+          board[r][c] = 0;
+          results.push({ c, v: v + (difficulty === "easy" ? (Math.random() - 0.5) * 12 : Math.random() * 0.5) });
+          if (++i < valid.length) { aiTimer = setTimeout(step, 0); return; }
+          results.sort((a, b) => b.v - a.v);
+          aiTimer = setTimeout(() => handleColClick(results[0].c, true), 0);
+        })();
       }
 
       function checkWin(r, c) {
@@ -2557,7 +2645,8 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         history = [];
         hintCol = -1;
         clearTimeout(aiTimer);
-        statusBadge.textContent = "Turn: Red Player";
+        thinkEl.textContent = "";
+        statusBadge.textContent = vsAI ? "Your turn (Red)" : "Turn: Red Player";
         statusBadge.className = "badge bg-danger fs-6";
         renderBoard();
       }
@@ -2587,7 +2676,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         }
       }
       function doUndo() {
-        clearTimeout(aiTimer);
+        clearTimeout(aiTimer); thinkEl.textContent = "";
         if (!gameActive && history.length) { const lm = history[history.length - 1]; if (checkWin(lm.r, lm.c)) { if (lm.p === 1) scores.red = Math.max(0, scores.red - 1); else scores.yellow = Math.max(0, scores.yellow - 1); updateScoreboard(); } }
         let n = vsAI && history.length && history[history.length - 1].p === 2 ? 2 : 1;
         while (n-- > 0 && history.length) { const m = history.pop(); board[m.r][m.c] = 0; currentPlayer = m.p; }
@@ -2630,12 +2719,26 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
       renderBoard = function () { _render(); paintBoost(); };
 
       resetBtn.addEventListener("click", resetGame);
-      modeBtn.addEventListener("click", () => {
-        vsAI = !vsAI;
+      const MKEY = "bt_mode_connect-four";
+      function paintMode() {
         modeBtn.textContent = vsAI ? "Mode: vs Computer AI" : "Mode: 2 Players";
-        labelYellow.textContent = vsAI ? "Computer AI" : "Yellow (P2)";
-        resetGame();
-      });
+        labelYellow.textContent = vsAI ? "Computer (" + difficulty[0].toUpperCase() + difficulty.slice(1) + ")" : "Yellow (P2)";
+        document.getElementById("c4-mode-ai").setAttribute("aria-pressed", String(vsAI));
+        document.getElementById("c4-mode-2p").setAttribute("aria-pressed", String(!vsAI));
+        diffEl.hidden = !vsAI;
+        diffEl.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.diff === difficulty)));
+        try { localStorage.setItem(MKEY, JSON.stringify({ mode: vsAI ? "ai" : "2p", diff: difficulty })); } catch (e) {}
+      }
+      function setMode(ai, diff) {
+        vsAI = !!ai; if (diff && DEPTH[diff]) difficulty = diff;
+        paintMode(); resetGame();
+      }
+      modeBtn.addEventListener("click", () => setMode(!vsAI));
+      document.getElementById("c4-mode-ai").addEventListener("click", () => { sfx("click"); setMode(true); });
+      document.getElementById("c4-mode-2p").addEventListener("click", () => { sfx("click"); setMode(false); });
+      diffEl.querySelectorAll("button").forEach(b => b.addEventListener("click", () => { sfx("click"); setMode(true, b.dataset.diff); }));
+      try { const m = JSON.parse(localStorage.getItem(MKEY)); if (m) { vsAI = m.mode === "ai"; if (DEPTH[m.diff]) difficulty = m.diff; } } catch (e) {}
+      paintMode();
 
       saveBtn.addEventListener("click", () => {
         const data = JSON.stringify({ board, currentPlayer, gameActive, vsAI, scores }, null, 2);
@@ -2661,11 +2764,12 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
               gameActive = data.gameActive !== undefined ? data.gameActive : true;
               vsAI = !!data.vsAI;
               scores = data.scores;
-              modeBtn.textContent = vsAI ? "Mode: vs Computer AI" : "Mode: 2 Players";
-              labelYellow.textContent = vsAI ? "Computer AI" : "Yellow (P2)";
+              clearTimeout(aiTimer); thinkEl.textContent = "";
+              paintMode();
               updateScoreboard();
               renderBoard();
               statusBadge.textContent = gameActive ? (currentPlayer === 1 ? "Turn: Red Player" : "Turn: Yellow Player") : "Game Loaded";
+              if (gameActive && vsAI && currentPlayer === 2) { thinkEl.textContent = "Computer is thinking…"; aiTimer = setTimeout(makeAIMove, 350); }
             }
           } catch (err) {
             alert("Invalid save file.");

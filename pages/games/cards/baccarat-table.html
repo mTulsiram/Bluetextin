@@ -2317,17 +2317,34 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
       </ol>
     </nav>
     <style>
-      .bac-table{background:#0d5c36;border-radius:1rem;padding:1rem;color:#fff}
+      .bac-table{background:radial-gradient(ellipse at 50% 30%,#13804c 0%,#0d5c36 60%,#08442a 100%);border-radius:1.2rem;padding:1rem;color:#fff;border:6px solid #6b3f1d;box-shadow:inset 0 0 40px rgba(0,0,0,.45),0 6px 18px rgba(0,0,0,.3)}
       .bac-hands{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
-      .bac-hand h2{font-size:1.1rem;margin:0 0 .5rem}
-      .bac-cards{display:flex;gap:.4rem;justify-content:center;min-height:92px;flex-wrap:wrap}
-      .bac-card{width:62px;height:88px;background:#fff;color:#111;border-radius:6px;border:1px solid #999;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:1.2rem;box-shadow:0 2px 4px rgba(0,0,0,.35)}
+      .bac-hand{border-radius:.8rem;padding:.4rem;transition:background .3s}
+      .bac-hand.bac-lead{background:rgba(255,214,63,.16);box-shadow:0 0 0 2px #ffd23f inset}
+      .bac-hand h2{font-size:1.1rem;margin:0 0 .5rem;letter-spacing:.08em;text-transform:uppercase}
+      .bac-cards{display:flex;gap:.4rem;justify-content:center;min-height:92px;flex-wrap:wrap;perspective:600px}
+      .bac-card{width:62px;height:88px;background:linear-gradient(160deg,#fff,#eef0f4);color:#111;border-radius:7px;border:1px solid #999;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;font-size:1.2rem;box-shadow:0 3px 6px rgba(0,0,0,.4)}
       .bac-card.red{color:#c0392b}
       .bac-card svg{width:22px;height:22px}
-      .bac-total{font-size:1.4rem;font-weight:700;margin-top:.4rem}
+      .bac-card.bac-in{animation:bacDeal .38s cubic-bezier(.2,.9,.3,1.2)}
+      .bac-card.bac-third{transform:rotate(90deg);margin:0 .6rem}
+      .bac-card.bac-third.bac-in{animation:bacDeal3 .45s ease-out}
+      @keyframes bacDeal{0%{opacity:0;transform:translate(0,-90px) rotateY(90deg) scale(.7)}60%{opacity:1;transform:translate(0,4px) rotateY(0) scale(1.05)}100%{transform:none}}
+      @keyframes bacDeal3{0%{opacity:0;transform:translate(0,-90px) rotate(0)}100%{opacity:1;transform:rotate(90deg)}}
+      .bac-total{font-size:1.5rem;font-weight:800;margin-top:.4rem;min-height:1.6em}
+      .bac-nat{display:inline-block;margin-left:.3rem;font-size:.7rem;padding:.1rem .4rem;border-radius:999px;background:#ffd23f;color:#1b1030;vertical-align:middle}
+      .bac-hud{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.4rem;margin-bottom:.5rem;font-size:.95rem}
+      .bac-chip{display:inline-flex;align-items:center;gap:.3rem;background:rgba(0,0,0,.28);padding:.25rem .6rem;border-radius:999px}
+      .bac-goal{height:10px;background:rgba(0,0,0,.35);border-radius:6px;overflow:hidden;margin:.2rem 0 .6rem}
+      .bac-goal i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd23f,#4ade80);transition:width .5s ease}
+      .bac-road{display:grid;grid-template-rows:repeat(6,16px);grid-auto-flow:column;grid-auto-columns:16px;gap:2px;overflow-x:auto;background:#fff;border-radius:6px;padding:4px;min-height:110px;margin-top:.6rem}
+      .bac-road span{width:16px;height:16px;border-radius:50%;font-size:9px;line-height:16px;text-align:center;color:#fff;font-weight:800}
+      .bac-road .p{background:#2563eb}.bac-road .b{background:#dc2626}.bac-road .t{background:#16a34a}
       .bac-bets{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap;margin:1rem 0}
-      .bac-bet{min-width:120px}
-      .bac-bet[aria-pressed="true"]{outline:3px solid #f1c40f}
+      .bac-bet{min-width:120px;min-height:44px}
+      .bac-bet[aria-pressed="true"]{outline:3px solid #f1c40f;transform:translateY(-2px)}
+      .bac-side{min-height:44px}
+      .bac-side[aria-pressed="true"]{background:#f1c40f;color:#1b1030;border-color:#f1c40f}
       .bac-status{min-height:1.6em;font-weight:600;margin:.5rem 0}
       .bac-hidden{position:absolute;left:-9999px}
       .bac-table{position:relative}
@@ -2336,29 +2353,42 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
       .bac-table.bac-win{animation:bacGlow 1s ease-out}
       @keyframes bacPop{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}25%{opacity:1;transform:translate(-50%,0) scale(1.2)}100%{opacity:0;transform:translate(-50%,-50px) scale(1)}}
       @keyframes bacGlow{0%{box-shadow:0 0 0 0 rgba(241,196,15,.9)}100%{box-shadow:0 0 0 24px rgba(241,196,15,0)}}
-      @media (prefers-reduced-motion:reduce){.bac-pop.go{animation:none;opacity:1}.bac-table.bac-win{animation:none;box-shadow:0 0 0 4px #f1c40f}}
-      @media (max-width:480px){.bac-card{width:46px;height:66px;font-size:1rem}}
+      @media (prefers-reduced-motion:reduce){.bac-pop.go{animation:none;opacity:1}.bac-table.bac-win{animation:none;box-shadow:0 0 0 4px #f1c40f}.bac-card.bac-in,.bac-card.bac-third.bac-in{animation:none}.bac-goal i{transition:none}}
+      @media (max-width:480px){.bac-card{width:46px;height:66px;font-size:1rem}.bac-card.bac-third{margin:0 .35rem}.bac-hands{gap:.4rem}}
     </style>
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
         <h1 class="mb-2">Baccarat Table</h1>
-        <p class="text-muted mb-4">Play punto banco baccarat against the house with an 8-deck shoe. Pick Player, Banker or Tie, choose a stake, deal, and watch the standard third-card rules decide the hand.</p>
+        <p class="text-muted mb-4">Play punto banco baccarat against the house with an 8-deck shoe. Climb ten table levels: each one sets a chip goal, a minimum stake and a hand limit. Bet Player, Banker or Tie, add pair side bets, and watch the standard third-card rules decide the hand.</p>
 
         <canvas id="game-canvas" width="1" height="1" class="bac-hidden" aria-hidden="true"></canvas>
         <div class="bac-table mb-3">
-          <div class="d-flex justify-content-between mb-2"><span>Bankroll: <strong id="bac-bank">1000</strong></span><span>Shoe: <span id="bac-shoe">416</span> cards</span></div>
+          <div class="bac-hud">
+            <span class="bac-chip">Table <strong id="bac-level">1</strong></span>
+            <span class="bac-chip">Bankroll <strong id="bac-bank">1000</strong></span>
+            <span class="bac-chip">Goal <strong id="bac-goal-num">1500</strong></span>
+            <span class="bac-chip">Hands left <strong id="bac-hands-left">40</strong></span>
+            <span class="bac-chip">Streak <strong id="bac-streak">0</strong></span>
+          </div>
+          <div class="bac-goal" role="progressbar" aria-label="Progress to chip goal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bac-goal"><i id="bac-goal-bar"></i></div>
+          <div class="d-flex justify-content-between mb-2 small"><span>Min stake: <strong id="bac-min">10</strong></span><span>Shoe: <span id="bac-shoe">416</span> cards</span></div>
           <div class="bac-hands">
-            <div class="bac-hand"><h2>Player</h2><div class="bac-cards" id="bac-player" aria-label="Player cards"></div><div class="bac-total" id="bac-ptotal">-</div></div>
-            <div class="bac-hand"><h2>Banker</h2><div class="bac-cards" id="bac-banker" aria-label="Banker cards"></div><div class="bac-total" id="bac-btotal">-</div></div>
+            <div class="bac-hand" id="bac-phand"><h2>Player</h2><div class="bac-cards" id="bac-player" aria-label="Player cards"></div><div class="bac-total" id="bac-ptotal">-</div></div>
+            <div class="bac-hand" id="bac-bhand"><h2>Banker</h2><div class="bac-cards" id="bac-banker" aria-label="Banker cards"></div><div class="bac-total" id="bac-btotal">-</div></div>
           </div>
           <div class="bac-status" id="bac-status" role="status" aria-live="polite">Choose a bet and press Deal.</div>
           <div class="bac-pop" id="bac-pop" aria-hidden="true"></div>
+          <div class="bac-road" id="bac-road" aria-label="Bead road: last results, blue Player, red Banker, green Tie"></div>
         </div>
 
         <div class="bac-bets" role="group" aria-label="Bet on">
           <button type="button" class="btn btn-primary bac-bet" data-bet="player" aria-pressed="true">Player (1:1) [P]</button>
           <button type="button" class="btn btn-danger bac-bet" data-bet="banker" aria-pressed="false">Banker (0.95:1) [B]</button>
           <button type="button" class="btn btn-success bac-bet" data-bet="tie" aria-pressed="false">Tie (8:1) [T]</button>
+        </div>
+        <div class="d-flex justify-content-center gap-2 mb-3 flex-wrap" role="group" aria-label="Side bets">
+          <button type="button" class="btn btn-outline-warning bac-side" id="bac-side-pp" data-side="pp" aria-pressed="false" aria-label="Player Pair side bet, pays 11 to 1">Player Pair 11:1 [1]</button>
+          <button type="button" class="btn btn-outline-warning bac-side" id="bac-side-bp" data-side="bp" aria-pressed="false" aria-label="Banker Pair side bet, pays 11 to 1">Banker Pair 11:1 [2]</button>
         </div>
         <div class="d-flex justify-content-center align-items-center gap-2 mb-3 flex-wrap">
           <label for="bac-stake">Stake</label>
@@ -2367,8 +2397,8 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           </select>
         </div>
         <div class="d-flex justify-content-center gap-2 mb-3">
-          <button id="game-start" class="btn btn-success">Deal [Enter]</button>
-          <button id="game-reset" class="btn btn-outline-danger">Reset</button>
+          <button id="game-start" class="btn btn-success" style="min-height:44px">Deal [Enter]</button>
+          <button id="game-reset" class="btn btn-outline-danger" style="min-height:44px">Reset</button>
         </div>
         <p id="bac-record" class="small">Hands: 0 | Player wins: 0 | Banker wins: 0 | Ties: 0</p>
 
@@ -2380,7 +2410,9 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
             <li>An 8 or 9 on the first two cards is a natural and ends the hand. Otherwise the Player draws on 0-5 and stands on 6-7.</li>
             <li>If the Player stood, the Banker draws on 0-5. If the Player drew a third card, the Banker follows the standard table: on 3 draws unless that card is 8; on 4 vs 2-7; on 5 vs 4-7; on 6 vs 6-7; always draws on 0-2 and stands on 7.</li>
             <li>Closest to 9 wins. Player pays 1:1, Banker pays 1:1 minus 5% commission, Tie pays 8:1. Player/Banker bets push on a tie.</li>
-            <li>Keyboard: P, B, T to choose a bet, Enter to deal. The shoe is reshuffled when fewer than 6 cards remain. Reset restores 1000 chips.</li>
+            <li>Side bets: Player Pair or Banker Pair win 11:1 when that hand's first two cards share a rank. Each side bet costs the same stake.</li>
+            <li>Levels: every table has a chip goal, a minimum stake and a hand limit. Reach the goal to clear it (fewer hands = more stars) and move to a bigger table. Running out of hands or chips ends the run.</li>
+            <li>Keyboard: P, B, T to choose a bet, 1 and 2 for side bets, Enter to deal. The shoe is reshuffled when fewer than 6 cards remain. Reset restarts the current table with 1000 chips.</li>
           </ul>
         </section>
 
@@ -2416,12 +2448,13 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           // real deal order alternates P,B,P,B
           var t = p[1]; p[1] = b[0]; b[0] = t;
           var pt = handTotal(p), bt = handTotal(b), p3 = null;
-          if (pt < 8 && bt < 8) {
+          var natural = pt >= 8 || bt >= 8;
+          if (!natural) {
             if (pt <= 5) { p3 = draw(); p.push(p3); }
             if (bankerDraws(bt, p3)) b.push(draw());
           }
           pt = handTotal(p); bt = handTotal(b);
-          return { player: p, banker: b, pt: pt, bt: bt, winner: pt > bt ? 'player' : bt > pt ? 'banker' : 'tie' };
+          return { player: p, banker: b, pt: pt, bt: bt, natural: natural, winner: pt > bt ? 'player' : bt > pt ? 'banker' : 'tie' };
         }
         function payout(bet, stake, winner) {
           if (bet === 'tie') return winner === 'tie' ? stake * 8 : -stake;
@@ -2429,7 +2462,21 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           if (bet !== winner) return -stake;
           return bet === 'banker' ? Math.round(stake * 0.95 * 100) / 100 : stake;
         }
-        var Rules = { cardValue: cardValue, handTotal: handTotal, buildShoe: buildShoe, bankerDraws: bankerDraws, playHand: playHand, payout: payout };
+        function isPair(cards) { return cards[0].r === cards[1].r; }
+        function sidePayout(on, cards, stake) { return on ? (isPair(cards) ? stake * 11 : -stake) : 0; }
+        // Table ladder: goal bankroll, minimum stake and hand limit grow each level.
+        function levelSpec(n) {
+          var base = [
+            { goal: 1500, min: 10, hands: 40 }, { goal: 2000, min: 25, hands: 40 }, { goal: 2600, min: 25, hands: 36 },
+            { goal: 3400, min: 50, hands: 36 }, { goal: 4500, min: 50, hands: 32 }, { goal: 6000, min: 100, hands: 32 },
+            { goal: 8000, min: 100, hands: 30 }, { goal: 10500, min: 250, hands: 30 }, { goal: 14000, min: 250, hands: 28 },
+            { goal: 20000, min: 250, hands: 26 }
+          ];
+          if (n <= base.length) return base[n - 1];
+          var extra = n - base.length;
+          return { goal: Math.round(20000 * Math.pow(1.3, extra) / 500) * 500, min: 250, hands: Math.max(20, 26 - extra) };
+        }
+        var Rules = { cardValue: cardValue, handTotal: handTotal, buildShoe: buildShoe, bankerDraws: bankerDraws, playHand: playHand, payout: payout, isPair: isPair, sidePayout: sidePayout, levelSpec: levelSpec };
         if (typeof globalThis !== 'undefined') globalThis.BaccaratRules = Rules;
         if (typeof document === 'undefined') return;
 
@@ -2442,66 +2489,129 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           c: '<circle cx="12" cy="7" r="4" fill="currentColor"/><circle cx="7" cy="13" r="4" fill="currentColor"/><circle cx="17" cy="13" r="4" fill="currentColor"/><path d="M11 13h2l1 9h-4z" fill="currentColor"/>'
         };
         var SUIT_NAME = { s: 'spades', h: 'hearts', d: 'diamonds', c: 'clubs' };
-        function reset() {
+        var LVK = 'bt_level_baccarat-table';
+        function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+        function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+        var level = Math.max(1, parseInt(lsGet(LVK), 10) || 1);
+        var finished = false, busy = false, timers = [];
+        function reduced() { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; }
+        function clearTimers() { timers.forEach(clearTimeout); timers = []; busy = false; }
+        function startTable(bank) {
+          clearTimers();
           finished = false;
-          state = { bank: 1000, shoe: buildShoe(8), bet: 'player', rec: { n: 0, player: 0, banker: 0, tie: 0 } };
+          var spec = levelSpec(level);
+          state = { bank: bank, shoe: state && state.shoe && state.shoe.length > 60 ? state.shoe : buildShoe(8), bet: state ? state.bet : 'player', side: { pp: false, bp: false }, rec: { n: 0, player: 0, banker: 0, tie: 0 }, spec: spec, start: bank, streak: 0, road: state ? state.road : [] };
           $('bac-player').textContent = ''; $('bac-banker').textContent = '';
           $('bac-ptotal').textContent = '-'; $('bac-btotal').textContent = '-';
-          setStatus('Choose a bet and press Deal.');
-          selectBet('player'); render();
+          var sel = $('bac-stake'), best = null;
+          Array.prototype.forEach.call(sel.options, function (o) { var v = +o.value || +o.textContent; o.disabled = v < spec.min; if (!o.disabled && best === null) best = o; });
+          if (+sel.value < spec.min && best) sel.value = best.value || best.textContent;
+          document.querySelectorAll('.bac-side').forEach(function (b) { b.setAttribute('aria-pressed', 'false'); });
+          setStatus('Table ' + level + ': reach ' + spec.goal + ' chips within ' + spec.hands + ' hands. Minimum stake ' + spec.min + '.');
+          selectBet(state.bet); render();
         }
+        function reset() { state = null; startTable(1000); }
         function setStatus(t) { $('bac-status').textContent = t; }
         function render() {
+          var s = state.spec;
           $('bac-bank').textContent = String(state.bank);
           $('bac-shoe').textContent = String(state.shoe.length);
+          $('bac-level').textContent = String(level);
+          $('bac-goal-num').textContent = String(s.goal);
+          $('bac-min').textContent = String(s.min);
+          $('bac-hands-left').textContent = String(Math.max(0, s.hands - state.rec.n));
+          $('bac-streak').textContent = String(state.streak);
+          var pct = Math.max(0, Math.min(100, Math.round((state.bank - 0) / s.goal * 100)));
+          $('bac-goal-bar').style.width = pct + '%'; $('bac-goal').setAttribute('aria-valuenow', String(pct));
           var r = state.rec;
           $('bac-record').textContent = 'Hands: ' + r.n + ' | Player wins: ' + r.player + ' | Banker wins: ' + r.banker + ' | Ties: ' + r.tie;
+          var road = $('bac-road'); road.textContent = '';
+          state.road.slice(-72).forEach(function (w) { var d = document.createElement('span'); d.className = w[0]; d.textContent = w.toUpperCase()[0]; road.appendChild(d); });
+          road.scrollLeft = road.scrollWidth;
         }
-        function cardEl(c) {
+        function cardEl(c, third) {
           var el = document.createElement('div');
-          el.className = 'bac-card' + (c.s === 'h' || c.s === 'd' ? ' red' : '');
+          el.className = 'bac-card bac-in' + (third ? ' bac-third' : '') + (c.s === 'h' || c.s === 'd' ? ' red' : '');
           el.setAttribute('role', 'img');
           el.setAttribute('aria-label', c.r + ' of ' + SUIT_NAME[c.s]);
           var span = document.createElement('span'); span.textContent = c.r; el.appendChild(span);
           el.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" aria-hidden="true">' + SUIT_SVG[c.s] + '</svg>');
           return el;
         }
-        function showHand(id, cards) { var box = $(id); box.textContent = ''; cards.forEach(function (c) { box.appendChild(cardEl(c)); }); }
         function selectBet(b) {
+          if (busy) return;
           state.bet = b;
           document.querySelectorAll('.bac-bet').forEach(function (btn) { btn.setAttribute('aria-pressed', String(btn.dataset.bet === b)); });
         }
-        var WIN_BANK = 3000, finished = false;
+        function toggleSide(k) {
+          if (busy || finished) return;
+          state.side[k] = !state.side[k];
+          $('bac-side-' + k).setAttribute('aria-pressed', String(state.side[k]));
+          if (G('sfx')) { try { BTGames.sfx('click'); } catch (e) {} }
+        }
         function G(fn) { return window.BTGames && typeof BTGames[fn] === 'function'; }
         function deal() {
           if (G('isPaused') && BTGames.isPaused()) return;
-          if (finished) return;
+          if (finished || busy) return;
           var stake = parseInt($('bac-stake').value, 10);
-          if (state.bank < stake) { setStatus(state.bank <= 0 ? 'Out of chips. Press Reset to start again.' : 'Not enough chips for that stake. Lower it.'); return; }
+          if (stake < state.spec.min) { setStatus('This table needs a stake of at least ' + state.spec.min + '.'); return; }
+          var cost = stake * (1 + (state.side.pp ? 1 : 0) + (state.side.bp ? 1 : 0));
+          if (state.bank < cost) { setStatus(state.bank < state.spec.min ? 'Out of chips. Press Reset to start again.' : 'Not enough chips for that stake and side bets. Lower it.'); return; }
           var note = '';
           if (state.shoe.length < 6) { state.shoe = buildShoe(8); note = ' (Shoe reshuffled.)'; }
           var res = playHand(function () { return state.shoe.pop(); });
-          showHand('bac-player', res.player); showHand('bac-banker', res.banker);
+          // Animate the deal in real order: P, B, P, B, then third cards.
+          $('bac-player').textContent = ''; $('bac-banker').textContent = '';
+          $('bac-ptotal').textContent = '-'; $('bac-btotal').textContent = '-';
+          $('bac-phand').classList.remove('bac-lead'); $('bac-bhand').classList.remove('bac-lead');
+          var seq = [['bac-player', res.player[0]], ['bac-banker', res.banker[0]], ['bac-player', res.player[1]], ['bac-banker', res.banker[1]]];
+          if (res.player[2]) seq.push(['bac-player', res.player[2], 1]);
+          if (res.banker[2]) seq.push(['bac-banker', res.banker[2], 1]);
+          var gap = reduced() ? 0 : 340;
+          busy = true;
+          setStatus('Dealing...');
+          seq.forEach(function (s, i) {
+            timers.push(setTimeout(function () {
+              $(s[0]).appendChild(cardEl(s[1], s[2]));
+              if (G('sfx')) { try { BTGames.sfx('click'); } catch (e) {} }
+              if (i === 3) { $('bac-ptotal').textContent = String(handTotal(res.player.slice(0, 2))); $('bac-btotal').textContent = String(handTotal(res.banker.slice(0, 2))); }
+            }, i * gap));
+          });
+          timers.push(setTimeout(function () { busy = false; settle(res, stake, note); }, seq.length * gap + (gap ? 220 : 0)));
+        }
+        function settle(res, stake, note) {
           $('bac-ptotal').textContent = String(res.pt); $('bac-btotal').textContent = String(res.bt);
+          if (res.natural) {
+            var lead = res.pt >= res.bt ? 'bac-ptotal' : 'bac-btotal';
+            $(lead).insertAdjacentHTML('beforeend', '<span class="bac-nat">Natural</span>');
+          }
+          if (res.winner !== 'tie') $(res.winner === 'player' ? 'bac-phand' : 'bac-bhand').classList.add('bac-lead');
           var win = payout(state.bet, stake, res.winner);
-          state.bank = Math.round((state.bank + win) * 100) / 100;
+          var side = sidePayout(state.side.pp, res.player, stake) + sidePayout(state.side.bp, res.banker, stake);
+          var total = Math.round((win + side) * 100) / 100;
+          state.bank = Math.round((state.bank + total) * 100) / 100;
           state.rec.n++; state.rec[res.winner]++;
+          state.road.push(res.winner);
+          if (win > 0) state.streak++; else if (win < 0) state.streak = 0;
           var head = res.winner === 'tie' ? 'Tie ' + res.pt + '-' + res.bt + '.' : (res.winner === 'player' ? 'Player' : 'Banker') + ' wins ' + Math.max(res.pt, res.bt) + ' to ' + Math.min(res.pt, res.bt) + '.';
-          var tail = win > 0 ? ' You win ' + win + '.' : win < 0 ? ' You lose ' + (-win) + '.' : ' Push, stake returned.';
-          setStatus(head + tail + note + (state.bank < 10 ? ' Out of chips: press Reset.' : ''));
+          var tail = total > 0 ? ' You win ' + total + '.' : total < 0 ? ' You lose ' + (-total) + '.' : ' Push, stake returned.';
+          if (side > 0) tail += ' Pair side bet hit!';
+          if (state.streak >= 3 && win > 0) tail += ' ' + state.streak + ' wins in a row!';
+          setStatus(head + tail + note);
           render();
-          juice(win);
-          feel(win, res, stake);
+          juice(total);
+          feel(total, res, stake, side > 0);
           endCheck();
         }
-        function feel(win, res, stake) {
-          var big = win >= 100 || res.winner === 'tie' && state.bet === 'tie';
+        function feel(win, res, stake, pairHit) {
+          var big = win >= 100 || pairHit || res.winner === 'tie' && state.bet === 'tie';
           if (win > 0) {
             if (G('pop')) BTGames.pop($('bac-bank'));
             if (G('floatText')) BTGames.floatText($('bac-bank'), '+' + win, '#ffd23f');
             if (G('burstAt')) BTGames.burstAt($('bac-bank'), { color: ['#ffd23f', '#2ecc71'], count: big ? 36 : 18 });
             if (G('sfx')) { try { BTGames.sfx(big ? 'combo' : 'coin', 3); } catch (e) {} }
             if (big && G('shake')) BTGames.shake(0.3);
+            if (state.streak >= 3 && G('floatText')) BTGames.floatText($('bac-streak'), 'Streak x' + state.streak, '#4ade80');
           } else if (win < 0) {
             if (G('floatText')) BTGames.floatText($('bac-bank'), String(win), '#ff5c5c');
             if (G('sfx')) { try { BTGames.sfx('error'); } catch (e) {} }
@@ -2509,14 +2619,26 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           }
         }
         function endCheck() {
-          var won = state.bank >= WIN_BANK, lost = state.bank < 10;
+          var s = state.spec;
+          var won = state.bank >= s.goal, lost = state.bank < s.min || (!won && state.rec.n >= s.hands);
           if (!won && !lost) return;
           finished = true;
-          var stars = won ? (state.rec.n <= 40 ? 3 : state.rec.n <= 80 ? 2 : 1) : 0;
+          var used = state.rec.n;
+          var stars = won ? (used <= s.hands * 0.5 ? 3 : used <= s.hands * 0.8 ? 2 : 1) : 0;
+          var lvl = level;
+          if (won) {
+            if (G('levelComplete')) BTGames.levelComplete(lvl, stars, Math.round(state.bank));
+            if (G('flash')) BTGames.flash('#ffd23f');
+            level++; lsSet(LVK, String(level));
+            setStatus('Table ' + lvl + ' cleared in ' + used + ' hands! Press Next level or Deal to move up.');
+          } else {
+            setStatus(state.bank < s.min ? 'Out of chips at table ' + lvl + '. Press Reset to try again.' : 'Out of hands at table ' + lvl + ' with ' + state.bank + ' chips. Press Reset to try again.');
+          }
           if (G('finish')) {
-            BTGames.finish({ score: Math.round(state.bank), won: won, stars: stars, label: won ? 'Reached ' + WIN_BANK + ' chips in ' + state.rec.n + ' hands' : 'Out of chips after ' + state.rec.n + ' hands' });
+            BTGames.finish({ score: Math.round(state.bank), won: won, stars: stars, level: lvl, label: won ? 'Table ' + lvl + ': ' + s.goal + ' chips in ' + used + ' hands' : 'Table ' + lvl + ': ' + (state.bank < s.min ? 'out of chips' : 'out of hands') });
           }
         }
+        function nextTable() { if (finished && state.bank >= state.spec.goal) startTable(Math.max(1000, Math.round(state.bank * 0.5))); }
         function juice(win) {
           var t = document.querySelector('.bac-table'), pop = $('bac-pop');
           t.classList.remove('bac-win'); pop.classList.remove('go');
@@ -2524,18 +2646,21 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
             void t.offsetWidth;
             pop.textContent = '+' + win; t.classList.add('bac-win'); pop.classList.add('go');
             if (window.BTGames && BTGames.sfx) { try { BTGames.sfx('win'); } catch (e) {} }
-          } else if (window.BTGames && BTGames.sfx) { try { BTGames.sfx('click'); } catch (e) {} }
+          }
         }
         document.querySelectorAll('.bac-bet').forEach(function (btn) { btn.addEventListener('click', function () { selectBet(btn.dataset.bet); }); });
-        $('game-start').addEventListener('click', deal);
+        document.querySelectorAll('.bac-side').forEach(function (btn) { btn.addEventListener('click', function () { toggleSide(btn.dataset.side); }); });
+        $('game-start').addEventListener('click', function () { if (finished && state.bank >= state.spec.goal) { nextTable(); return; } deal(); });
         $('game-reset').addEventListener('click', reset);
+        window.addEventListener('bt:next', nextTable);
         document.addEventListener('keydown', function (e) {
           var tag = (e.target && e.target.tagName) || '';
           if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
           if (e.ctrlKey || e.metaKey || e.altKey || !e.key) return;
           var k = e.key.toLowerCase();
           if (k === 'p') selectBet('player'); else if (k === 'b') selectBet('banker'); else if (k === 't') selectBet('tie');
-          else if (k === 'enter' && tag !== 'BUTTON' && tag !== 'A') { e.preventDefault(); deal(); }
+          else if (k === '1') toggleSide('pp'); else if (k === '2') toggleSide('bp');
+          else if (k === 'enter' && tag !== 'BUTTON' && tag !== 'A') { e.preventDefault(); $('game-start').click(); }
         });
         reset();
       })();

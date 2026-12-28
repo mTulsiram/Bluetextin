@@ -2326,7 +2326,18 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           <div class="gr-score" aria-live="polite">
             <span>You: <strong id="gr-you-score">0</strong></span>
             <span>Computer: <strong id="gr-cpu-score">0</strong></span>
-            <span>Target: 100</span>
+            <span>Target: <strong id="gr-target-num">100</strong></span>
+            <span>Hands won: <strong id="gr-hands-won">0</strong></span>
+          </div>
+          <div class="gr-opts">
+            <label for="gr-diff">Opponent</label>
+            <select id="gr-diff" class="form-select form-select-sm" aria-label="Computer difficulty">
+              <option value="easy">Easy</option><option value="normal" selected>Normal</option><option value="hard">Hard</option>
+            </select>
+            <label for="gr-target">Play to</label>
+            <select id="gr-target" class="form-select form-select-sm" aria-label="Points needed to win the game">
+              <option value="50">50</option><option value="100" selected>100</option><option value="150">150</option>
+            </select>
           </div>
           <div class="gr-label">Computer's hand (<span id="gr-cpu-count">0</span> cards)</div>
           <div class="gr-hand" id="gr-cpu-hand" aria-label="Computer's hand"></div>
@@ -2335,6 +2346,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
             <button type="button" class="gr-pile" id="gr-discard" aria-label="Take top discard"><span id="gr-discard-top"></span><span class="gr-pile-label">Discard</span></button>
           </div>
           <p class="gr-status" id="gr-status" role="status" aria-live="polite">Press Start Game to deal.</p>
+          <div class="gr-meter" aria-hidden="true"><i id="gr-dw-bar"></i></div>
           <div class="gr-label">Your hand &mdash; deadwood: <strong id="gr-deadwood">0</strong></div>
           <div class="gr-hand" id="gr-hand" aria-label="Your hand"></div>
           <div class="d-flex justify-content-center gap-2 flex-wrap mt-3">
@@ -2343,6 +2355,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
             <button type="button" id="gr-btn-gin" class="btn btn-success" disabled>Go Gin</button>
             <button type="button" id="gr-btn-next" class="btn btn-outline-primary" hidden>Next hand</button>
           </div>
+          <ol class="gr-log" id="gr-log" aria-label="Hand results"></ol>
         </div>
 
         <div class="d-flex justify-content-center gap-2 mb-4">
@@ -2358,7 +2371,8 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
             <li>Unmatched cards are deadwood: Ace = 1, 2-10 face value, J/Q/K = 10.</li>
             <li>Select a card, then <em>Knock</em> if your deadwood after discarding it is 10 or less, or <em>Go Gin</em> if it is 0.</li>
             <li>After a knock the defender may lay off deadwood on the knocker's melds. Knocker scores the deadwood difference; if the defender ties or beats it (undercut), the defender scores the difference plus 25. Gin scores the opponent's deadwood plus 25.</li>
-            <li>If only 2 cards remain in the stock, the hand is a draw. First to 100 points wins.</li>
+            <li>If only 2 cards remain in the stock, the hand is a draw. First to the target (50, 100 or 150) wins.</li>
+            <li>Opponent levels: Easy plays loosely and knocks late; Normal plays solid; Hard remembers which cards you pick up, avoids feeding your melds and knocks early. Winning the game unlocks the next level.</li>
             <li>Keyboard: Tab to a card and press Enter to select it; press S to draw from stock, P to take the discard, D to discard.</li>
           </ul>
         </section>
@@ -2385,6 +2399,26 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
       .gr-pile-label { font-size: .85rem; }
       .gr-status { min-height: 1.5em; font-weight: 600; margin: .5rem 0; }
       .gr-empty { display: inline-block; width: 52px; height: 76px; border: 2px dashed rgba(255,255,255,.5); border-radius: 6px; }
+      .gr-opts { display: flex; justify-content: center; align-items: center; gap: .5rem; flex-wrap: wrap; margin-bottom: .4rem; }
+      .gr-opts select { width: auto; min-height: 44px; }
+      .gr-table { background: radial-gradient(ellipse at 50% 30%, #17784a 0%, #0f5132 60%, #0a3a24 100%) !important; border: 6px solid #6b3f1d !important; box-shadow: inset 0 0 40px rgba(0,0,0,.45); }
+      .gr-card { transition: transform .15s ease, box-shadow .15s ease; min-width: 40px; }
+      .gr-card.gr-in { animation: grIn .38s cubic-bezier(.2,.9,.3,1.2); }
+      .gr-card.meld + .gr-card:not(.meld) { margin-left: 10px; }
+      #gr-discard-top .gr-card { animation: grDrop .3s ease-out; }
+      .gr-hand.gr-think .gr-back { animation: grThink .6s ease-in-out infinite alternate; }
+      .gr-hand.gr-think .gr-back:nth-child(2n) { animation-delay: .2s; }
+      .gr-meter { height: 8px; max-width: 320px; margin: 0 auto .4rem; background: rgba(0,0,0,.35); border-radius: 6px; overflow: hidden; }
+      .gr-meter i { display: block; height: 100%; width: 100%; background: #ef4444; transition: width .35s, background .35s; }
+      .gr-log { list-style: none; padding: 0; margin: .8rem auto 0; max-width: 520px; font-size: .85rem; text-align: left; }
+      .gr-log li { background: rgba(0,0,0,.25); border-radius: 6px; padding: .25rem .6rem; margin-bottom: 4px; }
+      .gr-log li.win { border-left: 4px solid #4ade80; } .gr-log li.lose { border-left: 4px solid #f87171; }
+      .gr-pile { min-width: 44px; min-height: 44px; }
+      #gr-btn-discard, #gr-btn-knock, #gr-btn-gin, #gr-btn-next { min-height: 44px; }
+      @keyframes grIn { 0% { opacity: 0; transform: translateY(-60px) scale(.7) rotate(-8deg); } 70% { opacity: 1; transform: translateY(4px) scale(1.05); } 100% { transform: none; } }
+      @keyframes grDrop { 0% { transform: translateY(40px) scale(.8); opacity: .3; } 100% { transform: none; opacity: 1; } }
+      @keyframes grThink { from { transform: translateY(0); } to { transform: translateY(-4px); } }
+      @media (prefers-reduced-motion: reduce) { .gr-card.gr-in, #gr-discard-top .gr-card, .gr-hand.gr-think .gr-back { animation: none; } .gr-meter i { transition: none; } }
       @media (max-width: 576px) { .gr-card, .gr-back, .gr-empty { width: 40px; height: 60px; font-size: .9rem; } .gr-card svg { width: 16px; height: 16px; } }
     </style>
     <script>
@@ -2512,16 +2546,33 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           return order;
         }
 
-        var S = null, scores = { you: 0, cpu: 0 };
+        var S = null, scores = { you: 0, cpu: 0 }, handsWon = 0, freshDeal = false;
+        function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+        function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+        var DIFFS = ["easy", "normal", "hard"];
+        (function () { var d = lsGet("bt_gin_diff"), t = lsGet("bt_gin_target"); if (DIFFS.indexOf(d) >= 0) $("gr-diff").value = d; if (t === "50" || t === "100" || t === "150") $("gr-target").value = t; })();
+        function diff() { return $("gr-diff").value; }
+        function target() { return parseInt($("gr-target").value, 10) || 100; }
+        $("gr-diff").addEventListener("change", function () { lsSet("bt_gin_diff", diff()); });
+        $("gr-target").addEventListener("change", function () { lsSet("bt_gin_target", String(target())); $("gr-target-num").textContent = target(); });
+        $("gr-target-num").textContent = target();
+        function logResult(text, good) { var li = document.createElement("li"); li.className = good ? "win" : "lose"; li.textContent = text; var l = $("gr-log"); l.insertBefore(li, l.firstChild); while (l.children.length > 6) l.removeChild(l.lastChild); }
+        // Hard AI: penalise discards that help cards the player took from the pile.
+        function feedRisk(c) {
+          if (!S || !S.youTook || diff() !== "hard") return 0;
+          var r = 0; S.youTook.forEach(function (t) { if (t.r === c.r) r += 6; else if (t.s === c.s && Math.abs(t.r - c.r) <= 2) r += 4; });
+          return r;
+        }
         function newHand() {
           var deck = shuffle(makeDeck());
-          S = { stock: deck, you: deck.splice(0, 10), cpu: deck.splice(0, 10), discard: [], phase: "draw", sel: null, drawn: null, over: false, reveal: false };
+          S = { stock: deck, you: deck.splice(0, 10), cpu: deck.splice(0, 10), discard: [], phase: "draw", sel: null, drawn: null, over: false, reveal: false, youTook: [] };
+          freshDeal = true;
           S.discard.push(S.stock.pop());
           setStatus("Your turn: draw from the stock or take the discard.");
           $("gr-btn-next").hidden = true;
           render();
         }
-        function startGame() { scores = { you: 0, cpu: 0 }; newHand(); }
+        function startGame() { scores = { you: 0, cpu: 0 }; handsWon = 0; $("gr-log").textContent = ""; $("gr-target-num").textContent = target(); newHand(); fx("music", "calm"); }
         function BT(f) { return window.BTGames && typeof window.BTGames[f] === "function" ? window.BTGames[f] : null; }
         function fx(f) { var fn = BT(f); if (fn) { try { fn.apply(window.BTGames, Array.prototype.slice.call(arguments, 1)); } catch (e) {} } }
         function paused() { var f = BT("isPaused"), z = BT("frozen"); return !!((f && f()) || (z && z())); }
@@ -2535,12 +2586,17 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           var bm = bestMelds(S.you), meldKeys = {};
           bm.melds.forEach(function (m) { m.forEach(function (c) { meldKeys[key(c)] = 1; }); });
           sortHand(S.you).forEach(function (c) {
-            var el = cardEl(c, (meldKeys[key(c)] ? "meld" : "") + (S.sel === c ? " sel" : "") + (S.drawn === c ? " new" : ""));
+            var el = cardEl(c, (meldKeys[key(c)] ? "meld" : "") + (S.sel === c ? " sel" : "") + (S.drawn === c ? " new" : "") + (freshDeal || (S.drawn === c && S.animDrawn) ? " gr-in" : ""));
+            if (freshDeal) el.style.animationDelay = (hand.children.length * 0.04) + "s";
             el.setAttribute("aria-pressed", S.sel === c ? "true" : "false");
             el.addEventListener("click", function () { selectCard(c); });
             hand.appendChild(el);
           });
           $("gr-deadwood").textContent = bm.deadwood;
+          var dwPct = Math.min(100, bm.deadwood / 60 * 100), bar = $("gr-dw-bar");
+          bar.style.width = Math.max(4, dwPct) + "%"; bar.style.background = bm.deadwood === 0 ? "#4ade80" : bm.deadwood <= 10 ? "#facc15" : "#ef4444";
+          freshDeal = false; S.animDrawn = false;
+          $("gr-hands-won").textContent = handsWon;
           var ch = $("gr-cpu-hand"); ch.textContent = "";
           $("gr-cpu-count").textContent = S.cpu.length;
           if (S.reveal) {
@@ -2576,9 +2632,9 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         function playerDraw(fromDiscard) {
           if (!S || S.over || S.phase !== "draw") return;
           var c;
-          if (fromDiscard) { if (!top()) return; c = S.discard.pop(); S.takenFromDiscard = c; }
+          if (fromDiscard) { if (!top()) return; c = S.discard.pop(); S.takenFromDiscard = c; S.youTook.push(c); }
           else { c = S.stock.pop(); S.takenFromDiscard = null; }
-          S.you.push(c); S.drawn = c; S.phase = "discard"; S.sel = null;
+          S.you.push(c); S.drawn = c; S.animDrawn = true; S.phase = "discard"; S.sel = null;
           fx("sfx", "move");
           setStatus("You drew " + cardName(c) + ". Select a card to discard, or knock.");
           render();
@@ -2595,25 +2651,36 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           S.phase = "cpu"; render();
           if (S.stock.length <= 2) { drawHand(); return; }
           setStatus("Computer is thinking...");
-          setTimeout(cpuTurn, 600);
+          $("gr-cpu-hand").classList.add("gr-think");
+          setTimeout(cpuTurn, diff() === "easy" ? 500 : 750);
         }
         function cpuTurn() {
           if (!S || S.over || S.phase !== "cpu") return;
           if (paused()) { setTimeout(cpuTurn, 250); return; }
-          var t = top(), took;
-          if (aiWantsDiscard(S.cpu, t)) { S.cpu.push(S.discard.pop()); took = t; }
+          $("gr-cpu-hand").classList.remove("gr-think");
+          var t = top(), took, lvl = diff();
+          var wants = aiWantsDiscard(S.cpu, t);
+          if (lvl === "easy" && wants && t) { var aft = bestDiscard(S.cpu.concat([t])); wants = aft.deadwood < bestMelds(S.cpu).deadwood - 6; }
+          if (wants) { S.cpu.push(S.discard.pop()); took = t; }
           else { S.cpu.push(S.stock.pop()); took = null; }
           var choices = S.cpu.slice();
           if (took) choices = choices.filter(function (c) { return c !== took; });
           var bd = null;
-          choices.forEach(function (c) {
-            var dw = bestMelds(S.cpu.filter(function (x) { return x !== c; })).deadwood;
-            if (!bd || dw < bd.dw || (dw === bd.dw && value(c) > value(bd.c))) bd = { c: c, dw: dw };
+          var opts = choices.map(function (c) { return { c: c, dw: bestMelds(S.cpu.filter(function (x) { return x !== c; })).deadwood }; });
+          opts.forEach(function (o) {
+            var cost = o.dw + feedRisk(o.c), bcost = bd ? bd.dw + feedRisk(bd.c) : 0;
+            if (!bd || cost < bcost || (cost === bcost && value(o.c) > value(bd.c))) bd = o;
           });
+          if (lvl === "easy" && Math.random() < 0.35 && bd.dw > 0) {
+            opts.sort(function (a, b) { return a.dw - b.dw; });
+            var pool = opts.slice(0, Math.min(4, opts.length)); bd = pool[Math.floor(Math.random() * pool.length)];
+          }
           S.cpu.splice(S.cpu.indexOf(bd.c), 1); S.discard.push(bd.c);
           var msg = "Computer " + (took ? "took " + cardName(took) : "drew from the stock") + " and discarded " + cardName(bd.c) + ".";
           if (bd.dw === 0) { endHand("cpu", true); return; }
-          if (bd.dw <= 10 && (bd.dw <= 5 || S.stock.length < 20)) { endHand("cpu", false); return; }
+          var knockAt = lvl === "easy" ? (S.stock.length < 12 ? 6 : 2) : lvl === "hard" ? (S.stock.length > 24 ? 10 : 7) : (S.stock.length < 20 ? 10 : 5);
+          if (lvl === "easy" && bd.dw > 0 && bd.dw <= knockAt && S.stock.length > 6) { /* easy waits */ }
+          else if (bd.dw <= 10 && bd.dw <= knockAt) { endHand("cpu", false); return; }
           if (S.stock.length <= 2) { render(); drawHand(); return; }
           S.phase = "draw"; setStatus(msg + " Your turn: draw a card."); render();
         }
@@ -2626,7 +2693,9 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           var res = scoreHand(kb.deadwood, sumVal(dDead), gin);
           var winner = res.winner === "knocker" ? knocker : (knocker === "you" ? "cpu" : "you");
           scores[winner] += res.points;
-          var gameDone = scores.you >= 100 || scores.cpu >= 100;
+          var goal = target(), gameDone = scores.you >= goal || scores.cpu >= goal;
+          if (winner === "you") handsWon++;
+          logResult((knocker === "you" ? "You " : "CPU ") + (gin ? "Gin" : "knock " + kb.deadwood) + (res.type === "undercut" ? ", undercut" : "") + ": " + (winner === "you" ? "you +" : "CPU +") + res.points + " (" + scores.you + "-" + scores.cpu + ")", winner === "you");
           var ptsEl = $(winner === "you" ? "gr-you-score" : "gr-cpu-score");
           if (winner === "you") {
             fx("burstAt", ptsEl, { color: ["#ffd23f", "#4ade80", "#60a5fa"], count: 26 });
@@ -2644,14 +2713,19 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           var msg = who + (gin ? " went Gin! " : " knocked with " + kb.deadwood + ". ") +
             (gin ? "" : "Defender deadwood after lay-offs: " + sumVal(dDead) + ". ") +
             (res.type === "undercut" ? "Undercut! " : "") + (winner === "you" ? "You score " : "Computer scores ") + res.points + ".";
-          if (scores.you >= 100 || scores.cpu >= 100) {
-            msg += scores.you >= 100 ? " You win the game " : " Computer wins the game ";
+          if (gameDone) {
+            msg += scores.you >= goal ? " You win the game " : " Computer wins the game ";
             msg += scores.you + " to " + scores.cpu + ". Press Start Game to play again.";
           } else $("gr-btn-next").hidden = false;
           setStatus(msg); render();
           if (gameDone) {
-            var won = scores.you >= 100, st = won ? (scores.cpu <= 30 ? 3 : scores.cpu <= 60 ? 2 : 1) : (scores.you >= 60 ? 1 : 0);
-            fx("finish", { score: scores.you, won: won, stars: st, label: "Gin Rummy " + scores.you + " to " + scores.cpu });
+            var won = scores.you >= goal, st = won ? (scores.cpu <= goal * 0.3 ? 3 : scores.cpu <= goal * 0.6 ? 2 : 1) : (scores.you >= goal * 0.6 ? 1 : 0);
+            var lvNum = DIFFS.indexOf(diff()) + 1;
+            if (won) {
+              fx("levelComplete", lvNum, st, scores.you);
+              if (lvNum < 3) { $("gr-diff").value = DIFFS[lvNum]; lsSet("bt_gin_diff", DIFFS[lvNum]); }
+            }
+            fx("finish", { score: scores.you, won: won, stars: st, level: lvNum, label: "Gin Rummy (" + DIFFS[lvNum - 1] + ") " + scores.you + " to " + scores.cpu });
           }
         }
 
@@ -2662,7 +2736,8 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         $("gr-btn-gin").addEventListener("click", function () { playerDiscard("gin"); });
         $("gr-btn-next").addEventListener("click", newHand);
         $("game-start").addEventListener("click", startGame);
-        $("game-reset").addEventListener("click", function () { S = null; scores = { you: 0, cpu: 0 }; $("gr-btn-next").hidden = true; setStatus("Press Start Game to deal."); render(); });
+        window.addEventListener("bt:next", function () { if (!S || S.over) startGame(); });
+        $("game-reset").addEventListener("click", function () { S = null; scores = { you: 0, cpu: 0 }; handsWon = 0; $("gr-log").textContent = ""; $("gr-btn-next").hidden = true; setStatus("Press Start Game to deal."); render(); });
         document.addEventListener("keydown", function (e) {
           if (!S || e.ctrlKey || e.metaKey || e.altKey) return;
           var tag = (e.target && e.target.tagName) || ""; if (tag === "INPUT" || tag === "TEXTAREA") return;

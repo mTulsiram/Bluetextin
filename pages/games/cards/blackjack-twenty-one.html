@@ -2336,7 +2336,21 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
       @keyframes bjGlow{0%{box-shadow:0 0 0 0 rgba(255,215,64,.9)}100%{box-shadow:0 0 0 26px rgba(255,215,64,0)}}
       .bj-status.bj-pop{animation:bjPop .45s ease-out}
       @keyframes bjPop{0%{transform:scale(.8)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
-      @media (prefers-reduced-motion:reduce){.bj-table.bj-win,.bj-status.bj-pop{animation:none}}
+      .bj-table{background:radial-gradient(ellipse at 50% 20%,#17784a 0%,#0f5132 60%,#0a3a24 100%);border:6px solid #6b3f1d;box-shadow:inset 0 0 40px rgba(0,0,0,.45)}
+      .bj-card.bj-in{animation:bjDeal .36s cubic-bezier(.2,.9,.3,1.2)}
+      @keyframes bjDeal{0%{opacity:0;transform:translate(40px,-70px) rotate(-12deg) scale(.7)}70%{opacity:1;transform:translate(0,3px) rotate(1deg)}100%{transform:none}}
+      .bj-hud{display:flex;flex-wrap:wrap;gap:6px;justify-content:space-between;margin-bottom:8px;font-size:.92rem}
+      .bj-pill{background:rgba(0,0,0,.3);border-radius:999px;padding:3px 10px}
+      .bj-goal{height:10px;background:rgba(0,0,0,.35);border-radius:6px;overflow:hidden;margin-bottom:12px}
+      .bj-goal i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd23f,#4ade80);transition:width .5s}
+      .bj-chips{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+      .bj-chipbtn{width:48px;height:48px;border-radius:50%;border:4px dashed #fff;color:#fff;font-weight:800;font-size:.85rem;box-shadow:0 2px 4px rgba(0,0,0,.4);cursor:pointer}
+      .bj-chipbtn:disabled{opacity:.4;cursor:default}
+      .bj-chipbtn:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+      .bj-coach{min-height:1.4em;text-align:center;font-size:.92rem;color:#ffe9a8;margin-top:6px}
+      .bj-controls .btn{min-height:44px}
+      .bj-hand-wrap.bj-act .bj-hand{box-shadow:0 0 0 2px #ffd23f;border-radius:8px}
+      @media (prefers-reduced-motion:reduce){.bj-table.bj-win,.bj-status.bj-pop,.bj-card.bj-in{animation:none}.bj-goal i{transition:none}}
       @media (max-width:480px){.bj-card{width:48px;height:70px;font-size:.9rem}.bj-card .bj-suit{font-size:1.2rem}}
     </style>
     <div class="row justify-content-center">
@@ -2347,6 +2361,14 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         <div class="card p-3 bg-dark border rounded-4 mb-4">
           <canvas id="game-canvas" width="600" height="400" hidden aria-hidden="true"></canvas>
           <div class="bj-table" id="bj-table">
+            <div class="bj-hud">
+              <span class="bj-pill">Table <strong id="bj-level">1</strong></span>
+              <span class="bj-pill">Goal <strong id="bj-goal-num">750</strong></span>
+              <span class="bj-pill">Min bet <strong id="bj-min">5</strong></span>
+              <span class="bj-pill">Hands left <strong id="bj-hands-left">30</strong></span>
+              <span class="bj-pill">Streak <strong id="bj-streak">0</strong></span>
+            </div>
+            <div class="bj-goal" id="bj-goal" role="progressbar" aria-label="Progress to chip goal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="bj-goal-bar"></i></div>
             <div class="bj-row">
               <div class="bj-label"><span>Dealer</span><span id="bj-dealer-total" aria-live="polite"></span></div>
               <div class="bj-hand" id="bj-dealer" aria-label="Dealer cards"></div>
@@ -2358,12 +2380,20 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
               <input id="bj-bet-input" type="number" min="1" step="1" value="10" class="form-control form-control-sm" aria-label="Bet amount in chips">
               <span>Chips: <strong id="bj-chips">500</strong></span>
             </div>
+            <div class="bj-chips" role="group" aria-label="Quick bet chips">
+              <button type="button" class="bj-chipbtn" data-chip="5" style="background:#dc2626" aria-label="Bet 5">5</button>
+              <button type="button" class="bj-chipbtn" data-chip="25" style="background:#16a34a" aria-label="Bet 25">25</button>
+              <button type="button" class="bj-chipbtn" data-chip="100" style="background:#111827" aria-label="Bet 100">100</button>
+              <button type="button" class="bj-chipbtn" data-chip="500" style="background:#7c3aed" aria-label="Bet 500">500</button>
+              <button type="button" class="btn btn-sm btn-outline-light" id="bj-coach-toggle" aria-pressed="false" aria-label="Toggle strategy coach (C)" style="min-height:44px">Coach (C)</button>
+            </div>
             <div class="bj-controls">
               <button id="bj-hit" class="btn btn-light" aria-label="Hit, take another card (H)" disabled>Hit (H)</button>
               <button id="bj-stand" class="btn btn-light" aria-label="Stand, keep your hand (S)" disabled>Stand (S)</button>
               <button id="bj-double" class="btn btn-warning" aria-label="Double down (D)" disabled>Double (D)</button>
               <button id="bj-split" class="btn btn-info" aria-label="Split pair (P)" disabled>Split (P)</button>
             </div>
+            <div class="bj-coach" id="bj-coach" aria-live="polite"></div>
             <div class="bj-stats"><span>Wins: <strong id="bj-wins">0</strong></span><span>Losses: <strong id="bj-losses">0</strong></span><span>Pushes: <strong id="bj-pushes">0</strong></span></div>
           </div>
         </div>
@@ -2381,7 +2411,9 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
             <li>An Ace plus a 10-value card on the first two cards is a blackjack and pays 3:2, unless the dealer also has one (push).</li>
             <li><strong>Hit</strong> takes a card, <strong>Stand</strong> ends your turn, <strong>Double</strong> doubles your bet on two cards for exactly one more card, and <strong>Split</strong> separates two equal-rank cards into two hands with equal bets (split Aces get one card each).</li>
             <li>The dealer draws until reaching 17 or more and stands on all 17s. Six decks are shuffled together and reshuffled when they run low.</li>
-            <li>Keyboard: N deal, H hit, S stand, D double, P split. Starting chips: 500; Reset restores them.</li>
+            <li>Levels: each table sets a chip goal, a minimum bet and a hand limit. Reach the goal to clear the table (fewer hands = more stars); dropping below the minimum bet or running out of hands ends the run. Bigger tables have bigger goals and fewer hands.</li>
+            <li>Coach: turn it on to see the basic-strategy move for your hand against the dealer's up card.</li>
+            <li>Keyboard: N deal, H hit, S stand, D double, P split, C coach. Starting chips: 500; Reset restarts the current table.</li>
           </ul>
         </section>
 
@@ -2445,6 +2477,46 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
       var START_CHIPS = 500, DECKS = 6;
       var shoe = [], chips = START_CHIPS, stats = { w: 0, l: 0, p: 0 };
       var hands = [], active = 0, dealer = [], inRound = false, holeHidden = true;
+      var LVK = "bt_level_blackjack-twenty-one";
+      function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+      function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+      var LEVELS = [
+        { goal: 750, min: 5, hands: 30 }, { goal: 1000, min: 10, hands: 30 }, { goal: 1400, min: 25, hands: 28 },
+        { goal: 2000, min: 25, hands: 28 }, { goal: 3000, min: 50, hands: 26 }, { goal: 4500, min: 100, hands: 26 },
+        { goal: 6500, min: 100, hands: 24 }, { goal: 9500, min: 250, hands: 24 }, { goal: 14000, min: 250, hands: 22 },
+        { goal: 20000, min: 500, hands: 22 }
+      ];
+      function levelSpec(n) { if (n <= LEVELS.length) return LEVELS[n - 1]; var x = n - LEVELS.length; return { goal: Math.round(20000 * Math.pow(1.35, x) / 500) * 500, min: 500, hands: Math.max(18, 22 - x) }; }
+      var level = Math.max(1, parseInt(lsGet(LVK), 10) || 1), spec = levelSpec(level), handsPlayed = 0, streak = 0, tableOver = false, coachOn = false;
+      var shown = { dealer: 0, hands: [] };
+      function G(fn) { return window.BTGames && typeof window.BTGames[fn] === "function"; }
+      function reduced() { return window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches; }
+      /* Basic strategy (dealer stands on soft 17, double on any two, no surrender). */
+      function basicMove(h, up, canDbl, canSpl) {
+        var d = cardValue(up); if (d === 1) d = 11;
+        var t = handTotal(h.cards), c = h.cards;
+        if (canSpl) {
+          var r = cardValue(c[0]); if (c[0].r === "A") r = 11;
+          if (r === 11 || r === 8) return "Split";
+          if (r === 9 && d !== 7 && d < 10) return "Split";
+          if ((r === 2 || r === 3 || r === 7) && d <= 7) return "Split";
+          if (r === 6 && d <= 6) return "Split";
+          if (r === 4 && (d === 5 || d === 6)) return "Split";
+        }
+        if (t.soft) {
+          if (t.total >= 19) return "Stand";
+          if (t.total === 18) return d >= 3 && d <= 6 && canDbl ? "Double" : d <= 8 ? "Stand" : "Hit";
+          if (canDbl && ((t.total >= 15 && d >= 4 && d <= 6) || (t.total >= 13 && d >= 5 && d <= 6) || (t.total === 17 && d === 3))) return "Double";
+          return "Hit";
+        }
+        if (t.total >= 17) return "Stand";
+        if (t.total >= 13) return d <= 6 ? "Stand" : "Hit";
+        if (t.total === 12) return d >= 4 && d <= 6 ? "Stand" : "Hit";
+        if (t.total === 11) return canDbl ? "Double" : "Hit";
+        if (t.total === 10) return canDbl && d <= 9 ? "Double" : "Hit";
+        if (t.total === 9) return canDbl && d >= 3 && d <= 6 ? "Double" : "Hit";
+        return "Hit";
+      }
 
       function draw() {
         if (shoe.length < 52) { shoe = shuffle(buildShoe(DECKS)); setStatus("Shuffling a fresh six-deck shoe."); }
@@ -2466,7 +2538,8 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
       function totalText(cards) { var h = handTotal(cards); return (h.soft && h.total < 21 ? "soft " : "") + h.total; }
       function render() {
         var dz = $("bj-dealer"); dz.textContent = "";
-        dealer.forEach(function (c, i) { dz.appendChild(cardEl(c, i === 1 && holeHidden)); });
+        dealer.forEach(function (c, i) { var ce = cardEl(c, i === 1 && holeHidden); if (i >= shown.dealer || (i === 1 && !holeHidden && shown.hole)) ce.classList.add("bj-in"); dz.appendChild(ce); });
+        shown.hole = holeHidden && dealer.length > 1; shown.dealer = dealer.length;
         $("bj-dealer-total").textContent = dealer.length ? (holeHidden ? "showing " + handTotal([dealer[0]]).total : "total " + totalText(dealer)) : "";
         var pa = $("bj-player-area"); pa.textContent = "";
         if (!hands.length) { var lab = document.createElement("div"); lab.className = "bj-label"; lab.textContent = "You"; pa.appendChild(lab); var e = document.createElement("div"); e.className = "bj-hand"; pa.appendChild(e); }
@@ -2477,9 +2550,17 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           var b = document.createElement("span"); b.textContent = "total " + totalText(h.cards);
           l.appendChild(a); l.appendChild(b); pa.appendChild(l);
           var z = document.createElement("div"); z.className = "bj-hand"; z.setAttribute("aria-label", "Your hand " + (i + 1));
-          h.cards.forEach(function (c) { z.appendChild(cardEl(c, false)); });
+          h.cards.forEach(function (c, k) { var ce = cardEl(c, false); if (k >= (shown.hands[i] || 0)) ce.classList.add("bj-in"); z.appendChild(ce); });
+          shown.hands[i] = h.cards.length;
+          if (inRound && i === active && hands.length > 1) z.style.boxShadow = "0 0 0 2px #ffd23f";
           pa.appendChild(z);
         });
+        if (!hands.length) shown.hands = [];
+        $("bj-level").textContent = level; $("bj-goal-num").textContent = spec.goal; $("bj-min").textContent = spec.min;
+        $("bj-hands-left").textContent = Math.max(0, spec.hands - handsPlayed); $("bj-streak").textContent = streak;
+        var pct = Math.max(0, Math.min(100, Math.round(chips / spec.goal * 100)));
+        $("bj-goal-bar").style.width = pct + "%"; $("bj-goal").setAttribute("aria-valuenow", String(pct));
+        Array.prototype.forEach.call(document.querySelectorAll(".bj-chipbtn"), function (b) { b.disabled = inRound || tableOver || +b.dataset.chip > chips || +b.dataset.chip < spec.min; });
         $("bj-chips").textContent = chips;
         $("bj-wins").textContent = stats.w; $("bj-losses").textContent = stats.l; $("bj-pushes").textContent = stats.p;
         var h = hands[active];
@@ -2490,18 +2571,26 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         $("bj-split").disabled = !(playing && canSplit(h, hands.length) && chips >= h.bet && !h.splitAces);
         $("game-start").disabled = inRound;
         $("bj-bet-input").disabled = inRound;
+        var co = $("bj-coach");
+        if (coachOn && playing && dealer.length) {
+          co.textContent = "Coach: " + basicMove(h, dealer[0], !$("bj-double").disabled, !$("bj-split").disabled) + " is the basic-strategy play here.";
+        } else co.textContent = coachOn ? "Coach is on: advice appears during your turn." : "";
       }
       function deal() {
         if (inRound) return;
         var bet = Math.floor(Number($("bj-bet-input").value));
         if (!(bet >= 1)) { setStatus("Enter a bet of at least 1 chip."); return; }
-        if (chips < 1) { setStatus("You are out of chips. Press Reset to start over."); return; }
+        if (tableOver) { nextTable(); return; }
+        if (chips < spec.min) { setStatus("You are below this table's minimum bet. Press Reset to start over."); return; }
+        if (bet < spec.min) { setStatus("This table's minimum bet is " + spec.min + "."); return; }
         if (bet > chips) { setStatus("You only have " + chips + " chips."); return; }
+        shown = { dealer: 0, hands: [] };
         chips -= bet;
         hands = [{ cards: [draw(), draw()], bet: bet, done: false }];
         dealer = [draw(), draw()];
         active = 0; inRound = true; holeHidden = true;
         setStatus("Your move: hit, stand, double or split.");
+        if (G("sfx")) { try { window.BTGames.sfx("click"); } catch (e) {} }
         if (isBlackjack(hands[0].cards) || isBlackjack(dealer)) { hands[0].done = true; finish(); return; }
         render();
       }
@@ -2537,7 +2626,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         var anyLive = hands.some(function (h) { return handTotal(h.cards).total <= 21; });
         var playerBJ = hands.length === 1 && isBlackjack(hands[0].cards);
         if (anyLive && !playerBJ && !isBlackjack(dealer)) while (dealerShouldHit(dealer)) dealer.push(draw());
-        var msgs = [];
+        var msgs = [], before = chips + hands.reduce(function (a, h) { return a + h.bet; }, 0);
         hands.forEach(function (h, i) {
           var r = settle(h.cards, dealer, !!h.split);
           chips += Math.round(h.bet * r.mult * 10) / 10;
@@ -2546,15 +2635,42 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           msgs.push((hands.length > 1 ? "Hand " + (i + 1) + ": " : "") + h.outcome);
         });
         chips = Math.round(chips * 10) / 10;
-        inRound = false;
-        setStatus(msgs.join(" | ") + ". Dealer " + handTotal(dealer).total + (handTotal(dealer).total > 21 ? " (bust)" : "") + ". Press Deal for the next hand.");
+        inRound = false; handsPlayed++;
+        var net = chips - before;
+        streak = net > 0 ? streak + 1 : net < 0 ? 0 : streak;
+        setStatus(msgs.join(" | ") + ". Dealer " + handTotal(dealer).total + (handTotal(dealer).total > 21 ? " (bust)" : "") + "." + (streak >= 3 ? " " + streak + " wins in a row!" : "") + " Press Deal for the next hand.");
+        if (!reduced()) { var gap = 0; Array.prototype.forEach.call(document.querySelectorAll("#bj-dealer .bj-in"), function (el) { el.style.animationDelay = (gap += 0.12) + "s"; }); }
+        render();
+        if (!reduced()) { var g2 = 0; Array.prototype.forEach.call(document.querySelectorAll("#bj-dealer .bj-in"), function (el) { el.style.animationDelay = (g2 += 0.14) + "s"; }); }
+        checkTable();
+      }
+      function checkTable() {
+        var won = chips >= spec.goal, lost = chips < spec.min || (!won && handsPlayed >= spec.hands);
+        if (!won && !lost) return;
+        tableOver = true;
+        var lvl = level, stars = won ? (handsPlayed <= spec.hands * 0.5 ? 3 : handsPlayed <= spec.hands * 0.8 ? 2 : 1) : 0;
+        if (won) {
+          if (G("levelComplete")) window.BTGames.levelComplete(lvl, stars, Math.round(chips));
+          level++; lsSet(LVK, String(level));
+          setStatus("Table " + lvl + " cleared in " + handsPlayed + " hands with " + chips + " chips! Press Deal or Next level to move up.");
+        } else {
+          setStatus((chips < spec.min ? "Below the minimum bet" : "Out of hands") + " at table " + lvl + " with " + chips + " chips. Press Reset to try this table again.");
+        }
+        render();
+        if (G("finish")) window.BTGames.finish({ score: Math.round(chips), won: won, stars: stars, level: lvl, label: won ? "Table " + lvl + ": reached " + spec.goal + " chips in " + handsPlayed + " hands" : "Table " + lvl + ": " + (chips < spec.min ? "out of chips" : "out of hands") });
+      }
+      function startTable(c) {
+        spec = levelSpec(level); chips = c; handsPlayed = 0; streak = 0; tableOver = false;
+        stats = { w: 0, l: 0, p: 0 }; hands = []; dealer = []; inRound = false; shown = { dealer: 0, hands: [] };
+        var bi = $("bj-bet-input"); bi.min = String(spec.min); if (+bi.value < spec.min) bi.value = String(spec.min);
+        setStatus("Table " + level + ": reach " + spec.goal + " chips in " + spec.hands + " hands. Minimum bet " + spec.min + ".");
         render();
       }
+      function nextTable() { if (tableOver && chips >= spec.goal) startTable(Math.max(START_CHIPS, Math.round(chips * 0.5))); }
       function reset() {
-        chips = START_CHIPS; stats = { w: 0, l: 0, p: 0 }; hands = []; dealer = []; inRound = false;
         shoe = shuffle(buildShoe(DECKS));
-        setStatus("Chips reset to " + START_CHIPS + ". Set your bet and press Deal.");
-        render();
+        startTable(START_CHIPS);
+        setStatus("Chips reset to " + START_CHIPS + ". Table " + level + ": reach " + spec.goal + " chips in " + spec.hands + " hands (minimum bet " + spec.min + ").");
       }
       $("game-start").addEventListener("click", deal);
       $("game-reset").addEventListener("click", reset);
@@ -2567,10 +2683,17 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         var t = e.target && e.target.tagName;
         if (t === "INPUT" || t === "TEXTAREA" || t === "SELECT") { if (e.key === "Enter" && e.target.id === "bj-bet-input") deal(); return; }
         var k = (e.key || "").toLowerCase();
-        if (k === "n") deal(); else if (k === "h") hit(); else if (k === "s") stand(); else if (k === "d") doubleDown(); else if (k === "p") split();
+        if (k === "c") toggleCoach(); else if (k === "n") deal(); else if (k === "h") hit(); else if (k === "s") stand(); else if (k === "d") doubleDown(); else if (k === "p") split();
       });
+      function toggleCoach() { coachOn = !coachOn; $("bj-coach-toggle").setAttribute("aria-pressed", String(coachOn)); render(); }
+      $("bj-coach-toggle").addEventListener("click", toggleCoach);
+      Array.prototype.forEach.call(document.querySelectorAll(".bj-chipbtn"), function (b) {
+        b.addEventListener("click", function () { $("bj-bet-input").value = b.dataset.chip; if (G("sfx")) { try { window.BTGames.sfx("coin"); } catch (e) {} } if (G("pop")) window.BTGames.pop(b); });
+      });
+      window.addEventListener("bt:next", nextTable);
       shoe = shuffle(buildShoe(DECKS));
-      render();
+      startTable(START_CHIPS);
+      setStatus("Set your bet and press Deal (or N). Table " + level + ": reach " + spec.goal + " chips in " + spec.hands + " hands.");
       (function () {
         var w = document.getElementById("bj-wins"), tb = document.getElementById("bj-table"), st = document.getElementById("bj-status");
         if (!w || !tb || !window.MutationObserver) return;
@@ -2598,7 +2721,6 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         var bj = /Blackjack!/.test(text), bust = /Bust -/.test(text);
         var stars = won ? (bj || chips >= 1000 ? 3 : chips >= 500 ? 2 : 1) : (net === 0 ? 1 : 0);
         var out = chips < 1;
-        if (G("finish")) window.BTGames.finish({ score: Math.max(0, Math.round(chips)), won: won, stars: stars, label: out ? "Out of chips" : (won ? "Hand won" : net === 0 ? "Push" : "Hand lost"), panel: out });
         var wins = document.getElementById("bj-wins");
         if (won) {
           if (G("burstAt")) window.BTGames.burstAt(tb, { color: ["#ffd23f", "#4ade80", "#fff"], count: bj ? 50 : 26 });

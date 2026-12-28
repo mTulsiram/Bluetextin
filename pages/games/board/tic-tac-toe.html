@@ -2343,6 +2343,25 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
             <div class="badge bg-primary fs-6" id="status-badge" aria-live="polite">Turn: Player X</div>
           </div>
           <div class="card-body p-4 text-center">
+            <style>
+              .ttt-opp { display:flex; flex-direction:column; align-items:center; gap:.5rem; margin-bottom:1rem; }
+              .ttt-seg { display:inline-flex; border:1px solid var(--bs-border-color, #8884); border-radius:999px; overflow:hidden; flex-wrap:wrap; justify-content:center; }
+              .ttt-seg button { min-height:44px; min-width:44px; padding:.4rem 1rem; border:0; background:transparent; color:inherit; font-weight:600; cursor:pointer; }
+              .ttt-seg button[aria-pressed="true"] { background:var(--bs-primary, #2563eb); color:#fff; }
+              .ttt-seg button:focus-visible { outline:3px solid #facc15; outline-offset:-3px; }
+              .ttt-seg[hidden] { display:none; }
+            </style>
+            <div class="ttt-opp" id="ttt-opp">
+              <div class="ttt-seg" id="ttt-mode-seg" role="group" aria-label="Choose opponent">
+                <button type="button" data-mode="ai" aria-label="Play versus the computer">vs Computer</button>
+                <button type="button" data-mode="2p" aria-label="Two players on this device">2 Players</button>
+              </div>
+              <div class="ttt-seg" id="ttt-diff-seg" role="group" aria-label="Computer difficulty">
+                <button type="button" data-diff="easy" aria-label="Easy difficulty">Easy</button>
+                <button type="button" data-diff="normal" aria-label="Normal difficulty">Normal</button>
+                <button type="button" data-diff="hard" aria-label="Hard difficulty (unbeatable)">Hard</button>
+              </div>
+            </div>
             <div class="d-flex justify-content-center mb-3">
               <div id="ttt-board" class="d-grid gap-2" style="grid-template-columns: repeat(3, 100px); grid-template-rows: repeat(3, 100px); max-width: 316px;">
                 <button class="btn btn-outline-primary fs-1 fw-bold ttt-cell" data-index="0" style="height:100px; width:100px;"></button>
@@ -2402,7 +2421,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         <div class="card shadow-sm border">
           <div class="card-body">
             <h2 class="h5 mb-2">Instructions</h2>
-            <p class="small text-body-secondary mb-0">Get 3 of your marks in a row (horizontally, vertically, or diagonally) to win! Toggle modes to play against a friend or challenge the computer AI.</p>
+            <p class="small text-body-secondary mb-0">Get 3 of your marks in a row (horizontally, vertically, or diagonally) to win! Pick <strong>vs Computer</strong> (Easy, Normal or unbeatable Hard) or <strong>2 Players</strong> to share one device. You are X and always move first against the computer.</p>
           </div>
         </div>
       </div>
@@ -2481,6 +2500,31 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         const rest = board.map((v, i) => v === "" ? i : -1).filter(i => i >= 0);
         return rest[Math.floor(Math.random() * rest.length)];
       }
+      function winnerOf(b) {
+        for (const [a, c, d] of winConditions) if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
+        return b.includes("") ? null : "T";
+      }
+      function minimaxMove(p) {
+        const o = p === "X" ? "O" : "X", b = board.slice();
+        function mm(turn, depth, alpha, beta) {
+          const w = winnerOf(b);
+          if (w === p) return 10 - depth; if (w === o) return depth - 10; if (w === "T") return 0;
+          let best = turn === p ? -99 : 99;
+          for (let i = 0; i < 9; i++) {
+            if (b[i]) continue; b[i] = turn;
+            const v = mm(turn === p ? o : p, depth + 1, alpha, beta); b[i] = "";
+            if (turn === p) { best = Math.max(best, v); alpha = Math.max(alpha, v); } else { best = Math.min(best, v); beta = Math.min(beta, v); }
+            if (beta <= alpha) break;
+          }
+          return best;
+        }
+        let bestV = -99, moves = [];
+        for (let i = 0; i < 9; i++) {
+          if (b[i]) continue; b[i] = p; const v = mm(o, 1, -99, 99); b[i] = "";
+          if (v > bestV) { bestV = v; moves = [i]; } else if (v === bestV) moves.push(i);
+        }
+        return moves.length ? moves[Math.floor(Math.random() * moves.length)] : -1;
+      }
       function useBoost(kind, action) {
         if (boost[kind] > 0) { boost[kind]--; saveBoost(); sfx("click"); action(); renderTools(); return; }
         if (window.BTRewards && BTRewards.offer) {
@@ -2511,7 +2555,8 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
 
         if (gameActive && vsAI && currentPlayer === "O") {
           aiBusy = true; renderTools();
-          aiTimer = setTimeout(makeAIMove, 300);
+          statusBadge.textContent = "Computer is thinking\u2026";
+          aiTimer = setTimeout(makeAIMove, reduceMotion ? 150 : 420);
         }
       }
 
@@ -2579,18 +2624,22 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         }
 
         currentPlayer = currentPlayer === "X" ? "O" : "X";
-        statusBadge.textContent = `Turn: Player ${currentPlayer}`;
+        statusBadge.textContent = turnText();
         statusBadge.className = currentPlayer === "X" ? "badge bg-primary fs-6" : "badge bg-danger fs-6";
         renderTools();
       }
+      function turnText() { return vsAI ? (currentPlayer === "X" ? "Your turn (X)" : "Computer's turn (O)") : "Turn: Player " + currentPlayer; }
 
       function makeAIMove() {
         const emptyIndices = board.map((val, idx) => val === "" ? idx : null).filter(val => val !== null);
         aiBusy = false;
         if (emptyIndices.length === 0 || !gameActive) { renderTools(); return; }
-        const smart = Math.random() < Math.min(0.9, (level - 1) * 0.25);
-        const randomIndex = smart ? bestMove("O") : emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
-        makeMove(randomIndex, "O");
+        let idx;
+        if (difficulty === "hard") idx = minimaxMove("O");
+        else if (difficulty === "normal") idx = Math.random() < Math.min(0.92, 0.6 + (level - 1) * 0.08) ? bestMove("O") : emptyIndices[Math.floor(Math.random() * emptyIndices.length)];
+        else { const w = lineMove("O"); idx = (w >= 0 && Math.random() < 0.5) ? w : emptyIndices[Math.floor(Math.random() * emptyIndices.length)]; }
+        if (board[idx] !== "") idx = emptyIndices[0];
+        makeMove(idx, "O");
       }
 
       function updateScoreboard() {
@@ -2604,7 +2653,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         currentPlayer = "X";
         gameActive = true;
         clearTimeout(aiTimer); history = []; aiBusy = false; clearHint();
-        statusBadge.textContent = "Turn: Player X";
+        statusBadge.textContent = turnText();
         statusBadge.className = "badge bg-primary fs-6";
         cells.forEach(cell => {
           cell.textContent = "";
@@ -2624,7 +2673,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           currentPlayer = h.player;
         }
         clearHint(); updateCellLabels();
-        statusBadge.textContent = "Turn: Player " + currentPlayer;
+        statusBadge.textContent = turnText();
         statusBadge.className = currentPlayer === "X" ? "badge bg-primary fs-6" : "badge bg-danger fs-6";
       }
       undoBtn.addEventListener("click", () => { if (undoBtn.disabled) return; useBoost("undo", undoMove); });
@@ -2640,12 +2689,29 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
       renderTools();
       resetBtn.addEventListener("click", resetGame);
 
-      modeBtn.addEventListener("click", () => {
-        vsAI = !vsAI;
+      const KEY_M = "bt_mode_tic-tac-toe";
+      const modeSeg = document.getElementById("ttt-mode-seg"), diffSeg = document.getElementById("ttt-diff-seg");
+      let difficulty = "normal";
+      try { const m = JSON.parse(localStorage.getItem(KEY_M)); if (m) { vsAI = m.mode === "ai"; if (["easy", "normal", "hard"].includes(m.diff)) difficulty = m.diff; } else vsAI = true; } catch (e) { vsAI = true; }
+      function syncMode() {
+        modeSeg.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String((b.dataset.mode === "ai") === vsAI)));
+        diffSeg.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.diff === difficulty)));
+        diffSeg.hidden = !vsAI;
         modeBtn.textContent = vsAI ? "Mode: vs Computer AI" : "Mode: 2 Players";
-        labelO.textContent = vsAI ? "Computer AI" : "Player O";
-        resetGame();
-      });
+        labelO.textContent = vsAI ? "Computer (" + difficulty[0].toUpperCase() + difficulty.slice(1) + ")" : "Player O";
+        levelEl.hidden = !vsAI;
+        try { localStorage.setItem(KEY_M, JSON.stringify({ mode: vsAI ? "ai" : "2p", diff: difficulty })); } catch (e) {}
+      }
+      function setMode(ai, diff) {
+        const changed = ai !== vsAI || (diff && diff !== difficulty);
+        vsAI = ai; if (diff) difficulty = diff; syncMode();
+        if (changed) { scores = { X: 0, O: 0, ties: 0 }; updateScoreboard(); }
+        resetGame(); sfx("click");
+      }
+      modeSeg.addEventListener("click", e => { const b = e.target.closest("button[data-mode]"); if (b) setMode(b.dataset.mode === "ai"); });
+      diffSeg.addEventListener("click", e => { const b = e.target.closest("button[data-diff]"); if (b) setMode(true, b.dataset.diff); });
+      modeBtn.addEventListener("click", () => setMode(!vsAI));
+      syncMode(); resetGame();
 
       saveBtn.addEventListener("click", () => {
         const data = JSON.stringify({ board, currentPlayer, gameActive, vsAI, scores }, null, 2);
@@ -2671,8 +2737,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
               gameActive = data.gameActive !== undefined ? data.gameActive : true;
               vsAI = !!data.vsAI;
               scores = data.scores;
-              modeBtn.textContent = vsAI ? "Mode: vs Computer AI" : "Mode: 2 Players";
-              labelO.textContent = vsAI ? "Computer AI" : "Player O";
+              syncMode();
               updateScoreboard();
               board.forEach((val, idx) => {
                 cells[idx].textContent = val;
@@ -2680,8 +2745,9 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
               });
               updateCellLabels();
               clearTimeout(aiTimer); history = []; aiBusy = false;
-              statusBadge.textContent = gameActive ? `Turn: Player ${currentPlayer}` : "Game Loaded";
+              statusBadge.textContent = gameActive ? turnText() : "Game Loaded";
               renderTools();
+              if (gameActive && vsAI && currentPlayer === "O") { aiBusy = true; renderTools(); aiTimer = setTimeout(makeAIMove, 300); }
             }
           } catch (err) {
             alert("Invalid save file.");

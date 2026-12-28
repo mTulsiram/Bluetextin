@@ -2323,9 +2323,20 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
 
         <canvas id="game-canvas" width="600" height="400" hidden aria-hidden="true"></canvas>
         <div class="card p-3 border rounded-4 mb-3 dc-wrap">
+          <div class="dc-modes" role="group" aria-label="Opponent">
+            <div class="dc-seg" role="radiogroup" aria-label="Game mode">
+              <button type="button" class="dc-segb" id="dc-mode-ai" data-mode="ai" role="radio" aria-checked="true" aria-label="Play versus computer">vs Computer</button>
+              <button type="button" class="dc-segb" id="dc-mode-2p" data-mode="2p" role="radio" aria-checked="false" aria-label="Two players on this device">2 Players</button>
+            </div>
+            <div class="dc-seg" id="dc-diffs" role="radiogroup" aria-label="Computer difficulty">
+              <button type="button" class="dc-segb" data-diff="easy" role="radio" aria-checked="false" aria-label="Easy computer">Easy</button>
+              <button type="button" class="dc-segb" data-diff="normal" role="radio" aria-checked="true" aria-label="Normal computer">Normal</button>
+              <button type="button" class="dc-segb" data-diff="hard" role="radio" aria-checked="false" aria-label="Hard computer">Hard</button>
+            </div>
+          </div>
           <div class="d-flex justify-content-between flex-wrap gap-2 mb-2 small">
-            <span>You: <strong id="dc-score-p">0</strong></span>
-            <span>Computer: <strong id="dc-score-c">0</strong> (<span id="dc-ccount">0</span> tiles)</span>
+            <span><span id="dc-name-p">You</span>: <strong id="dc-score-p">0</strong></span>
+            <span><span id="dc-name-c">Computer</span>: <strong id="dc-score-c">0</strong> (<span id="dc-ccount">0</span> tiles)</span>
             <span>Boneyard: <strong id="dc-bone">0</strong></span>
           </div>
           <div class="dc-bar">
@@ -2342,6 +2353,8 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
             <button id="dc-draw" class="btn btn-outline-secondary btn-sm" disabled>Draw from boneyard</button>
             <button id="dc-pass" class="btn btn-outline-secondary btn-sm" disabled>Pass</button>
           </div>
+          <p id="dc-turn" class="dc-turn" aria-live="polite" hidden></p>
+          <div id="dc-cover" class="dc-cover" hidden><button type="button" id="dc-reveal" class="btn btn-warning" aria-label="Show my tiles">Show my tiles</button></div>
           <div id="dc-hand" class="dc-hand" role="listbox" aria-label="Your tiles"></div>
         </div>
 
@@ -2381,6 +2394,16 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
       .dc-tile:focus-visible{outline:3px solid #fd7e14;outline-offset:2px;}
       .dc-tile[aria-disabled="true"]{opacity:.55;}
       .dc-wrap{position:relative;overflow:hidden;}
+      .dc-modes{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:10px;}
+      .dc-seg{display:inline-flex;border:2px solid #4dabf7;border-radius:999px;overflow:hidden;}
+      .dc-segb{min-height:44px;min-width:44px;padding:0 14px;border:0;background:transparent;color:inherit;font-weight:700;cursor:pointer;}
+      .dc-segb[aria-checked="true"]{background:#4dabf7;color:#0a0720;}
+      .dc-segb:focus-visible{outline:3px solid #fd7e14;outline-offset:-3px;}
+      .dc-seg.off{opacity:.4;pointer-events:none;}
+      .dc-turn{font-weight:900;font-size:1.1rem;margin:4px 0;padding:6px 12px;border-radius:999px;display:inline-block;}
+      .dc-turn.p0{background:#4dabf7;color:#0a0720;}.dc-turn.p1{background:#ff8fab;color:#0a0720;}
+      .dc-cover{display:flex;justify-content:center;padding:18px 8px;min-height:80px;align-items:center;}
+      .dc-cover[hidden]{display:none;}
       .dc-bar{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:8px;}
       .dc-level{background:#0d6efd;color:#fff;font-weight:800;border-radius:999px;padding:4px 14px;}
       .dc-boost{position:relative;width:44px;height:44px;border-radius:50%;border:2px solid #1b1030;background:#ffd23f;color:#1b1030;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;}
@@ -2450,7 +2473,32 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           });
           return m[0];
         }
-        return { fullSet, shuffle, pips, fits, legalMoves, place, leader, roundScore, aiChoose, TARGET: 100 };
+        // difficulty-aware AI. info.oppMissing: numbers the opponent could not play
+        function aiPick(hand, ends, diff, info, rnd) {
+          rnd = rnd || Math.random;
+          const m = legalMoves(hand, ends);
+          if (!m.length) return null;
+          if (diff === 'easy') return rnd() < 0.7 ? m[Math.floor(rnd() * m.length)] : aiChoose(hand, ends);
+          if (diff !== 'hard') return aiChoose(hand, ends);
+          const miss = (info && info.oppMissing) || {};
+          let best = null, bs = -1e9;
+          m.forEach(mv => {
+            const t = hand[mv.index]; const r = place(t, mv.side, ends);
+            const rest = hand.filter((_, i) => i !== mv.index);
+            let sc = (t[0] + t[1]) * 1.5 + (t[0] === t[1] ? 4 : 0);
+            // keep follow-ups: how many remaining tiles fit new ends
+            sc += legalMoves(rest, r.ends).length * 1.2;
+            // suit variety kept in hand
+            const suits = new Set(); rest.forEach(x => { suits.add(x[0]); suits.add(x[1]); }); sc += suits.size * 0.8;
+            // block: leave ends opponent is known to lack
+            if (miss[r.ends[0]]) sc += 5; if (miss[r.ends[1]]) sc += 5;
+            if (r.ends[0] === r.ends[1] && miss[r.ends[0]]) sc += 4;
+            sc += rnd() * 0.3;
+            if (sc > bs) { bs = sc; best = mv; }
+          });
+          return best;
+        }
+        return { fullSet, shuffle, pips, fits, legalMoves, place, leader, roundScore, aiChoose, aiPick, TARGET: 100 };
       })();
 
       if (typeof document !== 'undefined') (function () {
@@ -2460,11 +2508,19 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         function lsGet(k, d) { try { const v = parseInt(localStorage.getItem(k), 10); return isNaN(v) ? d : v; } catch (e) { return d; } }
         function lsSet(k, v) { try { localStorage.setItem(k, String(v)); } catch (e) {} }
         let level = Math.max(1, lsGet(LVK, 1)), hints = Math.max(0, lsGet(BSK, 3));
+        const MK = 'bt_mode_dominoes-chain';
+        let mode = 'ai', diff = 'normal';
+        try { const sv = JSON.parse(localStorage.getItem(MK) || '{}'); if (sv.mode === '2p') mode = '2p'; if (['easy', 'normal', 'hard'].includes(sv.diff)) diff = sv.diff; } catch (e) {}
+        const is2p = () => mode === '2p';
+        const me = () => is2p() ? st.turn : 0;
+        const humanTurn = () => !st.over && (is2p() || st.turn === 0);
+        const pname = p => is2p() ? 'Player ' + (p + 1) : (p === 0 ? 'You' : 'Computer');
+        let covered = false, missing = {};
         const target = () => R.TARGET + Math.min(level - 1, 6) * 25;
         function sfx(n) { try { window.BTGames && BTGames.sfx && BTGames.sfx(n); } catch (e) {} }
         function G(fn) { const a = Array.prototype.slice.call(arguments, 1); try { if (window.BTGames && typeof BTGames[fn] === 'function') return BTGames[fn].apply(BTGames, a); } catch (e) {} }
         function paused() { try { return !!(window.BTGames && typeof BTGames.frozen === 'function' ? BTGames.frozen() : window.BTGames && typeof BTGames.isPaused === 'function' && BTGames.isPaused()); } catch (e) { return false; } }
-        function aiLater(g) { setTimeout(function tick() { if (g !== st.gen) return; if (paused()) { setTimeout(tick, 250); return; } aiTurn(); }, 600); }
+        function aiLater(g) { if (is2p()) return; setStatus('Computer is thinking\u2026'); setTimeout(function tick() { if (g !== st.gen) return; if (paused()) { setTimeout(tick, 250); return; } aiTurn(); }, diff === 'hard' ? 750 : 600); }
         function tileFeel(i) { const el = $('dc-hand') && $('dc-hand').children[i]; return el; }
         function fx(win, txt) {
           const f = $('dc-fx'); if (!f) return; f.textContent = '';
@@ -2497,12 +2553,19 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         function render() {
           $('dc-score-p').textContent = st.score[0]; $('dc-score-c').textContent = st.score[1];
           $('dc-ccount').textContent = st.hands[1].length; $('dc-bone').textContent = st.bone.length;
+          $('dc-name-p').textContent = pname(0); $('dc-name-c').textContent = pname(1);
+          const tn = $('dc-turn'); const showT = is2p() && !st.over;
+          tn.hidden = !showT; if (showT) { tn.className = 'dc-turn p' + st.turn; tn.textContent = pname(st.turn) + "'s turn"; }
+          $('dc-cover').hidden = !(is2p() && covered && !st.over);
+          $('dc-reveal').textContent = 'Show ' + pname(st.turn) + "'s tiles";
           const ch = $('dc-chain'); ch.textContent = '';
           st.chain.forEach(t => { const e = tileEl(t, t[0] !== t[1]); e.setAttribute('role', 'img'); e.setAttribute('aria-label', t[0] + '-' + t[1]); ch.appendChild(e); });
           if (!st.chain.length) { const p = document.createElement('span'); p.className = 'text-white-50 small'; p.textContent = 'Empty table'; ch.appendChild(p); }
           const h = $('dc-hand'); h.textContent = '';
-          const myTurn = !st.over && st.turn === 0;
-          st.hands[0].forEach((t, i) => {
+          const myTurn = humanTurn() && !(is2p() && covered);
+          const H = st.hands[me()];
+          h.hidden = is2p() && covered && !st.over;
+          H.forEach((t, i) => {
             const e = tileEl(t, false); const ok = myTurn && R.fits(t, st.ends).length > 0;
             e.setAttribute('role', 'option'); e.tabIndex = i === st.focus ? 0 : -1;
             e.setAttribute('aria-label', 'Tile ' + t[0] + ' and ' + t[1] + (ok ? ', playable' : ''));
@@ -2512,8 +2575,8 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
             e.addEventListener('click', () => { st.focus = i; choose(i); });
             h.appendChild(e);
           });
-          const moves = myTurn ? R.legalMoves(st.hands[0], st.ends) : [];
-          const selSides = st.sel >= 0 && myTurn ? R.fits(st.hands[0][st.sel], st.ends) : [];
+          const moves = myTurn ? R.legalMoves(H, st.ends) : [];
+          const selSides = st.sel >= 0 && myTurn ? R.fits(H[st.sel], st.ends) : [];
           $('dc-left').disabled = !selSides.includes('left'); $('dc-right').disabled = !selSides.includes('right');
           $('dc-draw').disabled = !(myTurn && !moves.length && st.bone.length);
           $('dc-pass').disabled = !(myTurn && !moves.length && !st.bone.length);
@@ -2521,13 +2584,13 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           $('game-start').disabled = !st.over;
         }
         $('dc-hint').addEventListener('click', () => {
-          if (st.over || st.turn !== 0) { setStatus('Hints work on your turn during a round.'); return; }
+          if (!humanTurn() || covered) { setStatus('Hints work on your turn during a round.'); return; }
           if (hints <= 0) {
             if (window.BTRewards && BTRewards.offer) BTRewards.offer({ reason: 'dominoes-hint', label: 'get 3 more hints', onDone: ok => { if (ok) { hints = 3; lsSet(BSK, hints); boostUI(); } } });
             return;
           }
           sfx('click');
-          const mv = R.legalMoves(st.hands[0], st.ends);
+          const mv = R.legalMoves(st.hands[me()], st.ends);
           hints--; lsSet(BSK, hints); boostUI();
           if (mv.length) {
             const el = $('dc-hand').children[mv[0].index]; if (el) { el.classList.add('hint'); setTimeout(() => el.classList.remove('hint'), 3000); }
@@ -2541,11 +2604,12 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         function deal() {
           if (st.matchOver) { st.score = [0, 0]; st.matchOver = false; }
           const d = R.shuffle(R.fullSet());
-          st.hands = [d.slice(0, 7), d.slice(7, 14)]; st.bone = d.slice(14); st.chain = []; st.ends = null; st.sel = -1; st.focus = 0; st.passes = 0; st.over = false; st.gen++;
+          st.hands = [d.slice(0, 7), d.slice(7, 14)]; st.bone = d.slice(14); st.chain = []; st.ends = null; st.sel = -1; st.focus = 0; st.passes = 0; st.over = false; st.gen++; missing = {}; covered = false;
           const L = R.leader(st.hands); const t = st.hands[L.player][L.index];
           doPlay(L.player, L.index, 'left');
-          setStatus((L.player === 0 ? 'You lead' : 'Computer leads') + ' with ' + t[0] + '-' + t[1] + '.');
           afterMove(L.player);
+          if (!is2p() || st.over) setStatus(pname(L.player) + (L.player === 0 && !is2p() ? ' lead' : ' leads') + ' with ' + t[0] + '-' + t[1] + '.' + (st.turn === 1 && !is2p() ? ' Computer is thinking\u2026' : ''));
+          else setStatus(pname(L.player) + ' led ' + t[0] + '-' + t[1] + '. Pass the device to ' + pname(st.turn) + '.');
         }
         function doPlay(p, i, side) {
           const t = st.hands[p][i]; const r = R.place(t, side, st.ends);
@@ -2555,14 +2619,16 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         }
         function afterMove(p) {
           if (st.hands[p].length === 0) return endRound(false);
-          st.turn = 1 - p; render();
+          st.turn = 1 - p;
+          if (is2p()) { covered = true; render(); setStatus('Pass the device to ' + pname(st.turn) + ', then tap Show tiles.'); return; }
+          render();
           if (st.turn === 1) { aiLater(st.gen); } else if (!R.legalMoves(st.hands[0], st.ends).length) setStatus(st.bone.length ? 'No match: draw from the boneyard.' : 'No match and boneyard empty: pass.'); else setStatus('Your turn. Ends: ' + st.ends[0] + ' and ' + st.ends[1] + '.');
         }
         function aiTurn() {
           if (st.over) return;
           let drew = 0;
           while (!R.legalMoves(st.hands[1], st.ends).length && st.bone.length) { st.hands[1].push(st.bone.pop()); drew++; }
-          const m = R.aiChoose(st.hands[1], st.ends);
+          const m = R.aiPick(st.hands[1], st.ends, diff, { oppMissing: missing });
           const dt = drew ? 'Computer drew ' + drew + '. ' : '';
           if (!m) { st.passes++; setStatus(dt + 'Computer passes.'); if (st.passes >= 2) return endRound(true); st.turn = 0; render(); afterPass(); return; }
           const t = st.hands[1][m.index]; doPlay(1, m.index, m.side);
@@ -2579,17 +2645,18 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           const preLevel = level;
           let msg = blocked ? 'Blocked! ' : '';
           if (r.winner === -1) msg += 'Hands are equal, no points.';
-          else { st.score[r.winner] += r.points; msg += (r.winner === 0 ? 'You win the round' : 'Computer wins the round') + ' (+' + r.points + ').'; }
-          if (st.score[0] >= target() || st.score[1] >= target()) { st.matchOver = true; if (st.score[0] > st.score[1]) { level++; lsSet(LVK, level); fx(true, 'Level up!'); sfx('level'); } msg += st.score[0] > st.score[1] ? ' You win the match! Next match is Level ' + level + '.' : st.score[0] < st.score[1] ? ' Computer wins the match.' : ' The match is a draw.'; }
+          else { st.score[r.winner] += r.points; msg += (is2p() ? pname(r.winner) + ' wins the round' : r.winner === 0 ? 'You win the round' : 'Computer wins the round') + ' (+' + r.points + ').'; }
+          if (st.score[0] >= target() || st.score[1] >= target()) { st.matchOver = true; if (!is2p() && st.score[0] > st.score[1]) { level++; lsSet(LVK, level); fx(true, 'Level up!'); sfx('level'); } msg += is2p() ? (st.score[0] === st.score[1] ? ' The match is a draw.' : ' ' + pname(st.score[0] > st.score[1] ? 0 : 1) + ' wins the match!') : st.score[0] > st.score[1] ? ' You win the match! Next match is Level ' + level + '.' : st.score[0] < st.score[1] ? ' Computer wins the match.' : ' The match is a draw.'; }
           else msg += ' Press Next Round.';
           const left = st.hands[1].map(t => t[0] + '-' + t[1]).join(', ');
-          if (left) msg += ' Computer held: ' + left + '.';
+          if (left) msg += ' ' + (is2p() ? 'Player 2' : 'Computer') + ' held: ' + left + '.';
+          if (is2p()) { const l0 = st.hands[0].map(t => t[0] + '-' + t[1]).join(', '); if (l0) msg += ' Player 1 held: ' + l0 + '.'; }
           if (r.winner === 0 && !st.matchOver) fx(false, '+' + r.points);
           setStatus(msg); render(); boostUI();
           if (blocked) { G('shake', 0.25); G('sfx', 'error'); }
           if (r.winner === 0) { G('burstAt', $('dc-score-p'), { color: ['#3ddc84', '#ffd23f'], count: 24 }); G('floatText', $('dc-score-p'), '+' + r.points, '#ffd23f'); G('pop', $('dc-score-p')); }
           else if (r.winner === 1) G('shake', 0.3);
-          if (st.matchOver) finishMatch(preLevel);
+          if (st.matchOver) { if (is2p()) G('finish', { score: Math.max(st.score[0], st.score[1]), won: true, stars: 0, level: preLevel, label: 'Dominoes 2 Players', next: false }); else finishMatch(preLevel); }
         }
         function finishMatch(lv) {
           const won = st.score[0] > st.score[1];
@@ -2601,32 +2668,34 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         window.addEventListener('bt:next', () => { if (st.over) { st.matchOver = true; deal(); } });
         window.addEventListener('bt:restart', () => { if (!st.over) { st.score = [0, 0]; st.matchOver = false; st.over = true; } });
         function choose(i) {
-          if (st.over || st.turn !== 0) return;
-          const sides = R.fits(st.hands[0][i], st.ends);
+          if (!humanTurn() || covered) return;
+          const sides = R.fits(st.hands[me()][i], st.ends);
           if (!sides.length) { setStatus('That tile does not match ' + st.ends[0] + ' or ' + st.ends[1] + '.'); return; }
           if (sides.length === 1 || st.ends[0] === st.ends[1]) return playMine(i, sides[0]);
           st.sel = i; render(); setStatus('Choose an end: left (' + st.ends[0] + ') or right (' + st.ends[1] + '). Keys L / R.'); focusHand();
         }
         function playMine(i, side) {
-          const ch = $('dc-chain'); const tl = st.hands[0][i];
-          doPlay(0, i, side);
+          const ch = $('dc-chain'); const who = me(); const tl = st.hands[who][i];
+          doPlay(who, i, side);
           G('sfx', 'coin'); if (ch) { G('pop', ch, 1.04); G('burstAt', ch, { color: ['#4dabf7', '#ffd23f'], count: 10 }); }
-          if (tl && tl[0] === tl[1]) { G('floatText', ch || { x: innerWidth / 2, y: innerHeight / 2 }, 'Double!', '#ffd23f'); G('sfx', 'combo', 2); } st.sel = -1; st.focus = Math.min(st.focus, Math.max(0, st.hands[0].length - 1)); setStatus('You played on the ' + side + '.'); afterMove(0); }
+          if (tl && tl[0] === tl[1]) { G('floatText', ch || { x: innerWidth / 2, y: innerHeight / 2 }, 'Double!', '#ffd23f'); G('sfx', 'combo', 2); } st.sel = -1; st.focus = Math.min(st.focus, Math.max(0, st.hands[who].length - 1)); setStatus(pname(who) + ' played on the ' + side + '.'); afterMove(who); }
         $('dc-left').addEventListener('click', () => { if (st.sel >= 0) playMine(st.sel, 'left'); });
         $('dc-right').addEventListener('click', () => { if (st.sel >= 0) playMine(st.sel, 'right'); });
         $('dc-draw').addEventListener('click', () => {
-          if (st.over || st.turn !== 0 || !st.bone.length) return;
-          const t = st.bone.pop(); st.hands[0].push(t); st.focus = st.hands[0].length - 1;
+          if (!humanTurn() || covered || !st.bone.length) return;
+          const w = me(); const t = st.bone.pop(); st.hands[w].push(t); st.focus = st.hands[w].length - 1;
           setStatus('You drew ' + t[0] + '-' + t[1] + '.' + (R.fits(t, st.ends).length ? '' : (st.bone.length ? ' Still no match.' : ' Boneyard empty.')));
           render(); focusHand();
         });
         $('dc-pass').addEventListener('click', () => {
-          if (st.over || st.turn !== 0) return;
+          if (!humanTurn() || covered) return;
+          if (!is2p() && st.ends) { missing[st.ends[0]] = 1; missing[st.ends[1]] = 1; }
           st.passes++; if (st.passes >= 2) return endRound(true);
-          st.turn = 1; render(); setStatus('You pass.'); aiLater(st.gen);
+          if (is2p()) { const w = me(); st.turn = 1 - w; covered = true; st.sel = -1; render(); setStatus(pname(w) + ' passes. Pass the device to ' + pname(st.turn) + '.'); return; }
+          st.turn = 1; render(); aiLater(st.gen);
         });
         $('dc-hand').addEventListener('keydown', e => {
-          const n = st.hands[0].length; if (!n) return;
+          if (covered) return; const n = st.hands[me()].length; if (!n) return;
           if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { st.focus = (st.focus + 1) % n; }
           else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { st.focus = (st.focus - 1 + n) % n; }
           else if (e.key === 'Enter' || e.key === ' ') { choose(st.focus); }
@@ -2637,7 +2706,30 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         });
         $('game-start').addEventListener('click', () => { if (st.over) deal(); });
         $('game-reset').addEventListener('click', () => { st.score = [0, 0]; st.matchOver = false; st.over = true; deal(); });
-        render(); boostUI();
+        // track numbers the human could not play (drew on) for the Hard AI
+        $('dc-draw').addEventListener('click', () => { if (!is2p() && st.ends) { missing[st.ends[0]] = 1; missing[st.ends[1]] = 1; } }, true);
+        $('dc-reveal').addEventListener('click', () => {
+          covered = false; st.sel = -1; st.focus = 0; render();
+          const mv = R.legalMoves(st.hands[st.turn], st.ends);
+          setStatus(pname(st.turn) + ': ' + (mv.length ? 'match ' + st.ends[0] + ' or ' + st.ends[1] + '.' : st.bone.length ? 'no match, draw from the boneyard.' : 'no match, pass.'));
+          focusHand();
+        });
+        function modeUI() {
+          document.querySelectorAll('.dc-segb[data-mode]').forEach(b => b.setAttribute('aria-checked', b.dataset.mode === mode ? 'true' : 'false'));
+          document.querySelectorAll('.dc-segb[data-diff]').forEach(b => b.setAttribute('aria-checked', b.dataset.diff === diff ? 'true' : 'false'));
+          $('dc-diffs').classList.toggle('off', is2p());
+          $('dc-diffs').setAttribute('aria-disabled', is2p() ? 'true' : 'false');
+        }
+        function saveMode() { try { localStorage.setItem(MK, JSON.stringify({ mode: mode, diff: diff })); } catch (e) {} }
+        document.querySelectorAll('.dc-segb').forEach(b => b.addEventListener('click', () => {
+          const nm = b.dataset.mode || mode, nd = b.dataset.diff || diff;
+          if (nm === mode && nd === diff) return;
+          const changedMode = nm !== mode;
+          mode = nm; diff = nd; saveMode(); modeUI(); sfx('click');
+          if (changedMode || !st.over) { st.gen++; st.score = [0, 0]; st.matchOver = false; st.over = true; st.chain = []; st.ends = null; st.hands = [[], []]; st.bone = []; covered = false; render(); setStatus((is2p() ? '2 Players: pass the device each turn.' : 'vs Computer (' + diff + ').') + ' Press Start Game.'); }
+          else setStatus('Computer difficulty: ' + diff + '.');
+        }));
+        modeUI(); render(); boostUI();
       })();
     </script>
   </main>

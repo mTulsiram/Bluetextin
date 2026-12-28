@@ -2323,6 +2323,14 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
       .lo-cell:active { transform: scale(.94); }
       .lo-cell.on { background: #ffd84d; border-color: #ffe98a; box-shadow: 0 0 14px rgba(255, 216, 77, .65); }
       .lo-cell.hint { outline: 3px dashed #4cc2ff; outline-offset: -6px; }
+      .lo-cell { position: relative; }
+      .lo-cell.on { background: radial-gradient(circle at 40% 35%, #fff6c4, #ffd84d 45%, #f5a524); }
+      .lo-cell.lo-flip { animation: lo-flip .28s ease-out; }
+      @keyframes lo-flip { 0% { transform: scale(.82) rotateY(70deg); } 100% { transform: none; } }
+      .lo-cell.lo-wall { background: repeating-linear-gradient(45deg,#0d1117 0 6px,#161b22 6px 12px); border-color: #0d1117; cursor: not-allowed; box-shadow: none; }
+      .lo-meter { display: flex; gap: .5rem; align-items: center; justify-content: center; margin: .5rem 0; font-size: .9rem; }
+      .lo-meter b { color: #ffd84d; }
+      @media (prefers-reduced-motion: reduce) { .lo-cell.lo-flip { animation: none; } }
       .lo-cell:focus-visible { outline: 3px solid #4cc2ff; outline-offset: 2px; }
       .lo-stats { display: flex; justify-content: center; gap: 1.25rem; flex-wrap: wrap; font-weight: 600; }
       .lo-status { min-height: 1.6em; font-weight: 600; }
@@ -2452,7 +2460,18 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           }
           return best;
         }
-        var Rules = { makeBoard: makeBoard, press: press, litCount: litCount, isSolved: isSolved, generate: generate, solve: solve };
+        // Level puzzle: k distinct presses from a dark board, so par is about k and grows with level.
+        function generateLevel(n, k, rand) {
+          rand = rand || Math.random; var b, idx, i, picks;
+          do {
+            b = makeBoard(n); idx = []; for (i = 0; i < n * n; i++) idx.push(i);
+            for (i = idx.length - 1; i > 0; i--) { var j = Math.floor(rand() * (i + 1)), t = idx[i]; idx[i] = idx[j]; idx[j] = t; }
+            picks = idx.slice(0, Math.min(k, n * n));
+            for (i = 0; i < picks.length; i++) b = press(b, n, picks[i]);
+          } while (isSolved(b));
+          return b;
+        }
+        var Rules = { generateLevel: generateLevel, makeBoard: makeBoard, press: press, litCount: litCount, isSolved: isSolved, generate: generate, solve: solve };
         if (typeof window !== "undefined") window.LightsOutRules = Rules;
         if (typeof document === "undefined" || !document.getElementById("lo-grid")) return;
 
@@ -2472,6 +2491,15 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         level = Math.max(1, parseInt(lsGet("bt_level_lights-out"), 10) || 1);
         try { var bs = JSON.parse(lsGet("bt_boost_lights-out")); if (bs && typeof bs.undo === "number" && typeof bs.hint === "number") boost = { undo: Math.max(0, bs.undo | 0), hint: Math.max(0, bs.hint | 0) }; } catch (e) {}
         function sizeForLevel(l) { return Math.min(7, 3 + Math.floor((l - 1) / 2)); }
+        // Presses needed ramps within each size and keeps climbing at 7x7.
+        function pressesFor(l, size) { var base = size === sizeForLevel(l) ? (l - 1) % 2 : 1; return Math.min(size * size - 1, Math.round(size * (0.8 + base * 0.6) + Math.max(0, l - 9) * 0.7)); }
+        var meterEl = null, parNow = 0, streakWin = 0;
+        try { streakWin = parseInt(lsGet("bt_lo_streak"), 10) || 0; } catch (e) {}
+        function meter() {
+          if (!meterEl) { meterEl = document.createElement("div"); meterEl.className = "lo-meter"; meterEl.setAttribute("aria-live", "polite"); gridEl.parentNode.insertBefore(meterEl, gridEl); }
+          var left = Math.max(0, parNow - moves);
+          meterEl.innerHTML = "Level <b>" + level + "</b> &middot; Par <b>" + parNow + "</b> &middot; Moves to par <b>" + left + "</b> &middot; Perfect streak <b>" + streakWin + "</b>";
+        }
         function saveBoost() { lsSet("bt_boost_lights-out", JSON.stringify(boost)); }
         function renderBoost() {
           ["undo", "hint"].forEach(function (k) {
@@ -2537,6 +2565,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
             cells[i].setAttribute("aria-pressed", on ? "true" : "false");
           }
           movesEl.textContent = String(moves);
+          if (parNow) meter();
           litEl.textContent = String(litCount(board));
           var best = getBest();
           bestEl.textContent = best ? String(best) : "-";
@@ -2545,12 +2574,13 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           n = parseInt(sizeEl.value, 10) || 5;
           focusIdx = 0; history = [];
           gridEl.classList.remove("won");
-          start = generate(n);
+          start = n === sizeForLevel(level) ? generateLevel(n, pressesFor(level, n)) : generate(n);
           board = start.slice();
           moves = 0; done = false;
           build(); render();
           statusEl.className = "lo-status mt-2 mb-0";
           var sol = solve(start, n);
+          parNow = sol ? litCount(sol) : 0; meter();
           statusEl.textContent = "Turn all the lights off." + (sol ? " Par: " + litCount(sol) + " moves." : "");
         }
         function restart() {
@@ -2568,6 +2598,8 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           history.push(i);
           board = press(board, n, i);
           if (cells[i]) { bt("pop", cells[i], 1.12); }
+          if (!reduceMotion) { var rr = Math.floor(i / n), cc = i % n; [[rr, cc], [rr - 1, cc], [rr + 1, cc], [rr, cc - 1], [rr, cc + 1]].forEach(function (p) { if (p[0] < 0 || p[1] < 0 || p[0] >= n || p[1] >= n) return; var ce = cells[p[0] * n + p[1]]; ce.classList.remove("lo-flip"); void ce.offsetWidth; ce.classList.add("lo-flip"); }); }
+          sfx(board[i] ? "click" : "soft");
           var nowLit = litCount(board);
           if (nowLit < wasLit - 1 && nowLit > 0 && cells[i]) { bt("burstAt", cells[i], { color: ["#ffd84d", "#4cc2ff"], count: 10 }); }
           moves++;
@@ -2582,6 +2614,8 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
             statusEl.textContent = "Solved in " + moves + " moves!" + (rec ? " New best for " + n + "x" + n + "." : "");
             var doneLevel = level, parSol = solve(start, n), par = parSol ? litCount(parSol) : moves;
             var stars = moves <= par ? 3 : (moves <= par + Math.max(2, Math.ceil(par * 0.5)) ? 2 : 1);
+            streakWin = stars === 3 ? streakWin + 1 : 0; lsSet("bt_lo_streak", String(streakWin));
+            if (stars === 3 && streakWin > 0 && streakWin % 3 === 0) { boost.hint++; saveBoost(); bt("floatText", gridEl, "+1 hint (" + streakWin + " perfect)", "#4cc2ff"); }
             var lscore = Math.max(100, 1000 - Math.max(0, moves - par) * 40) + n * 10;
             level++; lsSet("bt_level_lights-out", String(level));
             statusEl.textContent += " Level " + level + " next (" + sizeForLevel(level) + "x" + sizeForLevel(level) + ").";

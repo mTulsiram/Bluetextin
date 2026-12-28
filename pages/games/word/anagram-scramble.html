@@ -2347,6 +2347,14 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           .as-pop{animation:as-pop .45s ease-out}
           @keyframes as-pop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
           @media (prefers-reduced-motion:reduce){.as-confetti i,.as-pop{animation:none}.as-confetti i{opacity:0}}
+          #as-pool,#as-answer{display:flex;flex-wrap:wrap;justify-content:center;gap:.35rem}
+          .as-tile{transition:transform .12s}
+          .as-fresh .as-tile{animation:as-in .28s ease-out both}
+          .as-tile:hover:not(:disabled){transform:translateY(-3px)}
+          .as-tile:disabled{opacity:.3}
+          @keyframes as-in{from{transform:scale(.4) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+          @media (max-width:480px){.as-tile,.as-slot{width:2.75rem!important;height:2.75rem!important;font-size:1.2rem!important}}
+          @media (prefers-reduced-motion:reduce){.as-fresh .as-tile{animation:none}}
           @media (max-width:480px){.as-tile,.as-slot{width:2.2rem;height:2.2rem;font-size:1.1rem}}
         </style>
 
@@ -2415,7 +2423,92 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         ["feather","A bird is covered in these"],["journey","A long trip"],["puzzle","Problem to be solved for fun"],
         ["meadow","Grassy field"],["octopus","Sea creature with eight arms"],["whisper","Speak very softly"],
         ["balloon","Inflatable party decoration"],["tomato","Red fruit used in sauces"],["saddle","Seat for riding a horse"],
-        ["engine","Machine that produces motion"],["magnet","Attracts iron"],["shadow","Dark shape cast by blocking light"]
+        ["engine","Machine that produces motion"],["magnet","Attracts iron"],["shadow","Dark shape cast by blocking light"],
+        ["apple","Red or green fruit, keeps the doctor away"],
+        ["bread","Baked loaf for sandwiches"],
+        ["chair","Seat with a back and four legs"],
+        ["cloud","Fluffy white shape in the sky"],
+        ["dance","Move to music"],
+        ["eagle","Large bird of prey"],
+        ["flame","Bright part of a fire"],
+        ["ghost","Spooky see-through spirit"],
+        ["honey","Sweet food made by bees"],
+        ["lemon","Sour yellow citrus"],
+        ["music","Melody and rhythm"],
+        ["ocean","Huge body of salt water"],
+        ["pearl","Gem formed inside an oyster"],
+        ["river","Flowing fresh water"],
+        ["stone","Small piece of rock"],
+        ["tiger","Striped big cat"],
+        ["whale","Biggest animal in the sea"],
+        ["zebra","Striped African horse relative"],
+        ["pirate","Sailor who raids ships"],
+        ["basket","Woven container"],
+        ["carrot","Orange root vegetable"],
+        ["desert","Dry sandy region"],
+        ["forest","Large area of trees"],
+        ["helmet","Protective hat"],
+        ["island","Land surrounded by water"],
+        ["monkey","Playful tree-climbing primate"],
+        ["parrot","Talkative colourful bird"],
+        ["rabbit","Long-eared hopping animal"],
+        ["spider","Eight-legged web spinner"],
+        ["wizard","Spell-casting magician"],
+        ["cookie","Small sweet baked treat"],
+        ["bucket","Pail for carrying water"],
+        ["guitar","Six-string instrument"],
+        ["blossom","Flower on a fruit tree"],
+        ["captain","Leader of a ship or team"],
+        ["diamond","Hardest natural gemstone"],
+        ["fortune","Luck or great wealth"],
+        ["gallery","Room for showing art"],
+        ["harvest","Gathering of ripe crops"],
+        ["lobster","Sea creature with big claws"],
+        ["mystery","Puzzle to be solved"],
+        ["necklace","Jewellery worn round the neck"],
+        ["penguin","Flightless bird of the far south"],
+        ["rainbow","Arc of colours after rain"],
+        ["sandwich","Filling between two slices of bread"],
+        ["teacher","Person who runs a class"],
+        ["tornado","Spinning column of wind"],
+        ["vampire","Fanged creature of legend"],
+        ["whistle","Blow it to make a shrill sound"],
+        ["airplane","Winged flying vehicle"],
+        ["birthday","Day you were born"],
+        ["champion","Winner of a contest"],
+        ["dinosaur","Extinct giant reptile"],
+        ["firework","Explodes in coloured sparks"],
+        ["hospital","Place where doctors treat patients"],
+        ["kangaroo","Hopping animal with a pouch"],
+        ["notebook","Bound pages for writing"],
+        ["painting","Art made with brushes"],
+        ["sunlight","Light from our star"],
+        ["treasure","Hidden chest of gold"],
+        ["vacation","Holiday away from work"],
+        ["adventure","Exciting journey"],
+        ["astronaut","Person who travels into space"],
+        ["butterfly","Insect with colourful wings"],
+        ["chocolate","Sweet made from cocoa"],
+        ["crocodile","Big reptile with powerful jaws"],
+        ["detective","Person who solves crimes"],
+        ["education","Learning and teaching"],
+        ["fireplace","Hearth for a home fire"],
+        ["hurricane","Huge tropical storm"],
+        ["lighthouse","Tower that guides ships"],
+        ["microscope","Tool for seeing tiny things"],
+        ["playground","Outdoor place with swings"],
+        ["strawberry","Red berry with seeds outside"],
+        ["submarine","Boat that travels underwater"],
+        ["telephone","Device for calling people"],
+        ["waterfall","River dropping over a cliff"],
+        ["watermelon","Big green fruit, red inside"],
+        ["basketball","Sport with hoops and dribbling"],
+        ["restaurant","Place to buy and eat meals"],
+        ["television","Screen for watching shows"],
+        ["dictionary","Book of word meanings"],
+        ["photograph","Picture taken with a camera"],
+        ["motorcycle","Two-wheeled motor vehicle"],
+        ["skateboard","Board on four small wheels"]
       ];
       var ROUND = 10;
 
@@ -2446,9 +2539,15 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
       function pickRound(rng, level) {
         var pool = WORDS;
         if (level) {
-          var maxLen = Math.min(8, 5 + level);
-          var f = WORDS.filter(function (w) { return w[0].length <= maxLen; });
+          // Difficulty curve: the length window slides up with the level,
+          // from 5-6 letters at level 1 to 8-10 letters from level 10.
+          var maxLen = Math.min(10, 5 + Math.ceil(level / 1.5));
+          var minLen = Math.min(8, 5 + Math.floor((level - 1) / 3));
+          var f = WORDS.filter(function (w) { return w[0].length <= maxLen && w[0].length >= minLen; });
+          if (f.length < ROUND) f = WORDS.filter(function (w) { return w[0].length <= maxLen; });
           if (f.length >= ROUND) pool = f;
+          // Rounds are ordered short to long so each round ramps up too.
+          return rngShuffle(pool, rng).slice(0, ROUND).sort(function (a, b) { return a[0].length - b[0].length; });
         }
         return rngShuffle(pool, rng).slice(0, ROUND);
       }
@@ -2520,6 +2619,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         st.pool = scramble(w, Math.random).map(function (ch, k) { return { ch: ch, id: k, used: false }; });
         st.answer = [];
         render();
+        els.pool.classList.add("as-fresh"); setTimeout(function () { els.pool.classList.remove("as-fresh"); }, 400);
       }
       function finish() {
         setControls(false);

@@ -2360,6 +2360,12 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
       .sos-confetti { position: fixed; inset: 0; pointer-events: none; z-index: 60; overflow: hidden; }
       .sos-confetti i { position: absolute; top: -14px; width: 9px; height: 14px; border-radius: 2px; animation: sosFall 1.8s ease-in forwards; }
       @keyframes sosFall { to { transform: translateY(105vh) rotate(720deg); opacity: .9; } }
+      .sos-choose { display: flex; flex-direction: column; gap: .4rem; align-items: center; margin-bottom: .6rem; }
+      .sos-seg { display: inline-flex; border: 2px solid #3ea1ff; border-radius: 999px; overflow: hidden; background: #111827; }
+      .sos-seg button { min-height: 44px; min-width: 44px; padding: 0 .9rem; border: 0; background: transparent; color: #cfe6ff; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+      .sos-seg button[aria-pressed="true"] { background: #3ea1ff; color: #0a0720; }
+      .sos-seg button:focus-visible { outline: 3px solid #ffd84d; outline-offset: -3px; }
+      .sos-seg[hidden] { display: none; }
       @media (prefers-reduced-motion: reduce) { .sos-cell.hint, .sos-pop, .sos-confetti i { animation: none; } .sos-confetti { display: none; } }
     </style>
     <div class="row justify-content-center">
@@ -2369,6 +2375,17 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
 
         <div class="card p-3 border rounded-4 mb-3 sos-wrap">
           <canvas id="game-canvas" width="600" height="400" hidden aria-hidden="true"></canvas>
+          <div class="sos-choose" id="sos-choose">
+            <div class="sos-seg" role="group" aria-label="Opponent">
+              <button type="button" id="sos-m-cpu" data-mode="cpu" aria-pressed="true" aria-label="Play versus computer">vs Computer</button>
+              <button type="button" id="sos-m-two" data-mode="two" aria-pressed="false" aria-label="Two players on this device">2 Players</button>
+            </div>
+            <div class="sos-seg" id="sos-diff" role="group" aria-label="Computer difficulty">
+              <button type="button" data-diff="easy" aria-pressed="false" aria-label="Easy computer">Easy</button>
+              <button type="button" data-diff="normal" aria-pressed="true" aria-label="Normal computer">Normal</button>
+              <button type="button" data-diff="hard" aria-pressed="false" aria-label="Hard computer">Hard</button>
+            </div>
+          </div>
           <div class="sos-lvl" id="sos-level" aria-live="polite">Level 1</div>
           <div class="sos-score">
             <div class="sos-pl p1" id="sos-pl1"><small id="sos-n1">Player 1</small><b id="sos-s1">0</b></div>
@@ -2447,7 +2464,12 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           }
           return best;
         }
-        function pickAI(board, n, rnd) {
+        function pickAI(board, n, rnd, diff) {
+          if (diff === "easy" && rnd() < 0.45) {
+            var all = [], j;
+            for (j = 0; j < board.length; j++) if (!board[j]) { all.push({ i: j, L: "S" }); all.push({ i: j, L: "O" }); }
+            if (all.length) return all[Math.floor(rnd() * all.length)];
+          }
           var moves = [], best = 0, i, L, k, s, safe = [], any = [];
           for (i = 0; i < board.length; i++) if (!board[i]) {
             for (k = 0; k < 2; k++) {
@@ -2462,6 +2484,16 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
             board[any[k].i] = any[k].L;
             if (countMax(board, n) === 0) safe.push(any[k]);
             board[any[k].i] = "";
+          }
+          if (diff === "hard" && !safe.length && any.length) {
+            // No safe move left: give the opponent as little as possible.
+            var low = Infinity, cand = [];
+            for (k = 0; k < any.length; k++) {
+              board[any[k].i] = any[k].L; var g = countMax(board, n); board[any[k].i] = "";
+              if (g < low) { low = g; cand = []; }
+              if (g === low) cand.push(any[k]);
+            }
+            return cand[Math.floor(rnd() * cand.length)];
           }
           var pool = safe.length ? safe : any;
           return pool[Math.floor(rnd() * pool.length)];
@@ -2486,6 +2518,8 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
         function setStatus(t, win) { statusEl.textContent = t; statusEl.className = "sos-status mt-2 mb-0" + (win ? " win" : ""); }
         function name(p) { return p === 0 ? (st.mode === "cpu" ? "You" : "Player 1") : (st.mode === "cpu" ? "Computer" : "Player 2"); }
+        var KEY_MODE = "bt_mode_sos-game", KEY_DIFF = "bt_diff_sos-game";
+        var diff = load(KEY_DIFF); if (diff !== "easy" && diff !== "hard") diff = "normal";
         function save() { store(KEY_STATE, JSON.stringify(st)); }
         function newState(n, mode) {
           return { n: n, mode: mode, board: new Array(n * n).fill(""), owner: new Array(n * n).fill(-1), lines: [], score: [0, 0], turn: 0, over: false, last: -1 };
@@ -2537,7 +2571,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         }
         function doHint() {
           if (st.mode === "cpu" && st.turn !== 0) return false;
-          var m = pickAI(st.board.slice(), st.n, Math.random);
+          var m = pickAI(st.board.slice(), st.n, Math.random, "hard");
           if (!m) return false;
           hintIdx = m.i; setLetter(m.L); render();
           setStatus("Hint: try " + m.L + " on the glowing square."); return true;
@@ -2637,10 +2671,10 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           aiTimer = setTimeout(function () {
             busy = false;
             if (!st || st.over || st.turn !== 1) return;
-            var m = pickAI(st.board.slice(), st.n, Math.random);
+            var m = pickAI(st.board.slice(), st.n, Math.random, diff);
             if (window.BTGames && typeof BTGames.isPaused === "function" && BTGames.isPaused()) { busy = false; aiTimer = setTimeout(maybeAI, 300); return; }
             if (m) place(m.i, m.L);
-          }, 650);
+          }, reduceMotion ? 250 : (diff === "hard" ? 800 : 650));
         }
         function human(idx) {
           if (busy || !st || st.over || (st.mode === "cpu" && st.turn !== 0)) return;
@@ -2651,6 +2685,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           clearTimeout(aiTimer); busy = false;
           hist = []; hintIdx = -1; st = newState(n, mode); cursor = 0; build(); render(); save();
           sfx("start"); if (window.BTGames && window.BTGames.newRun) window.BTGames.newRun("sos");
+          if (typeof chooserUI === "function") chooserUI();
           setStatus(mode === "cpu" ? "Your turn. Place an S or an O." : "Player 1's turn. Place an S or an O.");
         }
         function restoreOrStart() {
@@ -2666,7 +2701,8 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
             build(); render();
             if (st.over) setStatus("Game over. Press New Game to play again.", true);
             else { setStatus("Game restored. " + name(st.turn) + (st.mode === "cpu" && st.turn === 0 ? " to move." : " to move.")); maybeAI(); }
-          } else start(5, "cpu");
+          } else { var pm = load(KEY_MODE); $("sos-mode").value = pm === "two" ? "two" : "cpu"; start(5, $("sos-mode").value); }
+          chooserUI();
         }
 
         // ---- Input: pointer (mouse + touch), keyboard ----
@@ -2699,6 +2735,24 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         });
         $("sos-pick-S").addEventListener("click", function () { setLetter("S"); sfx("click"); });
         $("sos-pick-O").addEventListener("click", function () { setLetter("O"); sfx("click"); });
+        function chooserUI() {
+          var m = $("sos-mode").value;
+          ["cpu", "two"].forEach(function (k) { $("sos-m-" + k).setAttribute("aria-pressed", String(m === k)); });
+          $("sos-diff").hidden = m !== "cpu";
+          [].forEach.call($("sos-diff").querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", String(b.dataset.diff === diff)); });
+        }
+        ["cpu", "two"].forEach(function (k) {
+          $("sos-m-" + k).addEventListener("click", function () {
+            if ($("sos-mode").value === k) return;
+            $("sos-mode").value = k; store(KEY_MODE, k); sfx("click"); fresh();
+          });
+        });
+        [].forEach.call($("sos-diff").querySelectorAll("button"), function (b) {
+          b.addEventListener("click", function () {
+            diff = b.dataset.diff; store(KEY_DIFF, diff); sfx("click"); chooserUI();
+            if (st && st.mode === "cpu" && !st.over) setStatus("Computer set to " + diff + ".");
+          });
+        });
         function fresh() { start(parseInt($("sos-size").value, 10), $("sos-mode").value); }
         $("game-start").addEventListener("click", function () {
           if (st && st.over && st.mode === "cpu" && st.score[0] > st.score[1] && $("sos-size").value !== String(levelSize())) { $("sos-size").value = String(levelSize()); }
@@ -2706,8 +2760,8 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         $("game-start").addEventListener("click", fresh);
         $("game-reset").addEventListener("click", fresh);
         $("sos-size").addEventListener("change", fresh);
-        $("sos-mode").addEventListener("change", fresh);
-        function nextLevel() { $("sos-mode").value = "cpu"; $("sos-size").value = String(levelSize()); fresh(); }
+        $("sos-mode").addEventListener("change", function () { store(KEY_MODE, $("sos-mode").value); fresh(); });
+        function nextLevel() { $("sos-mode").value = "cpu"; store(KEY_MODE, "cpu"); $("sos-size").value = String(levelSize()); fresh(); }
         document.addEventListener("DOMContentLoaded", function () { window.addEventListener("bt:next", nextLevel); });
         if (document.readyState !== "loading") window.addEventListener("bt:next", nextLevel);
         renderBest(); boostUI();

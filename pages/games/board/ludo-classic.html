@@ -2326,13 +2326,35 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
       .ludo-scores{display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center;font-size:.9rem}
       .ludo-dot{display:inline-block;width:.8em;height:.8em;border-radius:50%;margin-right:.3em;vertical-align:middle;border:1px solid #222}
       .ludo-howto{text-align:left}
+      .ludo-setup{display:flex;flex-direction:column;gap:.5rem;align-items:center}
+      .ludo-seg{display:inline-flex;flex-wrap:wrap;justify-content:center;border:1px solid var(--border,#888);border-radius:999px;overflow:hidden}
+      .ludo-seg button{min-height:44px;min-width:44px;padding:.35rem .9rem;border:0;background:transparent;color:inherit;font-weight:600;cursor:pointer}
+      .ludo-seg button[aria-pressed="true"]{background:#2f6fd6;color:#fff}
+      .ludo-seats{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center}
+      .ludo-seat{min-height:44px;padding:.3rem .7rem;border-radius:12px;border:2px solid var(--seat);background:transparent;color:inherit;font-weight:600;cursor:pointer}
+      .ludo-seat[data-kind="off"]{opacity:.5;border-style:dashed}
+      .ludo-seat[disabled]{cursor:default}
+      .ludo-turn{display:inline-block;padding:.25rem .8rem;border-radius:999px;color:#fff;font-weight:700}
     </style>
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
         <h1 class="mb-2">Ludo Classic</h1>
         <p class="text-muted mb-4">Race your four red tokens around the board and into the home column before the computer players do. Roll a 6 to leave base, land on rivals to send them back, and use exact rolls to finish.</p>
 
-        <div class="d-flex flex-wrap justify-content-center align-items-center gap-2 mb-3">
+        <div class="ludo-setup card p-2 mb-3" id="ludo-setup">
+          <div class="ludo-seg" role="group" aria-label="Game mode" id="ludo-mode">
+            <button type="button" data-mode="cpu" aria-pressed="true" aria-label="Play against the computer">vs Computer</button>
+            <button type="button" data-mode="pvp" aria-pressed="false" aria-label="Play with friends on this device">Pass &amp; Play</button>
+          </div>
+          <div class="ludo-seg" role="group" aria-label="Computer difficulty" id="ludo-diff">
+            <button type="button" data-diff="easy" aria-pressed="false" aria-label="Easy computer">Easy</button>
+            <button type="button" data-diff="normal" aria-pressed="true" aria-label="Normal computer">Normal</button>
+            <button type="button" data-diff="hard" aria-pressed="false" aria-label="Hard computer">Hard</button>
+          </div>
+          <div class="ludo-seats" id="ludo-seats" aria-label="Seats: tap a colour to switch Human, Computer or Off"></div>
+          <small class="text-muted">Tap a seat to switch Human / Computer / Off. Changes apply on Start Game.</small>
+        </div>
+        <div class="d-flex flex-wrap justify-content-center align-items-center gap-2 mb-3" id="ludo-opp-row">
           <label for="ludo-opponents" class="mb-0">Opponents:</label>
           <select id="ludo-opponents" class="form-select form-select-sm" style="width:auto">
             <option value="1">1 computer</option>
@@ -2436,9 +2458,10 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
             });
           });
         }
-        function chooseMove(state, player, roll) {
+        function chooseMove(state, player, roll, diff) {
           var moves = legalMoves(state, player, roll);
           if (!moves.length) return null;
+          if (diff === "easy" && Math.random() < 0.5) return moves[Math.floor(Math.random() * moves.length)];
           var best = null, bestScore = -Infinity;
           moves.forEach(function (m) {
             var s = 0;
@@ -2450,6 +2473,16 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
             if (m.to < HOME_COL && isSafe(absIndex(player, m.to))) s += 20;
             if (threatened(state, player, m.to)) s -= 35;
             s += m.to * 0.5;
+            if (diff === "hard") {
+              if (m.from >= 0 && m.from < HOME_COL && isSafe(absIndex(player, m.from)) && m.to < HOME_COL && !isSafe(absIndex(player, m.to))) s -= 15;
+              if (m.to < HOME_COL && !threatened(state, player, m.to)) s += 10;
+              if (m.from >= 0 && m.from < HOME_COL && m.to < HOME_COL) {
+                var a = absIndex(player, m.to);
+                state.players.forEach(function (p) { if (p === player) return; state.tokens[p].forEach(function (op) {
+                  if (op < 0 || op >= HOME_COL) return; var d = (absIndex(p, op) - a + TRACK_LEN) % TRACK_LEN;
+                  if (d >= 1 && d <= 6 && !isSafe(absIndex(p, op))) s += 6; }); });
+              }
+            } else if (diff === "easy") s += Math.random() * 40;
             if (s > bestScore) { bestScore = s; best = m; }
           });
           return best;
@@ -2472,9 +2505,61 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         var scoresEl = document.getElementById("ludo-scores");
         var oppSel = document.getElementById("ludo-opponents");
         var NAMES = ["Red (you)", "Green", "Yellow", "Blue"];
+        var BASE_NAMES = ["Red", "Green", "Yellow", "Blue"];
+        var MODE_KEY = "bt_mode_ludo-classic";
+        var cfg = { mode: "cpu", diff: "normal", seats: ["human", "cpu", "cpu", "cpu"] };
+        try { var sv = JSON.parse(localStorage.getItem(MODE_KEY) || "null"); if (sv && sv.seats && sv.seats.length === 4) cfg = sv; } catch (e) {}
+        var humans = [true, false, false, false], diff = cfg.diff;
+        function isHuman(p) { return !!humans[p]; }
+        function multiHuman() { return humans.filter(Boolean).length > 1; }
+        var seatsEl = document.getElementById("ludo-seats");
+        var oppRow = document.getElementById("ludo-opp-row");
+        function saveCfg() { try { localStorage.setItem(MODE_KEY, JSON.stringify(cfg)); } catch (e) {} }
+        function renderSetup() {
+          cfg.seats[0] = "human";
+          [].forEach.call(document.querySelectorAll("#ludo-mode button"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-mode") === cfg.mode)); });
+          [].forEach.call(document.querySelectorAll("#ludo-diff button"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-diff") === cfg.diff)); });
+          oppRow.style.display = cfg.mode === "cpu" ? "" : "none";
+          seatsEl.textContent = "";
+          cfg.seats.forEach(function (k, p) {
+            var b = document.createElement("button");
+            b.type = "button"; b.className = "ludo-seat"; b.setAttribute("data-kind", k); b.style.setProperty("--seat", COLORS[p]);
+            var lbl = k === "human" ? "Human" : k === "cpu" ? "Computer" : "Off";
+            b.textContent = BASE_NAMES[p] + ": " + lbl;
+            b.setAttribute("aria-label", BASE_NAMES[p] + " seat: " + lbl + (p === 0 ? " (always human)" : ". Tap to change"));
+            if (p === 0 || cfg.mode === "cpu") b.disabled = true;
+            b.addEventListener("click", function () {
+              var order = ["human", "cpu", "off"], nk = order[(order.indexOf(cfg.seats[p]) + 1) % 3];
+              cfg.seats[p] = nk;
+              if (cfg.seats.filter(function (x) { return x !== "off"; }).length < 2) cfg.seats[p] = "human";
+              saveCfg(); renderSetup();
+            });
+            seatsEl.appendChild(b);
+          });
+        }
+        function seatsFromOpp() {
+          var n = parseInt(oppSel.value, 10);
+          var on = n === 1 ? [0, 2] : n === 2 ? [0, 1, 2] : [0, 1, 2, 3];
+          cfg.seats = [0, 1, 2, 3].map(function (p) { return p === 0 ? "human" : on.indexOf(p) !== -1 ? "cpu" : "off"; });
+        }
+        document.getElementById("ludo-mode").addEventListener("click", function (e) {
+          var b = e.target.closest("button"); if (!b) return;
+          cfg.mode = b.getAttribute("data-mode");
+          if (cfg.mode === "cpu") seatsFromOpp(); else cfg.seats = ["human", "human", "off", "off"];
+          if (cfg.mode === "pvp") cfg.seats = ["human", "off", "human", "off"];
+          saveCfg(); renderSetup();
+        });
+        document.getElementById("ludo-diff").addEventListener("click", function (e) {
+          var b = e.target.closest("button"); if (!b) return;
+          cfg.diff = b.getAttribute("data-diff"); diff = cfg.diff; saveCfg(); renderSetup();
+        });
         var COLORS = ["#d93636", "#2e9e4a", "#e8b923", "#2f6fd6"];
         var LIGHT = ["#f6c9c9", "#c8ebd1", "#f8ecbf", "#c9dbf6"];
         var N = 15, CELL = 40;
+        oppSel.addEventListener("change", function () { if (cfg.mode === "cpu") { seatsFromOpp(); saveCfg(); renderSetup(); } });
+        if (cfg.mode === "cpu") { var cpuN = cfg.seats.filter(function (x) { return x === "cpu"; }).length; if (cpuN >= 1 && cpuN <= 3) oppSel.value = String(cpuN); seatsFromOpp(); }
+        renderSetup();
+        function who(p) { return multiHuman() ? BASE_NAMES[p] : NAMES[p]; }
 
         // Build main track (52 cells) starting at Red's start square.
         var TRACK = [];
@@ -2555,7 +2640,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
               var n = seen[key] = (seen[key] || 0) + 1;
               var dx = state.tokens[pl][i] >= 0 && state.tokens[pl][i] < R.FINISH ? (n - 1) * 5 : 0;
               var x = pt[0] + dx, y = pt[1] - dx;
-              var hl = pl === 0 && turn === 0 && movable[i];
+              var hl = pl === turn && isHuman(turn) && movable[i];
               ctx.beginPath(); ctx.arc(x, y, CELL * 0.34, 0, Math.PI * 2);
               ctx.fillStyle = COLORS[pl]; ctx.fill();
               ctx.lineWidth = hl ? 4 : 2; ctx.strokeStyle = hl ? "#111" : "#fff"; ctx.stroke();
@@ -2575,14 +2660,15 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         function updateUI() {
           dieEl.innerHTML = dieSvg(roll);
           dieEl.setAttribute("aria-label", roll ? "Die shows " + roll : "Die: not rolled");
-          rollBtn.disabled = !(state && turn === 0 && phase === "roll");
+          rollBtn.disabled = !(state && isHuman(turn) && phase === "roll");
           tokensEl.textContent = "";
-          if (state && turn === 0 && phase === "choose") {
+          if (state && isHuman(turn) && phase === "choose") {
             pending.forEach(function (m) {
               var b = document.createElement("button");
               b.className = "btn btn-outline-danger btn-sm";
               b.textContent = "Move token " + (m.token + 1);
-              b.setAttribute("aria-label", "Move red token " + (m.token + 1) + (m.from === -1 ? " out of base" : " forward " + roll));
+              b.style.borderColor = COLORS[turn]; b.style.color = COLORS[turn];
+              b.setAttribute("aria-label", "Move " + BASE_NAMES[turn].toLowerCase() + " token " + (m.token + 1) + (m.from === -1 ? " out of base" : " forward " + roll));
               b.addEventListener("click", function () { humanPick(m.token); });
               tokensEl.appendChild(b);
             });
@@ -2593,12 +2679,19 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
             var dot = document.createElement("span"); dot.className = "ludo-dot"; dot.style.background = COLORS[pl];
             var home = state.tokens[pl].filter(function (x) { return x === R.FINISH; }).length;
             sp.appendChild(dot);
-            sp.appendChild(document.createTextNode(NAMES[pl] + ": " + home + "/4 home" + (pl === turn && winner < 0 ? " \u25C0" : "")));
+            sp.appendChild(document.createTextNode(who(pl) + (isHuman(pl) ? "" : " (CPU)") + ": " + home + "/4 home" + (pl === turn && winner < 0 ? " \u25C0" : "")));
             scoresEl.appendChild(sp);
           });
           draw();
         }
-        function setStatus(t) { statusEl.textContent = t; }
+        function setStatus(t) {
+          if (state && multiHuman() && winner < 0 && isHuman(turn)) {
+            statusEl.textContent = "";
+            var pill = document.createElement("span"); pill.className = "ludo-turn"; pill.style.background = COLORS[turn];
+            pill.textContent = BASE_NAMES[turn] + "'s turn"; statusEl.appendChild(pill);
+            statusEl.appendChild(document.createTextNode(" " + t));
+          } else statusEl.textContent = t;
+        }
         function nextTurn(extra) {
           if (!extra) {
             sixes = 0;
@@ -2606,8 +2699,8 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
             turn = state.players[(idx + 1) % state.players.length];
           }
           phase = "roll"; pending = [];
-          if (turn === 0) { setStatus((extra ? "Extra roll! " : "") + "Your turn: roll the die."); updateUI(); }
-          else { setStatus(NAMES[turn] + (extra ? " rolls again..." : " is thinking...")); updateUI(); timer = setTimeout(doRoll, 700); }
+          if (isHuman(turn)) { setStatus((extra ? "Extra roll! " : "") + (multiHuman() ? "Roll the die." : "Your turn: roll the die.")); updateUI(); }
+          else { setStatus(who(turn) + (extra ? " rolls again..." : " (Computer) is thinking\u2026")); updateUI(); timer = setTimeout(doRoll, 700); }
         }
         function doRoll() {
           if (phase !== "roll" || winner >= 0) return;
@@ -2615,67 +2708,69 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           roll = 1 + Math.floor(Math.random() * 6);
           if (roll === 6) sixes++; else sixes = 0;
           if (sixes === 3) {
-            setStatus(NAMES[turn] + " rolled three 6s in a row: turn lost.");
+            setStatus(who(turn) + " rolled three 6s in a row: turn lost.");
             phase = "wait"; updateUI(); timer = setTimeout(function () { nextTurn(false); }, 900); return;
           }
           pending = R.legalMoves(state, turn, roll);
           if (!pending.length) {
-            setStatus(NAMES[turn] + " rolled " + roll + ": no legal move.");
+            setStatus(who(turn) + " rolled " + roll + ": no legal move.");
             phase = "wait"; updateUI(); timer = setTimeout(function () { nextTurn(false); }, 900); return;
           }
-          if (turn === 0) {
-            if (pending.length === 1) { phase = "wait"; updateUI(); setStatus("You rolled " + roll + "."); timer = setTimeout(function () { execute(pending[0]); }, 450); return; }
-            phase = "choose"; setStatus("You rolled " + roll + ". Choose a token to move."); updateUI();
+          if (isHuman(turn)) {
+            var yo = multiHuman() ? BASE_NAMES[turn] + " rolled " : "You rolled ";
+            if (pending.length === 1) { phase = "wait"; updateUI(); setStatus(yo + roll + "."); timer = setTimeout(function () { execute(pending[0]); }, 450); return; }
+            phase = "choose"; setStatus(yo + roll + ". Choose a token to move."); updateUI();
           } else {
-            phase = "wait"; setStatus(NAMES[turn] + " rolled " + roll + "."); updateUI();
-            var m = R.chooseMove(state, turn, roll);
+            phase = "wait"; setStatus(who(turn) + " rolled " + roll + "."); updateUI();
+            var m = R.chooseMove(state, turn, roll, diff);
             timer = setTimeout(function () { execute(m); }, 650);
           }
         }
         function execute(m) {
           if (window.BTGames && typeof BTGames.isPaused === "function" && BTGames.isPaused()) { timer = setTimeout(function () { execute(m); }, 300); return; }
           var res = R.applyMove(state, turn, m);
-          try { window.dispatchEvent(new CustomEvent("ludo:move", { detail: { player: turn, res: res, won: R.hasWon(state, turn), roll: roll, homeCount: state.tokens[0].filter(function (x) { return x === R.FINISH; }).length } })); } catch (e) {}
-          var msg = NAMES[turn] + " moved token " + (m.token + 1) + ".";
-          if (res.captured.length) msg += " Captured " + res.captured.map(function (c) { return NAMES[c.player]; }).join(", ") + "!";
+          try { window.dispatchEvent(new CustomEvent("ludo:move", { detail: { player: turn, human: isHuman(turn), multi: multiHuman(), res: res, won: R.hasWon(state, turn), roll: roll, homeCount: state.tokens[turn].filter(function (x) { return x === R.FINISH; }).length } })); } catch (e) {}
+          var msg = who(turn) + " moved token " + (m.token + 1) + ".";
+          if (res.captured.length) msg += " Captured " + res.captured.map(function (c) { return who(c.player); }).join(", ") + "!";
           if (res.finished) msg += " A token reached home!";
           if (R.hasWon(state, turn)) {
             winner = turn; phase = "over"; updateUI();
-            setStatus(turn === 0 ? "You win! All four tokens are home. Press Start Game to play again." : NAMES[turn] + " wins. Press Start Game to try again.");
+            setStatus(multiHuman() ? BASE_NAMES[turn] + (isHuman(turn) ? "" : " (Computer)") + " wins! Press Start Game to play again." : isHuman(turn) ? "You win! All four tokens are home. Press Start Game to play again." : NAMES[turn] + " wins. Press Start Game to try again.");
             return;
           }
           setStatus(msg); phase = "wait"; updateUI();
           var extra = R.extraTurn(roll, res);
-          timer = setTimeout(function () { nextTurn(extra); }, turn === 0 ? 500 : 700);
+          timer = setTimeout(function () { nextTurn(extra); }, isHuman(turn) ? 500 : 700);
         }
         function humanPick(tok) {
-          if (turn !== 0 || phase !== "choose") return;
+          if (!isHuman(turn) || phase !== "choose") return;
           var m = pending.filter(function (x) { return x.token === tok; })[0];
           if (m) { phase = "wait"; execute(m); }
         }
         function start() {
           clearTimeout(timer);
-          var n = parseInt(oppSel.value, 10);
-          var players = n === 1 ? [0, 2] : n === 2 ? [0, 1, 2] : [0, 1, 2, 3];
+          if (cfg.mode === "cpu") seatsFromOpp();
+          var players = [0, 1, 2, 3].filter(function (p) { return cfg.seats[p] !== "off"; });
+          humans = cfg.seats.map(function (k) { return k === "human"; }); diff = cfg.diff;
           state = R.newState(players); turn = 0; roll = 0; sixes = 0; winner = -1; phase = "roll"; pending = [];
-          setStatus("Your turn: roll the die."); updateUI(); rollBtn.focus();
+          setStatus(multiHuman() ? "Roll the die." : "Your turn: roll the die."); updateUI(); rollBtn.focus();
         }
         function reset() {
           clearTimeout(timer); state = null; roll = 0; phase = "idle"; winner = -1; pending = [];
           setStatus("Press Start Game to begin."); updateUI();
         }
-        rollBtn.addEventListener("click", function () { if (turn === 0) doRoll(); });
+        rollBtn.addEventListener("click", function () { if (state && isHuman(turn)) doRoll(); });
         document.getElementById("game-start").addEventListener("click", start);
         document.getElementById("game-reset").addEventListener("click", reset);
         canvas.addEventListener("click", function (e) {
-          if (!state || turn !== 0) return;
+          if (!state || !isHuman(turn)) return;
           if (phase === "roll") { doRoll(); return; }
           if (phase !== "choose") return;
           var r = canvas.getBoundingClientRect();
           var x = (e.clientX - r.left) * 600 / r.width, y = (e.clientY - r.top) * 600 / r.height;
           var best = null, bd = CELL * 0.6;
           pending.forEach(function (m) {
-            var c = tokenCenter(0, m.token), d = Math.hypot(c[0] - x, c[1] - y);
+            var c = tokenCenter(turn, m.token), d = Math.hypot(c[0] - x, c[1] - y);
             if (d < bd) { bd = d; best = m.token; }
           });
           if (best !== null) humanPick(best);
@@ -2683,7 +2778,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         document.addEventListener("keydown", function (e) {
           var t = e.target && e.target.tagName;
           if (t === "INPUT" || t === "SELECT" || t === "TEXTAREA") return;
-          if (!state || turn !== 0) return;
+          if (!state || !isHuman(turn)) return;
           if ((e.key === " " || e.key === "Enter") && phase === "roll" && t !== "BUTTON") { e.preventDefault(); doRoll(); }
           else if (/^[1-4]$/.test(e.key) && phase === "choose") humanPick(parseInt(e.key, 10) - 1);
         });
@@ -2700,7 +2795,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         startBtn.addEventListener("click", function () { caps = 0; ended = false; });
         window.addEventListener("bt:restart", function () { caps = 0; ended = false; setTimeout(function () { startBtn.click(); }, 0); }); /* runs after the kit clicks #game-reset */
         window.addEventListener("ludo:move", function (e) {
-          var d = e.detail, human = d.player === 0, n = d.res.captured.length;
+          var d = e.detail, human = typeof d.human === "boolean" ? d.human : d.player === 0, n = d.res.captured.length;
           if (n) {
             if (human) caps += n;
             if (G("shake")) BTGames.shake(human ? 0.5 : 0.35);
@@ -2717,7 +2812,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           if (human && G("pop")) BTGames.pop(document.getElementById("ludo-die"));
           if (d.won && !ended) {
             ended = true;
-            var won = human;
+            var won = human; /* pass & play: any human winner counts as a win for the device */
             var score = caps * 10 + d.homeCount * 25 + (won ? 100 : 0);
             var stars = won ? (caps >= 3 ? 3 : caps >= 1 ? 2 : 1) : 0;
             if (won && G("burst")) BTGames.burst(window.innerWidth / 2, window.innerHeight / 3, { count: 60 });

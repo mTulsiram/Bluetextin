@@ -2345,15 +2345,18 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
       .pt-confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
       .pt-confetti i { position: absolute; top: 45%; left: 50%; width: 9px; height: 14px; border-radius: 2px; animation: pt-conf 1s ease-out forwards; }
       @keyframes pt-conf { to { transform: translate(var(--dx), var(--dy)) rotate(var(--rot)); opacity: 0; } }
+      .pt-songrow { display: flex; align-items: center; justify-content: center; gap: .5rem; margin-bottom: .5rem; font-weight: 700; }
+      .pt-songrow select { min-height: 44px; max-width: 260px; }
       @media (prefers-reduced-motion: reduce) { .pt-pop, .pt-confetti i { animation: none; opacity: 0; } }
     </style>
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
         <h1 class="mb-2 gx-h1">Piano Tap</h1>
-        <p class="text-muted mb-4 gx-intro">Dark tiles fall down four lanes. Tap each one before it slides off the bottom, but never tap a blank lane. The tiles get faster with every note, and each tap plays a short tone.</p>
+        <p class="text-muted mb-4 gx-intro">Dark tiles fall down four lanes. Tap each one before it slides off the bottom, but never tap a blank lane. Every correct tap plays the next note of a real melody, so a clean run plays the whole tune in rhythm. Pick a song, hold the long tiles, and survive each faster lap.</p>
 
         <div class="card p-3 border rounded-4 mb-3 pt-wrap" data-no-sfx>
           <canvas id="game-canvas" width="600" height="400" hidden aria-hidden="true"></canvas>
+          <div class="pt-songrow"><label for="pt-song">Song</label><select id="pt-song" class="form-select form-select-sm" aria-label="Choose a song"></select></div>
           <div class="pt-level"><span class="pt-pill">Level <b id="pt-level">1</b></span><span class="pt-goal" id="pt-goal">Goal 18</span></div>
           <div class="pt-stats" aria-label="Scoreboard">
             <span>Score <b id="pt-score">0</b></span>
@@ -2381,7 +2384,9 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
             <li>One dark tile sits in each row. Tap the lowest dark tile first, then the next one up, in order.</li>
             <li>Touch or click a lane, or press D, F, J, K for lanes one to four. The tiles start moving when you hit the first one.</li>
             <li>The run ends if a dark tile slides off the bottom or you tap the wrong lane.</li>
-            <li>Every correct tap scores one point and plays a note. Speed rises as your score grows; your best score is saved in this browser.</li>
+            <li>Every correct tap scores one point and plays the next note of the chosen song; tile heights follow the note lengths and the scroll follows the song tempo, so the falling rhythm is the music.</li>
+            <li>Tall tiles with a white stripe are long notes: keep holding them until they fill for a +2 bonus. A wrong tap plays a sour thud.</li>
+            <li>When the song ends it loops, and each lap is faster. Nine public-domain melodies are in the song picker; your best score is saved in this browser.</li>
             <li>Sound follows the speaker button in the game bar. Start or Restart begins a fresh run at any time.</li>
           </ul>
         </section>
@@ -2393,22 +2398,46 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
       (function () {
         "use strict";
         // CORE_START
-        var W = 360, CH = 540, H = 135, LANES = 4;
-        function createGame(rand) {
+        var W = 360, CH = 540, H = 120, LANES = 4, BASE = CH * 0.8, HOLD_MIN = 2;
+        // Public-domain melodies: [midi note, beats]. bpb = beats per bar.
+        var SONGS = [
+          { id: "ode", name: "Ode to Joy (Beethoven)", bpm: 120, bpb: 4, n: [[64,1],[64,1],[65,1],[67,1],[67,1],[65,1],[64,1],[62,1],[60,1],[60,1],[62,1],[64,1],[64,1.5],[62,0.5],[62,2],[64,1],[64,1],[65,1],[67,1],[67,1],[65,1],[64,1],[62,1],[60,1],[60,1],[62,1],[64,1],[62,1.5],[60,0.5],[60,2]] },
+          { id: "twinkle", name: "Twinkle, Twinkle, Little Star", bpm: 112, bpb: 4, n: [[60,1],[60,1],[67,1],[67,1],[69,1],[69,1],[67,2],[65,1],[65,1],[64,1],[64,1],[62,1],[62,1],[60,2],[67,1],[67,1],[65,1],[65,1],[64,1],[64,1],[62,2],[67,1],[67,1],[65,1],[65,1],[64,1],[64,1],[62,2],[60,1],[60,1],[67,1],[67,1],[69,1],[69,1],[67,2],[65,1],[65,1],[64,1],[64,1],[62,1],[62,1],[60,2]] },
+          { id: "elise", name: "F\u00fcr Elise opening (Beethoven)", bpm: 190, bpb: 3, n: [[76,1],[75,1],[76,1],[75,1],[76,1],[71,1],[74,1],[72,1],[69,2],[60,1],[64,1],[69,1],[71,2],[64,1],[68,1],[71,1],[72,2],[64,1],[76,1],[75,1],[76,1],[75,1],[76,1],[71,1],[74,1],[72,1],[69,2],[60,1],[64,1],[69,1],[71,2],[64,1],[72,1],[71,1],[69,3]] },
+          { id: "canon", name: "Canon in D (Pachelbel)", bpm: 96, bpb: 4, n: [[78,2],[76,2],[74,2],[73,2],[71,2],[69,2],[71,2],[73,2],[74,1],[73,1],[71,1],[73,1],[78,1],[81,1],[83,1],[81,1],[79,1],[78,1],[76,1],[79,1],[78,1],[76,1],[74,1],[73,1],[71,1],[69,1],[67,1],[66,1],[67,1],[69,1],[71,1],[73,1],[74,2]] },
+          { id: "green", name: "Greensleeves (English folk)", bpm: 150, bpb: 3, n: [[69,1],[72,2],[74,1],[76,1.5],[77,0.5],[76,1],[74,2],[71,1],[67,1.5],[69,0.5],[71,1],[72,2],[69,1],[69,1.5],[68,0.5],[69,1],[71,2],[68,1],[64,2],[69,1],[72,2],[74,1],[76,1.5],[77,0.5],[76,1],[74,2],[71,1],[67,1.5],[69,0.5],[71,1],[72,1.5],[71,0.5],[69,1],[68,1.5],[66,0.5],[68,1],[69,3]] },
+          { id: "jingle", name: "Jingle Bells (Pierpont)", bpm: 150, bpb: 4, n: [[64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,0.5],[64,4],[65,1],[65,1],[65,1.5],[65,0.5],[65,1],[64,1],[64,1],[64,0.5],[64,0.5],[64,1],[62,1],[62,1],[64,1],[62,2],[67,2],[64,1],[64,1],[64,2],[64,1],[64,1],[64,2],[64,1],[67,1],[60,1.5],[62,0.5],[64,4],[65,1],[65,1],[65,1.5],[65,0.5],[65,1],[64,1],[64,1],[64,0.5],[64,0.5],[67,1],[67,1],[65,1],[62,1],[60,4]] },
+          { id: "swan", name: "Swan Lake theme (Tchaikovsky)", bpm: 84, bpb: 4, n: [[66,3],[59,0.5],[61,0.5],[62,0.5],[64,0.5],[66,1.5],[62,0.5],[66,1.5],[62,0.5],[66,1.5],[59,0.5],[62,0.5],[59,0.5],[55,0.5],[62,0.5],[59,3],[64,0.5],[62,0.5],[61,3],[66,3],[59,0.5],[61,0.5],[62,0.5],[64,0.5],[66,1.5],[62,0.5],[66,1.5],[62,0.5],[66,1.5],[59,0.5],[62,0.5],[59,0.5],[55,0.5],[62,0.5],[59,4]] },
+          { id: "turkish", name: "Turkish March opening (Mozart)", bpm: 112, bpb: 2, n: [[71,0.5],[69,0.5],[68,0.5],[69,0.5],[72,2],[74,0.5],[72,0.5],[71,0.5],[72,0.5],[76,2],[77,0.5],[76,0.5],[75,0.5],[76,0.5],[83,0.5],[81,0.5],[80,0.5],[81,0.5],[83,0.5],[81,0.5],[80,0.5],[81,0.5],[84,2],[81,1],[84,1],[83,1],[81,1],[79,1],[81,1],[83,1],[81,1],[79,1],[81,1],[83,1],[81,1],[79,1],[78,1],[76,2]] },
+          { id: "frere", name: "Fr\u00e8re Jacques (French folk)", bpm: 120, bpb: 4, n: [[60,1],[62,1],[64,1],[60,1],[60,1],[62,1],[64,1],[60,1],[64,1],[65,1],[67,2],[64,1],[65,1],[67,2],[67,0.5],[69,0.5],[67,0.5],[65,0.5],[64,1],[60,1],[67,0.5],[69,0.5],[67,0.5],[65,0.5],[64,1],[60,1],[60,1],[55,1],[60,2],[60,1],[55,1],[60,2]] }
+        ];
+        function createGame(song, rand) {
           rand = rand || Math.random;
-          var g = { rand: rand, off: H * 3, rows: [], next: 0, score: 0, state: "ready", reason: "", failLane: -1, failRow: -1 };
+          var g = { song: song, rand: rand, pos: 0, beat: 0, lap: 0, idx: 0, rows: [], next: 0, score: 0, state: "ready", reason: "", failLane: -1, failRow: -1, prevLane: -1 };
           fill(g);
           return g;
         }
-        function rowTop(g, i) { return g.off - (i + 1) * H; }
+        function rowBottom(g, i) { return BASE + (g.pos - g.rows[i].start) * H; }
+        function rowTop(g, i) { return rowBottom(g, i) - g.rows[i].dur * H; }
         function fill(g) {
-          while (rowTop(g, g.rows.length) > -H || g.rows.length < g.next + 6) g.rows.push({ lane: Math.floor(g.rand() * LANES) % LANES, hit: false });
+          while (g.rows.length < g.next + 8 || rowTop(g, g.rows.length - 1) > -H) {
+            var nt = g.song.n[g.idx], lane;
+            do { lane = Math.floor(g.rand() * LANES) % LANES; } while (lane === g.prevLane);
+            g.prevLane = lane;
+            var inBar = g.beat - g.lap * songLen(g.song);
+            g.rows.push({ lane: lane, midi: nt[0], dur: nt[1], start: g.beat, lap: g.lap, down: Math.abs(inBar % g.song.bpb) < 1e-6, hold: nt[1] >= HOLD_MIN, hit: false, held: 0, done: false });
+            g.beat += nt[1]; g.idx++;
+            if (g.idx >= g.song.n.length) { g.idx = 0; g.lap++; }
+          }
         }
-        function speed(g) { return Math.min(760, 230 + g.score * 7); }
+        function songLen(s) { var t = 0; for (var i = 0; i < s.n.length; i++) t += s.n[i][1]; return t; }
+        function lapMul(g) { var r = g.rows[Math.min(g.next, g.rows.length - 1)]; return Math.min(2.2, 1 + 0.15 * (r ? r.lap : 0)); }
+        function beatsPerSec(g) { return g.song.bpm / 60 * lapMul(g); }
+        function speed(g) { return H * beatsPerSec(g); }
         function step(g, dt) {
           if (g.state !== "playing") return;
           if (dt > 0.05) dt = 0.05;
-          g.off += speed(g) * dt;
+          g.pos += beatsPerSec(g) * dt;
           fill(g);
           if (rowTop(g, g.next) >= CH) {
             g.state = "over"; g.reason = "miss"; g.failRow = g.next; g.failLane = g.rows[g.next].lane;
@@ -2420,7 +2449,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           var row = g.rows[g.next];
           if (row.lane === lane) {
             row.hit = true; g.next++; g.score++;
-            if (g.state === "ready") g.state = "playing";
+            if (g.state === "ready") { g.state = "playing"; g.pos = row.start; }
             fill(g);
             return "hit";
           }
@@ -2429,17 +2458,28 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         }
         // CORE_END
 
-        var KEY_HI = "bt_arcade_hi_piano-tap";
+        var KEY_HI = "bt_arcade_hi_piano-tap", KEY_SONG = "bt_piano-tap_song";
         var $ = function (id) { return document.getElementById(id); };
         var cv = $("pt-canvas"), ctx = cv.getContext("2d");
-        var elScore = $("pt-score"), elSpeed = $("pt-speed"), elBest = $("pt-best"), elStatus = $("pt-status");
+        var elScore = $("pt-score"), elSpeed = $("pt-speed"), elBest = $("pt-best"), elStatus = $("pt-status"), elSong = $("pt-song");
         var KEY_LV = "bt_level_piano-tap", KEY_BO = "bt_boost_piano-tap";
         var level = 1, boost = { hint: 3, slow: 3 }, hintUntil = 0, slowLeft = 0;
         try { level = Math.max(1, Math.min(99, parseInt(localStorage.getItem(KEY_LV), 10) || 1)); } catch (e) {}
         try { var bo = JSON.parse(localStorage.getItem(KEY_BO) || "null"); if (bo && typeof bo.hint === "number" && typeof bo.slow === "number") boost = { hint: Math.max(0, bo.hint | 0), slow: Math.max(0, bo.slow | 0) }; } catch (e) {}
+        var songIx = 0;
+        try { var sid = localStorage.getItem(KEY_SONG); for (var si = 0; si < SONGS.length; si++) if (SONGS[si].id === sid) songIx = si; } catch (e) {}
+        if (elSong) {
+          for (var so = 0; so < SONGS.length; so++) { var op = document.createElement("option"); op.value = String(so); op.textContent = SONGS[so].name; elSong.appendChild(op); }
+          elSong.value = String(songIx);
+          elSong.addEventListener("change", function () {
+            songIx = Math.max(0, Math.min(SONGS.length - 1, parseInt(elSong.value, 10) || 0));
+            try { localStorage.setItem(KEY_SONG, SONGS[songIx].id); } catch (e) {}
+            newRun();
+          });
+        }
         function goal() { return 10 + 8 * level; }
-        function lvMul() { return Math.min(2, 1 + 0.08 * (level - 1)); }
-        var g = createGame(), best = 0, last = 0, flash = [0, 0, 0, 0], newBest = false;
+        function lvMul() { return Math.min(1.6, 1 + 0.04 * (level - 1)); }
+        var g = createGame(SONGS[songIx]), best = 0, last = 0, flash = [0, 0, 0, 0], newBest = false, hold = null;
         try { best = parseInt(localStorage.getItem(KEY_HI), 10) || 0; } catch (e) {}
         elBest.textContent = best;
 
@@ -2448,32 +2488,77 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         var usedBoosts = 0, runStartLevel = 1, leveled = false, combo = 0;
         function kit(fn) { var a = [].slice.call(arguments, 1); try { if (window.BTGames && typeof BTGames[fn] === "function") return BTGames[fn].apply(BTGames, a); } catch (e) {} }
         function paused() { return !!(kit("isPaused") || kit("frozen")); }
-        try { if (window.BTGames && typeof BTGames.music === "function") BTGames.music("tense"); } catch (e) {}
+        // The tiles are the music, so background music stays off here.
+        function musicOff() { try { if (window.BTGames && typeof BTGames.music === "function") BTGames.music(false); } catch (e) {} }
+        musicOff();
 
-        // ---- WebAudio tones (muted when bt_arcade_sound === "0") ----
-        var actx = null;
-        var NOTES = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 440.0, 392.0, 329.63, 293.66];
+        // ---- WebAudio piano (muted when bt_arcade_sound === "0") ----
+        var actx = null, mix = null;
         function soundOn() { try { return localStorage.getItem("bt_arcade_sound") !== "0"; } catch (e) { return true; } }
         function audio() {
-          if (!actx) { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; try { actx = new AC(); } catch (e) { return null; } }
+          if (!actx) {
+            var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null;
+            try { actx = new AC(); mix = actx.createDynamicsCompressor(); mix.connect(actx.destination); } catch (e) { actx = null; return null; }
+          }
           if (actx.state === "suspended") { try { actx.resume(); } catch (e) {} }
           return actx;
         }
-        function tone(freq, dur, type, vol) {
+        function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
+        // Piano-like voice: detuned triangle pair + soft octave sine, fast attack, decay to a sustain.
+        // Returns a stop(fn) handle so hold tiles can release early.
+        function piano(midi, dur, vol) {
+          if (!soundOn()) return null;
+          var a = audio(); if (!a) return null;
+          try {
+            var t = a.currentTime, f = hz(midi), v = vol || 0.16, gn = a.createGain(), oscs = [];
+            var parts = [["triangle", -4, 1], ["triangle", 4, 0.8], ["sine", 1200, 0.25]];
+            for (var i = 0; i < parts.length; i++) {
+              var o = a.createOscillator(), og = a.createGain();
+              o.type = parts[i][0]; o.frequency.value = f; o.detune.value = parts[i][1]; og.gain.value = parts[i][2];
+              o.connect(og); og.connect(gn); oscs.push(o);
+            }
+            var end = t + Math.max(0.18, dur);
+            gn.gain.setValueAtTime(0.0001, t);
+            gn.gain.exponentialRampToValueAtTime(v, t + 0.008);
+            gn.gain.exponentialRampToValueAtTime(v * 0.35, t + 0.18);
+            gn.gain.exponentialRampToValueAtTime(v * 0.2, Math.max(t + 0.2, end - 0.05));
+            gn.gain.exponentialRampToValueAtTime(0.0001, end + 0.25);
+            gn.connect(mix || a.destination);
+            for (var k = 0; k < oscs.length; k++) { oscs[k].start(t); oscs[k].stop(end + 0.3); }
+            return function stop() {
+              try {
+                var n = a.currentTime;
+                gn.gain.cancelScheduledValues(n); gn.gain.setValueAtTime(Math.max(0.0002, gn.gain.value), n);
+                gn.gain.exponentialRampToValueAtTime(0.0001, n + 0.12);
+                for (var j = 0; j < oscs.length; j++) oscs[j].stop(n + 0.15);
+              } catch (e) {}
+            };
+          } catch (e) { return null; }
+        }
+        function playRow(row) {
+          var secs = row.dur / beatsPerSec(g) / lvMul();
+          var len = row.hold ? secs : Math.min(1.2, secs * 0.95);
+          var stop = piano(row.midi, len, 0.17);
+          if (row.down) { piano(row.midi - 12, Math.min(1.4, secs * 1.5), 0.08); piano(row.midi - 17, Math.min(1.4, secs * 1.5), 0.06); }
+          return stop;
+        }
+        function dissonant() {
           if (!soundOn()) return;
           var a = audio(); if (!a) return;
           try {
-            var o = a.createOscillator(), gn = a.createGain(), t = a.currentTime;
-            o.type = type || "triangle"; o.frequency.value = freq;
-            gn.gain.setValueAtTime(vol || 0.14, t);
-            gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-            o.connect(gn); gn.connect(a.destination); o.start(t); o.stop(t + dur + 0.02);
+            var t = a.currentTime;
+            [[55, "sawtooth"], [58.3, "sawtooth"], [41, "sine"]].forEach(function (p) {
+              var o = a.createOscillator(), gn = a.createGain();
+              o.type = p[1]; o.frequency.setValueAtTime(p[0] * 2, t); o.frequency.exponentialRampToValueAtTime(p[0], t + 0.3);
+              gn.gain.setValueAtTime(0.13, t); gn.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+              o.connect(gn); gn.connect(mix || a.destination); o.start(t); o.stop(t + 0.5);
+            });
           } catch (e) {}
         }
 
         function hud() {
           elScore.textContent = g.score;
-          elSpeed.textContent = (speed(g) / 230).toFixed(1) + "x";
+          elSpeed.textContent = (lapMul(g) * lvMul()).toFixed(2) + "x";
           elBest.textContent = best;
           $("pt-level").textContent = level;
           $("pt-goal").textContent = "Goal " + goal();
@@ -2518,24 +2603,31 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         $("pt-hint").addEventListener("click", function () { useBoost("hint"); });
         $("pt-slow").addEventListener("click", function () { useBoost("slow"); });
 
+        function releaseHold() { if (hold) { if (hold.stop) hold.stop(); hold = null; } }
         function newRun() {
-          g = createGame(); newBest = false; hintUntil = 0; slowLeft = 0; flash = [0, 0, 0, 0];
-          usedBoosts = 0; runStartLevel = level; leveled = false; combo = 0;
-          hud(); setStatus("Tap the lowest dark tile to begin. Keys: D F J K.");
+          releaseHold();
+          g = createGame(SONGS[songIx]); newBest = false; hintUntil = 0; slowLeft = 0; flash = [0, 0, 0, 0];
+          usedBoosts = 0; runStartLevel = level; leveled = false; combo = 0; lastLap = 0;
+          musicOff();
+          hud(); setStatus("Song: " + SONGS[songIx].name + ". Tap the lowest dark tile to begin. Keys: D F J K.");
           sfx("start"); audio(); draw();
         }
+        var lastLap = 0;
 
-        function onLane(lane) {
+        function onLane(lane, pid) {
           if (paused()) return;
+          var row = g.rows[g.next];
           var res = tap(g, lane);
           if (res === "hit") {
             flash[lane] = 1; combo++;
+            var stop = playRow(row);
+            if (row.hold) { releaseHold(); hold = { row: row, lane: lane, pid: pid, stop: stop }; }
             var rc = cv.getBoundingClientRect();
             var px = rc.left + (lane + 0.5) / LANES * rc.width, py = rc.top + rc.height * 0.72;
             kit("burst", px, py, { color: ["#22e6ff", "#8b5cff", "#ffd23f"], count: 10, speed: 1 });
-            if (g.score % 5 === 0) { kit("floatText", { x: px, y: py - 30 }, "+" + g.score, "#ffd23f"); kit("pop", elScore.parentNode || elScore, 1.18); if (combo >= 5) sfx("combo"); }
-            tone(NOTES[(g.score - 1) % NOTES.length], 0.22, "triangle", 0.15);
-            if (g.score >= goal() && g.state === "playing") {
+            if (g.score % 5 === 0) { kit("floatText", { x: px, y: py - 30 }, "+" + g.score, "#ffd23f"); kit("pop", elScore.parentNode || elScore, 1.18); if (combo >= 10 && combo % 10 === 0) sfx("combo"); }
+            if (row.lap > lastLap) { lastLap = row.lap; pop("Lap " + (row.lap + 1) + "!"); setStatus("Lap " + (row.lap + 1) + ": the song speeds up.", "good"); }
+            if (g.score >= goal() && g.state === "playing" && !leveled) {
               level = Math.min(99, level + 1);
               try { localStorage.setItem(KEY_LV, String(level)); } catch (e) {}
               boost.hint++; saveBoost();
@@ -2543,10 +2635,10 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
               var stars = usedBoosts === 0 ? 3 : usedBoosts === 1 ? 2 : 1;
               kit("levelComplete", level - 1, stars, g.score);
               kit("burstAt", cv, { color: ["#ff526a", "#ffd23f", "#22e6ff", "#9dff3f"], count: 40 });
-              sfx("level"); sfx("star"); confetti(); pop("Level " + level + "!");
-              setStatus("Level " + level + "! Tiles are faster. Goal " + goal() + ".", "good");
-            } else if (g.score % 5 === 0) pop("+" + g.score);
-            if (g.score === 1) setStatus("Go! Keep tapping the lowest dark tile.");
+              sfx("star"); confetti(); pop("Level " + level + "!");
+              setStatus("Level " + level + " unlocked! Keep the song going.", "good");
+            }
+            if (g.score === 1) setStatus("Go! Each tap plays the next note. Hold the long tiles.");
             hud();
           } else if (res === "wrong") {
             combo = 0;
@@ -2556,12 +2648,13 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         }
 
         function endRun() {
+          releaseHold();
           var why = g.reason === "miss" ? "A tile slid past." : "That lane was blank.";
           if (g.score > best) {
             best = g.score; newBest = true;
             try { localStorage.setItem(KEY_HI, String(best)); } catch (e) {}
           }
-          tone(110, 0.35, "sawtooth", 0.12); sfx("over"); sfx("error");
+          dissonant(); sfx("over");
           kit("shake", 0.8); kit("hitstop", 120); kit("flash", "#ff526a");
           var r = cv.getBoundingClientRect(), fl = g.failLane >= 0 ? g.failLane : 1;
           kit("burst", r.left + (fl + 0.5) / LANES * r.width, r.top + r.height * 0.7, { color: ["#ff526a", "#ffffff"], count: 30 });
@@ -2588,27 +2681,31 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           }
           ctx.strokeStyle = "#9aa6d8"; ctx.lineWidth = 2;
           for (i = 1; i < LANES; i++) { ctx.beginPath(); ctx.moveTo(i * lw, 0); ctx.lineTo(i * lw, CH); ctx.stroke(); }
-          // key labels
           ctx.fillStyle = "rgba(60,50,140,.35)"; ctx.font = "700 22px ui-monospace, Menlo, Consolas, monospace"; ctx.textAlign = "center";
           var labels = ["D", "F", "J", "K"];
           for (i = 0; i < LANES; i++) ctx.fillText(labels[i], i * lw + lw / 2, CH - 12);
-          for (k = Math.max(0, g.next - 2); k < g.rows.length; k++) {
-            var top = rowTop(g, k), row = g.rows[k];
-            if (top >= CH || top + H <= 0) continue;
-            var x = row.lane * lw + 3, y = top + 3, w = lw - 6, h = H - 6;
-            if (row.hit) { ctx.fillStyle = "rgba(34,230,255,.35)"; }
+          for (k = Math.max(0, g.next - 3); k < g.rows.length; k++) {
+            var top = rowTop(g, k), row = g.rows[k], bot = rowBottom(g, k);
+            if (top >= CH || bot <= 0) continue;
+            var x = row.lane * lw + 3, y = top + 2, w = lw - 6, h = bot - top - 4;
+            if (row.hit && !row.hold) { ctx.fillStyle = "rgba(34,230,255,.35)"; }
             else if (g.state === "over" && g.reason === "miss" && k === g.failRow) { ctx.fillStyle = "#ff526a"; }
-            else { ctx.fillStyle = "#0c0a24"; }
+            else { ctx.fillStyle = row.hold ? "#1d1450" : "#0c0a24"; }
             rr(x, y, w, h, 8); ctx.fill();
-            if (!row.hit && k === g.next && performance.now() < hintUntil) { ctx.fillStyle = "rgba(255,210,63,.9)"; rr(x - 2, y - 2, w + 4, h + 4, 10); ctx.fill(); ctx.fillStyle = "#0c0a24"; rr(x + 3, y + 3, w - 6, h - 6, 6); ctx.fill(); }
-            if (!row.hit) { ctx.strokeStyle = "#8b5cff"; ctx.lineWidth = 3; rr(x + 3, y + 3, w - 6, h - 6, 6); ctx.stroke(); }
+            if (row.hold) {
+              if (row.held > 0) { var fh = h * Math.min(1, row.held); ctx.fillStyle = row.done ? "rgba(157,255,63,.75)" : "rgba(34,230,255,.75)"; rr(x, y + h - fh, w, fh, 8); ctx.fill(); }
+              if (!row.hit) { ctx.fillStyle = "rgba(255,255,255,.55)"; ctx.fillRect(x + w / 2 - 3, y + 10, 6, Math.max(0, h - 20)); }
+            }
+            if (!row.hit && k === g.next && performance.now() < hintUntil) { ctx.strokeStyle = "rgba(255,210,63,.95)"; ctx.lineWidth = 5; rr(x - 1, y - 1, w + 2, h + 2, 10); ctx.stroke(); }
+            if (!row.hit) { ctx.strokeStyle = "#8b5cff"; ctx.lineWidth = 3; rr(x + 3, y + 3, w - 6, Math.max(4, h - 6), 6); ctx.stroke(); }
           }
           if (g.state === "over" && g.reason === "wrong") {
             ctx.fillStyle = "rgba(255,82,106,.55)"; ctx.fillRect(g.failLane * lw, 0, lw, CH);
           }
           if (g.state === "ready") {
-            ctx.fillStyle = "rgba(7,5,26,.7)"; rr(30, 14, W - 60, 40, 10); ctx.fill();
-            ctx.fillStyle = "#fff"; ctx.font = "700 16px system-ui, sans-serif"; ctx.fillText("Tap the lowest dark tile", W / 2, 40);
+            ctx.fillStyle = "rgba(7,5,26,.7)"; rr(20, 14, W - 40, 58, 10); ctx.fill();
+            ctx.fillStyle = "#fff"; ctx.font = "700 16px system-ui, sans-serif"; ctx.fillText("Tap the lowest dark tile", W / 2, 38);
+            ctx.font = "600 13px system-ui, sans-serif"; ctx.fillText(g.song.name, W / 2, 60);
           }
           if (g.state === "over") {
             ctx.fillStyle = "rgba(7,5,26,.72)"; ctx.fillRect(0, CH / 2 - 60, W, 120);
@@ -2617,10 +2714,22 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           }
         }
         function rr(x, y, w, h, r) {
+          r = Math.max(0, Math.min(r, h / 2, w / 2));
           ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
           ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
         }
 
+        function updateHold() {
+          if (!hold) return;
+          var r = hold.row, p = (g.pos - r.start) / r.dur;
+          r.held = Math.max(r.held, Math.min(1, p));
+          if (p >= 0.92 && !r.done) {
+            r.done = true; r.held = 1; g.score += 2; combo++;
+            var rc = cv.getBoundingClientRect();
+            kit("floatText", { x: rc.left + (r.lane + 0.5) / LANES * rc.width, y: rc.top + rc.height * 0.5 }, "+2 hold", "#9dff3f");
+            hud(); releaseHold();
+          }
+        }
         function frame(ts) {
           var dt = last ? (ts - last) / 1000 : 0; last = ts;
           var was = g.state, active = was === "playing";
@@ -2631,6 +2740,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
             var m = lvMul();
             if (slowLeft > 0) { m *= 0.5; slowLeft = Math.max(0, slowLeft - dt); }
             step(g, dt * m);
+            updateHold();
             if (g.state === "over") endRun();
             hud();
           }
@@ -2638,14 +2748,18 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           requestAnimationFrame(frame);
         }
 
-        // ---- Input ----
+        // ---- Input (multi-touch: hold a long tile while tapping the next) ----
         cv.addEventListener("pointerdown", function (e) {
           e.preventDefault();
           if (e.pointerType === "mouse" && e.button !== 0) return;
+          try { cv.setPointerCapture(e.pointerId); } catch (er) {}
           var r = cv.getBoundingClientRect();
           var lane = Math.floor((e.clientX - r.left) / r.width * LANES);
-          onLane(Math.max(0, Math.min(LANES - 1, lane)));
+          onLane(Math.max(0, Math.min(LANES - 1, lane)), "p" + e.pointerId);
         });
+        function pointerUp(e) { if (hold && hold.pid === "p" + e.pointerId) releaseHold(); }
+        cv.addEventListener("pointerup", pointerUp);
+        cv.addEventListener("pointercancel", pointerUp);
         cv.addEventListener("contextmenu", function (e) { e.preventDefault(); });
         var KEYS = { d: 0, f: 1, j: 2, k: 3 };
         window.addEventListener("keydown", function (e) {
@@ -2655,10 +2769,16 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           var t = e.target && e.target.tagName;
           if (t === "INPUT" || t === "TEXTAREA" || t === "SELECT") return;
           e.preventDefault();
-          onLane(l);
+          onLane(l, "k" + l);
         });
-        window.addEventListener("bt:resume", function () { last = 0; });
-        window.addEventListener("bt:pause", function () { combo = 0; });
+        window.addEventListener("keyup", function (e) {
+          var l = KEYS[(e.key || "").toLowerCase()];
+          if (l !== undefined && hold && hold.pid === "k" + l) releaseHold();
+        });
+        window.addEventListener("bt:resume", function () { last = 0; musicOff(); });
+        window.addEventListener("bt:pause", function () { combo = 0; releaseHold(); });
+        window.addEventListener("bt:restart", newRun);
+        window.addEventListener("bt:next", newRun);
         $("game-start").addEventListener("click", newRun);
         $("game-reset").addEventListener("click", newRun);
         window.addEventListener("resize", draw);

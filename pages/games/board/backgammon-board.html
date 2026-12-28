@@ -2336,18 +2336,38 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
       .bg-pop{animation:bg-pop .6s ease-out}
       @keyframes bg-pop{0%{transform:scale(1)}40%{transform:scale(1.6);color:#2a9d3f}100%{transform:scale(1)}}
       @media (prefers-reduced-motion:reduce){.bg-confetti{display:none}.bg-pop{animation:none}}
+      .bg-opts{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin-bottom:.6rem}
+      .bg-seg{display:inline-flex;border:2px solid var(--bs-primary,#2f6f9f);border-radius:999px;overflow:hidden}
+      .bg-seg button{min-height:44px;min-width:44px;padding:.35rem .9rem;border:0;background:transparent;color:inherit;font-weight:600;cursor:pointer}
+      .bg-seg button[aria-pressed="true"]{background:var(--bs-primary,#2f6f9f);color:#fff}
+      .bg-seg button:focus-visible{outline:3px solid #ffd400;outline-offset:-3px}
+      .bg-turn{display:inline-block;padding:.2rem .7rem;border-radius:999px;font-weight:700;margin-bottom:.4rem}
+      .bg-turn[data-side="0"]{background:#f5f5f5;color:#222;border:2px solid #222}
+      .bg-turn[data-side="1"]{background:#c0392b;color:#fff;border:2px solid #7a2016}
     </style>
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
         <h1 class="mb-2">Backgammon Board</h1>
-        <p class="text-muted mb-4">Play full-rules backgammon against the computer. You are White and move toward your home in the bottom-right corner. Roll, then click a checker and a highlighted point (or use the move buttons) to race all 15 checkers home and bear them off first.</p>
+        <p class="text-muted mb-4">Play full-rules backgammon against the computer (Easy, Normal or Hard) or with a friend on the same device. You are White and move toward your home in the bottom-right corner. Roll, then click a checker and a highlighted point (or use the move buttons) to race all 15 checkers home and bear them off first.</p>
 
         <div class="bg-wrap">
+          <div class="bg-opts" aria-label="Game options">
+            <div class="bg-seg" role="group" aria-label="Opponent">
+              <button type="button" id="bg-mode-ai" data-mode="ai" aria-pressed="true" aria-label="Play against the computer">vs Computer</button>
+              <button type="button" id="bg-mode-2p" data-mode="2p" aria-pressed="false" aria-label="Two players on this device">2 Players</button>
+            </div>
+            <div class="bg-seg" role="group" aria-label="Computer difficulty" id="bg-diff">
+              <button type="button" data-diff="easy" aria-pressed="false" aria-label="Easy computer">Easy</button>
+              <button type="button" data-diff="normal" aria-pressed="true" aria-label="Normal computer">Normal</button>
+              <button type="button" data-diff="hard" aria-pressed="false" aria-label="Hard computer">Hard</button>
+            </div>
+          </div>
+          <div id="bg-turn" class="bg-turn" data-side="0" aria-live="polite">White to play</div>
           <div class="bg-score mb-2" aria-live="polite">
-            <span>You: <strong id="bg-score-p">0</strong></span>
-            <span>Computer: <strong id="bg-score-a">0</strong></span>
-            <span>Your pips: <strong id="bg-pip-p">167</strong></span>
-            <span>Computer pips: <strong id="bg-pip-a">167</strong></span>
+            <span><span id="bg-name-p">You</span>: <strong id="bg-score-p">0</strong></span>
+            <span><span id="bg-name-a">Computer</span>: <strong id="bg-score-a">0</strong></span>
+            <span><span id="bg-pname-p">Your</span> pips: <strong id="bg-pip-p">167</strong></span>
+            <span><span id="bg-pname-a">Computer</span> pips: <strong id="bg-pip-a">167</strong></span>
           </div>
           <div class="card p-2 bg-dark border rounded-4 mb-3">
             <canvas id="game-canvas" width="600" height="440" class="border rounded bg-black w-100" role="img" aria-label="Backgammon board. Use the move buttons below for keyboard play."></canvas>
@@ -2498,16 +2518,59 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
     }
     return sc;
   }
-  function chooseAI(s, side, dice) {
+  // Probability (out of 36) that the opponent can hit a checker at distance dist directly.
+  const SHOTS = [0, 11, 12, 14, 15, 15, 17, 6, 6, 5, 3, 2, 3, 0, 0, 1, 1, 0, 1, 0, 1, 0, 0, 0, 1];
+  // Hard: the normal evaluation plus positional knowledge (hits, primes, home points, direct-shot risk).
+  function evaluateHard(s, side) {
+    const opp = 1 - side;
+    let sc = evaluate(s, side) + s.bar[opp] * 8 - s.bar[side] * 4, run = 0;
+    let contact = false;
+    for (let i = 0; i < 24 && !contact; i++) if (own(s, side, i)) for (let j = 0; j < 24; j++) if (own(s, opp, j) && (side === 0 ? j < i : j > i)) { contact = true; break; }
+    if (s.bar[0] || s.bar[1]) contact = true;
+    if (!contact) return pipCount(s, opp) - pipCount(s, side) + s.off[side] * 4;
+    for (let k = 1; k <= 24; k++) {
+      const i = side === 0 ? k - 1 : 24 - k, c = own(s, side, i) ? Math.abs(s.pts[i]) : 0;
+      if (c >= 2) { run++; if (run >= 3) sc += run; if (k <= 7 && k >= 2) sc += 2; } else run = 0;
+      if (c === 1) {
+        let shots = 0;
+        for (let j = 0; j < 24; j++) { if (!own(s, opp, j)) continue; const dist = side === 0 ? j - i : i - j; if (dist > 0 && dist <= 24) shots += SHOTS[dist]; }
+        if (s.bar[opp] && k > 18) shots += 11;
+        sc -= Math.min(shots, 30) * 0.12;
+      }
+    }
+    return sc;
+  }
+  // level: "easy" | "normal" | "hard". Easy plays randomly among decent moves.
+  function chooseAI(s, side, dice, level) {
     const seqs = legalSequences(s, side, dice);
-    let best = null, bv = -Infinity;
-    for (const q of seqs) { const v = evaluate(q.state, side); if (v > bv) { bv = v; best = q; } }
-    return best ? best.moves : [];
+    if (!seqs.length) return [];
+    const ev = level === "hard" ? evaluateHard : evaluate;
+    const scored = seqs.map(function (q) { return { q: q, v: ev(q.state, side) + (level === "easy" ? Math.random() * 18 : 0) }; });
+    scored.sort(function (a, b) { return b.v - a.v; });
+    let pick = scored[0];
+    if (level === "hard" && scored.length > 1) {
+      // 1-ply lookahead: average the opponent's best reply over all 21 rolls for the top candidates.
+      let bestV = -Infinity;
+      scored.slice(0, 4).forEach(function (c) {
+        if (winner(c.q.state) === side) { bestV = Infinity; pick = c; return; }
+        let tot = 0;
+        for (let a = 1; a <= 6; a++) for (let b = a; b <= 6; b++) {
+          const w = a === b ? 1 : 2, rs = legalSequences(c.q.state, 1 - side, [a, b]);
+          let ov = -Infinity;
+          for (const r of rs) { const v = evaluate(r.state, 1 - side); if (v > ov) ov = v; }
+          if (ov === -Infinity) ov = evaluate(c.q.state, 1 - side);
+          tot -= w * ov;
+        }
+        if (tot / 36 > bestV) { bestV = tot / 36; pick = c; }
+      });
+    }
+    if (level === "easy" && Math.random() < 0.35) pick = scored[Math.floor(Math.random() * Math.min(scored.length, 6))];
+    return pick.q.moves;
   }
   function rollDie(rng) { return 1 + Math.floor((rng || Math.random)() * 6); }
   const Rules = { BAR: BAR, OFF: OFF, initialState: initialState, singleMoves: singleMoves, applyMove: applyMove,
     legalSequences: legalSequences, pipCount: pipCount, winner: winner, gameValue: gameValue, chooseAI: chooseAI,
-    allHome: allHome, evaluate: evaluate, rollDie: rollDie };
+    allHome: allHome, evaluate: evaluate, evaluateHard: evaluateHard, rollDie: rollDie };
   if (typeof globalThis !== "undefined") globalThis.BGRules = Rules;
   if (typeof document === "undefined" || !document.getElementById("game-canvas")) return;
 
@@ -2517,6 +2580,12 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
   const statusEl = $("bg-status"), movesEl = $("bg-moves"), rollBtn = $("bg-roll"), undoBtn = $("bg-undo");
   const score = [0, 0];
   let st = initialState(), phase = "idle", dice = [], seqs = [], played = [], history = [], sel = null, lastAI = [];
+  // Opponent mode (remembered): "ai" vs computer or "2p" same device. cur = side whose turn it is.
+  const MODE_KEY = "bt_mode_backgammon-board", DIFF_KEY = "bt_diff_backgammon-board";
+  let mode = "ai", diff = "normal", cur = 0;
+  try { const m0 = localStorage.getItem(MODE_KEY); if (m0 === "2p" || m0 === "ai") mode = m0; const d0 = localStorage.getItem(DIFF_KEY); if (/^(easy|normal|hard)$/.test(d0 || "")) diff = d0; } catch (e) {}
+  function sideName(sd) { return mode === "2p" ? (sd === 0 ? "White" : "Red") : (sd === 0 ? "You" : "Computer"); }
+  function oppSign(sd) { return sd === 0 ? -1 : 1; }
   const W = 600, H = 440, PW = 40, BARX = 250, BARW = 50, TRAYX = 545;
   function colX(c) { return c < 6 ? 10 + c * PW : BARX + BARW + (c - 6) * PW; }
   function pointGeom(i) {
@@ -2574,7 +2643,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
     for (let side = 0; side < 2; side++) {
       for (let k = 0; k < st.bar[side]; k++) {
         const cy = side === 0 ? H / 2 + 40 + k * 10 : H / 2 - 40 - k * 10;
-        checker(BARX + BARW / 2, cy, side, sel === BAR && side === 0);
+        checker(BARX + BARW / 2, cy, side, sel === BAR && side === cur && phase === "human");
       }
       ctx.fillStyle = side ? "#c0392b" : "#f5f5f5";
       for (let k = 0; k < st.off[side]; k++) {
@@ -2582,7 +2651,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         ctx.fillRect(TRAYX + 6, y - 4, 33, 9);
       }
     }
-    if (targets.indexOf(OFF) >= 0) { ctx.strokeStyle = "#4caf50"; ctx.lineWidth = 4; ctx.strokeRect(TRAYX + 2, H / 2, 41, H / 2 - 12); }
+    if (targets.indexOf(OFF) >= 0) { ctx.strokeStyle = "#4caf50"; ctx.lineWidth = 4; if (cur === 0) ctx.strokeRect(TRAYX + 2, H / 2, 41, H / 2 - 12); else ctx.strokeRect(TRAYX + 2, 12, 41, H / 2 - 12); }
     const dl = phase === "human" ? diceLeft() : dice;
     dice.forEach(function (d, k) { die(BARX + BARW + 80 + k * 50, H / 2 - 20, d, dl.indexOf(d) < 0 && phase === "human"); });
   }
@@ -2606,14 +2675,20 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
     $("bg-score-p").textContent = score[0]; $("bg-score-a").textContent = score[1];
     $("bg-pip-p").textContent = pipCount(st, 0); $("bg-pip-a").textContent = pipCount(st, 1);
     rollBtn.disabled = phase !== "roll";
+    const tb = $("bg-turn");
+    tb.setAttribute("data-side", String(cur));
+    tb.textContent = phase === "over" || phase === "idle" ? (mode === "2p" ? "2 Players: White vs Red" : "You (White) vs Computer (" + diff + ")")
+      : phase === "ai" ? "Computer (Red) is thinking…" : mode === "2p" ? (cur === 0 ? "White" : "Red") + " to play" : "Your turn (White)";
+    $("bg-name-p").textContent = mode === "2p" ? "White" : "You"; $("bg-name-a").textContent = mode === "2p" ? "Red" : "Computer";
+    $("bg-pname-p").textContent = mode === "2p" ? "White" : "Your"; $("bg-pname-a").textContent = mode === "2p" ? "Red" : "Computer";
     undoBtn.disabled = !(phase === "human" && played.length);
     movesEl.textContent = "";
     if (phase === "human") {
       remainingMoves().forEach(function (m) {
         const b = document.createElement("button");
         b.type = "button"; b.className = "btn btn-outline-primary";
-        b.textContent = label(0, m.from) + " to " + label(0, m.to) + (m.to !== OFF && st.pts[m.to] === -1 ? " (hit)" : "");
-        b.setAttribute("aria-label", "Move from " + label(0, m.from) + " to " + label(0, m.to) + " using a " + m.die);
+        b.textContent = label(cur, m.from) + " to " + label(cur, m.to) + (m.to !== OFF && st.pts[m.to] === oppSign(cur) ? " (hit)" : "");
+        b.setAttribute("aria-label", "Move from " + label(cur, m.from) + " to " + label(cur, m.to) + " using a " + m.die);
         b.addEventListener("click", function () { doHumanMove(m); });
         movesEl.appendChild(b);
       });
@@ -2623,48 +2698,62 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
     st = initialState(); played = []; history = []; sel = null; dice = [];
     let a, b; do { a = rollDie(); b = rollDie(); } while (a === b);
     dice = [a, b];
+    if (mode === "2p") {
+      cur = a > b ? 0 : 1;
+      setStatus("Opening roll: White " + a + ", Red " + b + ". " + (cur ? "Red" : "White") + " starts with " + a + "-" + b + ".");
+      startHuman(); return;
+    }
+    cur = 0;
     if (a > b) { setStatus("Opening roll: you " + a + ", computer " + b + ". You start with " + a + "-" + b + "."); startHuman(); }
-    else { setStatus("Opening roll: you " + a + ", computer " + b + ". Computer starts."); phase = "ai"; refresh(); setTimeout(aiTurn, 900); }
+    else { setStatus("Opening roll: you " + a + ", computer " + b + ". Computer starts."); cur = 1; phase = "ai"; refresh(); setTimeout(aiTurn, 900); }
+  }
+  function endHumanTurn(msg) {
+    if (mode === "2p") {
+      cur = 1 - cur; phase = "roll";
+      setStatus(msg + " " + (cur ? "Red" : "White") + "'s turn - press Roll.");
+      refresh(); return;
+    }
+    cur = 1; phase = "ai"; setStatus(msg + " Computer is thinking..."); refresh(); setTimeout(aiTurn, 500 + Math.random() * 400);
   }
   function startHuman() {
     phase = "human"; played = []; history = [clone(st)]; sel = null;
-    seqs = legalSequences(st, 0, dice);
+    seqs = legalSequences(st, cur, dice);
     if (!seqs.length || !seqs[0].moves.length) {
-      setStatus("You rolled " + dice.join("-") + " but have no legal move. Computer's turn.");
-      phase = "ai"; refresh(); setTimeout(aiTurn, 1200); return;
+      endHumanTurn((mode === "2p" ? (cur ? "Red" : "White") : "You") + " rolled " + dice.join("-") + " but there is no legal move.");
+      return;
     }
-    if (st.bar[0]) sel = BAR;
+    if (st.bar[cur]) sel = BAR;
     refresh();
   }
   function doHumanMove(m) {
-    st = applyMove(st, 0, { from: m.from, to: m.to, die: m.die });
-    played.push({ from: m.from, to: m.to, die: m.die }); history.push(clone(st)); sel = st.bar[0] ? BAR : null;
+    st = applyMove(st, cur, { from: m.from, to: m.to, die: m.die });
+    played.push({ from: m.from, to: m.to, die: m.die }); history.push(clone(st)); sel = st.bar[cur] ? BAR : null;
     if (checkWin()) return;
     if (!remainingMoves().length) {
-      phase = "ai"; setStatus("Turn complete. Computer is thinking..."); refresh(); setTimeout(aiTurn, 700);
+      endHumanTurn("Turn complete.");
     } else { setStatus("Dice left: " + diceLeft().join(", ") + "."); refresh(); }
   }
   function undo() {
     if (phase !== "human" || !played.length) return;
-    played.pop(); history.pop(); st = clone(history[history.length - 1]); sel = st.bar[0] ? BAR : null;
+    played.pop(); history.pop(); st = clone(history[history.length - 1]); sel = st.bar[cur] ? BAR : null;
     setStatus("Move undone. Dice left: " + diceLeft().join(", ") + "."); refresh();
   }
   function aiTurn() {
     if (phase !== "ai") return;
     dice = [rollDie(), rollDie()];
     if (lastAI === null) lastAI = [];
-    const mv = chooseAI(st, 1, dice);
+    const mv = chooseAI(st, 1, dice, diff);
     mv.forEach(function (m) { st = applyMove(st, 1, m); });
     const desc = mv.length ? mv.map(function (m) { return label(0, m.from === BAR ? BAR : m.from) + "/" + label(0, m.to) + (m.hit ? "*" : ""); }).join(" ") : "no legal move";
     if (checkWin()) return;
-    phase = "roll";
+    phase = "roll"; cur = 0;
     setStatus("Computer rolled " + dice.join("-") + ": " + desc + ". Your turn - press Roll.");
     refresh();
   }
   function rollHuman() {
     if (phase !== "roll") return;
     dice = [rollDie(), rollDie()];
-    setStatus("You rolled " + dice.join("-") + (dice[0] === dice[1] ? " (doubles: four moves)" : "") + ". Select a checker.");
+    setStatus((mode === "2p" ? (cur ? "Red" : "White") : "You") + " rolled " + dice.join("-") + (dice[0] === dice[1] ? " (doubles: four moves)" : "") + ". Select a checker.");
     startHuman();
   }
   var checkWin = function () {
@@ -2673,7 +2762,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
     const v = gameValue(st, w); score[w] += v;
     phase = "over"; sel = null;
     const kind = v === 3 ? "a backgammon" : v === 2 ? "a gammon" : "a single game";
-    setStatus((w === 0 ? "You win " : "Computer wins ") + kind + " (+" + v + "). Press New Game to play again.");
+    setStatus((mode === "2p" ? (w === 0 ? "White wins " : "Red wins ") : (w === 0 ? "You win " : "Computer wins ")) + kind + " (+" + v + "). Press New Game to play again.");
     refresh(); return true;
   };
   function hitTest(x, y) {
@@ -2696,7 +2785,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
       const m = legal.find(function (q) { return q.from === sel && q.to === t; });
       if (m) { doHumanMove(m); return; }
     }
-    if (legal.some(function (q) { return q.from === t; })) sel = t; else if (!st.bar[0]) sel = null;
+    if (legal.some(function (q) { return q.from === t; })) sel = t; else if (!st.bar[cur]) sel = null;
     refresh();
   });
   $("game-start").addEventListener("click", newGame);
@@ -2717,9 +2806,16 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
     }
     const legal = remainingMoves();
     if (!legal.length) return;
-    const m = legal.find(function (q) { return q.to !== OFF && st.pts[q.to] === -1; }) || legal.find(function (q) { return q.to === OFF; }) || legal[legal.length - 1];
+    // Best continuation by the strong evaluator, consistent with moves already played.
+    let m = null, bv = -Infinity;
+    seqs.forEach(function (q) {
+      for (let k = 0; k < played.length; k++) { const a = q.moves[k], b = played[k]; if (!a || a.from !== b.from || a.to !== b.to || a.die !== b.die) return; }
+      const nx = q.moves[played.length]; if (!nx) return;
+      const v = evaluateHard(q.state, cur); if (v > bv) { bv = v; m = legal.find(function (z) { return z.from === nx.from && z.to === nx.to; }) || null; }
+    });
+    if (!m) m = legal[0];
     sel = m.from; hints--; saveHints();
-    setStatus("Hint: move " + label(0, m.from) + " to " + label(0, m.to) + " using the " + m.die + ".");
+    setStatus("Hint: move " + label(cur, m.from) + " to " + label(cur, m.to) + " using the " + m.die + ".");
     refresh();
   }
   hintBtn.addEventListener("click", useHint);
@@ -2730,7 +2826,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
   const _checkWin = checkWin;
   checkWin = function () {
     const r = _checkWin();
-    if (r && winner(st) === 0) {
+    if (r && (winner(st) === 0 || mode === "2p")) {
       const sp = $("bg-score-p"); sp.classList.remove("bg-pop"); void sp.offsetWidth; sp.classList.add("bg-pop");
       if (!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) {
         const box = document.createElement("div"); box.className = "bg-confetti"; box.setAttribute("aria-hidden", "true");
@@ -2742,7 +2838,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
     return r;
   };
   $("game-reset").addEventListener("click", function () {
-    score[0] = score[1] = 0; st = initialState(); phase = "idle"; dice = []; played = []; sel = null;
+    score[0] = score[1] = 0; st = initialState(); phase = "idle"; dice = []; played = []; sel = null; cur = 0;
     setStatus("Reset. Press New Game to start."); refresh();
   });
   document.addEventListener("keydown", function (e) {
@@ -2761,7 +2857,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
   }
   const _doHumanMove = doHumanMove;
   doHumanMove = function (m) {
-    const hit = m.to !== OFF && st.pts[m.to] === -1, off = m.to === OFF;
+    const hit = m.to !== OFF && st.pts[m.to] === oppSign(cur), off = m.to === OFF;
     _doHumanMove(m);
     if (hit) btHitFx(0);
     else if (off && btOk("sfx")) BTGames.sfx("coin");
@@ -2769,6 +2865,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
   };
   const _aiTurn = aiTurn;
   aiTurn = function () {
+    if (phase !== "ai") return;
     const before = st ? st.bar[0] : 0;
     _aiTurn();
     if (st && st.bar[0] > before) btHitFx(1);
@@ -2777,7 +2874,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
   checkWin = function () {
     const r = _checkWin2();
     if (!r) return r;
-    const w = winner(st), v = gameValue(st, w), won = w === 0;
+    const w = winner(st), v = gameValue(st, w), won = mode === "2p" ? true : w === 0;
     const stars = won ? v : 0;
     if (btOk("pop")) BTGames.pop($("bg-score-p"));
     if (won) {
@@ -2785,10 +2882,30 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
       if (v > 1 && btOk("shake")) BTGames.shake(0.4);
       if (btOk("floatText")) BTGames.floatText($("bg-score-p"), "+" + v, "#ffd23f");
     } else if (btOk("sfx")) BTGames.sfx("error");
-    if (btOk("finish")) BTGames.finish({ score: won ? v * 100 : 0, won: won, stars: stars, label: (won ? "You win " : "Computer wins ") + (v === 3 ? "a backgammon" : v === 2 ? "a gammon" : "a single game") });
+    if (btOk("finish")) BTGames.finish({ score: won ? v * 100 : 0, won: won, stars: stars, label: (mode === "2p" ? (w === 0 ? "White wins " : "Red wins ") : won ? "You win " : "Computer wins ") + (v === 3 ? "a backgammon" : v === 2 ? "a gammon" : "a single game") });
     return r;
   };
   window.addEventListener("bt:restart", function () { setTimeout(newGame, 0); }); /* runs after the kit clicks #game-reset */
+  // ---- Opponent / difficulty chooser ----
+  function syncOpts() {
+    ["bg-mode-ai", "bg-mode-2p"].forEach(function (id) { const b = $(id); b.setAttribute("aria-pressed", String(b.getAttribute("data-mode") === mode)); });
+    const dg = $("bg-diff"); dg.style.display = mode === "ai" ? "" : "none";
+    Array.prototype.forEach.call(dg.querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-diff") === diff)); });
+  }
+  function setMode(m) {
+    if (m === mode) return; mode = m; try { localStorage.setItem(MODE_KEY, m); } catch (e) {}
+    score[0] = score[1] = 0; syncOpts(); if (btOk("sfx")) BTGames.sfx("click");
+    if (phase !== "idle") newGame(); else refresh();
+  }
+  $("bg-mode-ai").addEventListener("click", function () { setMode("ai"); });
+  $("bg-mode-2p").addEventListener("click", function () { setMode("2p"); });
+  Array.prototype.forEach.call($("bg-diff").querySelectorAll("button"), function (b) {
+    b.addEventListener("click", function () {
+      diff = b.getAttribute("data-diff"); try { localStorage.setItem(DIFF_KEY, diff); } catch (e) {}
+      syncOpts(); refresh(); if (btOk("sfx")) BTGames.sfx("click");
+    });
+  });
+  syncOpts();
   refresh();
 })();
     </script>

@@ -2335,12 +2335,30 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
       .cp-controls { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem; align-items: center; }
       .cp-controls .btn { min-height: 44px; }
       .cp-howto { text-align: left; }
+      .cp-chooser { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+      .cp-seg { display: inline-flex; border: 2px solid #facc15; border-radius: 999px; overflow: hidden; }
+      .cp-segbtn { min-height: 44px; min-width: 44px; padding: 0 .9rem; border: 0; background: transparent; color: inherit; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+      .cp-segbtn[aria-checked="true"] { background: #facc15; color: #1a1a1a; }
+      .cp-segbtn:focus-visible { outline: 3px solid #4da3ff; outline-offset: -3px; }
+      .cp-seg.is-off { opacity: .45; }
+      .cp-player.cp-turn { outline: 3px solid #facc15; border-radius: .6rem; }
     </style>
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
         <h1 class="mb-2">Cue Ball Pool</h1>
         <p class="text-muted mb-4">Eight-ball pool on a portrait table. Drag back from the cue ball to aim and set power, then release to shoot. Pot all your solids or stripes, then the black ball, against the computer or a friend on the same device.</p>
 
+        <div class="cp-chooser mb-2" role="group" aria-label="Choose opponent">
+          <div class="cp-seg" role="radiogroup" aria-label="Opponent">
+            <button type="button" class="cp-segbtn" data-mode="cpu" role="radio" aria-checked="true" aria-label="Play against the computer">vs Computer</button>
+            <button type="button" class="cp-segbtn" data-mode="two" role="radio" aria-checked="false" aria-label="Two players on this device">2 Players</button>
+          </div>
+          <div class="cp-seg" id="cp-levelseg" role="radiogroup" aria-label="Computer difficulty">
+            <button type="button" class="cp-segbtn" data-level="easy" role="radio" aria-checked="false" aria-label="Easy computer">Easy</button>
+            <button type="button" class="cp-segbtn" data-level="normal" role="radio" aria-checked="true" aria-label="Normal computer">Normal</button>
+            <button type="button" class="cp-segbtn" data-level="hard" role="radio" aria-checked="false" aria-label="Hard computer">Hard</button>
+          </div>
+        </div>
         <div class="card p-2 border rounded-4 mb-3 cp-wrap cp-card">
           <canvas id="game-canvas" width="600" height="400" hidden aria-hidden="true"></canvas>
           <div class="cp-hud" role="group" aria-label="Players">
@@ -2639,7 +2657,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
     if (og) for (var i = 0; i < sh.potted.length; i++) if (groupOf(sh.potted[i]) === og) s -= 25;
     return s;
   }
-  function aiPlan(w, turn, groups, level, isBreak, rnd) {
+  function aiPlan(w, turn, groups, level, isBreak, rnd, done, cancelled) {
     rnd = rnd || Math.random;
     var cue = w.balls[0], targets = targetsFor(w, turn, groups), tries = [], i;
     var onBefore = onTable(w);
@@ -2663,15 +2681,31 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
       for (i = 0; i < 4; i++) tries.push({ angle: rnd() * Math.PI * 2, power: 0.5 + rnd() * 0.4 });
     }
     var best = null, bs = -1e9;
-    for (i = 0; i < tries.length; i++) {
-      var out = simulate(w, tries[i].angle, tries[i].power);
+    function evalTry(k) {
+      var out = simulate(w, tries[k].angle, tries[k].power);
       var sc = scoreOutcome(w, turn, groups, out, onBefore, isBreak) + rnd() * 0.5;
-      if (sc > bs) { bs = sc; best = tries[i]; }
+      if (sc > bs) { bs = sc; best = tries[k]; }
     }
+    if (typeof done === "function") {
+      // Chunked: evaluate a few shots per tick so the page never blocks for long.
+      var k = 0;
+      (function step() {
+        if (cancelled && cancelled()) return;
+        var t0 = Date.now();
+        while (k < tries.length && Date.now() - t0 < 40) evalTry(k++);
+        if (k < tries.length) { setTimeout(step, 0); return; }
+        done(pick());
+      })();
+      return null;
+    }
+    for (i = 0; i < tries.length; i++) evalTry(i);
+    return pick();
+    function pick() {
     var sig = level === "easy" ? 0.045 : (level === "hard" ? 0.004 : 0.016);
     var psig = level === "easy" ? 0.12 : (level === "hard" ? 0.02 : 0.06);
     function gauss() { return (rnd() + rnd() + rnd() + rnd() - 2) * 1.7; }
     return { angle: best.angle + gauss() * sig, power: clamp(best.power * (1 + gauss() * psig), 0.1, 1), score: bs };
+  }
   }
   function validCue(w, x, y) {
     if (x < L + BR || x > R - BR || y < T + BR || y > B - BR) return false;
@@ -2772,10 +2806,13 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
     if (G.inHand) {
       var sp = aiPlace(w, G.turn, G.groups); w.balls[0].x = sp.x; w.balls[0].y = sp.y; G.inHand = false;
     }
-    var plan = aiPlan(w, G.turn, G.groups, G.level, G.shots === 0);
+    say("Computer is thinking\u2026");
+    aiPlan(w, G.turn, G.groups, G.level, G.shots === 0, null, function (plan) {
+    if (tk !== G.token || G.phase !== "ai") return;
     G.aim = { angle: plan.angle, power: plan.power }; G.aiShow = true;
     say("Computer is lining up a shot.");
     setTimeout(function go() { if (tk !== G.token || G.phase !== "ai") return; if (frozenNow()) { setTimeout(go, 200); return; } G.aiShow = false; shoot(G.aim.angle, G.aim.power); }, 800);
+    }, function () { return tk !== G.token || G.phase !== "ai"; });
   }
   function shoot(angle, power) {
     var w = G.world;
@@ -2941,6 +2978,27 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
   holdBtn(leftBtn, -1); holdBtn(rightBtn, 1);
   $("game-start").addEventListener("click", newGame);
   $("game-reset").addEventListener("click", newGame);
+  var MODE_KEY = "bt_mode_cue-ball-pool";
+  (function () { var m = lsGet(MODE_KEY, null); if (m && (m.mode === "cpu" || m.mode === "two")) modeEl.value = m.mode; if (m && /^(easy|normal|hard)$/.test(m.level || "")) levelEl.value = m.level; })();
+  function syncSeg() {
+    var b = document.querySelectorAll(".cp-segbtn"), i;
+    for (i = 0; i < b.length; i++) {
+      var on = b[i].dataset.mode ? b[i].dataset.mode === modeEl.value : b[i].dataset.level === levelEl.value;
+      b[i].setAttribute("aria-checked", on ? "true" : "false");
+      if (b[i].dataset.level) b[i].disabled = modeEl.value !== "cpu";
+    }
+    var ls = $("cp-levelseg"); if (ls) ls.classList.toggle("is-off", modeEl.value !== "cpu");
+    lsSet(MODE_KEY, { mode: modeEl.value, level: levelEl.value });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll(".cp-segbtn"), function (b) {
+    b.addEventListener("click", function () {
+      var el = b.dataset.mode ? modeEl : levelEl, v = b.dataset.mode || b.dataset.level;
+      if (el.value === v) return;
+      el.value = v; el.dispatchEvent(new Event("change"));
+    });
+  });
+  modeEl.addEventListener("change", syncSeg); levelEl.addEventListener("change", syncSeg);
+  syncSeg();
   modeEl.addEventListener("change", newGame);
   levelEl.addEventListener("change", newGame);
 

@@ -2347,6 +2347,13 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
       @keyframes fr-pulse { 50% { opacity: .35; } }
       .fr-hintmark { animation: fr-pulse 1s ease-in-out infinite; }
       @media (prefers-reduced-motion: reduce) { .fr-confetti { display: none; } .fr-pop, .fr-hintmark { animation: none; } }
+.fr-seg-wrap{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:center;margin-bottom:.6rem}
+.fr-seg{display:inline-flex;border:2px solid var(--bs-primary,#0d6efd);border-radius:999px;overflow:hidden}
+.fr-segb{min-height:44px;min-width:44px;padding:.35rem .9rem;border:0;background:transparent;color:inherit;font-weight:600;cursor:pointer}
+.fr-segb[aria-checked="true"]{background:var(--bs-primary,#0d6efd);color:#fff}
+.fr-segb:focus-visible{outline:3px solid #ffbf47;outline-offset:-3px}
+.fr-seg.is-off{display:none}
+@media (prefers-reduced-motion:no-preference){.fr-segb{transition:background .15s}}
     </style>
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
@@ -2356,6 +2363,17 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         <div class="card p-2 p-sm-3 border rounded-4 mb-3 fr-wrap fr-card">
           <div class="fr-confetti" id="fr-confetti" aria-hidden="true"></div>
           <canvas id="game-canvas" width="600" height="400" hidden aria-hidden="true"></canvas>
+          <div class="fr-seg-wrap" id="fr-seg" role="group" aria-label="Choose opponent">
+            <div class="fr-seg" role="radiogroup" aria-label="Opponent">
+              <button type="button" class="fr-segb" data-mode="ai" role="radio" aria-label="Play versus Computer">vs Computer</button>
+              <button type="button" class="fr-segb" data-mode="two" role="radio" aria-label="Two players on this device">2 Players</button>
+            </div>
+            <div class="fr-seg" id="fr-seg-lvl" role="radiogroup" aria-label="Difficulty">
+              <button type="button" class="fr-segb" data-lvl="1" role="radio" aria-label="Easy difficulty">Easy</button>
+              <button type="button" class="fr-segb" data-lvl="2" role="radio" aria-label="Normal difficulty">Normal</button>
+              <button type="button" class="fr-segb" data-lvl="3" role="radio" aria-label="Hard difficulty">Hard</button>
+            </div>
+          </div>
           <div class="fr-stats mb-2">
             <span class="fr-turn">Turn: <i class="fr-chip b" id="fr-chip"></i> <span id="fr-turn">Black</span></span>
             <span>Moves: <span id="fr-moves">0</span></span>
@@ -2402,7 +2420,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           </select>
           <label for="fr-level" class="mb-0">Level</label>
           <select id="fr-level" class="form-select form-select-sm" aria-label="Difficulty">
-            <option value="1">Easy</option><option value="2" selected>Medium</option><option value="3">Hard</option>
+            <option value="1">Easy</option><option value="2" selected>Normal</option><option value="3">Hard</option>
           </select>
           <label for="fr-side" class="mb-0">You are</label>
           <select id="fr-side" class="form-select form-select-sm" aria-label="Your colour">
@@ -2415,7 +2433,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           <h2 id="fr-howto-title" class="h5">How to play</h2>
           <ul class="mb-0">
             <li>Black moves first. Click or tap an intersection to place a stone. Five or more of your stones in an unbroken line wins.</li>
-            <li>Choose vs Computer (Easy, Medium or Hard) or 2 Players on one device. Against the computer you can pick Black or White.</li>
+            <li>Choose vs Computer (Easy, Normal or Hard) or 2 Players on one device. Against the computer you can pick Black or White.</li>
             <li>Keyboard: arrow keys move the cursor, Enter or Space places a stone, U undoes your last move.</li>
             <li>On a phone, use the zoom buttons for bigger targets and drag to scroll. With "Tap twice to place" on, the first tap previews a stone and the second tap on the same spot confirms it.</li>
             <li>Block open threes and fours, and try to make two threats at once. A win against the computer scores more on higher levels and with fewer moves; your best score is saved in this browser.</li>
@@ -2527,6 +2545,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
 
         var cfg = { mode: "ai", level: 2, side: 1, confirm: window.matchMedia && matchMedia("(pointer: coarse)").matches };
         try { var sc = JSON.parse(lsGet(K_CFG, "null")); if (sc) { cfg.mode = sc.mode === "two" ? "two" : "ai"; cfg.level = +sc.level >= 1 && +sc.level <= 3 ? +sc.level : 2; cfg.side = +sc.side === 2 ? 2 : 1; if (typeof sc.confirm === "boolean") cfg.confirm = sc.confirm; } } catch (e) {}
+        try { var bm = JSON.parse(lsGet("bt_mode_" + SLUG, "null")); if (bm) { cfg.mode = bm.mode === "two" ? "two" : "ai"; if (+bm.level >= 1 && +bm.level <= 3) cfg.level = +bm.level; } } catch (e) {}
         var ZOOMS = [1, 1.5, 2, 2.5], zoomIdx = 0;
         try { var zz = JSON.parse(lsGet(K_CFG, "null")); if (zz && ZOOMS.indexOf(+zz.zoom) >= 0) zoomIdx = ZOOMS.indexOf(+zz.zoom); } catch (e) {}
 
@@ -2791,7 +2810,17 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         function syncCtl() {
           $("fr-mode").value = cfg.mode; $("fr-level").value = String(cfg.level); $("fr-side").value = String(cfg.side); $("fr-confirm").checked = cfg.confirm;
           $("fr-level").disabled = cfg.mode === "two"; $("fr-side").disabled = cfg.mode === "two";
+          Array.prototype.forEach.call(document.querySelectorAll("#fr-seg [data-mode]"), function (b) { b.setAttribute("aria-checked", String(b.getAttribute("data-mode") === cfg.mode)); });
+          Array.prototype.forEach.call(document.querySelectorAll("#fr-seg [data-lvl]"), function (b) { b.setAttribute("aria-checked", String(+b.getAttribute("data-lvl") === cfg.level)); });
+          $("fr-seg-lvl").classList.toggle("is-off", cfg.mode === "two");
+          lsSet("bt_mode_" + SLUG, JSON.stringify({ mode: cfg.mode, level: cfg.level }));
         }
+        Array.prototype.forEach.call(document.querySelectorAll("#fr-seg .fr-segb"), function (b) {
+          b.addEventListener("click", function () {
+            if (b.hasAttribute("data-mode")) $("fr-mode").value = b.getAttribute("data-mode"); else $("fr-level").value = b.getAttribute("data-lvl");
+            onCfg();
+          });
+        });
         function onCfg() {
           cfg.mode = $("fr-mode").value; cfg.level = +$("fr-level").value; cfg.side = +$("fr-side").value; cfg.confirm = $("fr-confirm").checked;
           saveCfg(); syncCtl(); sfx("click"); newGame();

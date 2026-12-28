@@ -2343,6 +2343,20 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
       .bs-confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2000}
       .bs-confetti i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:bsFall 1.8s ease-in forwards}
       @keyframes bsFall{to{transform:translateY(105vh) rotate(720deg);opacity:.9}}
+      .bs-modebar{display:flex;flex-direction:column;align-items:center;gap:.45rem;margin:0 auto .7rem}
+      .bs-seg{display:inline-flex;flex-wrap:wrap;justify-content:center;border:2px solid #3fb8ff;border-radius:999px;overflow:hidden;background:rgba(11,42,74,.55)}
+      .bs-seg button{min-height:44px;min-width:44px;padding:.35rem .95rem;border:0;background:transparent;color:inherit;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;gap:.35rem}
+      .bs-seg button[aria-pressed="true"]{background:#3fb8ff;color:#0a0720}
+      .bs-seg button:focus-visible{outline:3px solid #ffd43b;outline-offset:-3px}
+      .bs-seg[hidden]{display:none}
+      .bs-turn{display:inline-block;font-weight:900;border-radius:999px;padding:.2rem .9rem;margin-bottom:.4rem;background:#3fb8ff;color:#0a0720}
+      .bs-turn.p2{background:#ff6b9d}
+      .bs-turn[hidden]{display:none}
+      .bs-wrap{position:relative}
+      .bs-cover{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;background:#0b1a33;border-radius:12px;padding:1rem;text-align:center}
+      .bs-cover[hidden]{display:none}
+      .bs-cover p{font-weight:900;font-size:1.15rem;margin:0}
+      .bs-cover button{min-height:48px}
       @media (prefers-reduced-motion: reduce){.bs-cell.bs-hint{animation:none}.bs-confetti{display:none}}
       @media (max-width: 768px){
         .bs-boards{gap:.6rem}
@@ -2356,21 +2370,36 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         <div id="bs-level" class="bs-level" aria-live="polite">Level 1</div>
         <p class="text-muted mb-4">Sink the computer's hidden fleet before it sinks yours. Click (or use arrow keys and Enter on) a square of the enemy waters to fire; you and the computer take turns.</p>
 
+        <div class="bs-modebar" id="bs-modebar">
+          <div class="bs-seg" role="group" aria-label="Opponent">
+            <button type="button" data-mode="cpu" aria-pressed="true" aria-label="Play against the computer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>vs Computer</button>
+            <button type="button" data-mode="2p" aria-pressed="false" aria-label="Two players on the same device"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="3"/><circle cx="16" cy="8" r="3"/><path d="M2 20c0-3 3-5 6-5s6 2 6 5M10 20c0-3 3-5 6-5s6 2 6 5"/></svg>2 Players</button>
+          </div>
+          <div class="bs-seg" id="bs-diff" role="group" aria-label="Computer difficulty">
+            <button type="button" data-diff="easy" aria-pressed="false" aria-label="Easy computer">Easy</button>
+            <button type="button" data-diff="normal" aria-pressed="true" aria-label="Normal computer">Normal</button>
+            <button type="button" data-diff="hard" aria-pressed="false" aria-label="Hard computer">Hard</button>
+          </div>
+        </div>
+        <div id="bs-turn" class="bs-turn" aria-live="polite" hidden>Player 1's turn</div>
         <canvas id="game-canvas" width="1" height="1" hidden aria-hidden="true"></canvas>
         <p id="bs-status" class="fw-bold mb-1" role="status" aria-live="polite">Press Start Game to begin. Use Shuffle Fleet to reposition your ships first.</p>
         <p id="bs-score" class="small text-muted mb-3">Shots: 0 | Hits: 0 | Accuracy: 0% | Wins: 0 | Losses: 0</p>
 
-        <div class="bs-boards mb-3">
+        <div class="bs-wrap mb-3">
+        <div id="bs-cover" class="bs-cover" hidden><p id="bs-cover-msg">Pass the device to Player 2</p><button id="bs-cover-go" type="button" class="btn btn-primary" aria-label="Ready: show my boards">I'm ready</button></div>
+        <div class="bs-boards">
           <div class="bs-board">
-            <h2>Enemy waters</h2>
+            <h2 id="bs-enemy-title">Enemy waters</h2>
             <div id="enemy-grid" class="bs-grid" role="grid" aria-label="Enemy waters, 10 by 10. Choose a square to fire at."></div>
             <div id="enemy-fleet" class="bs-fleet"></div>
           </div>
           <div class="bs-board">
-            <h2>Your fleet</h2>
+            <h2 id="bs-player-title">Your fleet</h2>
             <div id="player-grid" class="bs-grid" role="grid" aria-label="Your fleet, 10 by 10"></div>
             <div id="player-fleet" class="bs-fleet"></div>
           </div>
+        </div>
         </div>
 
         <div class="d-flex justify-content-center flex-wrap gap-2 mb-4">
@@ -2387,6 +2416,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
             <li>Before starting, press Shuffle Fleet until you like your layout, then press Start Game.</li>
             <li>Fire at one square of the enemy waters per turn. A white dot is a miss; an orange square is a hit. When every square of a ship is hit it is sunk and turns dark red.</li>
             <li>The computer then fires back at your fleet. It hunts at random and closes in once it scores a hit.</li>
+            <li>Choose vs Computer (Easy, Normal or Hard) or 2 Players on one device. In 2 Players mode, pass the device when the screen says so; each player only sees their own fleet.</li>
             <li>Sink all five enemy ships first to win. Reset clears the boards at any time.</li>
             <li>Keyboard: Tab into the enemy grid, move with the arrow keys, fire with Enter or Space.</li>
           </ul>
@@ -2497,7 +2527,50 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         if (!cands.length) for (var m = 0; m < N * N; m++) if (board.shots[m] === 0) cands.push([Math.floor(m / N), m % N]);
         return cands[Math.floor(rand() * cands.length)];
       }
-      var Rules = { N: N, FLEET: FLEET, emptyBoard: emptyBoard, shipCells: shipCells, canPlace: canPlace, placeFleet: placeFleet, shipAt: shipAt, fire: fire, allSunk: allSunk, aiChoose: aiChoose };
+      // Hard AI: probability density over every placement of each unsunk ship that fits the known shots.
+      function aiHard(board, rand) {
+        rand = rand || Math.random;
+        var sunkCells = {}, blocked = {};
+        board.ships.forEach(function (s) { if (isSunk(s)) s.cells.forEach(function (p) { sunkCells[p[0] * N + p[1]] = 1; }); });
+        Object.keys(sunkCells).forEach(function (k) {
+          var r = Math.floor(k / N), c = k % N;
+          for (var dr = -1; dr <= 1; dr++) for (var dc = -1; dc <= 1; dc++) if (inBounds(r + dr, c + dc)) blocked[(r + dr) * N + c + dc] = 1;
+        });
+        var lens = board.ships.filter(function (s) { return !isSunk(s); }).map(function (s) { return s.cells.length; });
+        var score = [], i;
+        for (i = 0; i < N * N; i++) score.push(0);
+        lens.forEach(function (len) {
+          for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) for (var h = 0; h < 2; h++) {
+            var cells = shipCells(r, c, len, !!h), ok = true, liveHits = 0;
+            for (var k = 0; k < cells.length && ok; k++) {
+              var q = cells[k]; if (!inBounds(q[0], q[1])) { ok = false; break; }
+              var idx = q[0] * N + q[1], sh = board.shots[idx];
+              if (sh === 1 || sunkCells[idx] || (blocked[idx] && sh === 0)) ok = false;
+              else if (sh === 2) liveHits++;
+            }
+            if (!ok) continue;
+            var w = liveHits ? 40 * liveHits : 1;
+            cells.forEach(function (q) { var j = q[0] * N + q[1]; if (board.shots[j] === 0) score[j] += w; });
+          }
+        });
+        var best = -1, picks = [];
+        for (i = 0; i < N * N; i++) if (board.shots[i] === 0) {
+          if (score[i] > best) { best = score[i]; picks = [i]; } else if (score[i] === best) picks.push(i);
+        }
+        if (!picks.length) return null;
+        var pick = picks[Math.floor(rand() * picks.length)];
+        return [Math.floor(pick / N), pick % N];
+      }
+      // Easy AI: mostly random, only sometimes follows up a hit.
+      function aiEasy(board, rand) {
+        rand = rand || Math.random;
+        if (rand() < 0.45) return aiChoose(board, rand);
+        var open = [];
+        for (var i = 0; i < N * N; i++) if (board.shots[i] === 0) open.push(i);
+        var k = open[Math.floor(rand() * open.length)];
+        return [Math.floor(k / N), k % N];
+      }
+      var Rules = { N: N, aiHard: aiHard, aiEasy: aiEasy, FLEET: FLEET, emptyBoard: emptyBoard, shipCells: shipCells, canPlace: canPlace, placeFleet: placeFleet, shipAt: shipAt, fire: fire, allSunk: allSunk, aiChoose: aiChoose };
       if (typeof window !== "undefined") window.SeaBattleRules = Rules;
       if (typeof document === "undefined" || !document.getElementById("enemy-grid")) return;
 
@@ -2520,7 +2593,14 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         else if (kind === "sunk") { bt("shake", 0.7); bt("flash", "#ffd43b"); sfx("combo"); }
         else sfx("whoosh");
       }
-      function aiAssist() { return Math.min(0.4, (level - 1) * 0.07); }
+      var MODE_KEY = "bt_mode_sea-battle";
+      var modeSaved = (lsGet(MODE_KEY, "cpu:normal") || "cpu:normal").split(":");
+      var mode = modeSaved[0] === "2p" ? "2p" : "cpu";
+      var diff = /^(easy|normal|hard)$/.test(modeSaved[1]) ? modeSaved[1] : "normal";
+      function aiAssist() {
+        if (diff === "easy") return 0;
+        return Math.min(diff === "hard" ? 0.3 : 0.25, (level - 1) * (diff === "hard" ? 0.05 : 0.04));
+      }
       function showLevel() {
         document.getElementById("bs-level").textContent = "Level " + level;
         document.getElementById("bs-hint-n").textContent = hints;
@@ -2539,7 +2619,9 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         document.body.appendChild(box);
         setTimeout(function () { box.remove(); }, 2600);
       }
-      var st = { player: placeFleet(), enemy: placeFleet(), playing: false, over: false, busy: false, shots: 0, hits: 0, wins: 0, losses: 0, focus: 0 };
+      var st = { player: placeFleet(), enemy: placeFleet(), playing: false, over: false, busy: false, shots: 0, hits: 0, wins: 0, losses: 0, focus: 0, turn: 0, ps: [{ shots: 0, hits: 0 }, { shots: 0, hits: 0 }] };
+      var coverEl = document.getElementById("bs-cover"), turnEl = document.getElementById("bs-turn");
+      function pname(t) { return "Player " + (t + 1); }
       function name(r, c) { return LETTERS[r] + (c + 1); }
       function build(el, enemy) {
         el.textContent = "";
@@ -2575,20 +2657,38 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
       function render() {
         paint(enemyEl, st.enemy, st.over, "Enemy");
         paint(playerEl, st.player, true, "Yours");
+        var two = mode === "2p";
+        document.getElementById("bs-enemy-title").textContent = two ? pname(1 - st.turn) + "'s waters" : "Enemy waters";
+        document.getElementById("bs-player-title").textContent = two ? pname(st.turn) + "'s fleet" : "Your fleet";
+        turnEl.hidden = !two || !st.playing;
+        turnEl.textContent = pname(st.turn) + "'s turn";
+        turnEl.classList.toggle("p2", st.turn === 1);
+        document.getElementById("bs-diff").hidden = two;
+        document.getElementById("bs-hint").hidden = two;
         fleetText(document.getElementById("enemy-fleet"), st.enemy);
         fleetText(document.getElementById("player-fleet"), st.player);
         var acc = st.shots ? Math.round(100 * st.hits / st.shots) : 0;
-        scoreEl.textContent = "Shots: " + st.shots + " | Hits: " + st.hits + " | Accuracy: " + acc + "% | Wins: " + st.wins + " | Losses: " + st.losses;
+        if (two) {
+          scoreEl.textContent = st.ps.map(function (q, k) { return pname(k) + ": " + q.shots + " shots, " + q.hits + " hits"; }).join(" | ");
+        } else scoreEl.textContent = "Shots: " + st.shots + " | Hits: " + st.hits + " | Accuracy: " + acc + "% | Wins: " + st.wins + " | Losses: " + st.losses;
         document.getElementById("bs-shuffle").disabled = st.playing;
       }
       function newGame(start) {
         st.player = placeFleet(); st.enemy = placeFleet();
         st.gen = (st.gen || 0) + 1; st.playing = !!start; st.over = false; st.busy = false; st.shots = 0; st.hits = 0;
-        statusEl.textContent = start ? "Your turn: fire at the enemy waters." : "Press Start Game to begin. Use Shuffle Fleet to reposition your ships first.";
+        st.turn = 0; st.ps = [{ shots: 0, hits: 0 }, { shots: 0, hits: 0 }]; coverEl.hidden = true;
+        statusEl.textContent = start ? (mode === "2p" ? "Player 1: fire at Player 2's waters." : "Your turn: fire at the enemy waters.") : mode === "2p" ? "2 Players: Player 1 can shuffle their fleet, then press Start Game. Player 2 gets a random fleet." : "Press Start Game to begin. Use Shuffle Fleet to reposition your ships first.";
         render();
       }
       function end(won) {
         st.over = true; st.playing = false;
+        if (mode === "2p") {
+          var w = st.turn;
+          statusEl.textContent = pname(w) + " wins! They sank the whole fleet in " + st.ps[w].shots + " shots. Press Start Game for a rematch.";
+          render(); confetti(); sfx("combo");
+          bt("finish", { score: st.ps[w].hits * 10, won: true, stars: 0, label: pname(w) + " wins" });
+          return;
+        }
         var doneLevel = level, shotsUsed = st.shots, hitsUsed = st.hits;
         if (won) { st.wins++; level++; lsSet("bt_level_sea-battle", String(level)); showLevel(); confetti(); }
         else st.losses++;
@@ -2608,11 +2708,24 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         var r = Math.floor(i / N), c = i % N, res = fire(st.enemy, r, c);
         if (!res.legal) { statusEl.textContent = name(r, c) + " was already fired at. Pick another square."; return; }
         st.shots++; if (res.result !== "miss") st.hits++;
-        var msg = "You fire at " + name(r, c) + ": " + (res.result === "miss" ? "miss." : res.result === "hit" ? "hit!" : "you sank the " + res.ship.name + "!");
+        st.ps[st.turn].shots++; if (res.result !== "miss") st.ps[st.turn].hits++;
+        var msg = (mode === "2p" ? pname(st.turn) + " fires at " : "You fire at ") + name(r, c) + ": " + (res.result === "miss" ? "miss." : res.result === "hit" ? "hit!" : "you sank the " + res.ship.name + "!");
         render();
         cellFx(i, true, res.result === "miss" ? "miss" : res.result === "hit" ? "hit" : "sunk");
         if (res.win) return end(true);
-        st.busy = true; statusEl.textContent = msg + " Computer is aiming...";
+        if (mode === "2p") {
+          st.busy = true; statusEl.textContent = msg;
+          var g2 = st.gen;
+          setTimeout(function () {
+            if (!st.playing || g2 !== st.gen) return;
+            var tmp = st.player; st.player = st.enemy; st.enemy = tmp; st.turn = 1 - st.turn;
+            document.getElementById("bs-cover-msg").textContent = msg + " Pass the device to " + pname(st.turn) + ".";
+            coverEl.hidden = false; render();
+            document.getElementById("bs-cover-go").focus();
+          }, reduceMotion ? 300 : 900);
+          return;
+        }
+        st.busy = true; statusEl.textContent = msg + " Computer is thinking…";
         var gen = st.gen;
         setTimeout(function () {
           if (!st.playing || gen !== st.gen) return;
@@ -2622,6 +2735,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
             st.player.ships.forEach(function (sh) { sh.cells.forEach(function (q) { if (st.player.shots[q[0] * N + q[1]] === 0) live.push(q); }); });
             if (live.length) p = live[Math.floor(Math.random() * live.length)];
           }
+          if (!p) p = diff === "hard" ? aiHard(st.player) : diff === "easy" ? aiEasy(st.player) : aiChoose(st.player);
           if (!p) p = aiChoose(st.player);
           var ar = fire(st.player, p[0], p[1]);
           st.busy = false;
@@ -2629,8 +2743,26 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           cellFx(p[0] * N + p[1], false, ar.result === "miss" ? "miss" : ar.result === "hit" ? "hit" : "sunk");
           if (ar.win) return end(false);
           statusEl.textContent = msg + " Computer fires at " + name(p[0], p[1]) + ": " + (ar.result === "miss" ? "miss." : ar.result === "hit" ? "hit on your " + ar.ship.name + "!" : "sank your " + ar.ship.name + "!") + " Your turn.";
-        }, 450);
+        }, 450 + Math.floor(Math.random() * 250));
       }
+      document.getElementById("bs-cover-go").addEventListener("click", function () {
+        coverEl.hidden = true; st.busy = false;
+        statusEl.textContent = pname(st.turn) + ": fire at " + pname(1 - st.turn) + "'s waters.";
+        render(); sfx("click");
+        enemyEl.children[st.focus].focus();
+      });
+      function syncSeg() {
+        document.querySelectorAll("#bs-modebar [data-mode]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.mode === mode)); });
+        document.querySelectorAll("#bs-modebar [data-diff]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.diff === diff)); });
+      }
+      document.getElementById("bs-modebar").addEventListener("click", function (e) {
+        var b = e.target.closest("button"); if (!b) return;
+        var nm = b.dataset.mode || mode, nd = b.dataset.diff || diff;
+        if (nm === mode && nd === diff) return;
+        mode = nm; diff = nd; lsSet(MODE_KEY, mode + ":" + diff); syncSeg(); sfx("click");
+        newGame(false);
+      });
+      syncSeg();
       enemyEl.addEventListener("click", function (e) {
         var b = e.target.closest(".bs-cell"); if (!b) return;
         setFocus(+b.dataset.idx, false); playerFire(+b.dataset.idx);
@@ -2651,14 +2783,14 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
       });
       document.getElementById("game-start").addEventListener("click", function () {
         if (st.over || st.shots) newGame(true);
-        else { st.playing = true; statusEl.textContent = "Your turn: fire at the enemy waters."; render(); }
+        else { st.playing = true; st.turn = 0; statusEl.textContent = mode === "2p" ? "Player 1: fire at Player 2's waters." : "Your turn: fire at the enemy waters."; render(); }
         enemyEl.children[st.focus].focus();
       });
       document.getElementById("game-reset").addEventListener("click", function () { newGame(false); });
       document.getElementById("bs-shuffle").addEventListener("click", function () {
         if (st.playing) return;
         st.player = placeFleet();
-        if (st.over) { st.enemy = placeFleet(); st.over = false; st.shots = 0; st.hits = 0; statusEl.textContent = "Fleet shuffled. Press Start Game to begin."; }
+        if (st.over) { st.enemy = placeFleet(); st.over = false; st.shots = 0; st.hits = 0; st.turn = 0; st.ps = [{ shots: 0, hits: 0 }, { shots: 0, hits: 0 }]; statusEl.textContent = "Fleet shuffled. Press Start Game to begin."; }
         render();
       });
       function useHint() {
@@ -2677,7 +2809,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         setTimeout(function () { cell.classList.remove("bs-hint"); }, 3000);
       }
       document.getElementById("bs-hint").addEventListener("click", useHint);
-      build(enemyEl, true); build(playerEl, false); render(); showLevel();
+      build(enemyEl, true); build(playerEl, false); newGame(false); showLevel();
       function wire() {
         window.addEventListener("bt:next", function () { newGame(true); enemyEl.children[st.focus].focus(); });
         window.addEventListener("bt:restart", function () { if (!st.playing || st.over || st.shots) newGame(false); });

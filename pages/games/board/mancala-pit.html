@@ -2323,9 +2323,20 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
 
         <div class="card p-3 border rounded-4 mb-3 mp-wrap">
           <canvas id="game-canvas" width="600" height="400" hidden aria-hidden="true"></canvas>
+          <div class="mp-choose" role="group" aria-label="Choose opponent">
+            <div class="mp-seg" role="radiogroup" aria-label="Opponent">
+              <button type="button" class="mp-seg-btn" data-mode="cpu" role="radio" aria-checked="true" aria-label="Play versus the computer">vs Computer</button>
+              <button type="button" class="mp-seg-btn" data-mode="2p" role="radio" aria-checked="false" aria-label="Two players on this device">2 Players</button>
+            </div>
+            <div class="mp-seg" id="mp-diff-seg" role="radiogroup" aria-label="Computer difficulty">
+              <button type="button" class="mp-seg-btn" data-lv="1" role="radio" aria-checked="false" aria-label="Easy computer">Easy</button>
+              <button type="button" class="mp-seg-btn" data-lv="4" role="radio" aria-checked="true" aria-label="Normal computer">Normal</button>
+              <button type="button" class="mp-seg-btn" data-lv="7" role="radio" aria-checked="false" aria-label="Hard computer">Hard</button>
+            </div>
+          </div>
           <div class="d-flex justify-content-between mb-2 small">
-            <span>Computer: <strong id="mp-ai-score">0</strong></span>
-            <span>You: <strong id="mp-you-score">0</strong></span>
+            <span><span id="mp-ai-name">Computer</span>: <strong id="mp-ai-score">0</strong></span>
+            <span><span id="mp-you-name">You</span>: <strong id="mp-you-score">0</strong></span>
           </div>
           <div class="mp-board" id="mp-board" role="group" aria-label="Mancala board">
             <div class="mp-store" id="mp-store-ai" aria-label="Computer store">0</div>
@@ -2375,6 +2386,13 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
       .mp-pit,.mp-store{background:#3e2612;color:#fff;border:2px solid transparent;border-radius:50%;aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:clamp(14px,3.5vw,22px);font-weight:700;min-width:0}
       .mp-store{border-radius:30px;aspect-ratio:auto;width:clamp(40px,11%,70px)}
       .mp-pit{cursor:default;padding:0}
+      .mp-choose{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:10px}
+      .mp-seg{display:inline-flex;background:#3e2612;border-radius:999px;padding:3px;gap:2px}
+      .mp-seg[hidden]{display:none}
+      .mp-seg-btn{min-height:44px;min-width:44px;padding:0 14px;border:0;border-radius:999px;background:transparent;color:#f3e2c7;font-weight:700;font-size:.9rem;cursor:pointer}
+      .mp-seg-btn[aria-checked="true"]{background:#f4d27a;color:#3e2612}
+      .mp-seg-btn:focus-visible{outline:3px solid #7ad0f4;outline-offset:1px}
+      .mp-turn-p1 .mp-store-you,.mp-turn-p2 #mp-store-ai{box-shadow:0 0 0 3px #f4d27a}
       .mp-pit.mp-playable{cursor:pointer;border-color:#f4d27a}
       .mp-pit.mp-playable:hover,.mp-pit.mp-playable:focus-visible{background:#6b4421;outline:none}
       .mp-pit.mp-last{box-shadow:0 0 0 3px #7ad0f4}
@@ -2443,6 +2461,12 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
 
       const $ = id => document.getElementById(id);
       const rowAi = $("mp-row-ai"), rowYou = $("mp-row-you"), statusEl = $("mp-status");
+      const MK = "bt_mode_mancala-pit";
+      let mode = "cpu";
+      try { const sm = localStorage.getItem(MK); if (sm === "2p" || sm === "cpu") mode = sm; } catch (e) {}
+      try { const sl = localStorage.getItem(MK + "_lv"); if (["1", "4", "7"].indexOf(sl) >= 0) $("mp-level").value = sl; } catch (e) {}
+      const two = () => mode === "2p";
+      const nameOf = p => two() ? (p === P ? "Player 1" : "Player 2") : (p === P ? "You" : "Computer");
       let board = newBoard(), turn = null, last = -1, busy = false, gen = 0, hist = [], hintPit = -1;
       const BK = "bt_boost_mancala-pit";
       let boost = { undo: 3, hint: 3 };
@@ -2454,7 +2478,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
       }
       function renderBoost() {
         $("mp-undo-n").textContent = boost.undo; $("mp-hint-n").textContent = boost.hint;
-        const can = turn === P && !busy;
+        const can = turn !== null && (turn === P || two()) && !busy;
         $("mp-undo").disabled = !can || hist.length === 0 || (boost.undo <= 0 && !(window.BTRewards && BTRewards.offer));
         $("mp-hint").disabled = !can || (boost.hint <= 0 && !(window.BTRewards && BTRewards.offer));
       }
@@ -2471,32 +2495,43 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
       const pitEls = [];
       function mkPit(i) {
         const el = document.createElement("button"); el.type = "button"; el.className = "mp-pit";
-        if (i < 6) el.addEventListener("click", () => humanMove(i)); else el.tabIndex = -1;
+        el.addEventListener("click", () => humanMove(i));
         pitEls[i] = el; return el;
       }
       for (let i = 12; i >= 7; i--) rowAi.appendChild(mkPit(i));
       for (let i = 0; i <= 5; i++) rowYou.appendChild(mkPit(i));
       function render() {
-        const canPlay = turn === P && !busy;
+        const canPlay = turn !== null && (turn === P || two()) && !busy;
+        const mine = i => turn === P ? i < 6 : i > 6 && i < 13;
         for (let i = 0; i < 14; i++) {
           if (i === 6 || i === 13) continue;
           const el = pitEls[i]; el.textContent = String(board[i]);
-          const playable = canPlay && i < 6 && board[i] > 0;
+          const playable = canPlay && mine(i) && board[i] > 0;
           el.classList.toggle("mp-playable", playable);
           el.classList.toggle("mp-last", i === last);
           el.classList.toggle("mp-hint", i === hintPit);
-          if (i < 6) el.disabled = !playable;
-          el.setAttribute("aria-label", (i < 6 ? "Your pit " + (i + 1) : "Computer pit " + (i - 6)) + ", " + board[i] + " seeds");
+          el.disabled = !playable; if (i > 6) el.tabIndex = playable ? 0 : -1;
+          el.setAttribute("aria-label", nameOf(i < 6 ? P : C) + (two() ? " pit " : (i < 6 ? " pit " : " pit ")) + (i < 6 ? i + 1 : i - 6) + ", " + board[i] + " seeds");
         }
         $("mp-store-you").textContent = $("mp-you-score").textContent = String(board[6]);
         $("mp-store-ai").textContent = $("mp-ai-score").textContent = String(board[13]);
         $("mp-store-you").setAttribute("aria-label", "Your store, " + board[6] + " seeds");
-        $("mp-store-ai").setAttribute("aria-label", "Computer store, " + board[13] + " seeds");
+        $("mp-store-ai").setAttribute("aria-label", nameOf(C) + " store, " + board[13] + " seeds");
+        $("mp-store-you").setAttribute("aria-label", nameOf(P) + " store, " + board[6] + " seeds");
+        $("mp-ai-name").textContent = nameOf(C); $("mp-you-name").textContent = nameOf(P);
+        const bd = $("mp-board"); bd.classList.toggle("mp-turn-p1", two() && turn === P); bd.classList.toggle("mp-turn-p2", two() && turn === C);
         renderBoost();
       }
       function setStatus(t) { statusEl.textContent = t; }
       function endGame() {
         turn = null; const w = winner(board);
+        if (two()) {
+          setStatus(w === "draw" ? "Draw! " + board[6] + " - " + board[13] : nameOf(w) + " wins " + Math.max(board[6], board[13]) + " - " + Math.min(board[6], board[13]) + "!");
+          render(); if (w !== "draw") celebrate(nameOf(w) + " wins!");
+          try { const G = window.BTGames; if (G && G.music) G.music(false); if (G && G.sfx) G.sfx(w === "draw" ? "click" : "star");
+            if (G && G.finish) G.finish({ score: Math.max(board[6], board[13]), won: w !== "draw", stars: w === "draw" ? 1 : 2, level: 1, next: false, label: w === "draw" ? "Draw " + board[6] + " - " + board[13] : nameOf(w) + " wins " + board[6] + " - " + board[13] }); } catch (e) {}
+          return;
+        }
         setStatus(w === "draw" ? "Draw! " + board[6] + " - " + board[13] : w === P ? "You win " + board[6] + " - " + board[13] + "!" : "Computer wins " + board[13] + " - " + board[6] + ".");
         render();
         if (w === P) celebrate("+" + board[6]);
@@ -2532,13 +2567,16 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         board = r.board; last = r.last;
         if (r.over) return endGame();
         turn = r.next;
+        if (two()) { setStatus(turn === who ? nameOf(turn) + ": last seed in your store - go again!" : nameOf(turn) + "'s turn (" + (turn === P ? "bottom" : "top") + " row)."); render(); return; }
         if (turn === P) { setStatus(who === P ? "Last seed in your store - go again!" : "Your turn: pick a pit."); render(); }
         else { setStatus(who === C ? "Computer goes again..." : "Computer is thinking..."); render(); scheduleAi(); }
       }
       function humanMove(i) {
-        if (turn !== P || busy || board[i] === 0) return;
-        hist.push({ board: board.slice(), last }); hintPit = -1;
-        step(applyMove(board, P, i), P);
+        if (turn === null || busy || board[i] === 0) return;
+        const who = i < 6 ? P : C;
+        if (who !== turn || (who === C && !two())) return;
+        hist.push({ board: board.slice(), last, turn }); hintPit = -1;
+        step(applyMove(board, who, i), who);
       }
       function scheduleAi() {
         busy = true; render(); const g = gen;
@@ -2547,30 +2585,45 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           busy = false; if (turn !== C) return; const m = aiMove(board, +$("mp-level").value); step(applyMove(board, C, m), C); };
         setTimeout(run, 650);
       }
-      function start() { hist = []; hintPit = -1; gen++; board = newBoard(); last = -1; turn = P; busy = false; setStatus("Your turn: pick a pit."); render(); }
+      function start() { hist = []; hintPit = -1; gen++; board = newBoard(); last = -1; turn = P; busy = false; setStatus(two() ? "Player 1's turn (bottom row)." : "Your turn: pick a pit."); render(); }
+      function syncChooser() {
+        document.querySelectorAll(".mp-seg-btn[data-mode]").forEach(b => b.setAttribute("aria-checked", String(b.dataset.mode === mode)));
+        document.querySelectorAll(".mp-seg-btn[data-lv]").forEach(b => b.setAttribute("aria-checked", String(b.dataset.lv === $("mp-level").value)));
+        $("mp-diff-seg").hidden = two(); $("mp-level").closest("label").hidden = two();
+      }
+      document.querySelectorAll(".mp-seg-btn[data-mode]").forEach(b => b.addEventListener("click", () => {
+        if (b.dataset.mode === mode) return; mode = b.dataset.mode; click();
+        try { localStorage.setItem(MK, mode); } catch (e) {}
+        syncChooser(); if (turn !== null) start(); else render();
+      }));
+      document.querySelectorAll(".mp-seg-btn[data-lv]").forEach(b => b.addEventListener("click", () => {
+        $("mp-level").value = b.dataset.lv; click(); $("mp-level").dispatchEvent(new Event("change"));
+      }));
+      $("mp-level").addEventListener("change", () => { try { localStorage.setItem(MK + "_lv", $("mp-level").value); } catch (e) {} syncChooser(); });
+      syncChooser();
       $("game-start").addEventListener("click", start);
       $("game-reset").addEventListener("click", () => { hist = []; hintPit = -1; gen++; board = newBoard(); last = -1; turn = null; busy = false; setStatus("Press Start Game to begin."); render(); });
       $("mp-undo").addEventListener("click", () => {
-        if (turn !== P || busy || !hist.length) return;
+        if (turn === null || (turn !== P && !two()) || busy || !hist.length) return;
         if (boost.undo <= 0) return refill("undo");
-        click(); const h = hist.pop(); boost.undo--; saveBoost(); gen++; board = h.board; last = h.last; hintPit = -1; turn = P; busy = false;
-        setStatus("Move undone - your turn."); render();
+        click(); const h = hist.pop(); boost.undo--; saveBoost(); gen++; board = h.board; last = h.last; hintPit = -1; turn = two() ? h.turn : P; busy = false;
+        setStatus(two() ? "Move undone - " + nameOf(turn) + "'s turn." : "Move undone - your turn."); render();
       });
       $("mp-hint").addEventListener("click", () => {
-        if (turn !== P || busy) return;
+        if (turn === null || (turn !== P && !two()) || busy) return;
         if (boost.hint <= 0) return refill("hint");
-        const m = minimax(board, P, 6, -Infinity, Infinity).move; if (m == null) return;
-        click(); boost.hint--; saveBoost(); hintPit = m; setStatus("Hint: try pit " + (m + 1) + "."); render();
+        const m = minimax(board, turn, 6, -Infinity, Infinity).move; if (m == null) return;
+        click(); boost.hint--; saveBoost(); hintPit = m; setStatus("Hint: try pit " + (m < 6 ? m + 1 : m - 6) + "."); render();
       });
       document.addEventListener("keydown", e => {
         if (e.target && /INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return;
-        const n = parseInt(e.key, 10); if (n >= 1 && n <= 6) humanMove(n - 1);
+        const n = parseInt(e.key, 10); if (n >= 1 && n <= 6) humanMove(turn === C && two() ? 6 + n : n - 1);
       });
       window.addEventListener("bt:restart", () => { try { if (window.BTGames && typeof BTGames.music === "function") BTGames.music("calm"); } catch (e) {} setTimeout(start, 0); });
       document.addEventListener("DOMContentLoaded", () => {
         window.addEventListener("bt:next", () => {
           const sel = $("mp-level"), v = ["1", "4", "7"], k = v.indexOf(sel.value);
-          if (k >= 0 && k < 2) sel.value = v[k + 1];
+          if (k >= 0 && k < 2 && !two()) { sel.value = v[k + 1]; try { localStorage.setItem(MK + "_lv", sel.value); } catch (e) {} syncChooser(); }
           start();
         });
       });

@@ -2343,17 +2343,34 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
       .rv-confetti{position:fixed;left:0;top:0;width:100%;height:0;pointer-events:none;z-index:9999}
       .rv-confetti i{position:absolute;top:0;width:9px;height:14px;border-radius:2px;animation:rvFall 1.6s ease-in forwards}
       @keyframes rvFall{to{transform:translateY(80vh) rotate(540deg);opacity:0}}
+      .rv-modes{display:flex;flex-direction:column;align-items:center;gap:.5rem;margin-bottom:.75rem}
+      .rv-seg{display:inline-flex;border:2px solid var(--bs-primary,#2563eb);border-radius:999px;overflow:hidden}
+      .rv-seg button{min-height:44px;min-width:44px;padding:.4rem 1rem;border:0;background:transparent;color:inherit;font-weight:600;cursor:pointer}
+      .rv-seg button[aria-pressed="true"]{background:var(--bs-primary,#2563eb);color:#fff}
+      .rv-seg button:focus-visible{outline:3px solid #ffd23f;outline-offset:-3px}
+      .rv-turn{font-weight:700}
       @media (prefers-reduced-motion:reduce){.rv-best,.rv-pop,.rv-confetti i{animation:none}.rv-confetti{display:none}}
     </style>
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
         <h1 class="mb-2">Reversi</h1>
-        <p class="text-muted mb-4">You play Black against the computer (White). Place a disc so it traps a line of White discs between it and another Black disc; every trapped disc flips. Most discs when the board locks up wins.</p>
+        <p class="text-muted mb-4">Play Black against the computer (White), or pick 2 Players to share one device. Place a disc so it traps a line of White discs between it and another Black disc; every trapped disc flips. Most discs when the board locks up wins.</p>
 
+        <div class="rv-modes" id="rv-modes">
+          <div class="rv-seg" role="group" aria-label="Opponent">
+            <button type="button" data-mode="cpu" aria-label="Play versus computer">vs Computer</button>
+            <button type="button" data-mode="2p" aria-label="Two players on this device">2 Players</button>
+          </div>
+          <div class="rv-seg" role="group" aria-label="Computer difficulty" id="rv-diff">
+            <button type="button" data-diff="easy" aria-label="Easy difficulty">Easy</button>
+            <button type="button" data-diff="normal" aria-label="Normal difficulty">Normal</button>
+            <button type="button" data-diff="hard" aria-label="Hard difficulty">Hard</button>
+          </div>
+        </div>
         <div class="rv-wrap mb-3">
           <div class="rv-score mb-2" aria-live="polite">
-            <span><i class="rv-chip" style="background:#111"></i>You: <b id="rv-black">2</b></span>
-            <span><i class="rv-chip" style="background:#f4f4f4"></i>Computer: <b id="rv-white">2</b></span>
+            <span><i class="rv-chip" style="background:#111"></i><span id="rv-name-b">You</span>: <b id="rv-black">2</b></span>
+            <span><i class="rv-chip" style="background:#f4f4f4"></i><span id="rv-name-w">Computer</span>: <b id="rv-white">2</b></span>
           </div>
           <div id="rv-board" class="rv-board" role="grid" aria-label="Reversi board, 8 by 8"></div>
           <p id="rv-status" class="mt-2 mb-0" role="status" aria-live="polite">Your move (Black).</p>
@@ -2439,13 +2456,63 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           });
           return best;
         }
-        var Rules = { newBoard: newBoard, flipsFor: flipsFor, legalMoves: legalMoves, applyMove: applyMove, count: count, isOver: isOver, winner: winner, chooseAI: chooseAI, BLACK: BLACK, WHITE: WHITE };
+        function evalBoard(b, p) {
+          var o = other(p), sc = 0, s = count(b);
+          if (isOver(b)) { var d = p === BLACK ? s.black - s.white : s.white - s.black; return d > 0 ? 10000 + d : d < 0 ? -10000 + d : 0; }
+          for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) { if (b[r][c] === p) sc += WEIGHTS[r][c]; else if (b[r][c] === o) sc -= WEIGHTS[r][c]; }
+          return sc + 3 * (legalMoves(b, p).length - legalMoves(b, o).length);
+        }
+        function search(b, p, me, depth, alpha, beta) {
+          if (depth === 0 || isOver(b)) return evalBoard(b, me);
+          var moves = legalMoves(b, p);
+          if (!moves.length) return search(b, other(p), me, depth - 1, alpha, beta);
+          moves.sort(function(x, y) { return WEIGHTS[y.r][y.c] - WEIGHTS[x.r][x.c]; });
+          var maxing = p === me, best = maxing ? -Infinity : Infinity;
+          for (var i = 0; i < moves.length; i++) {
+            var v = search(applyMove(b, moves[i].r, moves[i].c, p), other(p), me, depth - 1, alpha, beta);
+            if (maxing) { if (v > best) best = v; if (best > alpha) alpha = best; }
+            else { if (v < best) best = v; if (best < beta) beta = best; }
+            if (alpha >= beta) break;
+          }
+          return best;
+        }
+        function chooseAILevel(b, p, level) {
+          var moves = legalMoves(b, p);
+          if (!moves.length) return null;
+          if (level === "easy") {
+            if (Math.random() < 0.5) return moves[Math.floor(Math.random() * moves.length)];
+            return chooseAI(b, p);
+          }
+          var depth = level === "hard" ? 4 : 2;
+          var empties = 0; b.forEach(function(row) { row.forEach(function(v) { if (!v) empties++; }); });
+          if (level === "hard" && empties <= 10) depth = 8;
+          var best = null, bestV = -Infinity;
+          moves.forEach(function(m) {
+            var v = search(applyMove(b, m.r, m.c, p), other(p), p, depth - 1, -Infinity, Infinity) + Math.random() * 0.5;
+            if (v > bestV) { bestV = v; best = m; }
+          });
+          return best;
+        }
+        var Rules = { newBoard: newBoard, flipsFor: flipsFor, legalMoves: legalMoves, applyMove: applyMove, count: count, isOver: isOver, winner: winner, chooseAI: chooseAI, chooseAILevel: chooseAILevel, BLACK: BLACK, WHITE: WHITE };
         if (typeof window !== "undefined") window.ReversiRules = Rules;
 
         var boardEl = document.getElementById("rv-board");
         if (!boardEl) return;
         var statusEl = document.getElementById("rv-status");
         var hintsEl = document.getElementById("rv-hints");
+        var mode = "cpu", diff = "normal";
+        try { var ms = JSON.parse(localStorage.getItem("bt_mode_reversi")); if (ms) { if (ms.mode === "2p" || ms.mode === "cpu") mode = ms.mode; if (/^(easy|normal|hard)$/.test(ms.diff)) diff = ms.diff; } } catch (e) {}
+        function saveMode() { try { localStorage.setItem("bt_mode_reversi", JSON.stringify({ mode: mode, diff: diff })); } catch (e) {} }
+        function isHuman(p) { return mode === "2p" || p === BLACK; }
+        function pname(p) { return mode === "2p" ? (p === BLACK ? "Black" : "White") : (p === BLACK ? "You" : "Computer"); }
+        function yourMove() { return mode === "2p" ? (turn === BLACK ? "Black to move." : "White to move.") : "Your move (Black)."; }
+        function modeUI() {
+          Array.prototype.forEach.call(document.querySelectorAll("#rv-modes [data-mode]"), function(b) { b.setAttribute("aria-pressed", b.dataset.mode === mode ? "true" : "false"); });
+          Array.prototype.forEach.call(document.querySelectorAll("#rv-diff [data-diff]"), function(b) { b.setAttribute("aria-pressed", b.dataset.diff === diff ? "true" : "false"); });
+          document.getElementById("rv-diff").hidden = mode === "2p";
+          document.getElementById("rv-name-b").textContent = mode === "2p" ? "Black" : "You";
+          document.getElementById("rv-name-w").textContent = mode === "2p" ? "White" : "Computer";
+        }
         var history = [], hintMove = null, boost = { undo: 3, hint: 3 }, board, turn, busy, last, focusR = 2, focusC = 3, timer = null, cells = [];
 
         for (var r = 0; r < N; r++) {
@@ -2467,7 +2534,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         function colName(c) { return "ABCDEFGH".charAt(c); }
 
         function render() {
-          var legal = turn === BLACK && !busy ? legalMoves(board, BLACK) : [];
+          var legal = turn && isHuman(turn) && !busy ? legalMoves(board, turn) : [];
           var legalSet = {};
           legal.forEach(function(m) { legalSet[m.r * N + m.c] = true; });
           for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) {
@@ -2478,7 +2545,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
             else if (legalSet[r * N + c] && hintsEl.checked) inner.className = "rv-hint";
             if (inner.className) el.appendChild(inner);
             el.classList.toggle("rv-last", !!last && last.r === r && last.c === c);
-            el.classList.toggle("rv-best", !!hintMove && hintMove.r === r && hintMove.c === c && turn === BLACK);
+            el.classList.toggle("rv-best", !!hintMove && hintMove.r === r && hintMove.c === c && !!turn && isHuman(turn));
             el.tabIndex = (r === focusR && c === focusC) ? 0 : -1;
             var label = colName(c) + (r + 1) + ": " + (v === BLACK ? "black disc" : v === WHITE ? "white disc" : legalSet[r * N + c] ? "empty, legal move" : "empty");
             el.setAttribute("aria-label", label);
@@ -2496,7 +2563,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           document.getElementById("rv-hint-n").textContent = boost.hint;
           var canOffer = !!(window.BTRewards && BTRewards.offer);
           u.disabled = !history.length || (boost.undo <= 0 && !canOffer);
-          h.disabled = turn !== BLACK || busy || (boost.hint <= 0 && !canOffer);
+          h.disabled = !turn || !isHuman(turn) || busy || (boost.hint <= 0 && !canOffer);
         }
         function sfx(n) { try { window.BTGames && BTGames.sfx && BTGames.sfx(n); } catch (e) {} }
         function useBoost(kind, fn) {
@@ -2508,13 +2575,13 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           if (!history.length) return false;
           if (timer) { clearTimeout(timer); timer = null; }
           var h = history.pop();
-          board = h.board; last = h.last; turn = BLACK; busy = false; hintMove = null;
-          setStatus("Move undone. Your move (Black).");
+          board = h.board; last = h.last; turn = h.turn || BLACK; busy = false; hintMove = null;
+          setStatus("Move undone. " + yourMove());
           return true;
         }
         function doHint() {
-          if (turn !== BLACK || busy) return false;
-          var m = chooseAI(board, BLACK);
+          if (!turn || !isHuman(turn) || busy) return false;
+          var m = chooseAI(board, turn);
           if (!m) return false;
           hintMove = { r: m.r, c: m.c };
           setStatus("Hint: try " + colName(m.c) + (m.r + 1) + ".");
@@ -2539,6 +2606,13 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         function finish() {
           var s = count(board), w = winner(board);
           turn = 0;
+          if (mode === "2p") {
+            setStatus(w === BLACK ? "Black wins " + s.black + " to " + s.white + "!" : w === WHITE ? "White wins " + s.white + " to " + s.black + "!" : "Draw, " + s.black + " each.");
+            render();
+            if (w) { celebrate(); sfx("win"); }
+            if (hasKit("finish")) { try { BTGames.finish({ score: Math.max(s.black, s.white), won: !!w, stars: w ? 1 : 0, label: w === BLACK ? "Black won " + s.black + " to " + s.white : w === WHITE ? "White won " + s.white + " to " + s.black : "Draw" }); } catch (e) {} }
+            return;
+          }
           setStatus(w === BLACK ? "You win " + s.black + " to " + s.white + "!" : w === WHITE ? "Computer wins " + s.white + " to " + s.black + "." : "Draw, " + s.black + " each.");
           render();
           if (w === BLACK) { celebrate(); sfx("win"); var bs = document.getElementById("rv-black"); bs.classList.remove("rv-pop"); void bs.offsetWidth; bs.classList.add("rv-pop"); }
@@ -2567,14 +2641,18 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           } catch (e) {}
         }
         window.addEventListener("bt:pause", function() { if (timer) { clearTimeout(timer); timer = null; pendingAI = true; } });
-        window.addEventListener("bt:resume", function() { if (pendingAI) { pendingAI = false; if (turn === WHITE && !timer) timer = setTimeout(aiMove, 300); } });
+        window.addEventListener("bt:resume", function() { if (pendingAI) { pendingAI = false; if (turn === WHITE && !isHuman(WHITE) && !timer) timer = setTimeout(aiMove, 300); } });
         function nextTurn(justMoved) {
           if (isOver(board)) { finish(); return; }
           var opp = other(justMoved);
           if (legalMoves(board, opp).length) turn = opp;
           else { turn = justMoved; }
           var passed = turn === justMoved;
-          if (turn === WHITE) {
+          if (mode === "2p") {
+            busy = false;
+            setStatus(passed ? pname(other(turn)) + " has no legal move and passes. " + yourMove() : yourMove());
+            render();
+          } else if (turn === WHITE) {
             busy = true;
             setStatus(passed ? "You have no legal move, so you pass. Computer is thinking..." : "Computer is thinking...");
             render();
@@ -2588,7 +2666,8 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         function aiMove() {
           timer = null;
           if (kitPaused()) { pendingAI = true; return; }
-          var m = chooseAI(board, WHITE);
+          if (mode === "2p" || turn !== WHITE) return;
+          var m = chooseAILevel(board, WHITE, diff);
           if (!m) { nextTurn(WHITE); return; }
           board = applyMove(board, m.r, m.c, WHITE);
           last = { r: m.r, c: m.c };
@@ -2596,14 +2675,15 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           capFx(m.r, m.c, m.flips.length, "#f4f4f4");
         }
         function play(r, c) {
-          if (turn !== BLACK || busy) return;
-          var nb = applyMove(board, r, c, BLACK);
-          if (!nb) { if (hasKit("sfx")) BTGames.sfx("error"); setStatus("Not a legal move at " + colName(c) + (r + 1) + ". Pick a square that flips at least one White disc."); return; }
-          history.push({ board: board, last: last }); hintMove = null;
-          var nFlip = flipsFor(board, r, c, BLACK).length;
+          if (!turn || !isHuman(turn) || busy) return;
+          var me = turn;
+          var nb = applyMove(board, r, c, me);
+          if (!nb) { if (hasKit("sfx")) BTGames.sfx("error"); setStatus("Not a legal move at " + colName(c) + (r + 1) + ". Pick a square that flips at least one " + (me === BLACK ? "White" : "Black") + " disc."); return; }
+          history.push({ board: board, last: last, turn: me }); hintMove = null;
+          var nFlip = flipsFor(board, r, c, me).length;
           board = nb; last = { r: r, c: c };
-          nextTurn(BLACK);
-          capFx(r, c, nFlip, "#ffd23f");
+          nextTurn(me);
+          capFx(r, c, nFlip, me === BLACK ? "#ffd23f" : "#f4f4f4");
           if ((r === 0 || r === N - 1) && (c === 0 || c === N - 1)) {
             if (hasKit("sfx")) BTGames.sfx("coin");
             if (hasKit("floatText")) BTGames.floatText(cell(r, c), "Corner!", "#4dd2ff");
@@ -2612,7 +2692,8 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         function reset() {
           if (timer) { clearTimeout(timer); timer = null; }
           board = newBoard(); turn = BLACK; busy = false; last = null; history = []; hintMove = null;
-          setStatus("Your move (Black).");
+          modeUI();
+          setStatus(mode === "2p" ? "2 Players: Black moves first." : "vs Computer (" + diff + "). Your move (Black).");
           render();
         }
 
@@ -2637,6 +2718,11 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         document.getElementById("rv-hint").addEventListener("click", function() { useBoost("hint", doHint); });
         document.getElementById("game-start").addEventListener("click", reset);
         document.getElementById("game-reset").addEventListener("click", reset);
+        document.getElementById("rv-modes").addEventListener("click", function(e) {
+          var b = e.target.closest("button"); if (!b) return;
+          if (b.dataset.mode && b.dataset.mode !== mode) { mode = b.dataset.mode; saveMode(); sfx("click"); reset(); }
+          else if (b.dataset.diff && b.dataset.diff !== diff) { diff = b.dataset.diff; saveMode(); sfx("click"); reset(); }
+        });
         reset();
       })();
     </script>

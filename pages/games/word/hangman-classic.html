@@ -2330,6 +2330,10 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           .hm-word { display:flex; flex-wrap:wrap; gap:.4rem; justify-content:center; margin:1rem 0; }
           .hm-slot { width:2rem; height:2.6rem; border-bottom:3px solid #94a3b8; font-size:1.6rem; font-weight:700; color:#f8fafc; text-align:center; line-height:2.4rem; }
           .hm-slot.miss { color:#f87171; }
+          #hm-word { flex-wrap:wrap; justify-content:center; }
+          .hm-slot.hm-reveal { animation:hm-reveal .4s ease-out both; color:#86efac; }
+          @keyframes hm-reveal { 0%{transform:translateY(-10px) scale(.6);opacity:0} 60%{transform:translateY(2px) scale(1.2);opacity:1} 100%{transform:none} }
+          @media (prefers-reduced-motion:reduce){ .hm-slot.hm-reveal{animation:none} }
           .hm-keys { display:grid; grid-template-columns:repeat(auto-fill,minmax(2.4rem,1fr)); gap:.35rem; max-width:560px; margin:0 auto; }
           .hm-key { padding:.45rem 0; font-weight:700; border-radius:.4rem; border:1px solid #475569; background:#1e293b; color:#f8fafc; cursor:pointer; }
           .hm-key:disabled { cursor:default; opacity:.55; }
@@ -2419,7 +2423,33 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           ["Objects","LANTERN"],["Objects","COMPASS"],["Objects","TELESCOPE"],["Objects","KEYBOARD"],["Objects","BACKPACK"],
           ["Objects","SCISSORS"],["Objects","CANDLE"],["Nature","GLACIER"],["Nature","RAINBOW"],["Nature","THUNDER"],
           ["Nature","WATERFALL"],["Nature","CANYON"],["Nature","MEADOW"],["Sports","CRICKET"],["Sports","BADMINTON"],
-          ["Sports","HOCKEY"],["Sports","ARCHERY"],["Sports","SWIMMING"],["Sports","MARATHON"]
+          ["Sports","HOCKEY"],["Sports","ARCHERY"],["Sports","SWIMMING"],["Sports","MARATHON"],
+          ["Animals","HEDGEHOG"],["Animals","ARMADILLO"],["Animals","PORCUPINE"],["Animals","CHAMELEON"],["Animals","ALLIGATOR"],
+          ["Animals","SALAMANDER"],["Animals","RHINOCEROS"],["Animals","HIPPOPOTAMUS"],["Animals","WOLF"],["Animals","BADGER"],
+          ["Animals","OTTER"],["Animals","PANTHER"],["Animals","JAGUAR"],["Animals","LOBSTER"],["Animals","BUTTERFLY"],
+          ["Animals","GRASSHOPPER"],["Animals","WOODPECKER"],["Animals","PELICAN"],["Fruits","STRAWBERRY"],["Fruits","RASPBERRY"],
+          ["Fruits","TANGERINE"],["Fruits","CANTALOUPE"],["Fruits","GRAPEFRUIT"],["Fruits","CRANBERRY"],["Fruits","BLACKBERRY"],
+          ["Fruits","GUAVA"],["Fruits","LYCHEE"],["Fruits","AVOCADO"],["Fruits","NECTARINE"],["Countries","AUSTRALIA"],
+          ["Countries","INDONESIA"],["Countries","SWITZERLAND"],["Countries","MADAGASCAR"],["Countries","NETHERLANDS"],["Countries","PHILIPPINES"],
+          ["Countries","MOROCCO"],["Countries","ICELAND"],["Countries","THAILAND"],["Countries","MEXICO"],["Countries","SINGAPORE"],
+          ["Countries","GREECE"],["Science","MICROSCOPE"],["Science","ECOSYSTEM"],["Science","PHOTOSYNTHESIS"],["Science","CHROMOSOME"],
+          ["Science","MOMENTUM"],["Science","FRICTION"],["Science","ATMOSPHERE"],["Science","HYDROGEN"],["Science","NUCLEUS"],
+          ["Science","SATELLITE"],["Science","CONSTELLATION"],["Objects","CALCULATOR"],["Objects","REFRIGERATOR"],["Objects","WHEELBARROW"],
+          ["Objects","SKATEBOARD"],["Objects","HEADPHONES"],["Objects","SUITCASE"],["Objects","THERMOMETER"],["Objects","TYPEWRITER"],
+          ["Objects","CHANDELIER"],["Objects","PADLOCK"],["Nature","HURRICANE"],["Nature","AVALANCHE"],["Nature","RAINFOREST"],
+          ["Nature","WATERSPOUT"],["Nature","LIGHTNING"],["Nature","ARCHIPELAGO"],["Nature","STALACTITE"],["Nature","PENINSULA"],
+          ["Nature","LAGOON"],["Nature","TUNDRA"],["Sports","BASKETBALL"],["Sports","VOLLEYBALL"],["Sports","GYMNASTICS"],
+          ["Sports","WRESTLING"],["Sports","SKATEBOARDING"],["Sports","TRIATHLON"],["Sports","BASEBALL"],["Sports","FENCING"],
+          ["Sports","SNOOKER"],["Sports","KABADDI"],["Food","SPAGHETTI"],["Food","PANCAKE"],["Food","BISCUIT"],
+          ["Food","DUMPLING"],["Food","NOODLES"],["Food","OMELETTE"],["Food","PRETZEL"],["Food","SAMOSA"],
+          ["Food","BIRYANI"],["Food","PANEER"],["Food","LASAGNA"],["Food","CROISSANT"],["Jobs","ARCHITECT"],
+          ["Jobs","ASTRONAUT"],["Jobs","CARPENTER"],["Jobs","DETECTIVE"],["Jobs","ELECTRICIAN"],["Jobs","FIREFIGHTER"],
+          ["Jobs","JOURNALIST"],["Jobs","LIBRARIAN"],["Jobs","MECHANIC"],["Jobs","PHARMACIST"],["Jobs","PLUMBER"],
+          ["Jobs","SURGEON"],["Music","ORCHESTRA"],["Music","SAXOPHONE"],["Music","TRUMPET"],["Music","HARMONICA"],
+          ["Music","XYLOPHONE"],["Music","TAMBOURINE"],["Music","ACCORDION"],["Music","SYMPHONY"],["Music","MELODY"],
+          ["Music","RHYTHM"],["Space","ASTEROID"],["Space","GALAXY"],["Space","NEBULA"],["Space","COMET"],
+          ["Space","JUPITER"],["Space","SATURN"],["Space","MERCURY"],["Space","ECLIPSE"],["Space","SUPERNOVA"],
+          ["Space","ROCKET"],["Space","ORBIT"]
         ];
         var ALPHA = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
@@ -2480,7 +2510,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
             document.body.appendChild(c); (function(n){ setTimeout(function(){ n.remove(); }, 1200); })(c);
           }
         }
-        var lastIdx = -1, state = null, keyBtns = {};
+        var lastIdx = -1, state = null, keyBtns = {}, recent = [];
 
         ALPHA.split("").forEach(function(c) {
           var b = document.createElement("button");
@@ -2516,10 +2546,14 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           $("hm-wins").textContent = score.wins; $("hm-losses").textContent = score.losses; $("hm-streak").textContent = score.streak;
         }
         function start() {
-          var lo = Math.min(4 + level, 9), pool = [];
-          WORDS.forEach(function(w, i){ if (w[1].length >= lo && w[1].length <= lo + 3 && i !== lastIdx) pool.push(i); });
+          // Difficulty curve: short common words first, longer words with
+          // rarer letters later; recently seen words are skipped.
+          var lo = Math.min(4 + Math.ceil(level / 2), 9), pool = [];
+          WORDS.forEach(function(w, i){ if (w[1].length >= lo && w[1].length <= lo + 3 && i !== lastIdx && recent.indexOf(i) < 0) pool.push(i); });
+          if (pool.length < 3) WORDS.forEach(function(w, i){ if (w[1].length >= lo && i !== lastIdx) pool.push(i); });
           if (!pool.length) lastIdx = pickIndex(WORDS.length, lastIdx, Math.random);
           else lastIdx = pool[Math.floor(Math.random() * pool.length)];
+          recent.push(lastIdx); if (recent.length > 40) recent.shift();
           state = newState(WORDS[lastIdx]);
           statusEl.textContent = "New word: " + state.word.length + " letters. Pick a letter.";
           render();
@@ -2529,7 +2563,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           var r = guess(state, c);
           if (r === "invalid") return;
           if (state.over) {
-            if (state.won) { var doneLvl = level; score.wins++; score.streak++; level++; lsSet("bt_level_hangman-classic", level); statusEl.textContent = "You win! The word was " + state.word + ". Level " + level + " next. Press Start Game."; celebrate("+" + (10 * (MAX_MISSES - state.misses + 1)) + " Level up!"); fxEnd(true, doneLvl); }
+            if (state.won) { var doneLvl = level; score.wins++; score.streak++; level++; lsSet("bt_level_hangman-classic", level); statusEl.textContent = "You win! The word was " + state.word + ". Level " + level + " next. Press Start Game."; celebrate("Level up! Streak " + score.streak); fxEnd(true, doneLvl); }
             else { score.losses++; score.streak = 0; statusEl.textContent = "Out of guesses. The word was " + state.word + "."; fxEnd(false, level); }
           } else {
             statusEl.textContent = r === "hit" ? "Yes, " + c + " is in the word." : "No " + c + ". " + (MAX_MISSES - state.misses) + " misses left.";
@@ -2544,6 +2578,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
               if (G("sfx")) BTGames.sfx("coin");
               if (G("burstAt") && keyBtns[c]) BTGames.burstAt(keyBtns[c], { color: "#22c55e", count: 10 });
               if (G("pop")) BTGames.pop(wordEl, 1.05);
+              setTimeout(function(){ Array.prototype.forEach.call(wordEl.children, function(slot, i){ if (state.word[i] === c) { slot.classList.add("hm-reveal"); slot.style.animationDelay = (i * 40) + "ms"; } }); }, 0);
             } else {
               if (G("sfx")) BTGames.sfx("error");
               if (G("shake")) BTGames.shake(0.3 + 0.08 * state.misses);
@@ -2554,7 +2589,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         function fxEnd(won, lvl) {
           try {
             var left = MAX_MISSES - state.misses;
-            var pts = won ? 10 * (left + 1) : 0;
+            var pts = won ? 10 * (left + 1) + 5 * state.word.length + 10 * Math.min(score.streak, 10) : 0;
             var stars = won ? (state.misses <= 1 ? 3 : state.misses <= 3 ? 2 : 1) : 0;
             if (won) {
               if (G("sfx")) BTGames.sfx("combo", 3);

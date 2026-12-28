@@ -2342,23 +2342,41 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
       .ck-conf i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:ckfall 1.6s ease-in forwards}
       @keyframes ckfall{to{transform:translateY(105vh) rotate(540deg);opacity:.9}}
       @media (prefers-reduced-motion:reduce){.ck-conf{display:none}}
+      .ck-modes{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:10px}
+      .ck-seg{display:inline-flex;border:2px solid #ffd54a;border-radius:12px;overflow:hidden}
+      .ck-seg button{min-height:44px;min-width:44px;padding:0 14px;border:0;background:transparent;color:#ffd54a;font-weight:700;cursor:pointer}
+      .ck-seg button[aria-pressed="true"]{background:#ffd54a;color:#1b1030}
+      .ck-seg button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+      .ck-turn{display:inline-block;padding:2px 10px;border-radius:10px;font-weight:800}
+      .ck-turn-r{background:#c62828;color:#fff}.ck-turn-b{background:#212121;color:#fff;border:1px solid #888}
     </style>
     <div class="row justify-content-center">
       <div class="col-lg-8 text-center">
         <h1 class="mb-2">Checkers Draughts</h1>
-        <p class="text-muted mb-4">Play classic 8x8 checkers (American draughts) against the computer. You are red and move first. Captures are mandatory, multi-jumps continue, and pieces crowned on the far row become kings that move both ways.</p>
+        <p class="text-muted mb-4">Play classic 8x8 checkers (American draughts) against the computer or a friend on the same device. Red and move first. Captures are mandatory, multi-jumps continue, and pieces crowned on the far row become kings that move both ways.</p>
 
         <div class="card p-3 bg-dark border rounded-4 mb-3">
           <canvas id="game-canvas" width="600" height="400" hidden aria-hidden="true"></canvas>
           <div class="ck-wrap">
+            <div class="ck-modes">
+              <div class="ck-seg" role="group" aria-label="Opponent">
+                <button type="button" id="ck-mode-ai" data-mode="ai" aria-pressed="true" aria-label="Play versus computer">vs Computer</button>
+                <button type="button" id="ck-mode-2p" data-mode="2p" aria-pressed="false" aria-label="Two players on this device">2 Players</button>
+              </div>
+              <div class="ck-seg" role="group" aria-label="Computer difficulty" id="ck-diff">
+                <button type="button" data-lv="1" aria-pressed="false" aria-label="Easy difficulty">Easy</button>
+                <button type="button" data-lv="3" aria-pressed="true" aria-label="Normal difficulty">Normal</button>
+                <button type="button" data-lv="5" aria-pressed="false" aria-label="Hard difficulty">Hard</button>
+              </div>
+            </div>
             <div class="d-flex justify-content-between text-light small mb-2">
-              <span>Red (you): <strong id="ck-red">12</strong></span>
-              <span>Black (computer): <strong id="ck-black">12</strong></span>
+              <span><span id="ck-red-lbl">Red (you)</span>: <strong id="ck-red">12</strong></span>
+              <span><span id="ck-black-lbl">Black (computer)</span>: <strong id="ck-black">12</strong></span>
             </div>
             <div class="text-light small mb-2"><span class="ck-lvl" id="ck-lvlnum">Level 1</span></div>
             <div id="ck-board" class="ck-board" role="grid" aria-label="Checkers board"></div>
             <p id="ck-status" class="ck-status text-light mt-2 mb-0" role="status" aria-live="polite">Press Start Game to play.</p>
-            <div class="ck-boost">
+            <div class="ck-boost" id="ck-boostrow">
               <button type="button" class="ck-bst" id="ck-undo" aria-label="Undo your last move"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span class="ck-n" id="ck-undo-n">3</span></button>
               <button type="button" class="ck-bst" id="ck-hint" aria-label="Show a hint move"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg><span class="ck-n" id="ck-hint-n">3</span></button>
             </div>
@@ -2499,6 +2517,37 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         var lvl = Math.max(1, parseInt(lsGet("bt_level_checkers-draughts", "1"), 10) || 1);
         var boost = { undo: 3, hint: 3 };
         try { var bj = JSON.parse(lsGet("bt_boost_checkers-draughts", "null")); if (bj) { boost.undo = Math.max(0, bj.undo | 0); boost.hint = Math.max(0, bj.hint | 0); } } catch (e) {}
+        var mode = lsGet("bt_mode_checkers-draughts", "ai") === "2p" ? "2p" : "ai";
+        var savedDiff = lsGet("bt_diff_checkers-draughts", null);
+        if (savedDiff && /^[135]$/.test(savedDiff)) levelEl.value = savedDiff;
+        function modeUI() {
+          ["ai", "2p"].forEach(function (k) { document.getElementById("ck-mode-" + k).setAttribute("aria-pressed", String(mode === k)); });
+          var diff = document.getElementById("ck-diff"); diff.hidden = mode !== "ai"; levelEl.hidden = mode !== "ai";
+          Array.prototype.forEach.call(diff.querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", String(b.dataset.lv === levelEl.value)); });
+          document.getElementById("ck-red-lbl").textContent = mode === "ai" ? "Red (you)" : "Red (player 1)";
+          document.getElementById("ck-black-lbl").textContent = mode === "ai" ? "Black (computer)" : "Black (player 2)";
+          document.getElementById("ck-boostrow").hidden = mode !== "ai";
+          document.getElementById("ck-lvlnum").hidden = mode !== "ai";
+        }
+        function setMode(m) {
+          if (m === mode) return; mode = m; lsSet("bt_mode_checkers-draughts", m); modeUI();
+          if (state && state.started) newGame(); else setStatus("Press Start Game to play.");
+        }
+        function setDiff(v) {
+          levelEl.value = v; lsSet("bt_diff_checkers-draughts", v); modeUI();
+          if (state && state.started && !state.over && state.moves) setStatus(statusEl.textContent + " (difficulty applies from the computer's next move)");
+        }
+        document.getElementById("ck-mode-ai").addEventListener("click", function () { setMode("ai"); });
+        document.getElementById("ck-mode-2p").addEventListener("click", function () { setMode("2p"); });
+        Array.prototype.forEach.call(document.querySelectorAll("#ck-diff button"), function (b) { b.addEventListener("click", function () { setDiff(b.dataset.lv); }); });
+        levelEl.addEventListener("change", function () { setDiff(levelEl.value); });
+        function humanTurn() { return !!state && (mode === "2p" || state.turn === 1); }
+        function sideName(t) { return t === 1 ? "Red" : "Black"; }
+        function turnStatus(prefix) {
+          var cap = legalMoves(state.b, state.turn)[0].caps.length;
+          if (mode === "ai") return setStatus(cap ? "Your move: a capture is required." : (prefix || "Your move (red)."));
+          statusEl.innerHTML = '<span class="ck-turn ' + (state.turn === 1 ? "ck-turn-r" : "ck-turn-b") + '">' + sideName(state.turn) + "'s turn</span>" + (cap ? " A capture is required." : "");
+        }
         var undoBtn = document.getElementById("ck-undo"), hintBtn = document.getElementById("ck-hint");
         function sfx(n) { if (window.BTGames && BTGames.sfx) BTGames.sfx(n); }
         function G(fn) { return window.BTGames && typeof BTGames[fn] === "function"; }
@@ -2517,17 +2566,17 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           document.getElementById("ck-undo-n").textContent = boost.undo;
           document.getElementById("ck-hint-n").textContent = boost.hint;
           document.getElementById("ck-lvlnum").textContent = "Level " + lvl;
-          var live = !!state && state.started && !state.over && state.turn === 1;
+          var live = mode === "ai" && !!state && state.started && !state.over && state.turn === 1;
           undoBtn.disabled = !live || !hist.length;
           hintBtn.disabled = !live;
         }
         function saveBoost() { lsSet("bt_boost_checkers-draughts", JSON.stringify(boost)); boostUI(); }
         function useBoost(kind, fn) {
-          if (!state || !state.started || state.over || state.turn !== 1) return;
+          if (mode !== "ai" || !state || !state.started || state.over || state.turn !== 1) return;
           if (boost[kind] > 0) { if (fn()) { boost[kind]--; saveBoost(); sfx("click"); } return; }
           if (window.BTRewards && BTRewards.offer) BTRewards.offer({ reason: "boost-" + kind, label: "get 2 more " + kind + "s", onReward: function () { boost[kind] += 2; saveBoost(); } });
         }
-        function aiDepth() { return Math.min(7, (parseInt(levelEl.value, 10) || 3) + Math.floor((lvl - 1) / 3)); }
+        function aiDepth() { return Math.min(6, (parseInt(levelEl.value, 10) || 3) + Math.floor((lvl - 1) / 3)); }
         function confetti() {
           if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
           var w = document.createElement("div"); w.className = "ck-conf"; w.setAttribute("aria-hidden", "true");
@@ -2579,14 +2628,14 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           gameId++;
           state = { b: initialBoard(), turn: 1, sel: null, quiet: 0, over: false, started: true, last: null };
           hist = []; hintTo = null; state.moves = 0; state.startLvl = lvl;
-          setStatus("Your move (red).");
+          turnStatus();
           render();
         }
         window.addEventListener("bt:next", function () { newGame(); });
         window.addEventListener("bt:restart", function () { setTimeout(newGame, 0); }); /* runs after the kit clicks #game-reset */
-        window.addEventListener("bt:resume", function () { if (state && !state.over && state.turn === -1) { var g = gameId; setTimeout(function () { if (g === gameId) aiTurn(); }, 200); } });
+        window.addEventListener("bt:resume", function () { if (mode === "ai" && state && !state.over && state.turn === -1) { var g = gameId; setTimeout(function () { if (g === gameId) aiTurn(); }, 200); } });
         function setStatus(t) { statusEl.textContent = t; }
-        function myMoves() { return legalMoves(state.b, 1); }
+        function myMoves() { return legalMoves(state.b, mode === "2p" ? state.turn : 1); }
         function render() {
           var moves = state && state.started ? myMoves() : [];
           var targets = {};
@@ -2608,6 +2657,11 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         }
         function finish(res) {
           state.over = true;
+          if (mode === "2p") {
+            boostUI(); if (res !== "draw") { confetti(); sfx("level"); }
+            setStatus(res === "draw" ? "Draw: 40 moves each without a capture or crowning." : (res === "red" ? "Red" : "Black") + " wins! " + (res === "red" ? "Black" : "Red") + " has no legal moves.");
+            return;
+          }
           var redLeft = count(state.b, 1), blackLeft = count(state.b, -1), playedLvl = lvl;
           if (res === "red") { lvl++; lsSet("bt_level_checkers-draughts", String(lvl)); confetti(); sfx("level"); }
           boostUI();
@@ -2628,12 +2682,14 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           var res = gameResult(state.b, state.turn, state.quiet);
           render();
           if (res) { finish(res); return; }
+          if (mode === "2p") { turnStatus(); return; }
           if (state.turn === -1) { setStatus("Computer is thinking..."); var gid = gameId; setTimeout(function () { if (gid === gameId && !paused()) aiTurn(); }, 350); }
           else setStatus(legalMoves(state.b, 1)[0].caps.length ? "Your move: a capture is required." : "Your move (red).");
         }
         function aiTurn() {
           if (!state || state.over || state.turn !== -1) return;
-          var m = bestMove(state.b, aiDepth());
+          var ms = legalMoves(state.b, -1);
+          var m = levelEl.value === "1" && Math.random() < 0.35 ? ms[Math.floor(Math.random() * ms.length)] : bestMove(state.b, aiDepth());
           var man = Math.abs(state.b[m.path[0]]) === 1;
           state.b = applyMove(state.b, m);
           fx(m, false);
@@ -2642,7 +2698,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         function onSquare(i) {
           focusIdx = i;
           if (!state || !state.started) { newGame(); return; }
-          if (state.over || state.turn !== 1 || paused()) return;
+          if (state.over || !humanTurn() || paused()) return;
           var moves = myMoves();
           if (state.sel !== null) {
             var cand = moves.filter(function (m) { return m.path[0] === state.sel && m.path[m.path.length - 1] === i; });
@@ -2650,14 +2706,14 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
               // prefer the line capturing the most pieces if multiple paths end on the same square
               cand.sort(function (a, b) { return b.caps.length - a.caps.length; });
               var m = cand[0], man = Math.abs(state.b[m.path[0]]) === 1;
-              hist.push({ b: state.b.slice(), quiet: state.quiet, last: state.last });
+              if (mode === "ai") hist.push({ b: state.b.slice(), quiet: state.quiet, last: state.last });
               state.b = applyMove(state.b, m); state.moves = (state.moves || 0) + 1;
               fx(m, true);
               afterMove(m, man);
               return;
             }
           }
-          if (state.b[i] > 0) {
+          if (state.b[i] * (mode === "2p" ? state.turn : 1) > 0) {
             if (moves.some(function (m) { return m.path[0] === i; })) { state.sel = i; setStatus("Choose a highlighted square."); }
             else { state.sel = null; setStatus(moves[0].caps.length ? "That piece cannot move: you must capture with another piece." : "That piece has no legal move."); }
           } else state.sel = null;
@@ -2666,7 +2722,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         document.getElementById("game-start").addEventListener("click", newGame);
         document.getElementById("game-reset").addEventListener("click", function () { gameId++; state = null; hist = []; hintTo = null; render(); setStatus("Press Start Game to play."); });
         state = { b: initialBoard(), turn: 1, sel: null, quiet: 0, over: false, started: false, last: null };
-        render(); state = null;
+        render(); state = null; modeUI();
       })();
     </script>
   </main>

@@ -2415,8 +2415,16 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           }
         }
 
-        var stack, cur, dir, state, perfects, debris, raf, camY;
-        function hue(i) { return (200 + i * 17) % 360; }
+        var stack, cur, dir, state, perfects, debris, raf, camY, streak, score, ripples, sparks, flashT, wobble, stars, tick;
+        var reduceM = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var GROW = 12; // regrow on a 3+ perfect streak
+        // Sky changes as you climb: dusk -> night -> space.
+        var SKY = [["#1e3a8a","#f97316"],["#312e81","#db2777"],["#1e1b4b","#7c3aed"],["#0b1020","#1e3a8a"],["#020617","#0f172a"]];
+        var stars = [];
+        for (var si = 0; si < 60; si++) stars.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.6 + .3, p: Math.random() * 6 });
+        // Theme per level band: palette start hue + motion twist.
+        function bandOf(h) { return Math.min(SKY.length - 1, Math.floor(h / 10)); }
+        function hue(i) { return (200 + i * 11 + Math.floor(i / 10) * 40) % 360; }
 
         function kitFx(fn, a, b) { if (window.BTGames && typeof BTGames[fn] === "function") BTGames[fn](a, b); }
         function kitFloat(text, color) {
@@ -2429,14 +2437,15 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
         window.addEventListener("bt:restart", function () { kitRestart = true; setTimeout(function () { kitRestart = false; }, 300); });
         function reset() {
           stack = [{ x: (W - START_W) / 2, w: START_W }];
-          cur = { x: 0, w: START_W }; dir = 1; perfects = 0; debris = []; camY = 0;
+          cur = { x: 0, w: START_W }; dir = 1; perfects = 0; debris = []; camY = 0; streak = 0; score = 0; ripples = []; sparks = []; flashT = 0; wobble = 0; tick = 0;
           state = "idle";
-          update(); elStatus.textContent = "Press Start Game to begin.";
+          update();
+          if (window.BTGames && typeof BTGames.music === "function") { try { BTGames.music("arcade"); } catch (e) {} } elStatus.textContent = "Press Start Game to begin.";
           draw();
         }
         function update() {
           elScore.textContent = stack.length - 1;
-          elPerf.textContent = perfects;
+          elPerf.textContent = perfects + (streak > 1 ? " (x" + streak + ")" : "");
           elBest.textContent = best;
           elLevel.textContent = levelOf(stack.length - 1);
         }
@@ -2460,7 +2469,7 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
             update();
             elStatus.textContent = "Missed! Final height " + h + ". Press Start Game or Space to play again.";
             if (window.BTGames && typeof BTGames.finish === "function") {
-              BTGames.finish({ score: h, won: false, level: levelOf(h), stars: h >= 30 ? 3 : h >= 15 ? 2 : h >= 5 ? 1 : 0, label: "Height " + h });
+              BTGames.finish({ score: score, won: false, level: levelOf(h), stars: h >= 30 ? 3 : h >= 15 ? 2 : h >= 5 ? 1 : 0, label: "Height " + h + ", " + score + " pts" });
             }
             return;
           }
@@ -2469,15 +2478,20 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
             debris.push({ x: cx, w: r.cut, y: stack.length, vy: 0, i: stack.length });
           }
           if (r.perfect) {
-            perfects++;
+            perfects++; streak++;
+            ripples.push({ x: r.x, w: r.w, lv: stack.length, t: 0 });
+            if (streak >= 3 && r.w < START_W) { var g = Math.min(GROW, START_W - r.w); r.x = Math.max(0, r.x - g / 2); r.w += g; kitFloat("Grow +" + Math.round(g), "#9dff3f"); }
+            score += 2 * Math.min(5, streak);
             kitFx("sfx", "combo", Math.min(4, perfects));
             kitFloat("Perfect!", "#ffd23f");
             if (window.BTGames && typeof BTGames.burstAt === "function") BTGames.burstAt(canvas, { x: r.x + r.w / 2, y: yOf(stack.length), color: ["#ffd23f", "#fff"], count: 20 });
           } else {
+            streak = 0; score += 1; flashT = 0;
             kitFx("sfx", "coin");
             if (r.cut > 0) kitFx("shake", 0.15);
           }
-          stack.push({ x: r.x, w: r.w });
+          stack.push({ x: r.x, w: r.w, sq: 1 });
+          if (r.perfect) flashT = 1;
           cur = { x: dir > 0 ? 0 : W - r.w, w: r.w };
           update();
           if (elScore && window.BTGames && typeof BTGames.pop === "function") BTGames.pop(elScore);
@@ -2496,9 +2510,16 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           var frozen = (window.BTGames && typeof BTGames.frozen === "function" && BTGames.frozen()) || (window.BTGames && typeof BTGames.isPaused === "function" && BTGames.isPaused());
           if (frozen) { draw(); return; }
           if (state === "play") {
-            var s = stepSlider(cur.x, cur.w, dir, speedFor(stack.length));
+            var band = bandOf(stack.length - 1), sp = speedFor(stack.length);
+            // Band 2+: speed pulses; band 3+: occasional pace change.
+            if (band >= 2) sp *= 1 + 0.35 * Math.sin(tick / 22);
+            var s = stepSlider(cur.x, cur.w, dir, sp);
             cur.x = s.x; dir = s.dir;
           }
+          tick++;
+          stack.forEach(function (b) { if (b.sq) { b.sq *= 0.8; if (b.sq < 0.02) b.sq = 0; } });
+          ripples.forEach(function (q) { q.t += 0.05; }); ripples = ripples.filter(function (q) { return q.t < 1; });
+          if (flashT) flashT = Math.max(0, flashT - 0.06);
           var target = Math.max(0, stack.length - 14) * BLOCK_H;
           camY += (target - camY) * 0.1;
           debris.forEach(function (d) { d.vy += 0.4; d.y -= d.vy / BLOCK_H; });
@@ -2506,22 +2527,43 @@ html.gx-hitstop #main-content *, html.gx-paused #main-content * { animation-play
           draw();
         }
         function yOf(level) { return H - 20 - (level + 1) * BLOCK_H + camY; }
-        function rect(x, level, w, i, a) {
+        function rect(x, level, w, i, a, sq) {
           ctx.globalAlpha = a || 1;
-          ctx.fillStyle = "hsl(" + hue(i) + ",70%,55%)";
-          ctx.fillRect(x, yOf(level), w, BLOCK_H - 2);
+          var y = yOf(level), h = BLOCK_H - 2, d = (!reduceM && sq) ? sq * 4 : 0;
+          x -= d; w += d * 2; y += d; h -= d;
+          ctx.fillStyle = "hsl(" + hue(i) + ",72%,56%)"; ctx.fillRect(x, y, w, h);
+          ctx.fillStyle = "hsla(" + hue(i) + ",90%,78%,.9)"; ctx.fillRect(x, y, w, 4);
+          ctx.fillStyle = "rgba(0,0,0,.22)"; ctx.fillRect(x, y + h - 4, w, 4);
+          ctx.fillStyle = "rgba(255,255,255,.12)"; ctx.fillRect(x + 4, y + 6, Math.max(0, Math.min(18, w - 8)), 3);
           ctx.globalAlpha = 1;
         }
         function draw() {
-          ctx.fillStyle = "#0b1020"; ctx.fillRect(0, 0, W, H);
-          ctx.fillStyle = "#334"; ctx.fillRect(0, H - 20 + camY, W, 20);
-          for (var i = 0; i < stack.length; i++) rect(stack[i].x, i, stack[i].w, i);
+          var h0 = Math.max(0, stack.length - 1), sky = SKY[bandOf(h0)];
+          var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, sky[0]); g.addColorStop(1, sky[1]);
+          ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+          if (h0 >= 15) { ctx.fillStyle = "#fff"; stars.forEach(function (s) { ctx.globalAlpha = reduceM ? .6 : .35 + .35 * Math.sin(tick / 30 + s.p); ctx.beginPath(); ctx.arc(s.x, (s.y + camY * .2) % H, s.r, 0, 6.283); ctx.fill(); }); ctx.globalAlpha = 1; }
+          ctx.fillStyle = "#1f2937"; ctx.fillRect(0, H - 20 + camY, W, 20);
+          ctx.fillStyle = "#374151"; ctx.fillRect(0, H - 20 + camY, W, 3);
+          for (var i = 0; i < stack.length; i++) rect(stack[i].x, i, stack[i].w, i, 1, stack[i].sq);
+          ripples.forEach(function (q) { ctx.strokeStyle = "rgba(255,210,63," + (1 - q.t) + ")"; ctx.lineWidth = 2; var e = q.t * 26; ctx.strokeRect(q.x - e, yOf(q.lv) - e / 2, q.w + e * 2, BLOCK_H - 2 + e); });
+          if (flashT && !reduceM) { ctx.fillStyle = "rgba(255,255,255," + flashT * .12 + ")"; ctx.fillRect(0, 0, W, H); }
+          if (state === "play") { var tp = stack[stack.length - 1]; ctx.strokeStyle = "rgba(255,255,255,.25)"; ctx.setLineDash([4, 4]); ctx.strokeRect(tp.x, yOf(stack.length), tp.w, BLOCK_H - 2); ctx.setLineDash([]); }
           debris.forEach(function (d) { rect(d.x, d.y, d.w, d.i, 0.6); });
           if (state === "play") rect(cur.x, stack.length, cur.w, stack.length);
           ctx.fillStyle = "#f8f8f2"; ctx.font = "bold 20px sans-serif"; ctx.textAlign = "center";
           if (state === "idle") ctx.fillText("Press Space or Start", W / 2, 80);
           else if (state === "over") ctx.fillText("Game over - height " + (stack.length - 1), W / 2, 80);
-          else ctx.fillText(String(stack.length - 1), W / 2, 50);
+          else {
+            ctx.fillText(String(stack.length - 1), W / 2, 50);
+            ctx.font = "bold 13px sans-serif"; ctx.fillStyle = "rgba(255,255,255,.8)";
+            ctx.textAlign = "left"; ctx.fillText(score + " pts", 12, 24);
+            ctx.textAlign = "right"; ctx.fillText("Lv " + levelOf(stack.length - 1), W - 12, 24);
+            if (streak > 1) { ctx.textAlign = "center"; ctx.fillStyle = "#ffd23f"; ctx.fillText("Perfect x" + streak + (streak >= 3 ? "  growing!" : ""), W / 2, 72); }
+            ctx.textAlign = "center";
+            var nxt = levelOf(stack.length - 1) * LV_STEP, pr = ((stack.length - 1) % LV_STEP) / LV_STEP;
+            ctx.fillStyle = "rgba(255,255,255,.18)"; ctx.fillRect(12, 32, W - 24, 4);
+            ctx.fillStyle = "#22e6ff"; ctx.fillRect(12, 32, (W - 24) * pr, 4);
+          }
         }
 
         canvas.setAttribute("tabindex", "0");
