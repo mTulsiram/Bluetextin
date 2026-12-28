@@ -1,6 +1,54 @@
 /* BlueTEXT.in Games theme runtime: cabinet bar, gamepad-to-keyboard bridge,
    optional UI sounds and a rewarded-ads hook. Defensive: every feature checks
-   that what it needs exists and never throws. Loads no external resources. */
+   that what it needs exists and never throws. Loads no external resources.
+
+   =====================================================================
+   GAME CENTER v2 (added on top of kit v2; every older API is unchanged)
+   =====================================================================
+   SOUNDS (procedural WebAudio, same engine and master gain as sfx)
+     BTGames.sfx("dhol")      dhol drum hit: low "dagga" thump (sine 110->50 Hz, 0.12 s fall,
+                              ~0.5 s decay) + bandpassed noise slap (1.8 kHz, 50 ms) + a
+                              higher "tilli" triangle tap (420 Hz falling, 90 ms).
+     BTGames.sfx("ching")     bright metallic cymbal/bell: 6 inharmonic square/triangle partials
+                              (ratios 1,1.34,1.72,2.19,2.67,3.41 around 2.2 kHz) through a
+                              4.5 kHz highpass (~0.9 s) + two sine bell partials (1318, 1760 Hz, 1.4 s).
+     BTGames.introSting()     dha (0) - dha (0.22 s) - dha+ching (0.5 s), ~1.7 s. Returns a
+                              Promise that resolves when it ends (immediately if sound is off).
+     BTGames.introOnce()      plays introSting() once per browser (key bt_gc_intro), returns the
+                              Promise (resolved false when it was already played / sound off).
+     BTGames.music("lobby")   festive arcade-lobby loop (112 BPM, mixolydian, pad + bouncy bass +
+                              plucked arpeggio + dhol/shaker groove, ching every 4 bars). Plays on
+                              the hub too (the other moods still need a game page). Music toggle
+                              and pause rules are unchanged. BTGames.musicButton() returns a
+                              ready-made Music on/off <button> (kept in sync with the toggles).
+     BTGames.rumble(ms, strength0to1)   small gamepad rumble if a pad has a vibrationActuator
+                              (called automatically by BTGames.shake()).
+   LAYOUT "GAME FIRST" (game pages that get the .gx-bar; pure CSS flex "order", the only DOM
+   moves are the cabinet bar -> first child of main, stat nodes -> strip, and an optional
+   wrapper div.gx-col around a game card that sits directly in main)
+     order: cabinet bar, stats strip, stage, controls panel, action buttons, h1, intro, info.
+     Page markers (all optional, heuristics apply when absent):
+       data-gx-stage    the game card/board container
+       data-gx-stats    element(s) holding score / level / moves / best / timer items
+       data-gx-stat + data-gx-label="Score"   a single stat shown as small-caps label over value
+       data-gx-actions  the start / reset / select button row
+       data-gx-intro    the intro paragraph under the h1
+       data-gx-info     how-to / long text / FAQ sections
+     Classes added: main.gx-flex, .gx-col, .gx-flexcol (column container), .gx-stage,
+     .gx-o-bar|strip|stage|ctl|actions|h1|intro, .gx-strip (role=group "Game stats"), .gx-seg.
+     Sticky offset: CSS var --gx-top (height of a sticky site header) is set on <html>.
+   CONTROLS KIT (reads <script type="application/json" id="bt-game-meta">)
+     BTGames.controls = { scheme(), setScheme(s), meta(), pressKey(key), releaseAll() }
+     (pressKey(key) taps+holds until releaseKey(key); BTGames.controls.releaseKey(key) also exists.)
+     Schemes: "touch" | "joystick" | "dpad" | "buttons" | "keyboard" | "gamepad", persisted in
+     localStorage bt_ctrl_<slug> (fallback bt_ctrl). Event on window: "bt:controls" {scheme}.
+     Synthetic keys are real KeyboardEvents (key, code, keyCode, which, bubbles, event.btSynthetic
+     = true, event.repeat on repeats) dispatched on the focused game element, else #game-canvas,
+     else <body>; they bubble to document and window. Games must listen for keydown AND keyup on
+     window/document (or the canvas) and treat keyup as release. Held direction keys repeat like
+     a physical keyboard (350 ms, then every 95 ms, event.repeat = true).
+     Keys are released on blur, tab hide, pause, finish, restart, scheme change.
+   ===================================================================== */
 (function () {
   "use strict";
   var w = window, d = document;
@@ -73,8 +121,63 @@
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || 0.05, t + dur * 0.3); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     src.buffer = buf; src.connect(f); f.connect(g); g.connect(out()); src.start(t); src.stop(t + dur + 0.02);
   }
+  // Percussion voices (Game Center v2). dest = output node, t = start time, k = level scale
+  // (1 for sfx; music uses a small k and its own gain node).
+  var nbuf = null;
+  function noiseBuf(a) {
+    if (!nbuf || nbuf.sampleRate !== a.sampleRate) {
+      var len = Math.floor(a.sampleRate * 0.5), c;
+      nbuf = a.createBuffer(1, len, a.sampleRate); c = nbuf.getChannelData(0);
+      for (var i = 0; i < len; i++) c[i] = Math.random() * 2 - 1;
+    }
+    return nbuf;
+  }
+  function hit(a, dest, t, dur, filterType, freq, q, vol) {
+    var src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+    src.buffer = noiseBuf(a); f.type = filterType; f.frequency.value = freq; if (q) f.Q.value = q;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    src.connect(f); f.connect(g); g.connect(dest); src.start(t, Math.random() * 0.2); src.stop(t + dur + 0.02);
+  }
+  function oscAt(a, dest, t, type, f0, f1, dur, vol, dec) {
+    var o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(f0, t); if (f1) o.frequency.exponentialRampToValueAtTime(f1, t + Math.min(dur, 0.12));
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + (dec || dur));
+    o.connect(g); g.connect(dest); o.start(t); o.stop(t + (dec || dur) + 0.03);
+  }
+  function dholAt(a, dest, t, k) {
+    // "dagga" thump: gain 0.45 here x master 2.2 is ~1.0 at the output (no clipping).
+    oscAt(a, dest, t, "sine", 110, 50, 0.5, 0.45 * k, 0.5);
+    hit(a, dest, t, 0.05, "bandpass", 1800, 1.4, 0.16 * k);
+    oscAt(a, dest, t, "triangle", 420, 300, 0.09, 0.07 * k, 0.09);
+  }
+  var CHING_R = [1, 1.34, 1.72, 2.19, 2.67, 3.41];
+  function chingAt(a, dest, t, k) {
+    var hp = a.createBiquadFilter(), bus = a.createGain();
+    hp.type = "highpass"; hp.frequency.value = 4500; bus.gain.value = 1; hp.connect(bus); bus.connect(dest);
+    CHING_R.forEach(function (r, i) { oscAt(a, hp, t, i % 2 ? "triangle" : "square", 2200 * r, 0, 0.9, 0.012 * k, 0.9); });
+    oscAt(a, dest, t, "sine", 1318, 0, 1.4, 0.04 * k, 1.4);
+    oscAt(a, dest, t, "sine", 1760, 0, 1.4, 0.03 * k, 1.4);
+  }
+  function shakerAt(a, dest, t, k, accent) { hit(a, dest, t, accent ? 0.06 : 0.04, "highpass", 6500, 0, (accent ? 0.05 : 0.03) * k); }
+  function introSting() {
+    return new Promise(function (resolve) {
+      if (!soundOn()) { resolve(); return; }
+      try {
+        var a = audio();
+        if (a) { var t = a.currentTime + 0.03, o = out(); lastSfx = Date.now(); dholAt(a, o, t, 1); dholAt(a, o, t + 0.22, 1); dholAt(a, o, t + 0.5, 1); chingAt(a, o, t + 0.5, 1); }
+      } catch (e) {}
+      setTimeout(resolve, 1700);
+    });
+  }
+  function introOnce() {
+    if (store("bt_gc_intro") === "1" || !soundOn()) return Promise.resolve(false);
+    storeSet("bt_gc_intro", "1");
+    return introSting().then(function () { return true; });
+  }
   // Short retro sound effects any game can call: BTGames.sfx("rotate") etc.
   var SFX = {
+    dhol: function () { var a = audio(); if (a) dholAt(a, out(), a.currentTime, 1); },
+    ching: function () { var a = audio(); if (a) chingAt(a, out(), a.currentTime, 1); },
     move: function () { tone(330, 0.04, "square", 0.025); },
     rotate: function () { tone(520, 0.05, "triangle", 0.05, 760); },
     soft: function () { tone(220, 0.03, "square", 0.02); },
@@ -175,6 +278,8 @@
   // The game's own block: the card around the canvas, else the first card that
   // is not instructions; game mode uses its column so buttons/pads come along.
   function findGameArea(main) {
+    var marked = main.querySelector("[data-gx-stage]");
+    if (marked) return marked;
     var canvas = d.getElementById("game-canvas");
     var area = (canvas && canvas.closest && canvas.closest(".card")) || null;
     if (!area) {
@@ -246,37 +351,90 @@
     d.addEventListener("keydown", function (e) { if (e.key === "Escape" && target.classList.contains("gx-gamemode") && !e.btSynthetic) setGameMode(target, fs, false); });
     w.BTGames.gameMode = function (on) { setGameMode(target, fs, on !== false); };
     bar.appendChild(back); bar.appendChild(t); bar.appendChild(hi); bar.appendChild(pad); bar.appendChild(snd); bar.appendChild(fs);
-    if (h1 && h1.parentNode) h1.parentNode.insertBefore(bar, h1.nextSibling); else main.insertBefore(bar, main.firstChild);
+    main.insertBefore(bar, main.firstChild); // game first: the cabinet bar is always the top element
     main.classList.add("gx-has-bar");
     if (h1) h1.classList.add("gx-h1");
     w.BTGames.padIndicator = pad;
   }
 
-  /* ---------- Gamepad -> synthetic keyboard events ---------- */
-  var MAP = [
-    { key: "ArrowUp", code: "ArrowUp", kc: 38, test: function (p) { return btn(p, 12) || axis(p, 1) < -0.5; } },
-    { key: "ArrowDown", code: "ArrowDown", kc: 40, test: function (p) { return btn(p, 13) || axis(p, 1) > 0.5; } },
-    { key: "ArrowLeft", code: "ArrowLeft", kc: 37, test: function (p) { return btn(p, 14) || axis(p, 0) < -0.5; } },
-    { key: "ArrowRight", code: "ArrowRight", kc: 39, test: function (p) { return btn(p, 15) || axis(p, 0) > 0.5; } },
-    { key: " ", code: "Space", kc: 32, test: function (p) { return btn(p, 0); } },        // A
-    { key: "Escape", code: "Escape", kc: 27, test: function (p) { return btn(p, 1); } },  // B
-    { key: "Enter", code: "Enter", kc: 13, test: function (p) { return btn(p, 9); } }     // Start
-  ];
+  /* ---------- Gamepad -> synthetic keyboard events (shared key emitter) ---------- */
+  // Every synthetic key (gamepad, on-screen pad, BTGames.controls.pressKey) goes through
+  // dispatchKey(), so games see the same KeyboardEvent shape from all sources.
+  var NAMED = { ArrowUp: [38, "ArrowUp"], ArrowDown: [40, "ArrowDown"], ArrowLeft: [37, "ArrowLeft"], ArrowRight: [39, "ArrowRight"], " ": [32, "Space"], Enter: [13, "Enter"], Escape: [27, "Escape"], Tab: [9, "Tab"], Shift: [16, "ShiftLeft"], Control: [17, "ControlLeft"], Alt: [18, "AltLeft"], Backspace: [8, "Backspace"] };
+  function normKey(k) {
+    k = String(k);
+    if (/^space(bar)?$/i.test(k)) return " ";
+    if (/^esc(ape)?$/i.test(k)) return "Escape";
+    if (/^enter$|^return$/i.test(k)) return "Enter";
+    var m = k.match(/^(?:arrow)?(up|down|left|right)$/i);
+    if (m && k.length > 1) return "Arrow" + m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase();
+    return k;
+  }
+  function keyInfo(k) {
+    k = normKey(k);
+    if (NAMED[k]) return { key: k, code: NAMED[k][1], kc: NAMED[k][0] };
+    if (k.length === 1) {
+      var u = k.toUpperCase();
+      if (/[A-Z]/.test(u)) return { key: k, code: "Key" + u, kc: u.charCodeAt(0) };
+      if (/[0-9]/.test(k)) return { key: k, code: "Digit" + k, kc: k.charCodeAt(0) };
+      return { key: k, code: k, kc: k.charCodeAt(0) };
+    }
+    return { key: k, code: k, kc: 0 };
+  }
+  function keyTarget() {
+    var ae = d.activeElement;
+    if (ae && ae !== d.body && ae !== d.documentElement && !(ae.closest && ae.closest(".gx-padarea"))) return ae;
+    var cv = d.getElementById && d.getElementById("game-canvas");
+    return cv || d.body || d;
+  }
+  function dispatchKey(type, info, repeat) {
+    var ev;
+    try { ev = new KeyboardEvent(type, { key: info.key, code: info.code, keyCode: info.kc, which: info.kc, repeat: !!repeat, bubbles: true, cancelable: true }); }
+    catch (e) { ev = d.createEvent("Event"); ev.initEvent(type, true, true); ev.key = info.key; ev.code = info.code; ev.repeat = !!repeat; }
+    try { if (ev.keyCode !== info.kc) Object.defineProperty(ev, "keyCode", { get: function () { return info.kc; } }); if (ev.which !== info.kc) Object.defineProperty(ev, "which", { get: function () { return info.kc; } }); } catch (e) {}
+    ev.btSynthetic = true;
+    var t = keyTarget();
+    t.dispatchEvent(ev);
+    return t;
+  }
+  function pgKey(name, def) { var P = w.BTGames && w.BTGames._padMeta; return (P && P.keys && P.keys[name]) || def; }
+  function pgBtn(i, def) { var P = w.BTGames && w.BTGames._padMeta, b = P && P.buttons && P.buttons[i]; return b && b.key ? b.key : def; }
+  function mapDefs() {
+    return [
+      { id: "up", key: pgKey("up", "ArrowUp"), rep: true, test: function (p) { return btn(p, 12) || axis(p, 1) < -0.35 || axis(p, 3) < -0.55; } },
+      { id: "down", key: pgKey("down", "ArrowDown"), rep: true, test: function (p) { return btn(p, 13) || axis(p, 1) > 0.35 || axis(p, 3) > 0.55; } },
+      { id: "left", key: pgKey("left", "ArrowLeft"), rep: true, test: function (p) { return btn(p, 14) || axis(p, 0) < -0.35 || axis(p, 2) < -0.55; } },
+      { id: "right", key: pgKey("right", "ArrowRight"), rep: true, test: function (p) { return btn(p, 15) || axis(p, 0) > 0.35 || axis(p, 2) > 0.55; } },
+      { id: "A", key: pgBtn(0, " "), test: function (p) { return btn(p, 0); } },
+      { id: "B", key: pgBtn(1, "Escape"), test: function (p) { return btn(p, 1); } },
+      { id: "X", key: pgBtn(2, ""), test: function (p) { return btn(p, 2); } },
+      { id: "Y", key: pgBtn(3, ""), test: function (p) { return btn(p, 3); } },
+      { id: "start", key: "", start: true, test: function (p) { return btn(p, 9); } }
+    ];
+  }
+  var MAP = mapDefs();
+  function remapPad() { release(); MAP = mapDefs(); }
   function btn(p, i) { var b = p.buttons && p.buttons[i]; return !!(b && (b.pressed || b.value > 0.5)); }
   function axis(p, i) { return (p.axes && +p.axes[i]) || 0; }
   var held = {}, repeatAt = {}, polling = false;
-  function fire(type, m) {
-    var ev;
-    try { ev = new KeyboardEvent(type, { key: m.key, code: m.code, bubbles: true, cancelable: true }); }
-    catch (e) { ev = d.createEvent("Event"); ev.initEvent(type, true, true); ev.key = m.key; ev.code = m.code; }
-    try { Object.defineProperty(ev, "keyCode", { get: function () { return m.kc; } }); Object.defineProperty(ev, "which", { get: function () { return m.kc; } }); } catch (e) {}
-    ev.btSynthetic = true;
-    var t = d.activeElement && d.activeElement !== d.body ? d.activeElement : d;
-    t.dispatchEvent(ev);
+  var usedKey = {};
+  function fire(type, m, repeat) {
+    var key = m.key;
+    // Dialogs (title, pause, end) are navigated with arrows + Space whatever the game maps.
+    if (type === "keydown" && !repeat) usedKey[m.id || key] = (openModal && { up: "ArrowUp", down: "ArrowDown", left: "ArrowLeft", right: "ArrowRight", A: " " }[m.id]) || key;
+    if (m.id && usedKey[m.id]) key = usedKey[m.id];
+    if (!key) return;
+    var t = dispatchKey(type, keyInfo(key), repeat);
     // A in the hub: also activate focused links/buttons (Space does not open links).
-    if (type === "keydown" && m.key === " " && t !== d && t.tagName === "A" && d.querySelector("[data-gx-hub]")) { try { t.click(); } catch (e) {} }
+    if (type === "keydown" && key === " " && t !== d && t.tagName === "A" && d.querySelector("[data-gx-hub]")) { try { t.click(); } catch (e) {} }
   }
-  function release() { for (var i = 0; i < MAP.length; i++) if (held[MAP[i].key]) { held[MAP[i].key] = false; fire("keyup", MAP[i]); } }
+  function release() { for (var i = 0; i < MAP.length; i++) if (held[MAP[i].id]) { held[MAP[i].id] = false; fire("keyup", MAP[i]); } }
+  // Start: opens the pause menu on a game page (Enter inside dialogs and on the hub).
+  function startButton() {
+    if (openModal) { fire("keydown", { key: "Enter" }); fire("keyup", { key: "Enter" }); return; }
+    if (SLUG && d.querySelector(".gx-bar")) { pause(); return; }
+    fire("keydown", { key: "Enter" }); fire("keyup", { key: "Enter" });
+  }
   function poll(now) {
     if (!polling) return;
     var pads = [];
@@ -287,9 +445,9 @@
     if (d.visibilityState === "visible") {
       for (var j = 0; j < MAP.length; j++) {
         var m = MAP[j], on = m.test(p);
-        if (on && !held[m.key]) { held[m.key] = true; repeatAt[m.key] = now + 380; fire("keydown", m); blip(520); }
-        else if (on && /^Arrow/.test(m.key) && now >= repeatAt[m.key]) { repeatAt[m.key] = now + 130; fire("keydown", m); }
-        else if (!on && held[m.key]) { held[m.key] = false; fire("keyup", m); }
+        if (on && !held[m.id]) { held[m.id] = true; repeatAt[m.id] = now + 380; if (m.start) startButton(); else fire("keydown", m); blip(520); }
+        else if (on && m.rep && now >= repeatAt[m.id]) { repeatAt[m.id] = now + 130; fire("keydown", m, true); }
+        else if (!on && held[m.id]) { held[m.id] = false; if (!m.start) fire("keyup", m); }
       }
     }
     w.requestAnimationFrame(poll);
@@ -299,8 +457,22 @@
     polling = true; w.requestAnimationFrame(poll);
   }
   function padUI(on) { var n = w.BTGames.padIndicator; if (n) { if (on) n.removeAttribute("hidden"); else n.setAttribute("hidden", ""); } }
-  w.addEventListener("gamepadconnected", function () { padUI(true); startPolling(); });
-  w.addEventListener("gamepaddisconnected", function () { padUI(false); });
+  function padConnected() {
+    try { var ps = (navigator.getGamepads && navigator.getGamepads()) || []; for (var i = 0; i < ps.length; i++) if (ps[i] && ps[i].connected !== false) return true; } catch (e) {}
+    return false;
+  }
+  // Small haptic rumble on hits (shake()) when the controller supports it.
+  function rumble(ms, mag) {
+    try {
+      var ps = (navigator.getGamepads && navigator.getGamepads()) || [];
+      for (var i = 0; i < ps.length; i++) {
+        var pd = ps[i], va = pd && pd.connected !== false && pd.vibrationActuator;
+        if (va && va.playEffect) { var pr = va.playEffect(va.type || "dual-rumble", { startDelay: 0, duration: Math.max(20, Math.min(200, ms || 60)), weakMagnitude: Math.min(1, mag || 0.3), strongMagnitude: Math.min(1, (mag || 0.3) * 0.8) }); if (pr && pr.catch) pr.catch(function () {}); }
+      }
+    } catch (e) {}
+  }
+  w.addEventListener("gamepadconnected", function () { padUI(true); startPolling(); try { w.BTGames._padChange && w.BTGames._padChange(true); } catch (e) {} });
+  w.addEventListener("gamepaddisconnected", function () { padUI(false); try { w.BTGames._padChange && w.BTGames._padChange(false); } catch (e) {} });
   d.addEventListener("visibilitychange", function () { if (d.visibilityState !== "visible") release(); else startPolling(); });
 
   /* ---------- Rewarded ads (Google H5 Games Ads / Ad Placement API) ---------- */
@@ -465,6 +637,7 @@
   /* ---------- Feel ---------- */
   var trauma = 0, shaking = false;
   function shake(i) {
+    rumble(70, 0.15 + 0.6 * Math.max(0, Math.min(1, num(i) === null ? 0.4 : +i)));
     if (reduced()) return;
     var t = gameEl(); if (!t || !t.style) return;
     trauma = Math.min(1, trauma + Math.max(0, Math.min(1, num(i) === null ? 0.4 : +i)));
@@ -595,7 +768,9 @@
     calm: { bpm: 70, root: 48, prog: [[0, "M7"], [9, "m7"], [5, "M7"], [7, "sus"]], lead: "sine", bass: "sine", vol: 0.9, arp: [0, 1, 2, 1, 3, 2, 1, 2] },
     arcade: { bpm: 124, root: 45, prog: [[0, "m"], [8, "M"], [3, "M"], [10, "M"]], lead: "square", bass: "triangle", vol: 0.55, arp: [0, 1, 2, 3, 2, 1, 2, 1] },
     puzzle: { bpm: 96, root: 50, prog: [[0, "m7"], [5, "D7"], [10, "M7"], [3, "M7"]], lead: "triangle", bass: "triangle", vol: 0.8, arp: [0, 2, 1, 3, 0, 2, 1, 2] },
-    tense: { bpm: 108, root: 40, prog: [[0, "m"], [1, "M"], [0, "m"], [6, "m"]], lead: "sawtooth", bass: "square", vol: 0.45, arp: [0, 2, 0, 1, 0, 2, 0, 3] }
+    tense: { bpm: 108, root: 40, prog: [[0, "m"], [1, "M"], [0, "m"], [6, "m"]], lead: "sawtooth", bass: "square", vol: 0.45, arp: [0, 2, 0, 1, 0, 2, 0, 3] },
+    // Game Center lobby: C mixolydian (C7 - Bb - F7 - Bb), festive and bouncy, dhol + shaker groove.
+    lobby: { bpm: 112, root: 48, prog: [[0, "D7"], [10, "M"], [5, "D7"], [10, "M"]], lead: "triangle", bass: "triangle", vol: 0.7, arp: [0, 1, 2, 1, 3, 2, 1, 2], groove: true }
   };
   var mood = CFG.music === false ? null : (MOODS[CFG.music] ? CFG.music : ({ arcade: "arcade", puzzles: "puzzle", word: "puzzle", board: "calm", cards: "calm" }[CATEGORY] || "calm"));
   var mGain = null, mTimer = null, mNext = 0, mStep = 0, gestured = false;
@@ -613,13 +788,20 @@
       var bar = Math.floor(mStep / 8) % M.prog.length, s = mStep % 8, ch = M.prog[bar], tones = CH[ch[1]], root = M.root + ch[0];
       if (s === 0) tones.forEach(function (st) { mnote(root + 12 + st, mNext, step * 7.6, "triangle", 0.012 * M.vol); });
       if (s === 0 || s === 4) mnote(root - 12, mNext, step * 3.2, M.bass, 0.05 * M.vol);
-      if (s === 6 && M.bpm > 100) mnote(root - 12, mNext, step * 0.8, M.bass, 0.035 * M.vol);
+      if (M.groove) {
+        // bouncy bass on the off-beats, dhol kick on beats 1 and 3, shaker on every 8th, ching every 4 bars
+        if (s === 3 || s === 7) mnote(root - 12 + (s === 7 ? 7 : 0), mNext, step * 0.7, M.bass, 0.045 * M.vol);
+        if (s === 0 || s === 4) dholAt(actx, mGain, mNext, 0.2);
+        if (s === 6) hit(actx, mGain, mNext, 0.05, "bandpass", 1800, 1.4, 0.02);
+        shakerAt(actx, mGain, mNext, 0.5, s % 2 === 1);
+        if (s === 0 && bar === 0 && mStep > 0 && Math.floor(mStep / 8) % 4 === 0) chingAt(actx, mGain, mNext, 0.2);
+      } else if (s === 6 && M.bpm > 100) mnote(root - 12, mNext, step * 0.8, M.bass, 0.035 * M.vol);
       var ai = M.arp[s] % tones.length, oct = M.arp[s] >= tones.length ? 12 : 0;
       mnote(root + 24 + tones[ai] + oct, mNext, step * 0.9, M.lead, (s % 2 ? 0.010 : 0.016) * M.vol);
       mNext += step; mStep++;
     }
   }
-  function musicWanted() { return !!(SLUG && mood && musicOn() && gestured && !paused && d.visibilityState !== "hidden"); }
+  function musicWanted() { return !!((SLUG || mood === "lobby") && mood && musicOn() && gestured && !paused && d.visibilityState !== "hidden"); }
   function musicStart() {
     if (!musicWanted() || mTimer) return;
     var a = audio(); if (!a) return;
@@ -857,6 +1039,7 @@
     dc.appendChild(txt(el("strong"), dl.slug === SLUG ? "Today's Daily Challenge is this game" : "Daily Challenge"));
     var goal = el(dl.slug === SLUG ? "span" : "a"); goal.textContent = (dl.done ? "Done: " : "") + dl.goal; if (dl.slug !== SLUG) goal.setAttribute("href", dl.url);
     dc.appendChild(goal); p.appendChild(dc);
+    try { var cs = ctlTitle(); if (cs) p.appendChild(cs); } catch (e) {}
     var how = el("div", { "class": "gx-how", id: "gx-how", hidden: "" }), lines = howText();
     if (lines.length) { var ul = el("ul"); lines.forEach(function (t) { ul.appendChild(txt(el("li"), t)); }); how.appendChild(ul); }
     else how.appendChild(txt(el("p"), introText()));
@@ -1020,6 +1203,463 @@
     if (CFG.title !== false && !d.body.hasAttribute("data-bt-no-title") && d.querySelector(".gx-bar")) showTitle();
   }
 
+  /* =====================================================================
+     GAME CENTER v2: game-first layout + controls kit
+     ===================================================================== */
+  var COARSE = (function () { try { return !!(w.matchMedia && w.matchMedia("(pointer: coarse)").matches); } catch (e) { return false; } })();
+  function arr(v) { return Array.isArray(v) ? v.map(String) : []; }
+  function isGamePage(main) {
+    if (!main || d.body.hasAttribute("data-custom-page") || d.querySelector("[data-gx-hub]")) return false;
+    if (/\/pages\/games\/[^/]+\/?$|\/index\.html$/.test(location.pathname) && !d.getElementById("game-canvas")) return false;
+    return true;
+  }
+  function kids(n) { return Array.prototype.slice.call(n.children || []); }
+  function tag(n) { return (n.tagName || "").toUpperCase(); }
+  function isInert(n) { return /^(STYLE|SCRIPT|TEMPLATE|LINK|NOSCRIPT)$/.test(tag(n)); }
+  function hasCls(n, c) { return !!(n.classList && n.classList.contains(c)); }
+
+  /* ---------- Game meta (#bt-game-meta) ---------- */
+  var META = null;
+  function parseMeta() {
+    var n = d.getElementById("bt-game-meta"), j;
+    if (!n) return null;
+    try { j = JSON.parse(n.textContent || ""); } catch (e) { return null; }
+    if (!j || typeof j !== "object") return null;
+    var m = { players: String(j.players || ""), modes: arr(j.modes), difficulty: String(j.difficulty || ""), keyboard: [], touch: String(j.touch || ""), gamepad: String(j.gamepad || ""), features: arr(j.features), tags: arr(j.tags), pad: null };
+    (Array.isArray(j.keyboard) ? j.keyboard : []).forEach(function (r) { if (r && Array.isArray(r.keys) && r.keys.length) m.keyboard.push({ keys: r.keys.map(String), action: String(r.action || "") }); });
+    var p = j.pad;
+    if (p && typeof p === "object") {
+      var keys = {}, any = false;
+      ["up", "down", "left", "right"].forEach(function (k) { if (p.keys && typeof p.keys[k] === "string" && p.keys[k]) { keys[k] = normKey(p.keys[k]); any = true; } });
+      var btns = [];
+      (Array.isArray(p.buttons) ? p.buttons : []).slice(0, 4).forEach(function (b, i) {
+        if (b && b.key !== undefined && b.key !== null && String(b.key) !== "") btns.push({ slot: i, id: String(b.id || "abxy".charAt(i)), letter: "ABXY".charAt(i), label: String(b.label || "ABXY".charAt(i)), key: normKey(String(b.key)) });
+      });
+      var dp = /^(horizontal|vertical|four|none)$/.test(p.dpad) ? p.dpad : (any ? "four" : "none");
+      if (!any) dp = "none";
+      var pad = { dpad: dp, stick: !!p.stick && any, keys: keys, buttons: btns, start: p.start ? normKey(String(p.start)) : "" };
+      if (pad.dpad !== "none" || pad.stick || pad.buttons.length) m.pad = pad;
+    }
+    return m;
+  }
+  function keyAlias(label) { // keycap label -> KeyboardEvent.key (lower-cased for comparing)
+    var s = String(label).trim();
+    if (/^(←|left)$/i.test(s)) return "arrowleft"; if (/^(→|right)$/i.test(s)) return "arrowright";
+    if (/^(↑|up)$/i.test(s)) return "arrowup"; if (/^(↓|down)$/i.test(s)) return "arrowdown";
+    if (/^space(bar)?$/i.test(s)) return " "; if (/^esc(ape)?$/i.test(s)) return "escape"; if (/^enter|return$/i.test(s)) return "enter";
+    return s.toLowerCase();
+  }
+
+  /* ---------- Synthetic key state ---------- */
+  var pressed = {}, holders = [], lastHap = 0, sawKey = false;
+  function pressKey(key, o) {
+    var k = normKey(key); if (!k || pressed[k]) return false;
+    var info = keyInfo(k), rec = { info: info, t1: null, t2: null }; pressed[k] = rec;
+    dispatchKey("keydown", info, false);
+    if (o && o.repeat) {
+      rec.t1 = setTimeout(function () { rec.t2 = setInterval(function () { if (pressed[k] === rec) dispatchKey("keydown", info, true); else clearInterval(rec.t2); }, 95); }, 350);
+    }
+    return true;
+  }
+  function releaseKey(key) {
+    var k = normKey(key), rec = pressed[k]; if (!rec) return false;
+    delete pressed[k]; clearTimeout(rec.t1); clearInterval(rec.t2);
+    dispatchKey("keyup", rec.info, false);
+    return true;
+  }
+  function releaseAll() {
+    Object.keys(pressed).forEach(releaseKey);
+    holders.forEach(function (h) { try { h.reset(); } catch (e) {} });
+    try { release(); } catch (e) {}
+  }
+  function haptic() {
+    var t = Date.now(); if (t - lastHap < 30) return; lastHap = t;
+    try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {}
+  }
+
+  /* ---------- Schemes ---------- */
+  var SCHEME_NAME = { touch: "Touch", joystick: "Joystick", dpad: "D-pad", buttons: "Buttons", keyboard: "Keyboard", gamepad: "Gamepad" };
+  var SCHEMES = [], scheme = null, ctlPanel = null, ctlHint = null, kbRow = null, padLegend = null, chooserHosts = [];
+  function schemeList() {
+    var L = [];
+    if (!META) return L;
+    L.push("touch");
+    if (META.pad) {
+      if (META.pad.stick) L.push("joystick");
+      if (META.pad.dpad !== "none") L.push("dpad");
+      if (META.pad.buttons.length) L.push("buttons");
+    }
+    if (META.keyboard.length) L.push("keyboard");
+    if (META.gamepad || padConnected()) L.push("gamepad");
+    return L;
+  }
+  function defaultScheme() {
+    var slug = SLUG || "game", v = store("bt_ctrl_" + slug), g = store("bt_ctrl");
+    if (v && SCHEMES.indexOf(v) >= 0) return v;
+    if (g && SCHEMES.indexOf(g) >= 0) return g;
+    if (COARSE) return "touch";
+    return SCHEMES.indexOf("keyboard") >= 0 ? "keyboard" : "touch";
+  }
+  function currentScheme() { return scheme || (COARSE ? "touch" : "keyboard"); }
+  function setScheme(s, remember) {
+    s = String(s);
+    if (!META || SCHEMES.indexOf(s) < 0) return false;
+    releaseAll();
+    scheme = s;
+    if (remember !== false) { storeSet("bt_ctrl_" + (SLUG || "game"), s); storeSet("bt_ctrl", s); }
+    paintCtl(); emit("bt:controls", { scheme: s });
+    return true;
+  }
+  function padLegendText() {
+    var parts = [], P = META && META.pad;
+    if (META && META.gamepad) return META.gamepad;
+    parts.push("Stick or D-pad moves");
+    if (P) P.buttons.forEach(function (b) { parts.push(b.letter + " " + b.label); });
+    parts.push("Start pauses");
+    return parts.join(", ");
+  }
+  var HINTS = { joystick: "Drag on the left to move; the stick appears under your thumb.", dpad: "Press and hold a direction to repeat.", buttons: "Tap the round buttons." };
+  function kbVisible() { return scheme === "keyboard" || !COARSE || sawKey; }
+  function paintCtl() {
+    var i, opts = d.querySelectorAll ? d.querySelectorAll(".gx-ctl-opt") : [];
+    for (i = 0; i < opts.length; i++) { var on = opts[i].getAttribute("data-scheme") === scheme; opts[i].setAttribute("aria-pressed", on ? "true" : "false"); opts[i].classList[on ? "add" : "remove"]("is-on"); }
+    ["touch", "joystick", "dpad", "buttons", "keyboard", "gamepad"].forEach(function (k) { html.classList[k === scheme ? "add" : "remove"]("gx-ctl-" + k); });
+    var pad = scheme === "joystick" || scheme === "dpad" || scheme === "buttons";
+    html.classList[pad ? "add" : "remove"]("gx-pad-on");
+    if (ctlPanel) ctlPanel.setAttribute("data-scheme", scheme || "");
+    if (ctlHint) {
+      var t = scheme === "touch" ? (META.touch || "Use the on-screen game controls.") : scheme === "gamepad" ? (padConnected() ? "Controller connected. " : "No controller yet: connect one or press a button. ") + padLegendText() : (HINTS[scheme] || "");
+      ctlHint.textContent = t; ctlHint.hidden = !t;
+    }
+    if (kbRow) kbRow.hidden = !kbVisible();
+  }
+  function refreshChoosers() {
+    var prev = SCHEMES.join(); SCHEMES = schemeList();
+    if (scheme && SCHEMES.indexOf(scheme) < 0) scheme = defaultScheme();
+    if (SCHEMES.join() === prev) return;
+    chooserHosts = chooserHosts.filter(function (h) { return d.contains(h); });
+    chooserHosts.forEach(fillChooser);
+    paintCtl();
+  }
+  function fillChooser(host) {
+    while (host.firstChild) host.removeChild(host.firstChild);
+    SCHEMES.forEach(function (s) {
+      var b = el("button", { type: "button", "class": "gx-ctl-opt", "data-scheme": s, "aria-pressed": "false" });
+      b.textContent = SCHEME_NAME[s];
+      b.addEventListener("click", function () { setScheme(s, true); sfx("click"); haptic(); });
+      host.appendChild(b);
+    });
+  }
+  function makeChooser() {
+    var g = el("div", { "class": "gx-ctl-seg", role: "group", "aria-label": "Choose controls" });
+    chooserHosts.push(g); fillChooser(g); return g;
+  }
+
+  /* ---------- On-screen pad widgets ---------- */
+  function swallow(n) { ["contextmenu", "dragstart", "selectstart"].forEach(function (t) { n.addEventListener(t, function (e) { e.preventDefault(); }); }); n.addEventListener("mousedown", function (e) { e.preventDefault(); }); }
+  function holdButton(node, key, repeat) {
+    var down = false, pid = null, keyDown = false;
+    function reset() { down = false; pid = null; keyDown = false; node.classList.remove("is-down"); }
+    function dn(e) {
+      if (down) return; if (e && e.preventDefault) e.preventDefault();
+      down = true; pid = e && e.pointerId !== undefined ? e.pointerId : null;
+      try { if (pid !== null && node.setPointerCapture) node.setPointerCapture(pid); } catch (x) {}
+      node.classList.add("is-down"); haptic(); pressKey(key, { repeat: repeat });
+    }
+    function up(e) {
+      if (!down) return;
+      if (e && pid !== null && e.pointerId !== undefined && e.pointerId !== pid) return;
+      reset(); releaseKey(key);
+    }
+    node.addEventListener("pointerdown", dn);
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (t) { node.addEventListener(t, up); });
+    node.addEventListener("keydown", function (e) { if ((e.key === "Enter" || e.key === " ") && !e.repeat && !e.btSynthetic) { e.preventDefault(); e.stopPropagation(); keyDown = true; dn(null); } });
+    node.addEventListener("keyup", function (e) { if ((e.key === "Enter" || e.key === " ") && keyDown && !e.btSynthetic) { e.preventDefault(); e.stopPropagation(); up(null); } });
+    node.addEventListener("blur", function () { if (down) up(null); });
+    swallow(node); holders.push({ reset: reset });
+  }
+  var ARROW_SVG = { up: "M12 5l7 9H5z", down: "M12 19l-7-9h14z", left: "M5 12l9-7v14z", right: "M19 12l-9 7V5z" };
+  function buildDpad(P) {
+    var box = el("div", { "class": "gx-dpad", role: "group", "aria-label": "Direction pad" }), dirs;
+    dirs = P.dpad === "horizontal" ? ["left", "right"] : P.dpad === "vertical" ? ["up", "down"] : ["up", "left", "right", "down"];
+    dirs.forEach(function (n) {
+      if (!P.keys[n]) return;
+      var b = el("button", { type: "button", "class": "gx-dp gx-dp-" + n, "aria-label": n.charAt(0).toUpperCase() + n.slice(1) }, '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + ARROW_SVG[n] + '"/></svg>');
+      holdButton(b, P.keys[n], true); box.appendChild(b);
+    });
+    box.setAttribute("data-count", String(box.children.length));
+    return box;
+  }
+  function buildButtons(P) {
+    var box = el("div", { "class": "gx-btns", role: "group", "aria-label": "Action buttons", "data-count": String(P.buttons.length) });
+    P.buttons.forEach(function (bt) {
+      var b = el("button", { type: "button", "class": "gx-rb gx-rb-" + bt.letter.toLowerCase(), "aria-label": bt.label + " (" + bt.letter + ")" });
+      b.appendChild(txt(el("b"), bt.letter)); b.appendChild(txt(el("i"), bt.label));
+      holdButton(b, bt.key, false); box.appendChild(b);
+    });
+    return box;
+  }
+  // 8-way direction set for a stick vector (x right, y down, both -1..1); empty inside the deadzone.
+  var SECTORS = [["right"], ["right", "down"], ["down"], ["left", "down"], ["left"], ["left", "up"], ["up"], ["right", "up"]];
+  function stickDirs(x, y, dz) {
+    var o = {}, m = Math.sqrt(x * x + y * y);
+    if (m < (dz === undefined ? 0.28 : dz)) return o;
+    var sec = ((Math.round(Math.atan2(y, x) / (Math.PI / 4)) % 8) + 8) % 8;
+    SECTORS[sec].forEach(function (n) { o[n] = true; });
+    return o;
+  }
+  function buildStick(P) {
+    var zone = el("div", { "class": "gx-stick-zone", role: "group", "aria-label": "Joystick: drag to move" });
+    var base = el("div", { "class": "gx-stick-base" }), knob = el("div", { "class": "gx-stick-knob" });
+    base.appendChild(knob); zone.appendChild(base);
+    var pid = null, cx = 0, cy = 0, R = 56, cur = {};
+    function setBase(x, y) { base.style.left = x + "px"; base.style.top = y + "px"; }
+    function applyDirs(o) {
+      ["up", "down", "left", "right"].forEach(function (n) {
+        var want = !!o[n] && !!P.keys[n];
+        if (want && !cur[n]) { cur[n] = true; pressKey(P.keys[n], { repeat: true }); }
+        else if (!want && cur[n]) { cur[n] = false; releaseKey(P.keys[n]); }
+      });
+    }
+    function reset() {
+      pid = null; cur = {}; base.classList.remove("is-active"); knob.style.transform = "";
+      base.style.left = ""; base.style.top = "";
+    }
+    function move(e) {
+      var dx = e.clientX - cx, dy = e.clientY - cy, m = Math.sqrt(dx * dx + dy * dy) || 1, c = Math.min(m, R);
+      var nx = dx / m * c, ny = dy / m * c;
+      knob.style.transform = "translate(" + nx.toFixed(1) + "px," + ny.toFixed(1) + "px)";
+      applyDirs(stickDirs(nx / R, ny / R, 0.28));
+    }
+    zone.addEventListener("pointerdown", function (e) {
+      if (pid !== null) return; e.preventDefault(); pid = e.pointerId;
+      try { zone.setPointerCapture(pid); } catch (x) {}
+      var r = zone.getBoundingClientRect ? zone.getBoundingClientRect() : { left: 0, top: 0, width: 160, height: 160 };
+      R = Math.max(32, (base.offsetWidth || 112) / 2 - 8);
+      var bx = Math.max(R + 6, Math.min(r.width - R - 6, e.clientX - r.left)), by = Math.max(R + 6, Math.min(r.height - R - 6, e.clientY - r.top));
+      setBase(bx, by); cx = r.left + bx; cy = r.top + by;
+      base.classList.add("is-active"); haptic(); move(e);
+    });
+    zone.addEventListener("pointermove", function (e) { if (pid !== null && e.pointerId === pid) { e.preventDefault(); move(e); } });
+    function end(e) { if (pid === null || (e && e.pointerId !== undefined && e.pointerId !== pid)) return; applyDirs({}); reset(); }
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach(function (t) { zone.addEventListener(t, end); });
+    swallow(zone);
+    holders.push({ reset: function () { reset(); } });
+    return zone;
+  }
+  function buildPadArea() {
+    var P = META.pad, area = el("div", { "class": "gx-padarea" }), left = el("div", { "class": "gx-pad-left" }), right = el("div", { "class": "gx-pad-right" });
+    if (P.stick) left.appendChild(buildStick(P));
+    if (P.dpad !== "none") left.appendChild(buildDpad(P));
+    if (P.buttons.length) right.appendChild(buildButtons(P));
+    area.appendChild(left); area.appendChild(right);
+    return area;
+  }
+  function buildKeyRow() {
+    var row = el("div", { "class": "gx-kbrow", "aria-label": "Keyboard controls", role: "group" });
+    META.keyboard.forEach(function (r) {
+      var g = el("span", { "class": "gx-kgrp" }), caps = el("span", { "class": "gx-keys" });
+      r.keys.forEach(function (k) { var c = el("kbd", { "class": "gx-key", "data-k": keyAlias(k) }); c.textContent = k; caps.appendChild(c); });
+      g.appendChild(caps);
+      if (r.action) g.appendChild(txt(el("span", { "class": "gx-key-act" }), r.action));
+      row.appendChild(g);
+    });
+    return row;
+  }
+  function keyLight(e, on) {
+    if (!kbRow || !kbRow.querySelectorAll) return;
+    var k = String(e.key || "").toLowerCase(), caps = kbRow.querySelectorAll(".gx-key");
+    for (var i = 0; i < caps.length; i++) if (caps[i].getAttribute("data-k") === k) caps[i].classList[on ? "add" : "remove"]("is-down");
+  }
+
+  /* ---------- Controls panel ---------- */
+  function buildControls(C, area) {
+    if (!META || ctlPanel || !(META.pad || META.keyboard.length)) return;
+    var panel = el("div", { "class": "gx-ctl gx-o-ctl", role: "group", "aria-label": "Controls" });
+    var head = el("div", { "class": "gx-ctl-head" });
+    head.appendChild(txt(el("div", { "class": "gx-ctl-title" }), "Controls"));
+    head.appendChild(makeChooser());
+    panel.appendChild(head);
+    ctlHint = el("div", { "class": "gx-ctl-hint", "aria-live": "polite" }); panel.appendChild(ctlHint);
+    if (META.keyboard.length) { kbRow = buildKeyRow(); panel.appendChild(kbRow); }
+    if (META.pad) panel.appendChild(buildPadArea());
+    C.insertBefore(panel, area.nextSibling);
+    ctlPanel = panel; paintCtl();
+  }
+  function ctlTitle() { // compact "Controls" summary + chooser for the title screen
+    if (!META) return null;
+    var box = el("div", { "class": "gx-ctl-sum" }), n = 0;
+    function line(label, text) { var r = el("div", { "class": "gx-ctl-line" }); r.appendChild(txt(el("strong"), label)); r.appendChild(txt(el("span"), text)); box.appendChild(r); n++; }
+    if (META.keyboard.length) line("Keyboard", META.keyboard.map(function (r) { return r.keys.join(" ") + (r.action ? " " + r.action : ""); }).join(" \u00b7 "));
+    if (META.touch) line("Touch", META.touch);
+    if (META.gamepad) line("Gamepad", META.gamepad);
+    var chips = [].concat(META.players ? ["Players " + META.players] : [], META.modes, META.difficulty ? [META.difficulty] : [], META.features);
+    if (chips.length) { var cr = el("div", { "class": "gx-chips" }); chips.slice(0, 10).forEach(function (c) { cr.appendChild(txt(el("span", { "class": "gx-chip" }), c)); }); box.appendChild(cr); n++; }
+    if (SCHEMES.length > 1) {
+      var chooser = makeChooser(); chooser.hidden = true;
+      var cb = el("button", { type: "button", "class": "gx-k-btn gx-k-ghost gx-ctl-choose", "aria-expanded": "false" });
+      cb.textContent = "Choose controls";
+      cb.addEventListener("click", function () { var open = chooser.hidden; chooser.hidden = !open; cb.setAttribute("aria-expanded", open ? "true" : "false"); sfx("click"); paintCtl(); });
+      box.appendChild(cb); box.appendChild(chooser); n++;
+    }
+    return n ? box : null;
+  }
+
+  /* ---------- Stats strip ---------- */
+  var STAT_ID = /(^|[-_])(score|level|lvl|lives|life|moves?|best|high|hi|time|timer|streak|coins|chips|bank|bet|stage|wave|combo|pairs|bombs?|ammo|shots?)([-_]|$)|-val$/i;
+  var STAT_CLS = '[class*="hud"],[class*="-stats"],[class*="scoreboard"],[class*="-meter"],[class*="-score"]';
+  function plainEnough(n) { return !(n.querySelector && n.querySelector("canvas, button, input, select, textarea, table, [role=grid], svg, .btn")); }
+  function climbStat(n, stop) {
+    var cand = n, hops = 0;
+    while (cand.parentElement && cand.parentElement !== stop && hops < 3) {
+      var p = cand.parentElement;
+      if (!plainEnough(p) || (p.textContent || "").length > 90 || /\b(card|card-body|card-header|row|container)\b/.test(p.className || "") || /\bcol-/.test(p.className || "") || p === d.getElementById("main-content")) break;
+      cand = p; hops++;
+    }
+    return cand;
+  }
+  function collectStats(C, area) {
+    var out = [], i, nodes;
+    function add(n) {
+      if (!n || out.indexOf(n) >= 0 || n.closest && n.closest(".gx-strip, .gx-ctl, .gx-screen, .gx-bar")) return;
+      for (var k = out.length - 1; k >= 0; k--) { if (out[k].contains && out[k].contains(n)) return; if (n.contains && n.contains(out[k])) out.splice(k, 1); }
+      out.push(n);
+    }
+    nodes = d.querySelectorAll("[data-gx-stats]");
+    if (nodes.length) { for (i = 0; i < nodes.length; i++) add(nodes[i]); return out; }
+    nodes = d.querySelectorAll("[data-gx-stat]");
+    if (nodes.length) { for (i = 0; i < nodes.length; i++) add(nodes[i]); return out; }
+    nodes = C.querySelectorAll(STAT_CLS);
+    for (i = 0; i < nodes.length; i++) { if (plainEnough(nodes[i]) && (nodes[i].textContent || "").trim() && (nodes[i].textContent || "").length < 140) add(nodes[i]); }
+    nodes = C.querySelectorAll("[id]");
+    for (i = 0; i < nodes.length && out.length < 8; i++) {
+      var n = nodes[i], id = n.id || "";
+      if (!STAT_ID.test(id) || /status|msg|message|hint|btn|button|boost/i.test(id) || /^(BUTTON|CANVAS|SELECT|INPUT|TEXTAREA|A|LABEL|FORM|UL|OL|TABLE)$/.test(tag(n)) || !plainEnough(n) || !(n.textContent || "").trim() || (n.textContent || "").length > 60) continue;
+      add(climbStat(n, C));
+    }
+    return out;
+  }
+  var strip = null, autoPills = [];
+  function buildStrip(C, area) {
+    var items = collectStats(C, area), s = el("div", { "class": "gx-strip gx-o-strip", role: "group", "aria-label": "Game stats", tabindex: "0" });
+    items.slice(0, 10).forEach(function (n) { n.classList.add("gx-seg"); s.appendChild(n); });
+    if (!items.length) {
+      [["Best", function () { var v = readHigh(SLUG); return v === null ? "" : fmt(v); }], ["Stars", function () { var t = totalStars(SLUG); return t ? String(t) : ""; }]].forEach(function (r) {
+        var seg = el("span", { "class": "gx-seg gx-seg-auto", hidden: "" }), lab = txt(el("small"), r[0]), val = el("b");
+        seg.appendChild(lab); seg.appendChild(val); s.appendChild(seg); autoPills.push({ seg: seg, val: val, get: r[1] });
+      });
+      paintAuto(); setInterval(paintAuto, 2500); w.addEventListener("bt:finish", paintAuto);
+    }
+    if (!s.children.length) return null;
+    C.insertBefore(s, area); strip = s;
+    if (autoPills.length) paintAuto();
+    return s;
+  }
+  function paintAuto() {
+    var any = false;
+    autoPills.forEach(function (p) { var v = p.get(); p.val.textContent = v; if (v) { p.seg.removeAttribute("hidden"); any = true; } else p.seg.setAttribute("hidden", ""); });
+    if (strip) strip.hidden = !any;
+  }
+
+  /* ---------- Game-first layout ---------- */
+  function prewrap() { // a game card sitting straight in <main> (or in a .row) gets a column wrapper so order/game mode work
+    var main = d.getElementById("main-content"); if (!isGamePage(main)) return;
+    var area = findGameArea(main); if (!area || !area.parentElement) return;
+    var par = area.parentElement;
+    if (par !== main && !/(^|\s)row(\s|$)/.test(par.className || "") && par.tagName !== "BODY") return;
+    var wrap = el("div", { "class": "gx-col" });
+    par.insertBefore(wrap, area); wrap.appendChild(area);
+    if (par !== main) return;
+    // main-level: take the action row(s) that follow the card into the same column
+    var n = wrap.nextElementSibling, taken = 0;
+    while (n && taken < 2) {
+      var nx = n.nextElementSibling;
+      if (isInert(n)) { n = nx; continue; }
+      if (hasCls(n, "gx-bar") || n.querySelector && (n.querySelector("h2, h3, .card-header") || hasCls(n, "card"))) break;
+      if (n.hasAttribute("data-gx-actions") || (n.querySelector && n.querySelector("button, .btn") && tag(n) === "DIV")) { wrap.appendChild(n); taken++; n = nx; continue; }
+      break;
+    }
+  }
+  function layoutInit() {
+    var main = d.getElementById("main-content"), bar = d.querySelector(".gx-bar");
+    if (!main || !bar || !isGamePage(main)) return;
+    var area = findGameArea(main); if (!area) return;
+    var C = area.parentElement; if (!C || C === main) return;
+    var gb = C; while (gb.parentElement && gb.parentElement !== main) gb = gb.parentElement;
+    if (!gb.parentElement) return;
+    var hdr = d.querySelector(".hdr");
+    function top() { try { var pos = hdr && w.getComputedStyle(hdr).position; html.style.setProperty("--gx-top", (pos === "sticky" || pos === "fixed") ? Math.round(hdr.getBoundingClientRect().height) + "px" : "0px"); } catch (e) {} }
+    top(); w.addEventListener("resize", top);
+    main.classList.add("gx-flex"); C.classList.add("gx-flexcol");
+    bar.classList.add("gx-o-bar"); gb.classList.add("gx-o-stage"); area.classList.add("gx-stage"); area.classList.add("gx-o-stage");
+    // title / intro / info (main level)
+    var mk = kids(main), h1 = null, intro = null, i;
+    mk.forEach(function (n) { if (!h1 && tag(n) === "H1") h1 = n; });
+    if (h1) h1.classList.add("gx-o-h1");
+    intro = main.querySelector("[data-gx-intro]");
+    if (!intro && h1) { var nx = h1.nextElementSibling; for (i = 0; nx && i < 4; i++, nx = nx.nextElementSibling) if (tag(nx) === "P" && nx !== gb && (nx.textContent || "").trim()) { intro = nx; break; } }
+    if (!intro) for (i = 0; i < mk.length; i++) if (tag(mk[i]) === "P" && mk[i] !== gb && (mk[i].textContent || "").length > 60) { intro = mk[i]; break; }
+    if (intro) { var tp = intro; if (tp.parentElement !== main) { while (tp.parentElement && tp.parentElement !== main) tp = tp.parentElement; } if (tp !== gb) { tp.classList.add("gx-o-intro"); if (tp.nextElementSibling && hasCls(tp.nextElementSibling, "gx-more")) tp.nextElementSibling.classList.add("gx-o-intro"); } }
+    var infos = main.querySelectorAll("[data-gx-info]");
+    for (i = 0; i < infos.length; i++) { var it = infos[i]; while (it.parentElement && it.parentElement !== main) it = it.parentElement; if (it !== gb && it !== bar) it.classList.add("gx-o-info"); }
+    // column: strip, stage, controls, actions
+    var st = buildStrip(C, area);
+    var acts = C.querySelectorAll("[data-gx-actions]"), marked = false;
+    for (i = 0; i < acts.length; i++) { var at = acts[i]; while (at.parentElement && at.parentElement !== C) at = at.parentElement; if (at !== area && at.parentElement === C) { at.classList.add("gx-o-actions"); marked = true; } }
+    if (!marked) kids(C).forEach(function (n) {
+      if (n === area || n === st || isInert(n) || hasCls(n, "gx-o-ctl") || hasCls(n, "gx-ctl")) return;
+      if (n.querySelector("h2, h3, .card-header") || hasCls(n, "card")) return;
+      if (n.querySelector("button, .btn, select, label.btn")) n.classList.add("gx-o-actions");
+    });
+    return { C: C, area: area };
+  }
+  var ctlInitDone = false;
+  function ctlInit() {
+    if (ctlInitDone) return; ctlInitDone = true;
+    META = parseMeta();
+    var B2 = w.BTGames;
+    B2._padMeta = META && META.pad ? META.pad : null; remapPad();
+    SCHEMES = schemeList();
+    if (META) scheme = defaultScheme();
+    var main = d.getElementById("main-content");
+    if (!META || !isGamePage(main)) { return; }
+    var area = findGameArea(main), C = area && area.parentElement;
+    if (!area || !C || C === main) { return; }
+    buildControls(C, area);
+    paintCtl();
+    // physical key detection, key-cap lighting and Touch-scheme haptics
+    w.addEventListener("keydown", function (e) { if (e.isTrusted && !e.btSynthetic && !sawKey && e.key && e.key.length < 12) { sawKey = true; if (kbRow) kbRow.hidden = !kbVisible(); } keyLight(e, true); }, true);
+    w.addEventListener("keyup", function (e) { keyLight(e, false); }, true);
+    main.addEventListener("pointerdown", function (e) {
+      if (scheme !== "touch" || e.pointerType !== "touch" || !e.target || !e.target.closest) return;
+      if (e.target.closest("button, canvas, [role=button], [role=gridcell], .cell, [data-cell], .card, .tile, .key") && !e.target.closest(".gx-bar")) haptic();
+    }, true);
+    w.addEventListener("blur", releaseAll);
+    d.addEventListener("visibilitychange", function () { if (d.visibilityState !== "visible") releaseAll(); });
+    ["bt:pause", "bt:finish", "bt:restart"].forEach(function (n) { w.addEventListener(n, releaseAll); });
+    w.addEventListener("pagehide", releaseAll);
+    B2._padChange = function (on) {
+      var explicit = store("bt_ctrl_" + (SLUG || "game"));
+      refreshChoosers();
+      if (on && !explicit && SCHEMES.indexOf("gamepad") >= 0) setScheme("gamepad", false);
+      else if (!on && scheme === "gamepad") setScheme(defaultScheme(), false);
+      else paintCtl();
+    };
+    if (padConnected()) B2._padChange(true);
+  }
+
+  B.controls = {
+    scheme: currentScheme,
+    setScheme: function (s) { return setScheme(s, true); },
+    meta: function () { return META; },
+    pressKey: function (k, o) { return pressKey(k, o); },
+    releaseKey: releaseKey,
+    releaseAll: releaseAll,
+    stickDirs: stickDirs
+  };
+  B.introSting = introSting; B.introOnce = introOnce; B.rumble = rumble;
+  B.musicButton = function (cls) { var b = toggleBtn("music", cls || "gx-k-btn gx-k-ghost"); paintToggles(); return b; };
+
   B.shake = shake; B.hitstop = hitstop; B.frozen = frozen; B.burst = burst; B.burstAt = burstAt;
   B.pop = pop; B.floatText = floatText; B.flash = flash; B.toast = toast;
   B.pause = pause; B.resume = resume; B.isPaused = function () { return paused; };
@@ -1029,7 +1669,7 @@
   B.music = music; B.musicOn = musicOn; B.setMusic = setMusic; B.setSound = setSound;
   B.slug = SLUG;
 
-  function init() { try { buildBar(); } catch (e) {} try { startPolling(); } catch (e) {} try { if (slugFromPath()) autoSounds(); } catch (e) {} try { kitInit(); } catch (e) {} }
+  function init() { try { prewrap(); } catch (e) {} try { buildBar(); } catch (e) {} try { layoutInit(); } catch (e) {} try { ctlInit(); } catch (e) {} try { startPolling(); } catch (e) {} try { if (slugFromPath()) autoSounds(); } catch (e) {} try { kitInit(); } catch (e) {} }
   if (d.readyState === "loading") d.addEventListener("DOMContentLoaded", init); else init();
 
   // ---------------------------------------------------------------------

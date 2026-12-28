@@ -1084,7 +1084,16 @@ async function generateGamesData() {
       const slug = file.replace(/\.html$/, "");
       const title = decodeEntities(((html.match(/<title>([^<]*)<\/title>/i) || [])[1] || slug).replace(/\s*\|\s*BlueTEXT(\.in)?\s*$/i, "").trim());
       const desc = decodeEntities(((html.match(/<meta\s+name=["']description["']\s+content=(["'])([\s\S]*?)\1/i) || [])[2] || "").trim());
-      games.push({ slug, title, desc, category: cat, url: `/pages/games/${cat}/${file}`, cover: covers[slug] || null });
+      const entry = { slug, title, desc, category: cat, url: `/pages/games/${cat}/${file}`, cover: covers[slug] || null };
+      // Optional per-game metadata (players, modes, keyboard, touch, pad...). Tolerates missing/invalid JSON.
+      const metaMatch = html.match(/<script\s+type=["']application\/json["']\s+id=["']bt-game-meta["']\s*>([\s\S]*?)<\/script>/i);
+      if (metaMatch) {
+        try {
+          const meta = JSON.parse(metaMatch[1]);
+          if (meta && typeof meta === "object" && !Array.isArray(meta)) entry.meta = meta;
+        } catch (e) { /* invalid meta JSON: ignore */ }
+      }
+      games.push(entry);
     }
   }
   const json = JSON.stringify({ games }).replace(/</g, "\\u003c");
