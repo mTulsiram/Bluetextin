@@ -1855,7 +1855,7 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <main class="container py-4" id="main-content">
     <div class="ide-container">
       <div class="ide-header">
-        <h1 class="ide-title">Image Canvas Preview</h1>
+        <h1 class="ide-title">TIFF to PDF Converter</h1>
         <div class="ide-status" id="global-status" role="status" aria-live="polite">Ready for image upload</div>
       </div>
       
@@ -1863,14 +1863,16 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         
   <div class="ide-panel">
     <div class="ide-panel-title">Image Dropzone</div>
-    <div class="drop-zone" id="tiff-drop">Click / Drag Image File</div>
-    <input type="file" id="tiff-file" aria-label="Choose image file" style="display: none;" accept="image/*">
+    <div class="drop-zone" id="tiff-drop">Click / Drag TIFF or Image File</div>
+    <input type="file" id="tiff-file" aria-label="Choose image file" style="display: none;" accept=".tif,.tiff,image/tiff,image/*">
   </div>
   <div class="ide-panel">
     <div class="ide-panel-title">Canvas Preview</div>
     <div class="border rounded text-center p-3 bg-dark">
       <canvas id="tiff-canvas" style="max-width: 100%; max-height: 300px;"></canvas>
     </div>
+    <div id="tiff-pages" class="mt-2" aria-live="polite"></div>
+    <button id="tiff-pdf" class="ide-btn ide-btn-primary mt-2" disabled aria-label="Download all pages as PDF">Download as PDF</button>
     <button id="tiff-download" class="ide-btn ide-btn-primary mt-2" aria-label="Download canvas preview as PNG image">Download as PNG</button>
   </div>
 
@@ -1884,8 +1886,8 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
   <script>
     (function() {
       "use strict";
-      
-      function setStatus(text, isError = false) {
+
+      function setStatus(text, isError) {
         const el = document.getElementById('global-status');
         if (el) {
           el.textContent = text;
@@ -1893,71 +1895,389 @@ body > main { min-width: 0; width: 100%; box-sizing: border-box; }
         }
       }
 
+      /* ---------- TIFF decoder (baseline, PackBits, LZW, multi-page) ---------- */
+      function isTiff(u8) {
+        if (u8.length < 8) return false;
+        const le = u8[0] === 0x49 && u8[1] === 0x49 && u8[2] === 42 && u8[3] === 0;
+        const be = u8[0] === 0x4D && u8[1] === 0x4D && u8[2] === 0 && u8[3] === 42;
+        return le || be;
+      }
 
-  const drop = document.getElementById('tiff-drop');
-  const file = document.getElementById('tiff-file');
-  const canvas = document.getElementById('tiff-canvas');
-  const ctx = canvas.getContext('2d');
-  if (!ctx) {
-    setStatus('Canvas context error', true);
-  }
-  let loadedImg = null;
-
-  drop.addEventListener('click', () => file.click());
-  file.addEventListener('change', (e) => {
-    const f = e.target.files[0];
-    if (f) {
-      const reader = new FileReader();
-      reader.onload = (evt) => {
-        const img = new Image();
-        img.onload = () => {
-          loadedImg = img;
-          canvas.width = img.width;
-          canvas.height = img.height;
-          if (ctx) {
-            ctx.drawImage(img, 0, 0);
-            setStatus('Image loaded and ready to download.');
+      function unpackBits(src, expected) {
+        const out = new Uint8Array(expected);
+        let i = 0, o = 0;
+        while (i < src.length && o < expected) {
+          const n = src[i++] << 24 >> 24;
+          if (n >= 0) {
+            for (let k = 0; k <= n && o < expected && i < src.length; k++) out[o++] = src[i++];
+          } else if (n !== -128) {
+            const b = src[i++];
+            for (let k = 0; k < 1 - n && o < expected; k++) out[o++] = b;
           }
-        };
-        img.onerror = () => {
-          setStatus('Image format not supported by browser.', true);
-        };
-        img.src = evt.target.result;
-      };
-      reader.onerror = () => {
-        setStatus('Failed to read file.', true);
-      };
-      reader.readAsDataURL(f);
-    }
-  });
+        }
+        return out;
+      }
 
-  document.getElementById('tiff-download').addEventListener('click', () => {
-    if (!loadedImg || !canvas.width || !canvas.height) {
-      setStatus('Please load an image first.', true);
-      return;
-    }
-    try {
-      canvas.toBlob((blob) => {
-        if (!blob) {
-          setStatus('Failed to convert image to PNG.', true);
+      function lzwDecode(src, expected) {
+        const out = new Uint8Array(expected);
+        let o = 0;
+        const prefix = new Int32Array(4096), suffix = new Uint8Array(4096), length = new Uint16Array(4096);
+        for (let i = 0; i < 256; i++) { suffix[i] = i; length[i] = 1; prefix[i] = -1; }
+        let next = 258, bits = 9, buf = 0, nb = 0, p = 0, prev = -1;
+        const tmp = new Uint8Array(4097);
+        function emit(code) {
+          let len = length[code], c = code;
+          if (o + len > expected) len = expected - o;
+          const full = length[code];
+          for (let k = full - 1; k >= 0; k--) { tmp[k] = suffix[c]; c = prefix[c]; }
+          for (let k = 0; k < len; k++) out[o++] = tmp[k];
+          return tmp[0];
+        }
+        while (o < expected) {
+          while (nb < bits && p < src.length) { buf = ((buf << 8) | src[p++]) >>> 0; nb += 8; }
+          if (nb < bits) break;
+          const code = (buf >>> (nb - bits)) & ((1 << bits) - 1);
+          nb -= bits; buf = nb ? (buf & ((1 << nb) - 1)) : 0;
+          if (code === 257) break;
+          if (code === 256) { next = 258; bits = 9; prev = -1; continue; }
+          if (prev === -1) {
+            if (code > 255) throw new Error('Corrupt LZW data');
+            out[o++] = code; prev = code; continue;
+          }
+          let first;
+          if (code < next) {
+            first = emit(code);
+          } else if (code === next) {
+            // KwKwK case: prev string + its first byte
+            let c = prev; const L = length[prev];
+            for (let k = L - 1; k >= 0; k--) { tmp[k] = suffix[c]; c = prefix[c]; }
+            first = tmp[0];
+            for (let k = 0; k < L && o < expected; k++) out[o++] = tmp[k];
+            if (o < expected) out[o++] = first;
+          } else {
+            throw new Error('Corrupt LZW data');
+          }
+          if (next < 4096) {
+            prefix[next] = prev; suffix[next] = first; length[next] = length[prev] + 1; next++;
+          }
+          /* decoder table lags the encoder by one entry (TIFF early change) */
+          bits = next + 1 >= 2047 ? 12 : next + 1 >= 1023 ? 11 : next + 1 >= 511 ? 10 : 9;
+          prev = code;
+        }
+        return out;
+      }
+
+      function decodeTiff(buf) {
+        const u8 = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
+        if (!isTiff(u8)) throw new Error('Not a TIFF file');
+        const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+        const le = u8[0] === 0x49;
+        const u16 = (o) => dv.getUint16(o, le), u32 = (o) => dv.getUint32(o, le);
+        const typeSize = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 6: 1, 7: 1, 8: 2, 9: 4, 10: 8, 11: 4, 12: 8, 16: 8 };
+        const pages = [];
+        let ifd = u32(4);
+        const seen = new Set();
+        while (ifd && ifd + 2 <= u8.length && !seen.has(ifd) && pages.length < 500) {
+          seen.add(ifd);
+          const n = u16(ifd);
+          const tags = {};
+          for (let i = 0; i < n; i++) {
+            const e = ifd + 2 + i * 12;
+            if (e + 12 > u8.length) break;
+            const tag = u16(e), type = u16(e + 2), count = u32(e + 4);
+            const sz = (typeSize[type] || 1) * count;
+            const off = sz <= 4 ? e + 8 : u32(e + 8);
+            if (off + sz > u8.length) continue;
+            const vals = [];
+            if (type === 3 || type === 8) { for (let k = 0; k < count; k++) vals.push(u16(off + k * 2)); }
+            else if (type === 4 || type === 9) { for (let k = 0; k < count; k++) vals.push(u32(off + k * 4)); }
+            else if (type === 1 || type === 6 || type === 7 || type === 2) { for (let k = 0; k < count; k++) vals.push(u8[off + k]); }
+            else if (type === 5 && count === 1) { vals.push(u32(off) / (u32(off + 4) || 1)); }
+            tags[tag] = vals;
+          }
+          const next = ifd + 2 + n * 12;
+          ifd = next + 4 <= u8.length ? u32(next) : 0;
+          const g = (t, d) => (tags[t] && tags[t].length ? tags[t][0] : d);
+          const w = g(256), h = g(257);
+          if (!w || !h) continue;
+          pages.push(decodePage(tags, g, w, h, u8, le));
+        }
+        if (!pages.length) throw new Error('No readable pages in TIFF');
+        return pages;
+      }
+
+      function decodePage(tags, g, w, h, u8, le) {
+        const comp = g(259, 1), photo = g(262, 1), spp = g(277, 1), planar = g(284, 1), pred = g(317, 1);
+        const bpsArr = tags[258] || [1];
+        const bps = bpsArr[0];
+        const fill = g(266, 1);
+        const extra = tags[338] || [];
+        if (planar !== 1 && spp > 1) throw new Error('Planar (separate) TIFF layout is not supported');
+        if (![1, 5, 32773].includes(comp)) throw new Error('Unsupported TIFF compression (' + comp + '); supported: none, LZW, PackBits');
+        if (![1, 2, 4, 8, 16].includes(bps)) throw new Error('Unsupported bit depth ' + bps);
+        if (![0, 1, 2, 3].includes(photo)) throw new Error('Unsupported TIFF color model (' + photo + ')');
+        if (photo === 3 && !tags[320]) throw new Error('Palette TIFF without a color map');
+        const rowBytes = Math.ceil(w * spp * bps / 8);
+        const rps = g(278, h) || h;
+        const offsets = tags[273] || [], counts = tags[279] || [];
+        if (!offsets.length) throw new Error('TIFF has no image data (tiled TIFF is not supported)');
+        if (tags[322]) throw new Error('Tiled TIFF is not supported');
+        const data = new Uint8Array(rowBytes * h);
+        for (let s = 0; s < offsets.length; s++) {
+          const y0 = s * rps;
+          if (y0 >= h) break;
+          const rows = Math.min(rps, h - y0);
+          const need = rows * rowBytes;
+          const start = offsets[s];
+          const len = counts[s] != null ? counts[s] : need;
+          if (start > u8.length) continue;
+          const src = u8.subarray(start, Math.min(start + len, u8.length));
+          let strip;
+          if (comp === 1) { strip = src; }
+          else if (comp === 32773) { strip = unpackBits(src, need); }
+          else { strip = lzwDecode(src, need); }
+          if (pred === 2 && bps === 8) {
+            for (let r = 0; r < rows; r++) {
+              const b = r * rowBytes;
+              for (let x = spp; x < rowBytes; x++) strip[b + x] = (strip[b + x] + strip[b + x - spp]) & 255;
+            }
+          } else if (pred === 2 && bps === 16) {
+            if (comp === 1) strip = strip.slice();
+            for (let r = 0; r < rows; r++) {
+              const b = r * rowBytes;
+              for (let x = spp; x < w * spp; x++) {
+                const i = b + x * 2, j = b + (x - spp) * 2;
+                const a = le ? strip[i] | strip[i + 1] << 8 : strip[i] << 8 | strip[i + 1];
+                const c = le ? strip[j] | strip[j + 1] << 8 : strip[j] << 8 | strip[j + 1];
+                const v = (a + c) & 65535;
+                if (le) { strip[i] = v & 255; strip[i + 1] = v >> 8; } else { strip[i] = v >> 8; strip[i + 1] = v & 255; }
+              }
+            }
+          } else if (pred !== 1) {
+            throw new Error('Unsupported TIFF predictor');
+          }
+          data.set(strip.subarray(0, Math.min(strip.length, need)), y0 * rowBytes);
+        }
+        // Convert to 8-bit RGB
+        const rgb = new Uint8Array(w * h * 3);
+        const maxv = (1 << Math.min(bps, 8)) - 1;
+        const cmap = tags[320];
+        const hasAlpha = (photo === 2 && spp >= 4 && extra.length && extra[0] !== 0) || (photo !== 2 && spp >= 2 && photo !== 3 && extra.length && extra[0] !== 0) ;
+        const premult = extra.length && extra[0] === 1;
+        const sample = (row, idx) => {
+          const base = row * rowBytes;
+          if (bps === 8) return data[base + idx];
+          if (bps === 16) return le ? data[base + idx * 2 + 1] : data[base + idx * 2];
+          const bitPos = idx * bps;
+          const byte = data[base + (bitPos >> 3)];
+          return (byte >> (8 - bps - (bitPos & 7))) & maxv;
+        };
+        const scale = (v) => bps >= 8 ? v : Math.round(v * 255 / maxv);
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            let r, gg, b, a = 255;
+            const o = (y * w + x) * 3;
+            if (photo === 2) {
+              r = scale(sample(y, x * spp)); gg = scale(sample(y, x * spp + 1)); b = scale(sample(y, x * spp + 2));
+              if (hasAlpha) a = scale(sample(y, x * spp + 3));
+            } else if (photo === 3) {
+              const idx = sample(y, x * spp), n = 1 << bps;
+              r = (cmap[idx] || 0) >> 8; gg = (cmap[n + idx] || 0) >> 8; b = (cmap[2 * n + idx] || 0) >> 8;
+            } else {
+              let v = scale(sample(y, x * spp));
+              if (photo === 0) v = 255 - v;
+              r = gg = b = v;
+              if (hasAlpha) a = scale(sample(y, x * spp + 1));
+            }
+            if (a !== 255) {
+              if (premult) { r = Math.min(255, r + 255 - a); gg = Math.min(255, gg + 255 - a); b = Math.min(255, b + 255 - a); }
+              else { r = (r * a + 255 * (255 - a)) / 255 | 0; gg = (gg * a + 255 * (255 - a)) / 255 | 0; b = (b * a + 255 * (255 - a)) / 255 | 0; }
+            }
+            rgb[o] = r; rgb[o + 1] = gg; rgb[o + 2] = b;
+          }
+        }
+        // Resolution -> point size
+        let dpi = 96;
+        const xr = g(282), unit = g(296, 2);
+        if (xr && xr > 0) dpi = unit === 3 ? xr * 2.54 : unit === 1 ? 96 : xr;
+        if (!(dpi >= 10 && dpi <= 2400)) dpi = 96;
+        return { width: w, height: h, rgb: rgb, dpi: dpi };
+      }
+
+      /* ---------- PDF writer ---------- */
+      function ascii(s) { const a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i) & 255; return a; }
+
+      async function deflate(bytes) {
+        if (typeof CompressionStream === 'undefined') return null;
+        const cs = new CompressionStream('deflate');
+        const w = cs.writable.getWriter();
+        w.write(bytes); w.close();
+        return new Uint8Array(await new Response(cs.readable).arrayBuffer());
+      }
+
+      async function buildPdf(pages) {
+        const chunks = [];
+        const offsets = [];
+        let pos = 0;
+        const push = (u8) => { chunks.push(u8); pos += u8.length; };
+        const n = pages.length;
+        // objects: 1 catalog, 2 pages, then per page: page, content, image
+        const kids = pages.map((_, i) => (3 + i * 3) + ' 0 R').join(' ');
+        const fmt = (v) => (Math.round(v * 100) / 100).toString();
+        push(ascii('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n'));
+        const obj = (id, head, stream) => {
+          offsets[id] = pos;
+          push(ascii(id + ' 0 obj\n' + head + (stream ? '\nstream\n' : '\n')));
+          if (stream) { push(stream); push(ascii('\nendstream\n')); }
+          push(ascii('endobj\n'));
+        };
+        obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+        obj(2, '<< /Type /Pages /Kids [' + kids + '] /Count ' + n + ' >>');
+        for (let i = 0; i < n; i++) {
+          const p = pages[i];
+          const pw = Math.max(1, p.width * 72 / p.dpi), ph = Math.max(1, p.height * 72 / p.dpi);
+          const pid = 3 + i * 3, cid = pid + 1, iid = pid + 2;
+          obj(pid, '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ' + fmt(pw) + ' ' + fmt(ph) + '] /Resources << /XObject << /Im0 ' + iid + ' 0 R >> >> /Contents ' + cid + ' 0 R >>');
+          const content = ascii('q ' + fmt(pw) + ' 0 0 ' + fmt(ph) + ' 0 0 cm /Im0 Do Q');
+          obj(cid, '<< /Length ' + content.length + ' >>', content);
+          const z = await deflate(p.rgb);
+          const body = z || p.rgb;
+          obj(iid, '<< /Type /XObject /Subtype /Image /Width ' + p.width + ' /Height ' + p.height + ' /ColorSpace /DeviceRGB /BitsPerComponent 8' + (z ? ' /Filter /FlateDecode' : '') + ' /Length ' + body.length + ' >>', body);
+        }
+        const total = 3 + n * 3;
+        const xref = pos;
+        let x = 'xref\n0 ' + total + '\n0000000000 65535 f \n';
+        for (let i = 1; i < total; i++) x += String(offsets[i]).padStart(10, '0') + ' 00000 n \n';
+        x += 'trailer\n<< /Size ' + total + ' /Root 1 0 R >>\nstartxref\n' + xref + '\n%%EOF\n';
+        push(ascii(x));
+        const out = new Uint8Array(pos);
+        let o = 0;
+        for (const c of chunks) { out.set(c, o); o += c.length; }
+        return out;
+      }
+
+      if (typeof window === 'undefined' || typeof document === 'undefined') {
+        // Non-browser (test) environment: export logic only
+        if (typeof module !== 'undefined') module.exports = { decodeTiff: decodeTiff, buildPdf: buildPdf, isTiff: isTiff };
+        return;
+      }
+
+      /* ---------- UI ---------- */
+      const drop = document.getElementById('tiff-drop');
+      const file = document.getElementById('tiff-file');
+      const canvas = document.getElementById('tiff-canvas');
+      const ctx = canvas.getContext('2d');
+      const pdfBtn = document.getElementById('tiff-pdf');
+      const pdfInfo = document.getElementById('tiff-pages');
+      if (!ctx) { setStatus('Canvas context error', true); }
+      let loadedImg = null;
+      let pdfPages = null;
+      let baseName = 'image';
+
+      function showPage(p) {
+        canvas.width = p.width; canvas.height = p.height;
+        const id = ctx.createImageData(p.width, p.height);
+        for (let i = 0, j = 0; i < p.rgb.length; i += 3, j += 4) {
+          id.data[j] = p.rgb[i]; id.data[j + 1] = p.rgb[i + 1]; id.data[j + 2] = p.rgb[i + 2]; id.data[j + 3] = 255;
+        }
+        ctx.putImageData(id, 0, 0);
+      }
+
+      function decodeWithBrowser(blob) {
+        return new Promise((resolve, reject) => {
+          const url = URL.createObjectURL(blob);
+          const img = new Image();
+          img.onload = () => {
+            const c = document.createElement('canvas');
+            c.width = img.naturalWidth; c.height = img.naturalHeight;
+            const cx = c.getContext('2d');
+            cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height);
+            cx.drawImage(img, 0, 0);
+            const d = cx.getImageData(0, 0, c.width, c.height).data;
+            const rgb = new Uint8Array(c.width * c.height * 3);
+            for (let i = 0, j = 0; j < d.length; i += 3, j += 4) { rgb[i] = d[j]; rgb[i + 1] = d[j + 1]; rgb[i + 2] = d[j + 2]; }
+            URL.revokeObjectURL(url);
+            resolve({ width: c.width, height: c.height, rgb: rgb, dpi: 96 });
+          };
+          img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Image format not supported by browser.')); };
+          img.src = url;
+        });
+      }
+
+      async function handleFile(f) {
+        pdfPages = null; loadedImg = null;
+        if (pdfBtn) pdfBtn.disabled = true;
+        if (pdfInfo) pdfInfo.textContent = '';
+        baseName = (f.name || 'image').replace(/\.[^.]+$/, '') || 'image';
+        try {
+          setStatus('Reading ' + f.name + '...');
+          const u8 = new Uint8Array(await f.arrayBuffer());
+          let pages;
+          if (isTiff(u8)) pages = decodeTiff(u8);
+          else pages = [await decodeWithBrowser(f)];
+          pdfPages = pages;
+          loadedImg = true;
+          showPage(pages[0]);
+          if (pdfInfo) pdfInfo.textContent = pages.length + (pages.length === 1 ? ' page' : ' pages') + ' ready (' + pages[0].width + ' x ' + pages[0].height + ' px, first page shown)';
+          if (pdfBtn) pdfBtn.disabled = false;
+          setStatus('Loaded ' + pages.length + (pages.length === 1 ? ' page' : ' pages') + '. Ready to download as PDF or PNG.');
+        } catch (err) {
+          setStatus(err.message || 'Could not read this file.', true);
+        }
+      }
+
+      drop.addEventListener('click', () => file.click());
+      drop.addEventListener('dragover', (e) => { e.preventDefault(); });
+      drop.addEventListener('drop', (e) => {
+        e.preventDefault();
+        const f = e.dataTransfer && e.dataTransfer.files[0];
+        if (f) handleFile(f);
+      });
+      file.addEventListener('change', (e) => {
+        const f = e.target.files[0];
+        if (f) handleFile(f);
+      });
+
+      if (pdfBtn) {
+        pdfBtn.addEventListener('click', async () => {
+          if (!pdfPages) { setStatus('Please load an image first.', true); return; }
+          try {
+            setStatus('Building PDF...');
+            const bytes = await buildPdf(pdfPages);
+            const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+            const link = document.createElement('a');
+            link.href = url; link.download = baseName + '.pdf';
+            document.body.appendChild(link); link.click(); document.body.removeChild(link);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            setStatus('PDF downloaded (' + pdfPages.length + (pdfPages.length === 1 ? ' page' : ' pages') + ').');
+          } catch (err) {
+            setStatus('PDF failed: ' + err.message, true);
+          }
+        });
+      }
+
+      document.getElementById('tiff-download').addEventListener('click', () => {
+        if (!loadedImg || !canvas.width || !canvas.height) {
+          setStatus('Please load an image first.', true);
           return;
         }
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = 'preview.png';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        URL.revokeObjectURL(url);
-        setStatus('PNG downloaded successfully.');
-      }, 'image/png');
-    } catch (err) {
-      setStatus('Download failed: ' + err.message, true);
-    }
-  });
-
-
+        try {
+          canvas.toBlob((blob) => {
+            if (!blob) { setStatus('Failed to convert image to PNG.', true); return; }
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = baseName + '.png';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            setStatus('PNG downloaded successfully.');
+          }, 'image/png');
+        } catch (err) {
+          setStatus('Download failed: ' + err.message, true);
+        }
+      });
     })();
   </script>
 <script data-inline="js/images-engine.js">

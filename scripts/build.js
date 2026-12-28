@@ -378,6 +378,7 @@ ${cards}
         { href: "miscellaneous/", label: "Miscellaneous" },
         { href: "network/", label: "Network" },
         { href: "office/", label: "Office" },
+        { href: "pdf/", label: "PDF" },
         { href: "utilities/", label: "Utilities" },
         { href: "videos/", label: "Videos" },
       ]
@@ -505,7 +506,7 @@ ${cards}
     const parts = toPosix(path.relative(path.join(ROOT, "pages"), dir)).split("/");
     const SECTION_NOUN = { tools: "Tools", games: "Games", tutorials: "Tutorials", education: "Lessons", blog: "Articles" };
     // Plural folder names read badly before a noun ("Videos Tools"), so use a singular/adjective form.
-    const FOLDER_LABEL = { converters: "Converter", images: "Image", videos: "Video", utilities: "Utility", languages: "Language", "web-dev": "Web Development" };
+    const FOLDER_LABEL = { pdf: "PDF", converters: "Converter", images: "Image", videos: "Video", utilities: "Utility", languages: "Language", "web-dev": "Web Development" };
     const folderLabel = FOLDER_LABEL[folderName] || titleCase(folderName);
     let title = titleCase(folderName);
     if (parts[0] === "software" && parts.length >= 3) {
